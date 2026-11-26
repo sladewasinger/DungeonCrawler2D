@@ -1,9 +1,9 @@
 /** Extracted combat movement multipliers, active swing pass dispatch, and input buffer helpers. */
-import { getItemDef, isBowItem, resolveItemInstance } from "@dc2d/content";
+import { aggregatePerkModifiers, computeMasteryBonuses, getItemDef, isBowItem, resolveItemInstance } from "@dc2d/content";
 import {
   BOW_MAX_CHARGE_SEC, COMBAT_TUNING, MELEE_FEEL_TUNING, PARRY_STAGGER_SEC, STEALTH_TUNING, SURVIVAL_BUFF_TUNING, WorldChunkCache,
   clamp, computeCharacterMoveMultiplier, evaluateBowShot, isInSanctuary, isInWorldSanctuary, isSharpWeapon,
-  playerFootSegment, resolveMovement, resolveWeaponArchetype,
+  masteryLevelMap, playerFootSegment, resolveMovement, resolveWeaponArchetype,
   type GoreStyle, type SlotItem, type WorldEvent,
 } from "@dc2d/engine";
 import { applyIncomingPlayerHit, resolveMeleeHits, type CombatPlayerRef } from "../combatActions.js";
@@ -190,9 +190,11 @@ export function runSwingActivePass(opts: {
   }
   if (sw.harvested) return;
   sw.harvested = true;
+  const harvBonus = (aggregatePerkModifiers(p.progression?.chosenPerks ?? []).harvestPowerMult ?? 0)
+    + computeMasteryBonuses(masteryLevelMap(p.progression)).harvestPowerMult;
   harvester.hitHarvestableInSector({
     cache, loot: ecology.loot, attacker: p, range: sw.range, halfArcRad: sw.halfArcRad,
-    toolKind: sw.moveset.harvestKind, toolPower: sw.harvestPower, timeSec, events,
+    toolKind: sw.moveset.harvestKind, toolPower: Math.round(sw.harvestPower * (1 + harvBonus)), timeSec, events,
   });
 }
 
@@ -204,7 +206,7 @@ export function applyCreatureStrikeToPlayer(opts: {
   applyIncomingPlayerHit({
     cache: opts.cache, target: opts.hitPlayer, attackerOrigin: opts.entity, attackerId: opts.entity.id, rawDamage: Math.round(spec.damage * opts.entity.damageMult),
     goreStyle: spec.goreStyle, attackerIsPlayer: false, events: opts.events, appliesPoison: opts.entity.kind === "spider",
-    shakePx: opts.entity.kind === "golem" ? 3.5 : undefined,
+    shakePx: opts.entity.kind === "golem" || opts.entity.kind === "warden-boss" ? 3.5 : undefined,
     onParry: () => {
       opts.entity.staggerTimer = PARRY_STAGGER_SEC;
       opts.entity.parried = true;

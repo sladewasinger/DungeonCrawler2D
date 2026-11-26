@@ -134,6 +134,16 @@ function drawGolem(body: Graphics): void {
   body.rect(2, -5, 5, 5).fill(0x334155);
 }
 
+function drawWardenBoss(body: Graphics): void {
+  body.rect(-13, -25, 26, 18).fill(0x0f172a);
+  body.rect(-11, -23, 22, 14).fill(0x334155);
+  body.rect(-8, -32, 16, 9).fill(0x475569);
+  body.rect(-5, -28, 10, 3).fill(0xef4444);
+  body.rect(-4, -19, 8, 6).fill(0xf59e0b);
+  body.rect(-10, -7, 7, 7).fill(0x1e293b);
+  body.rect(3, -7, 7, 7).fill(0x1e293b);
+}
+
 const CREATURE_DRAWERS: Readonly<Record<EntityKind, (g: Graphics) => void>> = {
   dummy: drawStrawDummy,
   "slime-dummy": drawSlimeBody,
@@ -147,6 +157,7 @@ const CREATURE_DRAWERS: Readonly<Record<EntityKind, (g: Graphics) => void>> = {
   orc: drawOrc,
   skeleton: drawSkeleton,
   golem: drawGolem,
+  "warden-boss": drawWardenBoss,
 };
 
 export function drawCreatureBody(kind: EntityKind, body: Graphics): void {

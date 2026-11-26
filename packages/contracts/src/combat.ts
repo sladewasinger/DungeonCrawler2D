@@ -18,13 +18,14 @@ export const ENTITY_KINDS = [
   "dummy", "slime-dummy", "spar-dummy",
   "wolf", "bear", "spider", "boar", "slime",
   "goblin", "orc", "skeleton", "golem",
+  "warden-boss",
 ] as const;
 export type EntityKind = (typeof ENTITY_KINDS)[number];
 export type CreatureKind = EntityKind;
 
 export const WILDLIFE_KINDS = [
   "wolf", "bear", "spider", "boar", "slime",
-  "goblin", "orc", "skeleton", "golem",
+  "goblin", "orc", "skeleton", "golem", "warden-boss",
 ] as const;
 export type WildlifeKind = (typeof WILDLIFE_KINDS)[number];
 

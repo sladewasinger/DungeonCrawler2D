@@ -1,7 +1,7 @@
 /** Player combat state, timer decay, consumables, respawn, and incoming-hit delegation. */
 import {
   COMBAT_TUNING, MAX_PLAYER_HP, MAX_PLAYER_STAMINA, SANCTUARY_CENTER, STAMINA_REGEN_PER_SEC, SURVIVAL_BUFF_TUNING,
-  type PlayerInventoryState, type WorldEvent,
+  type PlayerInventoryState, type PlayerProgressionSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { resolveBlockMode } from "@dc2d/content";
 import { resolvePlayerGear, useConsumableByItemId } from "./combat/gearEffects.js";
@@ -82,6 +82,7 @@ export interface CombatPlayerRef {
   inDeepWater?: boolean;
   inventory: PlayerInventoryState;
   readonly combat: PlayerCombatState;
+  progression?: PlayerProgressionSnapshot | undefined;
 }
 
 export function createCombatState(): PlayerCombatState {

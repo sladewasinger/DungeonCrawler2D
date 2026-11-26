@@ -35,11 +35,28 @@ function resolveSavePath(explicit?: string): string | undefined {
   return process.env.WORLD_SAVE_PATH === "none" ? undefined : process.env.WORLD_SAVE_PATH;
 }
 
-function resolveServerConfig(options: { readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined }) {
-  const port = options.port ?? Number(process.env.GAME_PORT ?? process.env.PORT ?? 4000);
-  const host = process.env.GAME_HOST ?? "0.0.0.0";
-  const worldSeed = options.worldSeed ?? (Number(process.env.WORLD_SEED) || 1337);
-  return { port, host, worldSeed, savePath: resolveSavePath(options.savePath) };
+function parsePositiveEnvInt(raw: string | undefined): number | undefined {
+  const v = Number(raw);
+  return Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+function pickEnvPort(explicit?: number): number {
+  if (explicit !== undefined) return explicit;
+  return parsePositiveEnvInt(process.env.GAME_PORT) ?? parsePositiveEnvInt(process.env.PORT) ?? 4000;
+}
+
+function resolveServerConfig(options: {
+  readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined;
+  readonly floorDurationSec?: number | undefined; readonly hardcore?: boolean | undefined;
+}) {
+  return {
+    port: pickEnvPort(options.port),
+    host: process.env.GAME_HOST ?? "0.0.0.0",
+    worldSeed: options.worldSeed ?? (Number(process.env.WORLD_SEED) || 1337),
+    savePath: resolveSavePath(options.savePath),
+    floorDurationSec: options.floorDurationSec ?? parsePositiveEnvInt(process.env.DC2D_FLOOR_DURATION_SEC),
+    hardcore: options.hardcore ?? process.env.DC2D_HARDCORE === "1",
+  };
 }
 
 function sweepDeadClients(clients: Map<WebSocket, ClientSession>): void {
@@ -64,11 +81,14 @@ function createBoundWss(httpServer: ReturnType<typeof createServer>, limiter: Ip
 }
 
 export async function startGameServer(
-  options: { readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined; readonly adminAuth?: AdminAuthConfig | undefined } = {},
+  options: {
+    readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined;
+    readonly adminAuth?: AdminAuthConfig | undefined; readonly floorDurationSec?: number | undefined; readonly hardcore?: boolean | undefined;
+  } = {},
 ): Promise<RunningGameServer> {
-  const { port, host, worldSeed, savePath } = resolveServerConfig(options);
+  const { port, host, worldSeed, savePath, floorDurationSec, hardcore } = resolveServerConfig(options);
   const authConfig = options.adminAuth ?? resolveAdminAuthConfig();
-  const sim = new WorldSim(worldSeed, { persistencePath: savePath });
+  const sim = new WorldSim(worldSeed, { persistencePath: savePath, floorDurationSec, hardcore });
   const httpServer = createServer(handleHealthRequest);
   const limiter = new IpConnectionLimiter();
   const wss = createBoundWss(httpServer, limiter);
@@ -90,8 +110,7 @@ export async function startGameServer(
     close: () => new Promise((resolve) => {
       clearInterval(timer);
       clearInterval(heartbeat);
-      sim.savePersistenceNow();
-      sim.closePersistence();
+      sim.savePersistenceNow(); sim.closePersistence();
       wss.close(() => httpServer.close(() => resolve()));
     }),
   };

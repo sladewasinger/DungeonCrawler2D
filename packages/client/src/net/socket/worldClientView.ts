@@ -44,6 +44,7 @@ export function buildClientViewSnapshot(opts: {
     gold: opts.hub.gold, fog: opts.hub.fog, fogVersion: opts.hub.fogVersion,
     stash: opts.hub.stash, bounties: opts.hub.bounties, quests: opts.hub.quests,
     zoneId: opts.hub.zoneId, cityNpcs: opts.hub.cityNpcs, cityProgress: opts.hub.cityProgress,
+    floorState: opts.hub.floor.floorState, selfProgression: opts.hub.floor.progression, bossHud: opts.hub.floor.bossHud,
     selfAdmin: opts.selfAdmin, pingMs: opts.pingMs,
   };
 }

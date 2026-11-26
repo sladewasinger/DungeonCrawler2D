@@ -6,6 +6,7 @@ import { createBiomePropTextures, type BiomePropTextures } from "./biomes/biomeP
 import { CITY_PROP_KINDS, createCityPropTextures } from "./city/citySpriteRegistry.js";
 import { createBiomePoiTextures, type BiomePoiTextures } from "./pois/biomePoiTextures.js";
 import { createSafeRoomPropTextures, type SafeRoomPropTextures } from "./pois/safeRoomTextures.js";
+import { createStairwellPropTextures, type StairwellPropTextures } from "./pois/stairwellTextures.js";
 import {
   makeHdBushVariants, makeHdOakCanopyTexture, makeHdOakTrunkTexture,
   makeHdPineCanopyTexture, makeHdPineTrunkTexture, makeHdTallGrassVariants, makeHdWildflowerVariants,
@@ -20,7 +21,7 @@ import { getLoadedSpriteAsset } from "./spriteManifest.js";
 /** Scale mapping 48 px/tile HD props cleanly to 16 px/tile world space (zero mixels). */
 export const HD_PROP_SCALE = 1 / 3;
 
-export interface PropTextureSet extends CampPropTextures, BiomePropTextures, BiomePoiTextures, SafeRoomPropTextures {
+export interface PropTextureSet extends CampPropTextures, BiomePropTextures, BiomePoiTextures, SafeRoomPropTextures, StairwellPropTextures {
   readonly oakTrunk: Texture;
   readonly oakCanopy: Texture;
   readonly pineTrunk: Texture;
@@ -62,6 +63,7 @@ export function createPropTextureSet(): PropTextureSet {
     ...createBiomePropTextures(),
     ...createBiomePoiTextures(),
     ...createSafeRoomPropTextures(),
+    ...createStairwellPropTextures(),
     cityByKind: createCityPropTextures(),
   };
 }
@@ -105,6 +107,9 @@ const PROP_TEX_BY_KIND: Partial<Record<PropKind, (p: PropTextureSet, v: number) 
   [PropKind.NpcGuide]: (p) => p.npcGuide,
   [PropKind.NpcMerchant]: (p) => p.npcMerchant,
   [PropKind.NpcBlacksmith]: (p) => p.npcBlacksmith,
+  [PropKind.StairwellSealed]: (p) => p.stairwellSealed,
+  [PropKind.StairwellOpen]: (p) => p.stairwellOpen,
+  [PropKind.SealPedestal]: (p) => p.sealPedestal,
 };
 
 const TREE_TEXTURES: Partial<Record<PropKind, (p: PropTextureSet) => readonly [Texture, Texture]>> = {

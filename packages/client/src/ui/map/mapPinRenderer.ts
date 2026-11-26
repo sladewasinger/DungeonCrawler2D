@@ -109,6 +109,7 @@ function drawSinglePoiPin(opts: {
   const py = center + (opts.poi.y - opts.localY) * opts.zoom;
   if (!inBounds(px, py, opts.mapPx)) return;
   if (opts.poi.kind === "safe-room") drawShieldBadge(opts.ctx, { px, py, fill: "#2563eb", rim: "#bae6fd" });
+  else if (opts.poi.kind === "floor-stairwell") drawBeaconMarker(opts.ctx, { px, py, pulse: 1.5 });
   else drawPinGlyph(opts.ctx, { px, py, color: opts.poi.color, shape: opts.poi.shape });
 }
 

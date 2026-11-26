@@ -23,6 +23,7 @@ const PICKAXE_GATED_VEINS = new Set<PropKind>([PropKind.CopperVein, PropKind.Iro
 export class ResourceHarvester {
   private readonly hpByProp = new Map<string, number>();
   private readonly depleted = new Map<string, DepletedPropDelta>();
+  onHarvestBreak?: ((opts: { readonly actorId: string; readonly prop: ChunkProp }) => void) | undefined;
 
   private findTargetProp(opts: {
     readonly cache: WorldChunkCache; readonly x: number; readonly y: number;
@@ -126,21 +127,13 @@ export class ResourceHarvester {
       return;
     }
     this.hpByProp.delete(prop.id);
-    const delta: DepletedPropDelta = {
-      propId: prop.id, replacementKind: spec.replacementKind, regrowAtSec: timeSec + spec.regrowSec,
-      cx: worldToChunkCoord(Math.floor(prop.x)), cy: worldToChunkCoord(Math.floor(prop.y)),
-    };
-    this.depleted.set(prop.id, delta);
-    cache.setDepletedProp(delta);
+    const delta: DepletedPropDelta = { propId: prop.id, replacementKind: spec.replacementKind, regrowAtSec: timeSec + spec.regrowSec, cx: worldToChunkCoord(Math.floor(prop.x)), cy: worldToChunkCoord(Math.floor(prop.y)) };
+    this.depleted.set(prop.id, delta); cache.setDepletedProp(delta);
     events.push({ kind: "harvestBreak", x: prop.x, y: prop.y, dirX: attacker.aimX, dirY: attacker.aimY, value: spec.maxHp, targetId: prop.id, actorId: attacker.id, ...meta, sweepDir });
+    this.onHarvestBreak?.({ actorId: attacker.id, prop });
     const drops = rollHarvestDrops(prop.kind);
-    if (prop.kind === PropKind.IronVein && sampleMacroBiome(cache.worldSeed, prop.x, prop.y) === "craggy-highlands" && Math.random() < 0.3) {
-      drops.push({ itemId: "sunstone", count: 1 });
-    }
-    drops.forEach((drop, idx) => {
-      const ang = idx * 2.1 + Math.random() * 1.4;
-      loot.spawnLoot({ itemId: drop.itemId, count: drop.count, x: prop.x, y: prop.y, vx: Math.cos(ang) * 1.9, vy: Math.sin(ang) * 1.9 });
-    });
+    if (prop.kind === PropKind.IronVein && sampleMacroBiome(cache.worldSeed, prop.x, prop.y) === "craggy-highlands" && Math.random() < 0.3) drops.push({ itemId: "sunstone", count: 1 });
+    drops.forEach((drop, idx) => { const ang = idx * 2.1 + Math.random() * 1.4; loot.spawnLoot({ itemId: drop.itemId, count: drop.count, x: prop.x, y: prop.y, vx: Math.cos(ang) * 1.9, vy: Math.sin(ang) * 1.9 }); });
   }
 
   stepRegrowth(timeSec: number, cache: WorldChunkCache): void {

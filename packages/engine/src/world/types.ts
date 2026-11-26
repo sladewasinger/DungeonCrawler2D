@@ -22,7 +22,7 @@ export interface ChunkPoi {
   readonly chestY: number;
   readonly hasChest?: boolean | undefined;
   readonly isSanctuary?: boolean | undefined;
-  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | undefined;
+  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | "warden-boss" | undefined;
   readonly eliteTitle?: string | undefined;
   readonly shrineKind?: "swiftness" | "vigor" | "shadow" | "waystone" | undefined;
   readonly loreText?: string | undefined;

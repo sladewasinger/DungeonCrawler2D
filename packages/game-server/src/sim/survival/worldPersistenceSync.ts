@@ -1,7 +1,7 @@
 /** Hydration and persistence export coordinator linking WorldSim, Harvester, Structures, and LootManager. */
 import {
-  DEFAULT_APPEARANCE, createFogState, decodeFogMask, sanitizeCharacterAppearance,
-  type CharacterAppearance, type FogChunkDelta, type FogState, type PlayerInventoryState,
+  DEFAULT_APPEARANCE, createDefaultProgression, createFogState, decodeFogMask, sanitizeCharacterAppearance,
+  type CharacterAppearance, type FogChunkDelta, type FogState, type PlayerInventoryState, type PlayerProgressionSnapshot,
 } from "@dc2d/engine";
 import { issuePlayerCredentials, verifyResumeToken } from "../../net/playerAuth.js";
 import { createCombatState, type PlayerCombatState } from "../combatActions.js";
@@ -19,7 +19,8 @@ export interface SimPlayer {
   stealthVis: number; inCover: boolean; noiseRadius: number; visibility: number; sprintNoiseAcc: number; attackFlashTimer: number;
   torchLit: boolean; inWater: boolean; inDeepWater: boolean; lastAckSeq: number; lastActionAckSeq: number;
   selectedHotbar: number; inventory: PlayerInventoryState; inventoryRev: number;
-  gold: number; fog: FogState; pendingFogDeltas: FogChunkDelta[]; lastFogTileKey: string; hubRev: number;
+  gold: number; progression: PlayerProgressionSnapshot; progressionRev: number;
+  fog: FogState; pendingFogDeltas: FogChunkDelta[]; lastFogTileKey: string; hubRev: number;
   attackQueued: boolean; attackHold: boolean; bowDrawing: boolean;
   bowReleaseQueued: boolean; blockHeld: boolean; dodgeQueued: boolean; dodgeDirX: number | undefined; dodgeDirY: number | undefined;
   throwPebbleQueued: boolean; interactQueued: boolean; readonly combat: PlayerCombatState; profileHydrated: boolean;
@@ -38,7 +39,8 @@ export function createInitialSimPlayer(opts: {
     stealthVis: 0.7, inCover: false, noiseRadius: 0.5, visibility: 0.7, sprintNoiseAcc: 0, attackFlashTimer: 0,
     torchLit: true, inWater: false, inDeepWater: false, lastAckSeq: 0, lastActionAckSeq: 0,
     selectedHotbar: 0, inventory: createStarterInventory(), inventoryRev: 1,
-    gold: 0, fog: createFogState(), pendingFogDeltas: [], lastFogTileKey: "", hubRev: 1,
+    gold: 0, progression: createDefaultProgression(), progressionRev: 1,
+    fog: createFogState(), pendingFogDeltas: [], lastFogTileKey: "", hubRev: 1,
     attackQueued: false, attackHold: false, bowDrawing: false,
     bowReleaseQueued: false, blockHeld: false, dodgeQueued: false, dodgeDirX: undefined, dodgeDirY: undefined,
     throwPebbleQueued: false, interactQueued: false, combat: createCombatState(), profileHydrated: false,
@@ -133,36 +135,23 @@ export function hydratePlayerProfileIfFound(opts: {
 }
 
 export function buildFullWorldSaveSnapshot(opts: {
-  readonly worldSeed: number;
-  readonly dayPhase: number;
-  readonly dayPaused?: boolean | undefined;
-  readonly worldClockSec?: number | undefined;
-  readonly sim: WorldSim;
-  readonly savedProfiles: Map<string, PersistedPlayerRecord>;
-  readonly activePlayers: Parameters<typeof buildPersistedPlayerList>[0]["activePlayers"];
-  readonly beds: readonly SavedBedBinding[];
+  readonly worldSeed: number; readonly dayPhase: number; readonly dayPaused?: boolean | undefined; readonly worldClockSec?: number | undefined;
+  readonly floorNumber?: number | undefined; readonly collapseRemainingSec?: number | undefined; readonly stairwellUnlocked?: boolean | undefined;
+  readonly sim: WorldSim; readonly savedProfiles: Map<string, PersistedPlayerRecord>;
+  readonly activePlayers: Parameters<typeof buildPersistedPlayerList>[0]["activePlayers"]; readonly beds: readonly SavedBedBinding[];
 }): PersistedWorldFile {
   const lit = opts.sim.cache.worldDeltaSnapshot().litBraziers;
   return {
-    version: 1,
-    worldSeed: opts.worldSeed,
-    dayPhase: opts.dayPhase,
-    dayPaused: Boolean(opts.dayPaused),
-    worldClockSec: opts.worldClockSec ?? 0,
-    savedAtMs: Date.now(),
-    depleted: opts.sim.combat.harvester.exportDepleted(),
-    structures: opts.sim.combat.structures.exportState().structures,
-    beds: opts.beds,
-    chests: opts.sim.combat.ecology.loot.exportChests(),
-    ...(lit?.length ? { litBraziers: lit } : {}),
+    version: 1, worldSeed: opts.worldSeed, dayPhase: opts.dayPhase, dayPaused: Boolean(opts.dayPaused), worldClockSec: opts.worldClockSec ?? 0,
+    ...(opts.floorNumber !== undefined ? { floorNumber: opts.floorNumber } : {}),
+    ...(opts.collapseRemainingSec !== undefined ? { collapseRemainingSec: opts.collapseRemainingSec } : {}),
+    ...(opts.stairwellUnlocked ? { stairwellUnlocked: true } : {}),
+    savedAtMs: Date.now(), depleted: opts.sim.combat.harvester.exportDepleted(), structures: opts.sim.combat.structures.exportState().structures,
+    beds: opts.beds, chests: opts.sim.combat.ecology.loot.exportChests(), ...(lit?.length ? { litBraziers: lit } : {}),
     players: buildPersistedPlayerList({
-      activePlayers: opts.activePlayers, savedProfiles: opts.savedProfiles,
-      normalizeName: normalizeOwnerKey,
+      activePlayers: opts.activePlayers, savedProfiles: opts.savedProfiles, normalizeName: normalizeOwnerKey,
       discoveryFor: (id) => opts.sim.discoverySnapshot(id),
-      hubExtrasFor: (acct) => ({
-        ...opts.sim.hubs.exportAccountExtras(acct),
-        cityProgress: opts.sim.city.exportAccount(acct),
-      }),
+      hubExtrasFor: (acct) => ({ ...opts.sim.hubs.exportAccountExtras(acct), cityProgress: opts.sim.city.exportAccount(acct) }),
     }),
   };
 }

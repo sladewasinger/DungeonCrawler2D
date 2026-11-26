@@ -17,26 +17,22 @@ import {
   applyOfflineBlacksmithOp, applyOfflineGiveGold, applyOfflineMerchantBuy, applyOfflineMerchantSell,
   applyOfflineObjectiveAction, applyOfflineStashMove,
 } from "./offline/offlineHubs.js";
+import {
+  applyOfflineFloorAdmin, applyOfflineFloorMessage, createInitialClientFloorState, syncServerFloorSnapshot,
+  type ClientFloorProgressState,
+} from "./offline/offlineProgression.js";
 import type { OfflineWorldController, OfflineStateSlice } from "./offline/offlineWorldController.js";
 import type { AdminSendRequest, WorldViewState } from "./worldClientHelpers.js";
 
 export interface ClientHubState {
-  gold: number;
-  fog: FogState;
-  fogVersion: number;
-  lastFogKey: string;
-  stash: InventorySlot[];
-  bounties: ActiveBountyState[];
-  quests: ActiveQuestState[];
-  zoneId: string;
-  cityNpcs: CityNpcSnapshot[];
-  cityProgress: CityProgressSnapshot;
+  gold: number; fog: FogState; fogVersion: number; lastFogKey: string;
+  stash: InventorySlot[]; bounties: ActiveBountyState[]; quests: ActiveQuestState[];
+  zoneId: string; cityNpcs: CityNpcSnapshot[]; cityProgress: CityProgressSnapshot;
+  floor: ClientFloorProgressState;
 }
 
 export interface CityCommitPayload {
-  readonly inv: InventorySnapshot;
-  readonly player?: PlayerSnapshot | undefined;
-  readonly nextCache?: WorldChunkCache | undefined;
+  readonly inv: InventorySnapshot; readonly player?: PlayerSnapshot | undefined; readonly nextCache?: WorldChunkCache | undefined;
 }
 
 export interface HubActionClient {
@@ -57,14 +53,13 @@ export interface HubActionClient {
   tavernRest(): boolean;
   giftNpc(npcId: string, slotIndex: number): boolean;
   claimSecret(secretId: string): boolean;
-  minigameAction(req: {
-    readonly game: "dice" | "archery" | "sparring";
-    readonly op: "start" | "reroll" | "doubleDown" | "stand" | "cancel";
-    readonly wager?: number; readonly value?: number;
-  }): boolean;
+  minigameAction(req: { readonly game: "dice" | "archery" | "sparring"; readonly op: "start" | "reroll" | "doubleDown" | "stand" | "cancel"; readonly wager?: number; readonly value?: number }): boolean;
   buyCottage(): boolean;
   placeCottageDecor(decorId: string, x: number, y: number): boolean;
   removeCottageDecor(instanceId: string): boolean;
+  pickPerk(perkId: string): boolean;
+  insertKeystone(pedestalId: string): boolean;
+  descendStairwell(): boolean;
 }
 
 export interface HubActionBridgeDeps {
@@ -106,6 +101,7 @@ export function createClientHubState(worldSeed: number): ClientHubState {
     gold: 0, fog: createFogState(), fogVersion: 0, lastFogKey: "",
     stash: createEmptyStashSlots(), bounties: buildDefaultBounties(worldSeed), quests: buildDefaultQuests(),
     zoneId: OVERWORLD_ZONE_ID, cityNpcs: createInitialOfflineCityNpcs(), cityProgress: createDefaultCityProgress(),
+    floor: createInitialClientFloorState(worldSeed),
   };
 }
 
@@ -113,6 +109,7 @@ export function resetClientHubState(hub: ClientHubState, worldSeed: number): voi
   hub.gold = 0; hub.fog = createFogState(); hub.fogVersion += 1; hub.lastFogKey = "";
   hub.stash = createEmptyStashSlots(); hub.bounties = buildDefaultBounties(worldSeed); hub.quests = buildDefaultQuests();
   hub.zoneId = OVERWORLD_ZONE_ID; hub.cityNpcs = createInitialOfflineCityNpcs(); hub.cityProgress = createDefaultCityProgress();
+  hub.floor = createInitialClientFloorState(worldSeed);
 }
 
 function syncGoldFromSnapshot(
@@ -141,6 +138,7 @@ export function applyServerHubSnapshot(
   if (msg.selfBounties) hub.bounties = msg.selfBounties.map((b) => ({ ...b }));
   if (msg.selfQuests) hub.quests = msg.selfQuests.map((q) => ({ ...q }));
   syncCityHubFields(hub, msg);
+  syncServerFloorSnapshot(hub.floor, msg);
 }
 
 function dispatchOfflineMutation(
@@ -171,6 +169,15 @@ function dispatchCityCall(deps: HubActionBridgeDeps, msg: ClientMessage): boolea
   return res.ok;
 }
 
+function dispatchFloorCall(deps: HubActionBridgeDeps, msg: ClientMessage): boolean {
+  if (deps.isServer()) { deps.send(msg); return true; }
+  const ctx = deps.getOfflineCtx();
+  const res = applyOfflineFloorMessage({ state: ctx.hub.floor, msg, player: ctx.player, inventory: ctx.inv, cache: ctx.cache, worldSeed: ctx.worldSeed, events: ctx.events });
+  if (!res.ok) return false;
+  deps.commitOfflineState({ inv: res.inventory ?? ctx.inv, ...(res.player ? { player: res.player } : {}) });
+  return true;
+}
+
 export function createHubActionClient(deps: HubActionBridgeDeps): HubActionClient {
   return {
     merchantBuy: (offerId, count = 1) => dispatchHubCall(deps, { t: "merchantBuy", offerId, count }, (ctx) => applyOfflineMerchantBuy(ctx, { offerId, count })),
@@ -194,6 +201,9 @@ export function createHubActionClient(deps: HubActionBridgeDeps): HubActionClien
     buyCottage: () => dispatchCityCall(deps, { t: "buyCottage" }),
     placeCottageDecor: (decorId, x, y) => dispatchCityCall(deps, { t: "placeCottageDecor", decorId, x, y }),
     removeCottageDecor: (instanceId) => dispatchCityCall(deps, { t: "removeCottageDecor", instanceId }),
+    pickPerk: (perkId) => dispatchFloorCall(deps, { t: "pickPerk", perkId }),
+    insertKeystone: (pedestalId) => dispatchFloorCall(deps, { t: "insertKeystone", pedestalId }),
+    descendStairwell: () => dispatchFloorCall(deps, { t: "descendStairwell" }),
   };
 }
 
@@ -236,20 +246,22 @@ export function syncHubOverlayFrame(opts: {
   }
 }
 
+function applyOfflineFloorMut(opts: { readonly req: AdminSendRequest; readonly slice: OfflineStateSlice; readonly commitPlayer?: ((p: PlayerSnapshot) => void) | undefined }): boolean {
+  if (!opts.slice.hub) return false;
+  const nextP = applyOfflineFloorAdmin({ state: opts.slice.hub.floor, sub: opts.req.subAction ?? "info", arg: opts.req.itemId, value: opts.req.value, player: opts.slice.player, cache: opts.slice.cache, worldSeed: opts.slice.cache.worldSeed, events: opts.slice.events });
+  opts.commitPlayer?.(nextP);
+  return true;
+}
+
 export function tryOfflineAdminMutation(opts: {
   readonly req: AdminSendRequest;
   readonly offline: OfflineWorldController;
   readonly slice: OfflineStateSlice;
   readonly commit: (inv: InventorySnapshot) => void;
+  readonly commitPlayer?: ((player: PlayerSnapshot) => void) | undefined;
 }): boolean {
   const { req, offline, slice, commit } = opts;
-  if (req.action === "give" && req.itemId) {
-    commit(offline.giveItem(slice, req.itemId, req.count ?? 1));
-    return true;
-  }
-  if (req.action === "giveGold" && slice.hub) {
-    commit(applyOfflineGiveGold({ hub: slice.hub, inv: slice.inventory, player: slice.player, events: slice.events }, req.count ?? 200));
-    return true;
-  }
-  return false;
+  if (req.action === "give" && req.itemId) { commit(offline.giveItem(slice, req.itemId, req.count ?? 1)); return true; }
+  if (req.action === "giveGold" && slice.hub) { commit(applyOfflineGiveGold({ hub: slice.hub, inv: slice.inventory, player: slice.player, events: slice.events }, req.count ?? 200)); return true; }
+  return req.action === "floor" ? applyOfflineFloorMut(opts) : false;
 }

@@ -2,7 +2,7 @@
 import { QUALITY_PRESETS, type QualityPresetId } from "@dc2d/content";
 import {
   TILE_PX, WorldChunkCache, sampleDayNight, sampleMacroBiome,
-  type CityNpcSnapshot, type CityProgressSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type ProjectileSnapshot,
+  type CityNpcSnapshot, type CityProgressSnapshot, type FloorClockSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type ProjectileSnapshot,
   type WorldChestSnapshot, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { Application, Container } from "pixi.js";
@@ -15,6 +15,7 @@ import type { GoreLevel } from "../combat/gore/gorePrefs.js";
 import { GoreSystem } from "../combat/gore/goreSystem.js";
 import { WebLayer } from "../combat/webs/webRenderer.js";
 import { WorldPickupsRenderer } from "../combat/pickups/worldPickups.js";
+import { CollapseStormLayer } from "./effects/collapseStormLayer.js";
 import { HarvestFxLayer } from "../survival/harvestFxLayer.js";
 import { PlacementGhostLayer, type PlacementGhostTarget } from "../survival/placementGhostLayer.js";
 import { AmbientParticleLayer } from "../shaders/ambientParticles.js";
@@ -46,6 +47,7 @@ export interface SceneFrameInput {
   readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined; readonly cityProgress?: CityProgressSnapshot | undefined;
   readonly cursorClient?: { readonly x: number; readonly y: number } | null | undefined;
   readonly ghostEnabled?: boolean | undefined;
+  readonly floorState?: FloorClockSnapshot | undefined;
 }
 
 const CAMERA_TUNING = { defaultZoom: BASE_CAMERA_ZOOM, minZoom: 2.0, maxZoom: 8.0, followLerpRate: 9, hitstopTimeScale: 0.12, grassWindStrength: 0, canopyWindStrength: 0.9 } as const;
@@ -61,6 +63,7 @@ export class WorldScene {
   private readonly particles = new AmbientParticleLayer();
   private readonly gore = new GoreSystem();
   private readonly webLayer = new WebLayer();
+  private readonly stormLayer = new CollapseStormLayer();
   private readonly pickups: WorldPickupsRenderer;
   private readonly vfx = new CombatVfxLayer();
   private readonly harvestFx = new HarvestFxLayer();
@@ -94,7 +97,7 @@ export class WorldScene {
     this.cameras = rig.cameras; this.filterHosts = rig.filterHosts; this.ysortLayer = rig.layers.ysort;
     this.zoneCurtain = new ZoneTransitionCurtain(app.stage);
     rig.cameras[2]!.addChild(this.castShadows.container);
-    rig.cameras[3]!.addChild(this.gore.decalLayer, this.webLayer.container);
+    rig.cameras[3]!.addChild(this.gore.decalLayer, this.webLayer.container, this.stormLayer.root);
     this.pickups = new WorldPickupsRenderer(host, (lootId) => this.interactHandler?.(lootId));
     this.placementGhost = new PlacementGhostLayer(host);
     this.configureGoreLayers(rig.layers.ysort);
@@ -223,6 +226,7 @@ export class WorldScene {
     this.gore.setTileSampler(input.cache); this.gore.stepBleedDrips(input.players, entities, simDt);
     this.gore.stepFootprints(input.players, entities); this.gore.step(simDt);
     this.webLayer.sync(input.webs, simDt, input.timeSec);
+    this.stormLayer.sync({ clock: input.floorState, cameraX: this.camX, cameraY: this.camY, timeSec: input.timeSec });
     this.vfx.step({ dt: simDt, projectiles: input.projectiles ?? [], players: input.players, local });
     this.harvestFx.step(simDt);
     this.hitboxDebug.render({ cache: input.cache, local, players: input.players, entities, projectiles: input.projectiles ?? [] });

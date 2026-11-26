@@ -4,7 +4,7 @@ import type { EntityKind } from "@dc2d/engine";
 import type { WorldClient } from "../net/worldClient.js";
 
 const ADMIN_SPAWN_KINDS = [
-  "wolf", "bear", "boar", "spider", "slime", "goblin", "orc", "skeleton", "golem",
+  "wolf", "bear", "boar", "spider", "slime", "goblin", "orc", "skeleton", "golem", "warden-boss",
 ] as const;
 
 const VALID_SPAWN_SET = new Set<string>(ADMIN_SPAWN_KINDS);
@@ -22,6 +22,7 @@ export interface AdminConsoleApi {
   tp(x: number, y: number): void;
   clearWebs(): void;
   time(phaseOrPreset: number | "dawn" | "day" | "golden" | "dusk" | "night", paused?: boolean): void;
+  floor(subAction?: string, valueOrArg?: number | string): void;
   state(): Record<string, unknown>;
 }
 
@@ -116,32 +117,40 @@ function runTeleport(client: WorldClient, pos: { readonly x: number; readonly y:
   console.info(`${LOG_PREFIX} Teleported hero to (${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}).`);
 }
 
+function runFloor(client: WorldClient, sub = "info", valOrArg?: number | string): void {
+  if (!client.isOfflineOnly() && (!requireServerMode(client, "running /floor") || !requireAuthorized(client, "running /floor"))) return;
+  const isNum = typeof valOrArg === "number" && Number.isFinite(valOrArg);
+  client.sendAdmin({
+    action: "floor", subAction: sub,
+    ...(isNum ? { value: valOrArg } : (typeof valOrArg === "string" ? { itemId: valOrArg } : {})),
+  });
+}
+
 function readAdminState(client: WorldClient): Record<string, unknown> {
   const snap = client.snapshot();
   const me = snap.players.find((p) => p.id === snap.localPlayerId);
-  const base = { mode: snap.mode, isAdmin: Boolean(snap.selfAdmin), id: snap.localPlayerId, players: snap.players.length, entities: snap.entities.length, webStrands: snap.webs?.strands.length ?? 0 };
+  const base = {
+    mode: snap.mode, isAdmin: Boolean(snap.selfAdmin), id: snap.localPlayerId, players: snap.players.length, entities: snap.entities.length,
+    floorState: snap.floorState, selfProgression: snap.selfProgression, bossHud: snap.bossHud,
+  };
   if (!me) return base;
   return {
     ...base, x: me.x, y: me.y, hp: me.hp, maxHp: me.maxHp, stamina: me.stamina,
-    zoneId: snap.zoneId, cityNpcCount: snap.cityNpcs.length,
-    ownsCottage: snap.cityProgress.ownsCottage, discoveredSecrets: snap.cityProgress.discoveredSecrets.length,
-    godMode: Boolean(me.godMode), poisonTimer: me.poisonTimer ?? 0, poisonLocked: Boolean(me.poisonLocked),
-    webStick: me.webStick ?? 0, cocoonProgress: me.cocoonProgress ?? 0,
+    zoneId: snap.zoneId, cityNpcCount: snap.cityNpcs.length, ownsCottage: snap.cityProgress.ownsCottage,
+    discoveredSecrets: snap.cityProgress.discoveredSecrets.length, godMode: Boolean(me.godMode),
   };
 }
 
 export function installAdminConsole(client: WorldClient, opts?: { readonly silent?: boolean }): AdminConsoleApi {
   const api: AdminConsoleApi = {
-    help: logHelp,
-    auth: (token) => runAuth(client, token),
-    spawn: (kind, count) => runSpawn(client, kind, count),
+    help: logHelp, auth: (token) => runAuth(client, token), spawn: (kind, count) => runSpawn(client, kind, count),
     god: (enabled) => runGod(client, enabled),
-    heal: () => { if (requireAuthorized(client, "healing")) { client.sendAdmin({ action: "heal" }); console.info(`${LOG_PREFIX} Hero healed and cleared of debuffs.`); } },
-    give: (itemId, count) => runGive(client, itemId, count),
-    giveGold: (amount) => runGiveGold(client, amount),
+    heal: () => { if (requireAuthorized(client, "healing")) client.sendAdmin({ action: "heal" }); },
+    give: (itemId, count) => runGive(client, itemId, count), giveGold: (amount) => runGiveGold(client, amount),
     tp: (x, y) => runTeleport(client, { x, y }),
-    clearWebs: () => { if (requireAuthorized(client, "clearing webs")) { client.sendAdmin({ action: "clearWebs" }); console.info(`${LOG_PREFIX} Cleared nearby webs & cocoon.`); } },
+    clearWebs: () => { if (requireAuthorized(client, "clearing webs")) client.sendAdmin({ action: "clearWebs" }); },
     time: (phase, paused) => runTime(client, phase, paused),
+    floor: (sub, arg) => runFloor(client, sub, arg),
     state: () => readAdminState(client),
   };
   (window as unknown as { admin?: AdminConsoleApi }).admin = api;

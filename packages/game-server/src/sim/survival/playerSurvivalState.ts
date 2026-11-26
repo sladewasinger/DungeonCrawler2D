@@ -66,6 +66,7 @@ export function applySavedPlayerRecord(
   p.gold = typeof rec.gold === "number" && Number.isFinite(rec.gold) ? Math.max(0, Math.floor(rec.gold)) : 0;
   p.appearance = sanitizeCharacterAppearance(rec.appearance);
   p.inventory = cloneInventoryState(rec.inventory);
+  if (rec.progression) p.progression = rec.progression;
   p.combat.wellFedTimer = rec.wellFedTimer ?? 0;
   p.combat.invigoratedTimer = rec.invigoratedTimer ?? 0;
   p.combat.restedTimer = rec.restedTimer ?? 0;
@@ -85,6 +86,7 @@ export interface PersistablePlayerInput {
   readonly appearance: PersistedPlayerRecord["appearance"];
   readonly inventory: PersistedPlayerRecord["inventory"];
   readonly combat: CombatPlayerRef["combat"];
+  readonly progression?: PersistedPlayerRecord["progression"];
 }
 
 export interface PersistedHubExtras {
@@ -117,6 +119,7 @@ export function toPersistedPlayerRecord(opts: {
     appearance: p.appearance, inventory: cloneInventoryState(p.inventory),
     wellFedTimer: p.combat.wellFedTimer, invigoratedTimer: p.combat.invigoratedTimer,
     restedTimer: p.combat.restedTimer, hotTimer: p.combat.hotTimer,
+    ...(p.progression ? { progression: p.progression } : {}),
     ...(opts.discovery ? { discovery: opts.discovery } : {}),
     ...buildHubRecordFields(opts.hubExtras),
   };

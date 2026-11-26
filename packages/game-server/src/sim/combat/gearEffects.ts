@@ -1,7 +1,7 @@
 /** Server-side RPG gear stat aggregation, crit rolls, on-hit perks, thorns, and elixir use. */
-import { getItemDef, resolveItemInstance } from "@dc2d/content";
+import { aggregatePerkModifiers, getItemDef, resolveItemInstance } from "@dc2d/content";
 import {
-  applyWellFedDuration, computePlayerGearStats, consumeItemFromSlots, removeFromSlot,
+  applyWellFedDuration, computePlayerGearStats, consumeItemFromSlots, masteryLevelMap, removeFromSlot,
   type AggregatedPlayerGearStats, type WorldEvent,
 } from "@dc2d/engine";
 import type { CombatPlayerRef } from "../combatActions.js";
@@ -20,6 +20,8 @@ export function resolvePlayerGear(p: CombatPlayerRef): AggregatedPlayerGearStats
     armorPrefixes: p.inventory.armorPrefixes,
     armorUpgrades: p.inventory.armorUpgrades,
     heldItem: p.inventory.slots[p.selectedHotbar],
+    chosenPerks: p.progression?.chosenPerks,
+    masteries: masteryLevelMap(p.progression),
     lookup: (itemId, prefixId) => {
       const r = resolveItemInstance(itemId, prefixId);
       return r.def ? r : EMPTY_PIECE;
@@ -143,11 +145,18 @@ function consumableEventValue(def: NonNullable<ReturnType<typeof getItemDef>>, h
   return Math.round(buffSec / 10) || 1;
 }
 
+function applyConsumableHeal(p: CombatPlayerRef, rawHeal: number): number {
+  if (rawHeal <= 0) return 0;
+  const mult = 1 + (aggregatePerkModifiers(p.progression?.chosenPerks ?? []).potionHealMult ?? 0);
+  const heal = Math.max(1, Math.round(rawHeal * mult));
+  p.combat.hp = Math.min(p.combat.maxHp, p.combat.hp + heal);
+  return heal;
+}
+
 function applyConsumableDefEffects(p: CombatPlayerRef, itemId: string, events: WorldEvent[]): void {
   const def = getItemDef(itemId);
   if (!def) return;
-  const heal = def.healHp ?? 0;
-  if (heal > 0) p.combat.hp = Math.min(p.combat.maxHp, p.combat.hp + heal);
+  const heal = applyConsumableHeal(p, def.healHp ?? 0);
   applyDurationBuffs(p.combat, def);
   if (def.curesStatuses) clearPlayerCombatStatuses(p.combat);
   applyBuffIfPresent(p.combat, def.buffEffect);

@@ -13,7 +13,8 @@ import { findCitySecretNear } from "../../net/offline/offlineCity.js";
 export type WorldPromptKind =
   | "chest" | "loot" | "workbench" | "campfire" | "bed" | "forage" | "poi"
   | "merchant" | "blacksmith" | "bounty-board" | "guide" | "stash"
-  | "city-npc" | "enter-door" | "exit-interior" | "housing" | "secret";
+  | "city-npc" | "enter-door" | "exit-interior" | "housing" | "secret"
+  | "seal-pedestal" | "descend-stairwell" | "stairwell-sealed";
 
 export interface WorldPromptResult {
   readonly label: string;
@@ -50,6 +51,9 @@ const STATION_PROMPT: Readonly<Partial<Record<PropKind, { readonly label: string
   [PropKind.NpcGuide]: { label: "[E] Speak to Guide", kind: "guide" },
   [PropKind.StashChest]: { label: "[E] Open Personal Stash", kind: "stash" },
   [PropKind.CottageForSaleSign]: { label: "[E] Cottage Estate & Deeds", kind: "housing" },
+  [PropKind.SealPedestal]: { label: "[E] Insert Floor Seal Keystone", kind: "seal-pedestal" },
+  [PropKind.StairwellOpen]: { label: "[E] Descend Floor Stairwell", kind: "descend-stairwell" },
+  [PropKind.StairwellSealed]: { label: "Sealed — Slay Warden or 3 Keystones", kind: "stairwell-sealed" },
 };
 
 function chestLabel(chest: WorldChestSnapshot): string {
@@ -118,25 +122,31 @@ function findCityNpcPrompt(opts: {
   return best ? { prompt: { label: opts.touch ? "TALK" : `[E] Talk to ${best.name}`, locked: false, kind: "city-npc", cityNpc: best }, dist: bestD } : null;
 }
 
-function candidatePromptForProp(prop: ChunkProp, dist: number, touch: boolean): WorldPromptResult | null {
+function candidatePromptForProp(prop: ChunkProp, dist: number, touch: boolean): { readonly hit: WorldPromptResult; readonly priority: boolean } | null {
   const st = STATION_PROMPT[prop.kind];
-  if (st) return { ...st, locked: false, prop };
+  if (st) return { hit: { ...st, locked: false, prop }, priority: true };
   if (FORAGE_KINDS.has(prop.kind) && !prop.depleted && dist <= 2.2) {
-    return { label: touch ? "FORAGE" : "[E] Forage", locked: false, kind: "forage", prop };
+    return { hit: { label: touch ? "FORAGE" : "[E] Forage", locked: false, kind: "forage", prop }, priority: false };
   }
   return null;
 }
 
-function findNearestInteractProp(cache: WorldChunkCache, local: PlayerSnapshot, touch = false): DistPrompt | null {
-  let best: WorldPromptResult | null = null;
-  let bestDist = 2.41;
-  for (const prop of cache.propsNear(local.x, local.y)) {
-    const dist = prop.elevation === local.elevation ? Math.hypot(prop.x - local.x, prop.y - local.y) : 99;
-    if (dist >= bestDist) continue;
-    const hit = candidatePromptForProp(prop, dist, touch);
-    if (hit) { bestDist = dist; best = hit; }
+function findNearestPropByPriority(opts: {
+  readonly cache: WorldChunkCache; readonly local: PlayerSnapshot; readonly wantPriority: boolean; readonly touch: boolean;
+}): DistPrompt | null {
+  let best: DistPrompt | null = null;
+  for (const prop of opts.cache.propsNear(opts.local.x, opts.local.y)) {
+    const dist = prop.elevation === opts.local.elevation ? Math.hypot(prop.x - opts.local.x, prop.y - opts.local.y) : 99;
+    if (dist >= (best?.dist ?? 2.41)) continue;
+    const res = candidatePromptForProp(prop, dist, opts.touch);
+    if (res && res.priority === opts.wantPriority) best = { prompt: res.hit, dist };
   }
-  return best ? { prompt: best, dist: bestDist } : null;
+  return best;
+}
+
+function findNearestInteractProp(cache: WorldChunkCache, local: PlayerSnapshot, touch = false): DistPrompt | null {
+  return findNearestPropByPriority({ cache, local, wantPriority: true, touch })
+    ?? findNearestPropByPriority({ cache, local, wantPriority: false, touch });
 }
 
 export function findNearestDismantleableProp(cache: WorldChunkCache | undefined, local: PlayerSnapshot | undefined): ChunkProp | null {

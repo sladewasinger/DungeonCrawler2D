@@ -1,7 +1,8 @@
 /** Per-tick player step, stealth sampling, sprint noise emission, and movement integration. */
+import { aggregatePerkModifiers, computeMasteryBonuses } from "@dc2d/content";
 import {
   COMBAT_TUNING, ELEVATION_DROP_TO_JUMP_Z, STEALTH_TUNING, WorldChunkCache,
-  periodForPhase, playerFootSegment, resolveMovement, revealFogAroundPlayer, sampleStealthExposure, stepJumpArc,
+  masteryLevelMap, periodForPhase, playerFootSegment, resolveMovement, revealFogAroundPlayer, sampleStealthExposure, stepJumpArc,
 } from "@dc2d/engine";
 import { stepStationaryPlayerTurn } from "../combat/combatSimHelpers.js";
 import type { CombatInputFlags, CombatWorld } from "../combatSim.js";
@@ -72,11 +73,26 @@ function movePlayerBody(opts: {
 export function updatePlayerFogOfWar(p: SimPlayer, dayPhase: number): void {
   const period = periodForPhase(dayPhase);
   const isDaytime = period === "Dawn" || period === "Day" || period === "Golden Hour";
-  const key = `${Math.floor(p.x)},${Math.floor(p.y)},${p.elevation},${isDaytime ? 1 : 0}`;
+  const extraRadius = (aggregatePerkModifiers(p.progression.chosenPerks).fogRadiusBonus ?? 0)
+    + computeMasteryBonuses(masteryLevelMap(p.progression)).fogRadiusBonus;
+  const key = `${Math.floor(p.x)},${Math.floor(p.y)},${p.elevation},${isDaytime ? 1 : 0},${extraRadius}`;
   if (key === p.lastFogTileKey) return;
   p.lastFogTileKey = key;
-  const deltas = revealFogAroundPlayer(p.fog, { x: p.x, y: p.y, elevation: p.elevation, isDaytime });
+  const deltas = revealFogAroundPlayer(p.fog, { x: p.x, y: p.y, elevation: p.elevation, isDaytime, extraRadius });
   if (deltas.length > 0) p.pendingFogDeltas.push(...deltas);
+}
+
+export function queuePlayerActionInputs(
+  p: Pick<SimPlayer, "attackHold" | "bowDrawing" | "blockHeld" | "jumpQueued" | "attackQueued" | "bowReleaseQueued" | "dodgeQueued" | "dodgeDirX" | "dodgeDirY" | "throwPebbleQueued" | "interactQueued">,
+  input: { readonly attackHold?: boolean | undefined; readonly bowDraw?: boolean | undefined; readonly block?: boolean | undefined; readonly jump?: boolean | undefined; readonly attack?: boolean | undefined; readonly bowRelease?: boolean | undefined; readonly dodge?: boolean | undefined; readonly dodgeDirX?: number | undefined; readonly dodgeDirY?: number | undefined; readonly throwPebble?: boolean | undefined; readonly interact?: boolean | undefined },
+): void {
+  p.attackHold = Boolean(input.attackHold); p.bowDrawing = Boolean(input.bowDraw); p.blockHeld = Boolean(input.block);
+  if (input.jump) p.jumpQueued = true;
+  if (input.attack) p.attackQueued = true;
+  if (input.bowRelease) p.bowReleaseQueued = true;
+  if (input.dodge) { p.dodgeQueued = true; p.dodgeDirX = input.dodgeDirX; p.dodgeDirY = input.dodgeDirY; }
+  if (input.throwPebble) p.throwPebbleQueued = true;
+  if (input.interact) p.interactQueued = true;
 }
 
 /** Steps one simulated player's jump arc, combat action, survival buffs, movement, and stealth/noise. */

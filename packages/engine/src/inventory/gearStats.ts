@@ -1,5 +1,6 @@
 /** Pure aggregated player RPG stats & combat perks computed from equipped armor and held item. */
-import { ARMOR_SLOT_KEYS, type ItemPerkKind } from "@dc2d/contracts";
+import { aggregatePerkModifiers, computeMasteryBonuses } from "@dc2d/content";
+import { ARMOR_SLOT_KEYS, type ItemPerkKind, type MasteryKind } from "@dc2d/contracts";
 import type { ArmorEquipment, ArmorPrefixMap, ArmorUpgradeMap, SlotItem } from "./slotModel.js";
 
 export type GearPerkKind = ItemPerkKind;
@@ -107,12 +108,45 @@ function accumulatePiece(
   accumulatePerks(tot, s.perks, isHeld);
 }
 
+const ADDITIVE_PK_PAIRS: readonly (readonly [keyof MutableGearTotals, keyof import("@dc2d/contracts").PerkModifierSpec])[] = [
+  ["defense", "defenseBonus"], ["critChance", "critChanceBonus"], ["critMult", "critMultBonus"],
+  ["maxHpBonus", "maxHpBonus"], ["maxStaminaBonus", "maxStaminaBonus"], ["staminaRegenBonus", "staminaRegenBonus"],
+  ["moveSpeedMult", "moveSpeedMult"], ["stealthVisMult", "stealthVisMult"], ["backstabBonus", "backstabBonus"],
+];
+
+function applyPerkSpecials(tot: MutableGearTotals, pk: ReturnType<typeof aggregatePerkModifiers>): void {
+  tot.heldDamage = Math.round(tot.heldDamage * (1 + (pk.damageMultBonus ?? 0)));
+  if (tot.burnDamage > 0) tot.burnDamage += pk.burnDamageBonus ?? 0;
+  if (tot.bleedDamage > 0) tot.bleedDamage += pk.bleedDamageBonus ?? 0;
+  tot.lifestealRatio = Math.min(0.4, tot.lifestealRatio + (pk.lifestealBonus ?? 0));
+}
+
+function applyPerkModifiersToTotals(tot: MutableGearTotals, chosenPerks: readonly string[]): void {
+  const pk = aggregatePerkModifiers(chosenPerks);
+  for (const [totKey, pkKey] of ADDITIVE_PK_PAIRS) tot[totKey] += pk[pkKey] ?? 0;
+  applyPerkSpecials(tot, pk);
+}
+
+function applyProgressionModifiers(
+  tot: MutableGearTotals,
+  opts: { readonly chosenPerks?: readonly string[] | undefined; readonly masteries?: Partial<Record<MasteryKind, number>> | undefined },
+): void {
+  if (opts.chosenPerks?.length) applyPerkModifiersToTotals(tot, opts.chosenPerks);
+  if (!opts.masteries) return;
+  const mb = computeMasteryBonuses(opts.masteries);
+  tot.heldDamage = Math.round(tot.heldDamage * (1 + mb.damageMultBonus));
+  tot.backstabBonus += mb.backstabBonus;
+  tot.moveSpeedMult += mb.moveSpeedMult;
+}
+
 export function computePlayerGearStats(input: {
   readonly armor: ArmorEquipment;
   readonly armorPrefixes?: ArmorPrefixMap | undefined;
   readonly armorUpgrades?: ArmorUpgradeMap | undefined;
   readonly heldItem?: SlotItem | null | undefined;
   readonly lookup: GearStatsLookup;
+  readonly chosenPerks?: readonly string[] | undefined;
+  readonly masteries?: Partial<Record<MasteryKind, number>> | undefined;
 }): AggregatedPlayerGearStats {
   const tot: MutableGearTotals = {
     defense: 0, heldDamage: 0, heldStaminaCost: 0, critChance: 0.05, critMult: 1.5,
@@ -127,6 +161,7 @@ export function computePlayerGearStats(input: {
   if (input.heldItem) {
     accumulatePiece(tot, { stats: input.lookup(input.heldItem.itemId, input.heldItem.prefixId), isHeld: true, upgradeLevel: input.heldItem.upgradeLevel });
   }
+  applyProgressionModifiers(tot, input);
   return {
     ...tot,
     critChance: Math.max(0, Math.min(0.75, tot.critChance)),

@@ -193,7 +193,7 @@ function runTimeCmd(sim: WorldSim, args: readonly string[]): string {
 }
 
 const SLASH_HANDLERS: Readonly<Record<string, (sim: WorldSim, id: string, args: readonly string[]) => string>> = {
-  help: () => "Commands: /god /heal /give <id> [n] /fillbag [id] /clearbag /tp <x> <y> /tier <1-5> /biome <name> /poi <kind> /time <preset>",
+  help: () => "Commands: /god /heal /give <id> [n] /fillbag [id] /clearbag /tp <x> <y> /tier <1-5> /biome <name> /poi <kind> /time <preset> /floor <sub|time|storm|unlock|next|boss>",
   god: runGodCmd,
   heal: (sim, id) => { sim.handleAdminAction(id, { action: "heal" }); return "Healed."; },
   give: runGiveCmd,
@@ -204,6 +204,7 @@ const SLASH_HANDLERS: Readonly<Record<string, (sim: WorldSim, id: string, args: 
   biome: (sim, id, args) => runBiomeCmd(sim, id, args[0] ?? ""),
   poi: (sim, id, args) => runPoiCmd(sim, id, args[0] ?? "chest"),
   time: (sim, _id, args) => runTimeCmd(sim, args),
+  floor: (sim, id, args) => sim.handleFloorSlash(id, args),
 };
 
 export function executeAdminSlashCommand(sim: WorldSim, playerId: string, rawText: string): string | null {

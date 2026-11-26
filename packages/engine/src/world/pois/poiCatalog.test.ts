@@ -15,8 +15,8 @@ function collectPoiKindsInBox(opts: {
 }
 
 describe("biome POI catalog & stamper", () => {
-  it("registers all 21 distinct POI types including safe-room, shrines, micro-scenes, lairs, puzzles, and friendly camps", () => {
-    expect(TOTAL_POI_TYPES).toBe(21);
+  it("registers all 22 distinct POI types including floor-stairwell, safe-room, shrines, micro-scenes, lairs, puzzles, and friendly camps", () => {
+    expect(TOTAL_POI_TYPES).toBe(22);
     const categories = new Set(POI_CATALOG_LIST.map((e) => e.category));
     for (const c of ["camp", "ruins", "shrine", "micro", "lair", "puzzle", "friendly"]) {
       expect(categories.has(c as never)).toBe(true);

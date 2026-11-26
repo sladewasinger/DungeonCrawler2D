@@ -20,6 +20,13 @@ function resolveSessionHubState(sim: WorldSim, session: ClientSession) {
   };
 }
 
+function resolveSessionProgressionState(sim: WorldSim, session: ClientSession) {
+  const p = sim.getPlayer(session.playerId);
+  if (!p || p.progressionRev === session.lastProgRev) return {};
+  session.lastProgRev = p.progressionRev;
+  return { selfProgression: p.progression };
+}
+
 export function buildHubSnapshotExtras(sim: WorldSim, session: ClientSession) {
   const selfFogDelta = session.hasInitialFogSent
     ? sim.drainFogDeltas(session.playerId)
@@ -27,11 +34,16 @@ export function buildHubSnapshotExtras(sim: WorldSim, session: ClientSession) {
   session.hasInitialFogSent = true;
   const zoneId = toPublicZoneId(sim.zones.zoneIdForPlayer(session.playerId));
   const cityNpcs = sim.city.npcsForPlayer(session.playerId, session.accountId);
+  const floorState = sim.floor.clock;
+  const bossHud = sim.bossHudFor(session.playerId);
   return {
     zoneId,
+    floorState,
+    ...(bossHud ? { bossHud } : {}),
     ...(cityNpcs.length > 0 ? { cityNpcs } : {}),
     ...(selfFogDelta.length > 0 ? { selfFogDelta } : {}),
     ...resolveSessionHubState(sim, session),
+    ...resolveSessionProgressionState(sim, session),
   };
 }
 
@@ -65,5 +77,8 @@ export function buildHubMessageHandlers(ctx: {
     buyCottage: () => msg.t === "buyCottage" && sim.handleCityMessage(pid, msg, adm),
     placeCottageDecor: () => msg.t === "placeCottageDecor" && sim.handleCityMessage(pid, msg, adm),
     removeCottageDecor: () => msg.t === "removeCottageDecor" && sim.handleCityMessage(pid, msg, adm),
+    pickPerk: () => msg.t === "pickPerk" && sim.handleFloorMessage(pid, msg),
+    descendStairwell: () => msg.t === "descendStairwell" && sim.handleFloorMessage(pid, msg),
+    insertKeystone: () => msg.t === "insertKeystone" && sim.handleFloorMessage(pid, msg),
   } as const;
 }

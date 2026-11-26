@@ -218,7 +218,7 @@ export class WorldClient {
     return { hub: this.hub, inv: this.inventory, player: this.localPlayer, cache: this.cache, worldSeed: this.cache.worldSeed, events: this.queuedEvents };
   }
   sendAdmin(req: AdminSendRequest): void {
-    if (this.mode !== "server" && tryOfflineAdminMutation({ req, offline: this.offline, slice: this.offlineSlice(), commit: (i) => this.commitOfflineInv(i) })) return;
+    if (this.mode !== "server" && tryOfflineAdminMutation({ req, offline: this.offline, slice: this.offlineSlice(), commit: (i) => this.commitOfflineInv(i), commitPlayer: (p) => { this.localPlayer = p; } })) return;
     const out = prepareAdminDispatch({ req, localPlayer: this.localPlayer, isServer: this.mode === "server", isAdmin: this.selfAdmin, seq: this.nextSeq() });
     this.localPlayer = out.nextPlayer; this.send(out.message);
   }

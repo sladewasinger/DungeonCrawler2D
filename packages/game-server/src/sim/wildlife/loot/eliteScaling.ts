@@ -22,6 +22,7 @@ const ELITE_TITLES: Readonly<Record<WildlifeKind, string>> = {
   boar: "Elder Boar",
   goblin: "Goblin Boss",
   slime: "King Slime",
+  "warden-boss": "The Ironbound Warden",
 };
 
 export function dangerTierStatScale(tier: DangerTier, isElite: boolean): { readonly hpMult: number; readonly dmgMult: number; readonly speedMult: number } {

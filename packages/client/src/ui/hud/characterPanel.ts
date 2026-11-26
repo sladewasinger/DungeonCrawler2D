@@ -1,8 +1,9 @@
 /** Custom Hero Creator modal: name input, live layered preview, body, skin, and hair pickers. */
+import { MASTERY_KINDS } from "@dc2d/contracts";
 import { EYE_PALETTES, HAIR_PALETTES, SKIN_PALETTES } from "@dc2d/content";
 import {
   BODY_STYLES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES,
-  type ArmorEquipment, type CharacterAppearance,
+  type ArmorEquipment, type CharacterAppearance, type PlayerProgressionSnapshot,
 } from "@dc2d/engine";
 import { characterCacheKey, getCharacterCacheRevision, getCharacterPortraitUrl } from "../../render/character/characterSprites.js";
 import { domNode } from "./slotRenderer.js";
@@ -22,6 +23,7 @@ export class CharacterPanel {
   readonly el: HTMLElement;
   private readonly previewEl: HTMLImageElement;
   private readonly nameInput: HTMLInputElement;
+  private readonly masteriesEl: HTMLDivElement;
   private readonly buttons: Record<"body" | "skin" | "eyeColor" | "hairStyle" | "hairColor", CharBtnEntry[]> = {
     body: [], skin: [], eyeColor: [], hairStyle: [], hairColor: [],
   };
@@ -39,7 +41,9 @@ export class CharacterPanel {
     this.previewEl = domNode("img", "ow-hero-preview");
     this.previewEl.alt = "Hero Preview";
     this.nameInput = buildNameInput((name) => this.emitChange(name, this.currentApp));
-    this.el.append(buildHeader(onClose), this.buildTopRow(), this.buildPickers());
+    this.masteriesEl = domNode(TAG_DIV, "ow-craft-sub");
+    this.masteriesEl.style.marginTop = "8px";
+    this.el.append(buildHeader(onClose), this.buildTopRow(), this.buildPickers(), this.masteriesEl);
     host.append(this.el);
   }
 
@@ -113,9 +117,13 @@ export class CharacterPanel {
     this.onUpdate({ name: name.trim() || this.currentName, appearance });
   }
 
-  sync(opts: { readonly open: boolean; readonly name: string; readonly appearance: CharacterAppearance; readonly armor: ArmorEquipment }): void {
+  sync(opts: { readonly open: boolean; readonly name: string; readonly appearance: CharacterAppearance; readonly armor: ArmorEquipment; readonly progression?: PlayerProgressionSnapshot | undefined }): void {
     this.el.hidden = !opts.open;
     if (!opts.open) return;
+    if (opts.progression) {
+      const mText = MASTERY_KINDS.map((k) => `${k[0]!.toUpperCase()}${k.slice(1)} Lv.${opts.progression!.masteries[k]?.level ?? 1}`).join(" · ");
+      this.masteriesEl.textContent = `Masteries: ${mText} | Perks: ${opts.progression.chosenPerks.length}`;
+    }
     this.currentName = opts.name;
     this.currentApp = opts.appearance;
     const fp = `${opts.name}#${characterCacheKey(opts.appearance, opts.armor)}#${getCharacterCacheRevision()}`;

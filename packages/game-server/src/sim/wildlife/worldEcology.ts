@@ -28,11 +28,13 @@ type CreatureKillCb = (opts: { readonly killerId?: string | undefined; readonly 
 export class WorldEcology {
   readonly list: WildlifeEntity[] = []; readonly entityGrid = new SpatialHashGrid<WildlifeEntity>(16); readonly loot: LootManager;
   onCreatureKilled?: CreatureKillCb | undefined;
+  onBackstab?: ((attackerId: string) => void) | undefined;
   private readonly spawnedChunks = new Set<string>(); private readonly scent = new ScentTrail();
   private activePlayers: readonly CombatPlayerCandidate[] = []; private nextId = 1; private stepCount = 0;
 
   constructor(private readonly cache: WorldChunkCache) { this.loot = new LootManager(cache); }
   removePlayer(playerId: string): void { this.scent.removePlayer(playerId); }
+  resetForFloor(): void { this.list.length = 0; this.spawnedChunks.clear(); this.entityGrid.clear(); }
 
   ensureAroundPlayers(players: readonly CombatPlayerCandidate[]): void {
     for (const p of players) {
@@ -206,6 +208,7 @@ export class WorldEcology {
       const { damage: baseHit, sneakHit } = computeSectorStrike(opts.attacker, e, { baseDmg: opts.damage, backstabMult: effectiveBs, armorCrushMult: opts.armorCrushMult });
       const res = computeGearStrikeOutcome({ baseHit, sneakHit, gear, baseHitstop: opts.hitstopSec, baseShake: opts.shakePx, backstabHitstop: MELEE_FEEL_TUNING.backstabHitstopSec, backstabShake: MELEE_FEEL_TUNING.backstabShakePx });
       applyBackstabEvent({ e, attackerId: opts.attacker.id, damage: res.damage, sneakHit, events: opts.events });
+      if (sneakHit) this.onBackstab?.(opts.attacker.id);
       this.damageEntity({ ...opts, entity: e, damage: res.damage, dirX: opts.dir.x, dirY: opts.dir.y, actorId: opts.attacker.id, silentKill: sneakHit, hitstopSec: res.hitstopSec, shakePx: res.shakePx });
       applyPlayerOnHitPerks({ attacker: opts.attacker, gear, target: e, damageDealt: res.damage, events: opts.events });
     }

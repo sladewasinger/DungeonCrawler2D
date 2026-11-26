@@ -10,7 +10,7 @@ export type WorldEntityKind = WorldEntitySnapshot["kind"];
 
 export const KIND_SLIME_DUMMY: WorldEntityKind = "slime-dummy";
 export const KIND_SLIME: WorldEntityKind = "slime";
-export const PILE_CORPSE_KINDS = new Set<WorldEntityKind>(["golem", "skeleton"]);
+export const PILE_CORPSE_KINDS = new Set<WorldEntityKind>(["golem", "skeleton", "warden-boss"]);
 const CORPSE_GROUND_Z_OFFSET = -500_000;
 
 export function isCorpseState(snap: WorldEntitySnapshot): boolean {

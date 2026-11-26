@@ -56,3 +56,5 @@ export {
 export type {
   BiomeKind, DangerTier, InteriorId, NpcKind, PoiCategory, PoiKind, PoiLayoutKind, ZoneKind,
 } from "./world.js";
+export { COLLAPSE_PHASES, MASTERY_KINDS } from "./progression.js";
+export type { BossPhaseAttackSpec, BossSpec, CollapsePhase, MasteryDef, MasteryKind, PerkDef, PerkModifierSpec } from "./progression.js";

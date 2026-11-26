@@ -29,6 +29,8 @@ export const WorldDeltaSnapshotSchema = z.object({
   depleted: z.array(DepletedPropSchema).readonly(),
   structures: z.array(PlacedStructureSchema).readonly(),
   litBraziers: z.array(z.string().min(1)).readonly().optional(),
+  stairwellUnlocked: z.boolean().optional(),
+  pedestalsLit: z.number().int().min(0).max(3).optional(),
 });
 
 const WorldCoordSchema = z.number().finite().min(-1_000_000).max(1_000_000);

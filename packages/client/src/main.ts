@@ -85,7 +85,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
   const lx = local?.x ?? 0; const ly = local?.y ?? 0;
   ctx.audio.handleWorldEvents(events, { x: lx, y: ly });
   ctx.audio.stepFrame({ local, cache: view.cache, dt: opts.dt, dayPhase: view.dayPhase, ...dists });
-  ctx.hud.sync({ inventory: view.inventory, name: view.localName, appearance: view.localAppearance, localPlayer: local, cache: view.cache, players: view.players, entities: view.entities, chests: view.chests, discovery: view.discovery, fog: view.fog, fogVersion: view.fogVersion, gold: view.gold });
+  ctx.hud.sync({ inventory: view.inventory, name: view.localName, appearance: view.localAppearance, localPlayer: local, cache: view.cache, players: view.players, entities: view.entities, chests: view.chests, discovery: view.discovery, fog: view.fog, fogVersion: view.fogVersion, gold: view.gold, progression: view.selfProgression, floorState: view.floorState, bossHud: view.bossHud });
   syncHubOverlayFrame({ hubs: ctx.hubs, view, events });
   ctx.chat.pushMessages(opts.chatMessages, performance.now()); ctx.chat.pruneExpired(performance.now());
   ctx.discovery.sync({ x: lx, y: ly, worldSeed: view.cache.worldSeed, events, localPlayerId: view.localPlayerId, nowMs: performance.now(), onChime: () => ctx.audio.playUi("discover") });
@@ -122,7 +122,7 @@ function stepConnectedTick(ctx: AppCtx & { readonly nowMs: number; readonly dt: 
     dt: ctx.dt, timeSec: ctx.nowMs / 1000, dayPhase: view.dayPhase, cache: view.cache, players: view.players,
     localPlayerId: view.localPlayerId, projectiles: view.projectiles, entities: view.entities, chests: view.chests,
     groundLoot: view.groundLoot, webs: view.webs, events: frameEvents, cityNpcs: view.cityNpcs, cityProgress: view.cityProgress,
-    cursorClient: ctx.input.mouseAim(ctx.nowMs),
+    cursorClient: ctx.input.mouseAim(ctx.nowMs), floorState: view.floorState,
     ghostEnabled: ctx.hud.activePanel() === "none" && !ctx.hubs.isOpen() && !ctx.settings.isOpen() && !ctx.chat.isOpen(),
   });
   syncUiAndAudio({ ctx, view, events: frameEvents, chatMessages: mergeFrameChat(pre, view), dt: ctx.dt, dists });

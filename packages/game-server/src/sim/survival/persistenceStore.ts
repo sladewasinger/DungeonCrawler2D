@@ -1,7 +1,7 @@
 /** Persisted snapshot schema definitions and sanitizers. */
 import type {
   ActiveBountyState, ActiveQuestState, CharacterAppearance, DepletedPropDelta,
-  DiscoveryStateSnapshot, InventorySlot, PlacedStructureRecord, PlayerInventoryState,
+  DiscoveryStateSnapshot, InventorySlot, PlacedStructureRecord, PlayerInventoryState, PlayerProgressionSnapshot,
 } from "@dc2d/engine";
 import type { PersistedCityProgress } from "../city/cityCoordinator.js";
 import type { SavedBedBinding } from "./campStructures.js";
@@ -17,6 +17,7 @@ export interface PersistedPlayerRecord {
   readonly appearance: CharacterAppearance;
   readonly inventory: PlayerInventoryState;
   readonly gold?: number | undefined;
+  readonly progression?: PlayerProgressionSnapshot | undefined;
   readonly fogMask?: string | undefined;
   readonly stashSlots?: readonly InventorySlot[] | undefined;
   readonly bounties?: readonly ActiveBountyState[] | undefined;
@@ -35,6 +36,9 @@ export interface PersistedWorldFile {
   readonly dayPhase: number;
   readonly dayPaused?: boolean | undefined;
   readonly worldClockSec?: number | undefined;
+  readonly floorNumber?: number | undefined;
+  readonly collapseRemainingSec?: number | undefined;
+  readonly stairwellUnlocked?: boolean | undefined;
   readonly savedAtMs: number;
   readonly depleted: readonly DepletedPropDelta[];
   readonly structures: readonly PlacedStructureRecord[];
@@ -45,22 +49,23 @@ export interface PersistedWorldFile {
 }
 
 const arr = <T>(v: unknown): readonly T[] => (Array.isArray(v) ? (v as T[]) : []);
+const finiteNonNeg = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : undefined);
+const resolveFloor = (raw: unknown): number => Math.max(1, Math.floor(finiteNonNeg(raw) ?? 1));
 
 export function sanitizeLoadedWorld(data: Partial<PersistedWorldFile>, expectedSeed: number): PersistedWorldFile | null {
   if (data.version !== 1 || data.worldSeed !== expectedSeed) return null;
-  const worldClockSec = typeof data.worldClockSec === "number" && Number.isFinite(data.worldClockSec) ? Math.max(0, data.worldClockSec) : 0;
+  const collapseRemainingSec = finiteNonNeg(data.collapseRemainingSec);
   return {
     version: 1,
     worldSeed: expectedSeed,
     dayPhase: typeof data.dayPhase === "number" ? data.dayPhase : 0.62,
     dayPaused: Boolean(data.dayPaused),
-    worldClockSec,
-    savedAtMs: typeof data.savedAtMs === "number" ? data.savedAtMs : 0,
-    depleted: arr(data.depleted),
-    structures: arr(data.structures),
-    beds: arr(data.beds),
-    chests: arr(data.chests),
-    players: arr(data.players),
-    litBraziers: arr(data.litBraziers),
+    worldClockSec: finiteNonNeg(data.worldClockSec) ?? 0,
+    floorNumber: resolveFloor(data.floorNumber),
+    ...(collapseRemainingSec !== undefined ? { collapseRemainingSec } : {}),
+    ...(data.stairwellUnlocked ? { stairwellUnlocked: true } : {}),
+    savedAtMs: finiteNonNeg(data.savedAtMs) ?? 0,
+    depleted: arr(data.depleted), structures: arr(data.structures), beds: arr(data.beds),
+    chests: arr(data.chests), players: arr(data.players), litBraziers: arr(data.litBraziers),
   };
 }

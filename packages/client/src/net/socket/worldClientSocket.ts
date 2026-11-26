@@ -114,6 +114,7 @@ export function applyServerSnapshotMessage(t: ServerSnapshotTarget, msg: Extract
 }
 
 function syncSnapshotZoneCache(t: ServerSnapshotTarget, msg: Extract<ServerMessage, { t: "snapshot" }>): void {
+  if (msg.floorState) t.cache.setFloorNumber(msg.floorState.floorNumber);
   const nextZone = msg.zoneId ?? OVERWORLD_ZONE_ID;
   const furn = msg.selfCityProgress?.cottageFurniture ?? t.hub.cityProgress.cottageFurniture;
   const zoneChanged = t.cache.zoneId !== nextZone;

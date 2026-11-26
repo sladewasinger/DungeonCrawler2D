@@ -214,4 +214,10 @@ export const CREATURE_SPECS: Readonly<Record<WildlifeKind, CreatureArchetypeSpec
     scavenger: false, sentryIdle: true, territorialGuard: true, knockbackResist: 0.85,
     sensory: { scentRadius: 0, scentMaxAgeSec: 0, searchDurationSec: 5.5, postChaseSearchSec: 6.5, scentPatienceCapSec: 0 },
   },
+  "warden-boss": {
+    kind: "warden-boss", hp: 650, speed: 2.35, damage: 28, range: 2.5, windupSec: 1.0, cooldownSec: 2.4,
+    visionRange: 11.5, hearRange: 5.0, substance: "stone", goreStyle: STYLE_CHUNK, fatalStyle: STYLE_CHUNK,
+    scavenger: false, sentryIdle: true, territorialGuard: true, knockbackResist: 0.92,
+    sensory: { scentRadius: 0, scentMaxAgeSec: 0, searchDurationSec: 8.0, postChaseSearchSec: 10.0, scentPatienceCapSec: 0 },
+  },
 };

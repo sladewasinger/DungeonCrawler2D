@@ -127,6 +127,9 @@ export const PropKind = {
   ArcheryTarget: "archery-target",
   InteriorDoor: "interior-door",
   CottageForSaleSign: "cottage-for-sale",
+  StairwellSealed: "stairwell-sealed",
+  StairwellOpen: "stairwell-open",
+  SealPedestal: "seal-pedestal",
 } as const;
 
 export type PropKind = (typeof PropKind)[keyof typeof PropKind];
@@ -148,6 +151,7 @@ export const PROP_KIND_VALUES = [
   PropKind.CityFountain, PropKind.CityLantern, PropKind.CityBench, PropKind.PlanterBox, PropKind.TownWell,
   PropKind.CottageBookshelf, PropKind.CottageRug, PropKind.TrophyRack, PropKind.LorePedestal,
   PropKind.ArcheryTarget, PropKind.InteriorDoor, PropKind.CottageForSaleSign,
+  PropKind.StairwellSealed, PropKind.StairwellOpen, PropKind.SealPedestal,
 ] as const;
 
 export const NPC_KINDS = [
@@ -182,7 +186,7 @@ export type PoiKind =
   | "ancient-waystone" | "fallen-knight-grave" | "overturned-cart" | "fairy-ring"
   | "hollow-great-stump" | "sunken-rowboat" | "hunters-blind" | "broodmother-hollow"
   | "orc-totem-ring" | "golem-forge" | "cursed-obelisk" | "brazier-vault" | "sun-dial-ruin"
-  | "hermits-hut" | "tinker-camp" | "safe-room";
+  | "hermits-hut" | "tinker-camp" | "safe-room" | "floor-stairwell";
 
 export type PoiLayoutKind =
   | "camp-outpost" | "camp-l-shape" | "camp-courtyard" | "camp-warband"

@@ -1,9 +1,9 @@
 /** Shared network input builders, snapshots types, and local stealth flash helpers for WorldClient. */
 import {
-  sampleStealthExposure, isInWorldSanctuary, type ActiveBountyState, type ActiveQuestState,
+  sampleStealthExposure, isInWorldSanctuary, type ActiveBountyState, type ActiveQuestState, type BossHudSnapshot,
   type CharacterAppearance, type ChatEntry, type CityNpcSnapshot, type CityProgressSnapshot, type ClientMessage, type DiscoveryStateSnapshot,
-  type FogState, type GroundLootSnapshot, type InventorySlot, type InventorySnapshot,
-  type PlayerSnapshot, type ProjectileSnapshot, type WorldChestSnapshot,
+  type FloorClockSnapshot, type FogState, type GroundLootSnapshot, type InventorySlot, type InventorySnapshot,
+  type PlayerProgressionSnapshot, type PlayerSnapshot, type ProjectileSnapshot, type WorldChestSnapshot,
   type WorldChunkCache, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { normalizeDirection } from "./worldPrediction.js";
@@ -47,6 +47,9 @@ export interface WorldViewState {
   readonly zoneId: string;
   readonly cityNpcs: readonly CityNpcSnapshot[];
   readonly cityProgress: CityProgressSnapshot;
+  readonly floorState?: FloorClockSnapshot | undefined;
+  readonly selfProgression?: PlayerProgressionSnapshot | undefined;
+  readonly bossHud?: BossHudSnapshot | undefined;
   readonly selfAdmin?: boolean | undefined; readonly pingMs?: number | null | undefined;
 }
 
@@ -215,13 +218,15 @@ function applyOfflineAdminPreview(player: PlayerSnapshot, req: AdminSendRequest)
 }
 
 export interface AdminSendRequest {
-  readonly action: "auth" | "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport";
+  readonly action: "auth" | "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;
   readonly token?: string | undefined;
   readonly x?: number | undefined;
   readonly y?: number | undefined;
+  readonly subAction?: string | undefined;
+  readonly value?: number | undefined;
 }
 
 function shouldPreviewAdminAction(opts: { readonly action: AdminSendRequest["action"]; readonly isServer: boolean; readonly isAdmin: boolean }): boolean {

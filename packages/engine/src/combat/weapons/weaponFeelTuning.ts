@@ -70,7 +70,7 @@ export function isSharpWeapon(archetype: string | undefined): boolean {
 }
 
 export function isArmorCrushTarget(kind: EntityKind | string | undefined): boolean {
-  return kind === "golem" || kind === "skeleton";
+  return kind === "golem" || kind === "skeleton" || kind === "warden-boss";
 }
 
 export function isBurnVulnerable(kind: EntityKind | string | undefined): boolean {

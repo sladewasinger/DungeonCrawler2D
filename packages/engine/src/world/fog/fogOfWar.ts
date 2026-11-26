@@ -23,6 +23,7 @@ export interface FogRevealInput {
   readonly y: number;
   readonly elevation: number;
   readonly isDaytime: boolean;
+  readonly extraRadius?: number | undefined;
 }
 
 export function createFogState(initial?: readonly FogChunkDelta[]): FogState {
@@ -85,7 +86,7 @@ function markCellRevealed(
 }
 
 export function revealFogAroundPlayer(state: FogState, input: FogRevealInput): FogChunkDelta[] {
-  const radius = revealRadiusFor(input.elevation, input.isDaytime);
+  const radius = revealRadiusFor(input.elevation, input.isDaytime) + Math.max(0, input.extraRadius ?? 0);
   const minCellX = Math.floor((input.x - radius) / FOG_CELL_TILES);
   const maxCellX = Math.floor((input.x + radius) / FOG_CELL_TILES);
   const minCellY = Math.floor((input.y - radius) / FOG_CELL_TILES);

@@ -78,8 +78,8 @@ export class SqliteWorldStore {
   load(expectedSeed: number): PersistedWorldFile | null {
     const db = this.ensureDb();
     if (!db) return null;
-    const meta = db.prepare("SELECT world_seed, day_phase, day_paused, world_clock_sec, saved_at_ms FROM world_meta WHERE id = 1").get() as
-      | { world_seed: number; day_phase: number; day_paused: number; world_clock_sec: number; saved_at_ms: number }
+    const meta = db.prepare("SELECT world_seed, day_phase, day_paused, world_clock_sec, floor, collapse_remaining_sec, saved_at_ms FROM world_meta WHERE id = 1").get() as
+      | { world_seed: number; day_phase: number; day_paused: number; world_clock_sec: number; floor?: number; collapse_remaining_sec?: number; saved_at_ms: number }
       | undefined;
     if (!meta) return this.maybeImportLegacyJson(db, expectedSeed);
     if (meta.world_seed !== expectedSeed) return null;
@@ -90,6 +90,8 @@ export class SqliteWorldStore {
       dayPhase: meta.day_phase,
       dayPaused: Boolean(meta.day_paused),
       worldClockSec: meta.world_clock_sec,
+      floorNumber: meta.floor ?? 1,
+      ...(meta.collapse_remaining_sec !== undefined ? { collapseRemainingSec: meta.collapse_remaining_sec } : {}),
       savedAtMs: meta.saved_at_ms,
       depleted: parseRows(db.prepare("SELECT json FROM depleted_props").all() as Record<string, unknown>[]),
       structures: parseRows(db.prepare("SELECT json FROM structures").all() as Record<string, unknown>[]),
@@ -119,14 +121,14 @@ export class SqliteWorldStore {
   private writeSnapshotTx(db: DatabaseSync, snap: PersistedWorldFile): void {
     runTx(db, () => {
       db.prepare(
-        "INSERT INTO world_meta (id, world_seed, day_phase, day_paused, world_clock_sec, saved_at_ms) VALUES (1, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET world_seed=excluded.world_seed, day_phase=excluded.day_phase, day_paused=excluded.day_paused, world_clock_sec=excluded.world_clock_sec, saved_at_ms=excluded.saved_at_ms",
-      ).run(snap.worldSeed, snap.dayPhase, snap.dayPaused ? 1 : 0, snap.worldClockSec ?? 0, snap.savedAtMs);
+        "INSERT INTO world_meta (id, world_seed, day_phase, day_paused, world_clock_sec, floor, collapse_remaining_sec, saved_at_ms) VALUES (1, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET world_seed=excluded.world_seed, day_phase=excluded.day_phase, day_paused=excluded.day_paused, world_clock_sec=excluded.world_clock_sec, floor=excluded.floor, collapse_remaining_sec=excluded.collapse_remaining_sec, saved_at_ms=excluded.saved_at_ms",
+      ).run(snap.worldSeed, snap.dayPhase, snap.dayPaused ? 1 : 0, snap.worldClockSec ?? 0, snap.floorNumber ?? 1, snap.collapseRemainingSec ?? 1440, snap.savedAtMs);
       this.syncDepleted(db, snap.depleted);
       this.syncStructures(db, snap.structures);
       this.syncBeds(db, snap.beds);
       this.syncChests(db, snap.chests);
       this.syncBraziers(db, snap.litBraziers ?? []);
-      this.upsertPlayers(db, snap.players);
+      this.upsertPlayers(db, snap.players, snap.floorNumber ?? 1);
     });
   }
 
@@ -160,12 +162,14 @@ export class SqliteWorldStore {
     for (const id of ids) ins.run(id);
   }
 
-  private upsertPlayers(db: DatabaseSync, players: PersistedWorldFile["players"]): void {
+  private upsertPlayers(db: DatabaseSync, players: PersistedWorldFile["players"], floorNumber = 1): void {
     const ins = db.prepare(
-      "INSERT INTO players (account_id, owner_key, json, updated_at_ms) VALUES (?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET owner_key=excluded.owner_key, json=excluded.json, updated_at_ms=excluded.updated_at_ms",
+      "INSERT INTO players (account_id, owner_key, xp, level, floor, json, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET owner_key=excluded.owner_key, xp=excluded.xp, level=excluded.level, floor=excluded.floor, json=excluded.json, updated_at_ms=excluded.updated_at_ms",
     );
     const now = Date.now();
-    for (const p of players) ins.run(p.accountId ?? p.ownerKey, p.ownerKey, JSON.stringify(p), now);
+    for (const p of players) {
+      ins.run(p.accountId ?? p.ownerKey, p.ownerKey, p.progression?.xp ?? 0, p.progression?.level ?? 1, floorNumber, JSON.stringify(p), now);
+    }
   }
 
   saveNow(snapshot: PersistedWorldFile): void {

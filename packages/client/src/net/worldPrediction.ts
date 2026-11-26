@@ -76,6 +76,7 @@ function serverCombatFields(serverMe: PlayerSnapshot): Partial<PlayerSnapshot> {
     invigoratedTimer: serverMe.invigoratedTimer, hotTimer: serverMe.hotTimer,
     hearthWarmProgress: serverMe.hearthWarmProgress,
     hasBedRespawn: serverMe.hasBedRespawn, respawnBedPos: serverMe.respawnBedPos,
+    gold: serverMe.gold,
     activeBubble: serverMe.activeBubble,
     stealthVis: serverMe.stealthVis, inCover: serverMe.inCover, attackFlash: serverMe.attackFlash,
     inWater: Boolean(serverMe.inWater), inDeepWater: Boolean(serverMe.inDeepWater),

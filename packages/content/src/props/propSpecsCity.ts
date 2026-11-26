@@ -135,4 +135,16 @@ export const CITY_PROP_SPECS = {
     kind: PropKind.CottageForSaleSign, category: CAT_STRUCT, collision: { shape: SHAPE_CIRCLE, offsetY: -0.12, radius: 0.24 },
     blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_WOOD, spiderWebAnchor: false, interactionKind: "housing",
   },
+  [PropKind.StairwellSealed]: {
+    kind: PropKind.StairwellSealed, category: CAT_PORTAL, collision: solidAabb(0.95, 0.72, -0.12),
+    blocksLineOfSight: false, stealth: STEALTH_WARM, combatSurface: SURF_STONE, spiderWebAnchor: false, interactionKind: "door",
+  },
+  [PropKind.StairwellOpen]: {
+    kind: PropKind.StairwellOpen, category: CAT_PORTAL, collision: { shape: SHAPE_NONE, offsetY: 0 },
+    blocksLineOfSight: false, stealth: STEALTH_WARM, combatSurface: SURF_STONE, spiderWebAnchor: false, interactionKind: "door",
+  },
+  [PropKind.SealPedestal]: {
+    kind: PropKind.SealPedestal, category: CAT_STRUCT, collision: { shape: SHAPE_CIRCLE, offsetY: -0.14, radius: 0.34 },
+    blocksLineOfSight: false, stealth: STEALTH_WARM, combatSurface: SURF_STONE, spiderWebAnchor: false, interactionKind: "lore",
+  },
 } as const satisfies Partial<Record<PropKind, PropSpec>>;

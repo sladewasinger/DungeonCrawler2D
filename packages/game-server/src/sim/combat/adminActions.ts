@@ -5,12 +5,14 @@ import type { CombatPlayerRef } from "../combatActions.js";
 import type { WorldWebNetwork } from "../webs/webNetwork.js";
 
 export interface AdminActionRequest {
-  readonly action: "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport";
+  readonly action: "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;
   readonly x?: number | undefined;
   readonly y?: number | undefined;
+  readonly subAction?: string | undefined;
+  readonly value?: number | undefined;
 }
 
 function clearPlayerStatusAndVitals(p: CombatPlayerRef): void {

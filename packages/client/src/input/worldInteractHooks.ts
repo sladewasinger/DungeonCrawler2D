@@ -41,6 +41,7 @@ export function buildClientHudActions(client: WorldClient, audio: AudioEngine, t
     onSetCharacter: (req) => client.setCharacter(req),
     onToggleTorch: toggleTorch,
     onMapToggled: () => audio.playUi("open"),
+    onPickPerk: (perkId) => { client.hubs().pickPerk(perkId); audio.playUi("discover"); },
   };
 }
 
@@ -71,6 +72,21 @@ function handleNearestChestInteract(opts: { readonly client: WorldClient; readon
 
 const HUB_PROMPT_KINDS = new Set<string>(["merchant", "blacksmith", "bounty-board", "guide", "stash", "housing"]);
 
+function tryHandleFloorPromptAction(opts: {
+  readonly prompt: NonNullable<ReturnType<typeof resolveWorldInteractPrompt>>;
+  readonly client: WorldClient; readonly audio: AudioEngine;
+}): boolean {
+  if (opts.prompt.kind === "seal-pedestal" && opts.prompt.prop) {
+    opts.client.hubs().insertKeystone(opts.prompt.prop.id); opts.audio.playUi("equip");
+    return true;
+  }
+  if (opts.prompt.kind === "descend-stairwell") {
+    opts.client.hubs().descendStairwell(); opts.audio.playUi("discover");
+    return true;
+  }
+  return false;
+}
+
 function tryHandleCityPromptAction(opts: {
   readonly prompt: NonNullable<ReturnType<typeof resolveWorldInteractPrompt>>;
   readonly client: WorldClient; readonly hubs: HubModalController; readonly audio: AudioEngine;
@@ -85,7 +101,7 @@ function tryHandleCityPromptAction(opts: {
   if (prompt.kind === "enter-door" && prompt.doorId) { client.hubs().enterDoor(prompt.doorId); audio.playUi("open"); return true; }
   if (prompt.kind === "exit-interior") { client.hubs().exitInterior(); audio.playUi("open"); return true; }
   if (prompt.kind === "secret" && prompt.secretId) { client.hubs().claimSecret(prompt.secretId); audio.playUi("discover"); return true; }
-  return false;
+  return tryHandleFloorPromptAction({ prompt, client, audio });
 }
 
 function tryHandleCampPrompt(opts: {

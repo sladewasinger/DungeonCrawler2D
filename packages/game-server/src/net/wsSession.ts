@@ -50,6 +50,7 @@ export interface ClientSession {
   lastInvSig: string;
   lastDiscSig?: string | undefined;
   lastHubRev: number;
+  lastProgRev?: number | undefined;
   hasInitialFogSent?: boolean | undefined;
   alive: boolean;
   isAdmin: boolean;

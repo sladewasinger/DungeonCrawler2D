@@ -9,6 +9,7 @@ import { ProximityChatManager } from "./chat/proximityChat.js";
 import { CityCoordinator } from "./city/cityCoordinator.js";
 import type { CombatWorld } from "./combatSim.js";
 import { WorldHubCoordinator, attachHubCombatHooks } from "./hubs/hubCoordinator.js";
+import { FloorCoordinator, type FloorCoordinatorHost } from "./progression/floorCoordinator.js";
 import {
   applyLoadoutEntries, buildInventorySnapshot, craftPlayerRecipe, equipPlayerArmor,
   isPlayerNearCampfire, isPlayerNearWorkbench, movePlayerInventorySlot, unequipPlayerArmor,
@@ -16,7 +17,7 @@ import {
 import { normalizeOwnerKey } from "./survival/campStructures.js";
 import type { PersistedPlayerRecord, PersistedWorldFile } from "./survival/persistenceStore.js";
 import { SqliteWorldStore } from "./persistence/sqliteWorldStore.js";
-import { updatePlayerFogOfWar } from "./survival/playerStepHelper.js";
+import { queuePlayerActionInputs, updatePlayerFogOfWar } from "./survival/playerStepHelper.js";
 import { applyPlayerAimInput, buildPlayerSnapshotRecord } from "./survival/playerSurvivalState.js";
 import {
   buildFullWorldSaveSnapshot, createInitialSimPlayer, hydratePlayerProfileIfFound, loadWorldPersistence,
@@ -41,6 +42,7 @@ export class WorldSim {
   readonly zones: ZoneManager;
   readonly hubs: WorldHubCoordinator;
   readonly city: CityCoordinator;
+  readonly floor: FloorCoordinator;
   readonly chat = new ProximityChatManager();
   private readonly playersById = new Map<string, SimPlayer>();
   private readonly activeByAccountId = new Map<string, string>();
@@ -57,12 +59,25 @@ export class WorldSim {
   get cache(): WorldChunkCache { return this.zones.defaultZone.cache; }
   get combat(): CombatWorld { return this.zones.defaultZone.combat; }
   private zoneFor(playerId: string) { return this.zones.zoneForPlayer(playerId); }
+  private floorHost(): FloorCoordinatorHost {
+    return {
+      worldSeed: this.worldSeed, combat: this.combat, cache: this.cache,
+      getPlayer: (id) => this.playersById.get(id), activePlayers: () => this.playersById.values(), persistPlayer: (p) => this.persistPlayer(p),
+    };
+  }
 
-  constructor(readonly worldSeed = 1337, options?: { readonly persistencePath?: string | undefined; readonly maxClients?: number | undefined }) {
+  constructor(
+    readonly worldSeed = 1337,
+    options?: {
+      readonly persistencePath?: string | undefined; readonly maxClients?: number | undefined;
+      readonly floorDurationSec?: number | undefined; readonly hardcore?: boolean | undefined;
+    },
+  ) {
     const maxCachedChunks = Math.max(512, (options?.maxClients ?? 32) * 16);
     this.zones = new ZoneManager({ worldSeed, maxCachedChunks });
     this.hubs = new WorldHubCoordinator(worldSeed);
     this.city = new CityCoordinator(this.zones, worldSeed);
+    this.floor = new FloorCoordinator({ worldSeed, floorDurationSec: options?.floorDurationSec, hardcore: options?.hardcore });
     this.persistence = new SqliteWorldStore(options?.persistencePath);
     this.savedProfiles = loadWorldPersistence({ store: this.persistence, worldSeed, onHydrate: (file) => this.hydrateWorldFile(file) });
     attachHubCombatHooks({ combat: this.combat, hubs: this.hubs, playerForId: (id) => this.playersById.get(id) });
@@ -71,6 +86,7 @@ export class WorldSim {
       lookupPlayer: (id) => this.playersById.get(id),
       pushZoneEvent: (id, ev) => this.zoneFor(id).combat.pushEvent(ev),
     });
+    this.floor.attachCombatHooks(this.floorHost());
   }
 
   private hydrateWorldFile(file: PersistedWorldFile): void {
@@ -80,10 +96,7 @@ export class WorldSim {
     this.combat.harvester.importDepleted(file.depleted, this.cache);
     this.combat.structures.importState({ structures: file.structures, beds: file.beds, cache: this.cache, loot: this.combat.ecology.loot });
     this.combat.ecology.loot.importChests(file.chests);
-    if (file.litBraziers?.length) {
-      const cur = this.cache.worldDeltaSnapshot();
-      this.cache.applyWorldDeltaSnapshot({ ...cur, litBraziers: file.litBraziers });
-    }
+    this.floor.hydrateWorldDeltas(file, this.cache);
     this.lastSavedDeltaRev = this.cache.deltaRevision();
   }
 
@@ -157,14 +170,8 @@ export class WorldSim {
     if (!p || input.seq <= p.lastAckSeq || input.seq > p.lastAckSeq + 1024) return;
     p.moveX = input.moveX; p.moveY = input.moveY; p.lastAckSeq = input.seq;
     p.crouching = Boolean(input.crouch) && !input.dodge && !input.jump;
-    this.applyActionInputs(p, input); applyPlayerAimInput(p, input);
-  }
-
-  private applyActionInputs(p: SimPlayer, input: PlayerInputCmd): void {
-    p.attackHold = Boolean(input.attackHold); p.bowDrawing = Boolean(input.bowDraw); p.blockHeld = Boolean(input.block);
-    if (input.jump) p.jumpQueued = true; if (input.attack) p.attackQueued = true; if (input.bowRelease) p.bowReleaseQueued = true;
-    if (input.dodge) { p.dodgeQueued = true; p.dodgeDirX = input.dodgeDirX; p.dodgeDirY = input.dodgeDirY; }
-    if (input.throwPebble) p.throwPebbleQueued = true; if (input.interact) p.interactQueued = true;
+    queuePlayerActionInputs(p, input);
+    applyPlayerAimInput(p, input);
   }
 
   respawnPlayer(playerId: string): void { const p = this.playersById.get(playerId); if (p) this.zoneFor(playerId).combat.respawnPlayerNow(p, this.combat.structures.respawnPointFor(p.accountId)); }
@@ -176,69 +183,59 @@ export class WorldSim {
   grantPlayerItems(playerId: string, entries: readonly { readonly slot: number; readonly itemId: string; readonly count: number }[]): void { const p = this.playersById.get(playerId); if (p) applyLoadoutEntries(p.inventory, entries); }
   moveSlot(playerId: string, move: { readonly from: number; readonly to: number }): void { const p = this.playersById.get(playerId); if (p && movePlayerInventorySlot(p.inventory, move)) this.persistPlayer(p); }
   equipArmor(playerId: string, req: { readonly slotIndex: number; readonly targetArmor?: ArmorSlotKey | undefined }): void {
-    const p = this.playersById.get(playerId); const u = p ? equipPlayerArmor(p.inventory, req) : null;
+    const p = this.playersById.get(playerId);
+    const u = p ? equipPlayerArmor(p.inventory, req) : null;
     if (p && u) { p.inventory = u; this.persistPlayer(p); }
   }
   unequipArmor(playerId: string, req: { readonly armorSlot: ArmorSlotKey; readonly targetSlot?: number | undefined }): void {
-    const p = this.playersById.get(playerId); const u = p ? unequipPlayerArmor(p.inventory, req) : null;
+    const p = this.playersById.get(playerId);
+    const u = p ? unequipPlayerArmor(p.inventory, req) : null;
     if (p && u) { p.inventory = u; this.persistPlayer(p); }
   }
   craftRecipe(playerId: string, recipeId: string): boolean {
     const p = this.playersById.get(playerId);
-    if (!p) return false;
-    const zc = this.zoneFor(playerId).cache;
-    const u = craftPlayerRecipe(p.inventory, { recipeId, nearCampfire: isPlayerNearCampfire(zc, p), nearWorkbench: isPlayerNearWorkbench(zc, p) });
-    if (!u) return false;
+    const zc = p ? this.zoneFor(playerId).cache : null;
+    const u = p && zc ? craftPlayerRecipe(p.inventory, { recipeId, nearCampfire: isPlayerNearCampfire(zc, p), nearWorkbench: isPlayerNearWorkbench(zc, p) }) : null;
+    if (!p || !u) return false;
     p.inventory = u; this.persistPlayer(p); return true;
   }
-  placeStructure(playerId: string, req: { readonly itemId: string; readonly x: number; readonly y: number; readonly rotation?: number | undefined }): boolean {
-    const p = this.playersById.get(playerId);
-    const ok = p ? this.zoneFor(playerId).combat.placeStructure({ player: p, playerName: p.name, accountId: p.accountId, ...req }) : false;
-    if (p && ok) this.persistPlayer(p); return ok;
-  }
-  dismantleStructure(playerId: string, structureId: string): boolean {
-    const p = this.playersById.get(playerId);
-    const ok = p ? this.zoneFor(playerId).combat.dismantleStructure({ player: p, playerName: p.name, accountId: p.accountId, structureId }) : false;
-    if (p && ok) this.persistPlayer(p); return ok;
-  }
+  placeStructure(playerId: string, req: { readonly itemId: string; readonly x: number; readonly y: number; readonly rotation?: number | undefined }): boolean { const p = this.playersById.get(playerId); const ok = p ? this.zoneFor(playerId).combat.placeStructure({ player: p, playerName: p.name, accountId: p.accountId, ...req }) : false; if (p && ok) this.persistPlayer(p); return ok; }
+  dismantleStructure(playerId: string, structureId: string): boolean { const p = this.playersById.get(playerId); const ok = p ? this.zoneFor(playerId).combat.dismantleStructure({ player: p, playerName: p.name, accountId: p.accountId, structureId }) : false; if (p && ok) this.persistPlayer(p); return ok; }
   setRespawnBed(playerId: string, structureId: string): boolean { const p = this.playersById.get(playerId); return p ? this.zoneFor(playerId).combat.setRespawnBed({ player: p, playerName: p.name, accountId: p.accountId, structureId }) : false; }
   worldDeltaSnapshot(): WorldDeltaSnapshot { return this.cache.worldDeltaSnapshot(); }
-  private buildSaveSnapshot(): ReturnType<typeof buildFullWorldSaveSnapshot> {
-    const beds = this.combat.structures.exportState().beds;
-    return buildFullWorldSaveSnapshot({ worldSeed: this.worldSeed, dayPhase: this.dayPhase, dayPaused: this.dayPaused, worldClockSec: this.worldClockSec, sim: this, savedProfiles: this.savedProfiles, activePlayers: this.playersById.values(), beds });
-  }
+  private buildSaveSnapshot() { return buildFullWorldSaveSnapshot({ worldSeed: this.worldSeed, dayPhase: this.dayPhase, dayPaused: this.dayPaused, worldClockSec: this.worldClockSec, floorNumber: this.floor.clock.floorNumber, collapseRemainingSec: this.floor.clock.remainingSec, stairwellUnlocked: this.floor.clock.stairwellUnlocked, sim: this, savedProfiles: this.savedProfiles, activePlayers: this.playersById.values(), beds: this.combat.structures.exportState().beds }); }
   savePersistenceNow(): void { this.persistence.saveNow(this.buildSaveSnapshot()); }
   debugSpawnNearPlayer(playerId: string, kind: Parameters<CombatWorld["debugSpawnNearPlayer"]>[1], count = 1): void { const p = this.playersById.get(playerId); if (p) this.zoneFor(playerId).combat.debugSpawnNearPlayer(p, kind, count); }
-  handleAdminAction(playerId: string, req: Parameters<CombatWorld["handleAdminAction"]>[1]): void { const p = this.playersById.get(playerId); if (p && this.zoneFor(playerId).combat.handleAdminAction(p, req)) this.persistPlayer(p); }
+  handleAdminAction(playerId: string, req: Parameters<CombatWorld["handleAdminAction"]>[1]): void {
+    const p = this.playersById.get(playerId);
+    if (!p) return;
+    if (req.action === "floor") { this.floor.runCommand({ host: this.floorHost(), player: p, sub: req.subAction ?? "info", rawArg: req.itemId, value: req.value }); this.persistPlayer(p); return; }
+    if (this.zoneFor(playerId).combat.handleAdminAction(p, req)) this.persistPlayer(p);
+  }
+  handleFloorSlash(playerId: string, args: readonly string[]): string {
+    const p = this.playersById.get(playerId);
+    if (!p) return "Player not found.";
+    const reply = this.floor.runCommand({ host: this.floorHost(), player: p, sub: args[0] ?? "info", rawArg: args[1] });
+    this.persistPlayer(p);
+    return reply;
+  }
+  handleFloorMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); return p ? this.floor.handleMessage({ msg, player: p, host: this.floorHost() }) : false; }
+  bossHudFor(playerId: string) { const p = this.playersById.get(playerId); return p ? this.floor.boss.hudForPlayer(p, this.combat.ecology) : undefined; }
+  private dispatchZoneMsg(playerId: string, res: { readonly mut: boolean; readonly ev: WorldEvent[]; readonly p: SimPlayer }): boolean {
+    for (const e of res.ev) this.zoneFor(playerId).combat.pushEvent(e);
+    if (res.mut) this.persistPlayer(res.p);
+    return res.mut;
+  }
   handleChestAction(playerId: string, req: Parameters<CombatWorld["handleChestRequest"]>[1]): void { const p = this.playersById.get(playerId); if (p) { this.zoneFor(playerId).combat.handleChestRequest(p, req); this.persistPlayer(p); } }
-  handleHubMessage(playerId: string, msg: ClientMessage): boolean {
-    const p = this.playersById.get(playerId);
-    if (!p) return false;
-    const ev: WorldEvent[] = [];
-    const mut = this.hubs.handleMessage({ msg, player: p, cache: this.zoneFor(playerId).cache, events: ev, getAffinity: (id) => this.city.mysteries.getAffinity(p.accountId, id) });
-    for (const e of ev) this.zoneFor(playerId).combat.pushEvent(e);
-    if (mut) this.persistPlayer(p); return mut;
-  }
-  handleCityMessage(playerId: string, msg: ClientMessage, isAdmin?: boolean): boolean {
-    const p = this.playersById.get(playerId);
-    if (!p) return false;
-    const ev: WorldEvent[] = [];
-    const mut = this.city.handleMessage({ msg, player: p, events: ev, isAdmin });
-    for (const e of ev) this.zoneFor(playerId).combat.pushEvent(e);
-    if (mut) this.persistPlayer(p); return mut;
-  }
+  handleHubMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; return p ? this.dispatchZoneMsg(playerId, { mut: this.hubs.handleMessage({ msg, player: p, cache: this.zoneFor(playerId).cache, events: ev, getAffinity: (id) => this.city.mysteries.getAffinity(p.accountId, id) }), ev, p }) : false; }
+  handleCityMessage(playerId: string, msg: ClientMessage, isAdmin?: boolean): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; return p ? this.dispatchZoneMsg(playerId, { mut: this.city.handleMessage({ msg, player: p, events: ev, isAdmin }), ev, p }) : false; }
   drainFogDeltas(playerId: string): FogChunkDelta[] { const p = this.playersById.get(playerId); return p ? p.pendingFogDeltas.splice(0) : []; }
   fullFogDeltas(playerId: string): FogChunkDelta[] { const p = this.playersById.get(playerId); if (!p) return []; p.pendingFogDeltas.splice(0); return exportAllFogDeltas(p.fog); }
   pickupLoot(playerId: string, lootId?: string): void { const p = this.playersById.get(playerId); if (p && this.zoneFor(playerId).combat.pickupLoot(p, lootId)) this.persistPlayer(p); }
   dropItem(playerId: string, req: DropItemRequest): void { const p = this.playersById.get(playerId); if (p && this.zoneFor(playerId).combat.dropPlayerItem(p, req)) this.persistPlayer(p); }
-  inventorySnapshot(playerId: string): InventorySnapshot | undefined {
-    const p = this.playersById.get(playerId);
-    if (!p) return undefined;
-    const zc = this.zoneFor(playerId).cache;
-    return buildInventorySnapshot({ state: p.inventory, selectedHotbar: p.selectedHotbar, gold: p.gold, nearCampfire: isPlayerNearCampfire(zc, p), nearWorkbench: isPlayerNearWorkbench(zc, p), ackSeq: p.lastActionAckSeq });
-  }
+  inventorySnapshot(playerId: string): InventorySnapshot | undefined { const p = this.playersById.get(playerId); if (!p) return undefined; const zc = this.zoneFor(playerId).cache; return buildInventorySnapshot({ state: p.inventory, selectedHotbar: p.selectedHotbar, gold: p.gold, nearCampfire: isPlayerNearCampfire(zc, p), nearWorkbench: isPlayerNearWorkbench(zc, p), ackSeq: p.lastActionAckSeq }); }
   enqueueCommand(cmd: () => void): void { if (this.commandQueue.length < MAX_QUEUED_COMMANDS) this.commandQueue.push(cmd); }
-  drainCommands(): void { if (this.commandQueue.length === 0) return; for (const cmd of this.commandQueue.splice(0)) cmd(); }
+  drainCommands(): void { if (this.commandQueue.length > 0) for (const cmd of this.commandQueue.splice(0)) cmd(); }
   step(dtSeconds = 1 / TICK_RATE): void {
     this.drainCommands(); this.tick += 1; this.worldClockSec += dtSeconds;
     if (!this.dayPaused) this.dayPhase = wrapDayPhase(this.dayPhase + dtSeconds / DAY_DURATION_SECONDS);
@@ -247,6 +244,7 @@ export class WorldSim {
     this.city.step({ dtSeconds, dayPhase: this.dayPhase, playerLookup: (acct) => { const id = this.activeByAccountId.get(acct); return id ? this.playersById.get(id) : undefined; }, events: cityEvents });
     for (const e of cityEvents) { const p = e.actorId ? this.playersById.get(e.actorId) : undefined; (p ? this.zoneFor(p.id) : this.zones.defaultZone).combat.pushEvent(e); }
     if (this.zones.stepActiveZones({ dtSeconds, dayPhase: this.dayPhase, worldClockSec: this.worldClockSec })) this.persistence.markDirty();
+    this.floor.step({ dtSeconds, host: this.floorHost() });
     if (this.cache.deltaRevision() !== this.lastSavedDeltaRev) { this.lastSavedDeltaRev = this.cache.deltaRevision(); this.persistence.markDirty(); }
     this.persistence.maybeFlush(Date.now(), () => this.buildSaveSnapshot());
   }
@@ -254,12 +252,6 @@ export class WorldSim {
   zoneCombatSnapshots(zoneId: string, redactUnopened = false) { return (this.zones.getZone(zoneId) ?? this.zones.defaultZone).combat.snapshots(redactUnopened); }
   drainCombatEvents(): WorldEvent[] { return this.combat.drainEvents(); }
   drainZoneEvents(zoneId: string): WorldEvent[] { return (this.zones.getZone(zoneId) ?? this.zones.defaultZone).combat.drainEvents(); }
-  zoneSnapshots(zoneId: string): PlayerSnapshot[] {
-    const z = this.zones.getZone(zoneId) ?? this.zones.defaultZone;
-    return Array.from(z.players.values(), (p) => {
-      const bed = this.combat.structures.respawnPointFor(p.accountId);
-      return buildPlayerSnapshotRecord(p, { hasBedRespawn: bed !== null, ...(bed ? { respawnBedPos: { x: bed.x, y: bed.y } } : {}), bubble: this.chat.activeBubbleFor(p.id), cache: z.cache, gold: p.gold });
-    });
-  }
+  zoneSnapshots(zoneId: string): PlayerSnapshot[] { const z = this.zones.getZone(zoneId) ?? this.zones.defaultZone; return Array.from(z.players.values(), (p) => { const bed = this.combat.structures.respawnPointFor(p.accountId); return buildPlayerSnapshotRecord(p, { hasBedRespawn: bed !== null, ...(bed ? { respawnBedPos: { x: bed.x, y: bed.y } } : {}), bubble: this.chat.activeBubbleFor(p.id), cache: z.cache, gold: p.gold }); }); }
   snapshots(): PlayerSnapshot[] { return this.zoneSnapshots(OVERWORLD_ZONE_ID); }
 }

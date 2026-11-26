@@ -51,3 +51,6 @@ export * from "./city/cityMysteries.js";
 export * from "./city/citySecrets.js";
 export * from "./city/tavernCatalog.js";
 export * from "./city/housingCatalog.js";
+export * from "./progression/perks.js";
+export * from "./progression/masteries.js";
+export * from "./progression/bossSpecs.js";

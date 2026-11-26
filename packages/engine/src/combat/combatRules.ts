@@ -129,6 +129,7 @@ const FOOT_RADIUS_BY_KIND: Readonly<Record<EntityKind, number>> = {
   orc: 0.48,
   skeleton: 0.36,
   golem: 0.62,
+  "warden-boss": 0.92,
 };
 
 export function entityFootRadius(kind?: EntityKind): number {

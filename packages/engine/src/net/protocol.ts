@@ -23,6 +23,11 @@ import {
   ArmorEquipmentSchema, ArmorPrefixesSchema, ArmorSlotKeySchema, ArmorUpgradesSchema,
   InventorySnapshotSchema, SlotItemSchema, type InventorySnapshot,
 } from "./inventorySchemas.js";
+import {
+  BossHudSnapshotSchema, FloorClockSnapshotSchema, PlayerProgressionSnapshotSchema,
+  PROGRESSION_CLIENT_MESSAGE_SCHEMAS, type BossHudSnapshot, type FloorClockSnapshot,
+  type MasteryEntrySnapshot, type PlayerProgressionSnapshot,
+} from "./progressionSchemas.js";
 import { ClientDropItemSchema, ClientPingSchema, ClientUseItemSchema, ServerPongSchema, type DropItemRequest } from "./sessionActionSchemas.js";
 import {
   ClientDismantleStructureSchema, ClientPickupLootSchema, ClientPlaceStructureSchema,
@@ -42,10 +47,12 @@ export {
 };
 export * from "./citySchemas.js";
 export * from "./entitySnapshotSchemas.js";
+export * from "./progressionSchemas.js";
 export type {
-  ActiveBountyState, ActiveQuestState, ChatEntry, CityNpcSnapshot, CityProgressSnapshot,
+  ActiveBountyState, ActiveQuestState, BossHudSnapshot, ChatEntry, CityNpcSnapshot, CityProgressSnapshot,
   CreatureVocalKind, DiscoveryStateSnapshot,
-  DropItemRequest, FogChunkDeltaSnapshot, InventorySnapshot, PlayerBubble, RevealedBeacon, WorldEvent,
+  DropItemRequest, FloorClockSnapshot, FogChunkDeltaSnapshot, InventorySnapshot,
+  MasteryEntrySnapshot, PlayerBubble, PlayerProgressionSnapshot, RevealedBeacon, WorldEvent,
 };
 
 export const PROTOCOL_VERSION = 1;
@@ -113,11 +120,13 @@ export const ClientChestTransferSchema = z.object({
 export const ClientChestTakeAllSchema = z.object({ t: z.literal("chestTakeAll"), chestId: z.string().min(1).max(64), seq: SeqSchema });
 export const ClientDebugSpawnSchema = z.object({ t: z.literal("debugSpawn"), kind: z.enum(ENTITY_KINDS), count: z.number().int().min(1).max(10).optional(), seq: SeqSchema });
 export const ClientAdminSchema = z.object({
-  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "giveGold", "clearWebs", "teleport"]),
+  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "giveGold", "clearWebs", "teleport", "floor"]),
   enabled: z.boolean().optional(), itemId: z.string().min(1).max(48).optional(),
   count: z.number().int().min(1).max(100_000).optional(), token: z.string().min(1).max(256).optional(),
   x: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
   y: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
+  subAction: z.string().min(1).max(32).optional(),
+  value: z.number().finite().optional(),
   seq: SeqSchema,
 });
 
@@ -133,6 +142,7 @@ export const ClientMessageSchema = z.discriminatedUnion("t", [
   ClientBountyClaimSchema, ClientQuestAcceptSchema, ClientQuestClaimSchema,
   ClientStashTransferSchema, ClientStashQuickMoveSchema, ClientStashTakeAllSchema,
   ...CITY_CLIENT_MESSAGE_SCHEMAS,
+  ...PROGRESSION_CLIENT_MESSAGE_SCHEMAS,
 ]);
 
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
@@ -194,6 +204,9 @@ export const ServerSnapshotSchema = z.object({
   zoneId: z.string().optional(),
   cityNpcs: z.array(CityNpcSnapshotSchema).optional(),
   selfCityProgress: CityProgressSnapshotSchema.optional(),
+  floorState: FloorClockSnapshotSchema.optional(),
+  selfProgression: PlayerProgressionSnapshotSchema.optional(),
+  bossHud: BossHudSnapshotSchema.optional(),
 });
 
 export const ServerMessageSchema = z.discriminatedUnion("t", [ServerWelcomeSchema, ServerSnapshotSchema, ServerPongSchema]);

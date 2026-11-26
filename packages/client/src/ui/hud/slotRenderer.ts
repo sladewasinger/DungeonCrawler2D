@@ -29,6 +29,7 @@ export interface HudActions {
   readonly onInspectItem?: (source: DragSource, anchorRect?: DOMRect) => void;
   readonly onHoverItem?: (source: DragSource | null, anchorRect?: DOMRect) => void;
   readonly onDismissInspect?: () => void;
+  readonly onPickPerk?: (perkId: string) => void;
 }
 
 export function domNode<K extends keyof HTMLElementTagNameMap>(
