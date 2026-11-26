@@ -26,7 +26,10 @@ export type PropInteractionKind =
   | "shrine"
   | "stash"
   | "bounty"
-  | "npc";
+  | "npc"
+  | "door"
+  | "housing"
+  | "target";
 
 export interface PropCollisionSpec {
   readonly shape: "none" | "circle" | "aabb";

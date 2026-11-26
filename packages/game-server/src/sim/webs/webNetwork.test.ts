@@ -7,7 +7,7 @@ import { createStarterInventory } from "../playerInventory.js";
 class TreeAnchorCache extends WorldChunkCache {
   override tileAt() { return { ground: GroundKind.Grass, elevation: 0, stairs: false }; }
   override propsNear(): readonly ChunkProp[] {
-    return [{ id: "oak-1", kind: PropKind.OakTree, x: 21.2, y: 12.1, variant: 0, elevation: 0, radius: 0.4, blocksMovement: true }];
+    return [{ id: "oak-1", kind: PropKind.OakTree, x: 161.2, y: 12.1, variant: 0, elevation: 0, radius: 0.4, blocksMovement: true }];
   }
 }
 
@@ -46,10 +46,10 @@ function swingUntilFreed(opts: {
 
 function setupCocoonScenario() {
   const cw = new CombatWorld(new TreeAnchorCache(1337));
-  const v = makePlayer({ id: "v", x: 20, y: 12, heldItem: SPEAR_ID });
+  const v = makePlayer({ id: "v", x: 160, y: 12, heldItem: SPEAR_ID });
   v.combat.webStick = 0.95; v.combat.webStuckSec = 2.0;
   const map = new Map<string, CombatPlayerRef>([[v.id, v]]);
-  const spider = cw.ecology.spawnEntity({ kind: "spider", x: 20.8, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+  const spider = cw.ecology.spawnEntity({ kind: "spider", x: 160.8, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
   spider.targetPlayerId = v.id; spider.aiState = "chase"; spider.suspicion = 1; spider.webShotCooldown = 99;
   for (let i = 0; i < 62; i++) stepTick({ cw, map, p: v });
   return { cw, v, map, spider };
@@ -58,18 +58,18 @@ function setupCocoonScenario() {
 describe("Dynamic cloth spiderwebs, sharp cuts, fire spread, cocoon wrap & rescues", () => {
   it("spawns tree-anchored cloth webs on ranged spider spit, auto-stitches overlapping webs, and stretches when walked through", () => {
     const cw = new CombatWorld(new TreeAnchorCache(1337));
-    const p = makePlayer({ id: "p1", x: 20, y: 12 });
+    const p = makePlayer({ id: "p1", x: 160, y: 12 });
     const map = new Map<string, CombatPlayerRef>([[p.id, p]]);
-    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 24.5, y: 12, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
+    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 164.5, y: 12, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
     spider.targetPlayerId = p.id; spider.aiState = "chase"; spider.suspicion = 1;
 
     for (let i = 0; i < 16; i++) stepTick({ cw, map, p });
     expect(cw.drainEvents().some((e) => e.kind === "webSpit")).toBe(true);
     const firstStrands = cw.webs.strands.length;
     expect(firstStrands).toBeGreaterThan(10);
-    expect(cw.webs.nodes.some((n) => n.pinned && Math.hypot(n.x - 21.2, n.y - 12.1) < 0.05)).toBe(true);
+    expect(cw.webs.nodes.some((n) => n.pinned && Math.hypot(n.x - 161.2, n.y - 12.1) < 0.05)).toBe(true);
 
-    cw.webs.spawnWebCluster({ cache: new TreeAnchorCache(1337), x: 21.3, y: 12.2 });
+    cw.webs.spawnWebCluster({ cache: new TreeAnchorCache(1337), x: 161.3, y: 12.2 });
     expect(cw.webs.strands.length).toBeGreaterThan(firstStrands * 2);
 
     const freeNode = cw.webs.nodes.find((n) => !n.pinned && Math.hypot(n.x - p.x, n.y - p.y) < 0.5)!;
@@ -82,8 +82,8 @@ describe("Dynamic cloth spiderwebs, sharp cuts, fire spread, cocoon wrap & rescu
 
   it("resists unarmed/blunt blows while sharp weapons cut strands free and torches ignite connected webs", () => {
     const cw = new CombatWorld(new TreeAnchorCache(1337));
-    cw.webs.spawnWebCluster({ cache: new TreeAnchorCache(1337), x: 20.5, y: 12 });
-    const blunt = makePlayer({ id: "blunt", x: 19.6, y: 12, heldItem: "pickaxe" });
+    cw.webs.spawnWebCluster({ cache: new TreeAnchorCache(1337), x: 160.5, y: 12 });
+    const blunt = makePlayer({ id: "blunt", x: 159.6, y: 12, heldItem: "pickaxe" });
     const map = new Map<string, CombatPlayerRef>([[blunt.id, blunt]]);
     const initialCount = cw.webs.strands.length;
     for (let i = 0; i < 9; i++) stepTick({ cw, map, p: blunt, attack: i === 0 });
@@ -127,7 +127,7 @@ describe("Dynamic cloth spiderwebs, sharp cuts, fire spread, cocoon wrap & rescu
     expect(s1.cw.drainEvents().some((e) => e.kind === "cocoonBreak")).toBe(true);
 
     const s2 = setupCocoonScenario();
-    const ally = makePlayer({ id: "ally", x: 19.1, y: 12, heldItem: "sword" });
+    const ally = makePlayer({ id: "ally", x: 159.1, y: 12, heldItem: "sword" });
     s2.map.set(ally.id, ally);
     s2.cw.drainEvents();
     swingUntilFreed({ cw: s2.cw, map: s2.map, attacker: ally, victim: s2.v, ticks: 7 });

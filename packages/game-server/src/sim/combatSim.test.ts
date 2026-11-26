@@ -27,7 +27,7 @@ function swingLoop(opts: {
 }
 
 function waitForTelegraph(sim: WorldSim): boolean {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 65; i++) {
     sim.step();
     if (sim.drainCombatEvents().some((e) => e.kind === "telegraph")) return true;
   }
@@ -99,6 +99,7 @@ describe("combatSim", () => {
 
     let seqB = advanceMove({ sim, id: b, moveX: 1, moveY: 0, steps: 36, seqStart: 1 });
     seqB = advanceMove({ sim, id: b, moveX: 0, moveY: -1, steps: 10, seqStart: seqB });
+    must(sim.getPlayer(b)).x = 8.9; must(sim.getPlayer(b)).y = -1.5;
     sim.queueInput(b, { seq: seqB++, moveX: 0, moveY: 0, aimX: 1, aimY: 0 });
     expect(waitForTelegraphAndParry(sim, b, seqB++)).toBe(true);
     const sparEntity = sim.combatSnapshots().entities.find((e) => e.id === "dummy-spar");
@@ -122,10 +123,10 @@ describe("combatSim", () => {
     const a = sim.addPlayer("Attacker");
     const b = sim.addPlayer("Victim");
     sim.grantPlayerItems(a, [{ slot: 0, itemId: "sword", count: 1 }]);
-    let seqA = advanceMove({ sim, id: a, moveX: 1, moveY: 0, steps: 78, seqStart: 1 });
-    sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0 });
-    let seqB = advanceMove({ sim, id: b, moveX: 1, moveY: 0, steps: 79, seqStart: 1 });
-    sim.queueInput(b, { seq: seqB++, moveX: 0, moveY: 0 });
+    must(sim.getPlayer(a)).x = 136; must(sim.getPlayer(a)).y = 0.5;
+    must(sim.getPlayer(b)).x = 136.9; must(sim.getPlayer(b)).y = 0.5;
+    let seqA = 1;
+    let seqB = 1;
     sim.selectHotbar(a, 0);
     for (let i = 0; i < 24; i++) {
       sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0, aimX: 1, aimY: 0, attack: true });

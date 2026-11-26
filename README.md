@@ -56,6 +56,7 @@ npm run verify:phase      # Full 4-layer release gate across all checks
 npm run ai:gate           # Alias for verify:phase emitting .verify-reports/ai-feedback.json
 npm run sprite:bake       # Re-bake Blender creature sheets -> lossless WebP & sprite-manifest.json
 npm run player:bake       # Re-bake Blender 3D Hero layers, sockets, and bow overlay -> player-rig.json
+npm run city:bake         # Re-bake Blender 3D Havenhold architecture & props -> assets/city/*.webp
 node tools/smoke-production.mjs http://localhost:5173 # Smoke-test HTML + /ws protocol against a running server
 ```
 

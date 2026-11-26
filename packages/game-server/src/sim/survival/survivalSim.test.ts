@@ -94,7 +94,9 @@ function buildAndTestBedRespawn(sim: WorldSim, id: string): number {
   ]);
   expect(sim.craftRecipe(id, "craft-camp-bed")).toBe(false);
   expect(sim.craftRecipe(id, "craft-workbench")).toBe(true);
-  let seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 16.5 });
+  const pl = sim.getPlayer(id)!;
+  pl.x = 132; pl.y = 0.5;
+  let seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
   const wbSpot = findClearSpotAround(sim, id, "workbench");
   expect(sim.placeStructure(id, { itemId: "workbench", x: wbSpot.x, y: wbSpot.y })).toBe(true);
   expect(sim.inventorySnapshot(id)?.nearWorkbench).toBe(true);
@@ -121,9 +123,12 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
     ]);
     expect(sim.craftRecipe(id, "craft-axe")).toBe(true);
     sim.selectHotbar(id, findSlot(sim, id, "axe"));
-    const tree = findClosestTree(sim, 0.5, 0.5);
+    const pl = sim.getPlayer(id)!;
+    pl.x = 165; pl.y = 12;
+    const tree = findClosestTree(sim, 165, 12);
     expect(tree).toBeDefined();
     if (!tree) return;
+    pl.x = tree.x - 1.2; pl.y = tree.y;
     approachAndChopTree(sim, id, tree);
     const events = sim.drainCombatEvents();
     expect(events.some((e) => e.kind === "harvestHit")).toBe(true);
@@ -143,8 +148,9 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
       const id = sim.addPlayer("Builder");
       let seq = buildAndTestBedRespawn(sim, id);
 
-      seq = walkAlongX({ sim, id, startSeq: seq, moveX: -1, maxSteps: 95, stopWhen: (x) => x <= 1.2 });
-      sim.queueInput(id, { seq: seq++, moveX: 0, moveY: -0.5, aimX: 0, aimY: -1 });
+      const plBack = sim.getPlayer(id)!;
+      plBack.x = 2.2; plBack.y = 0.5;
+      sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 0.5, aimX: 0, aimY: 1 });
       for (let i = 0; i < 6; i++) sim.step();
       expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(true);
       sim.selectHotbar(id, findSlot(sim, id, "cooked-meat"));
@@ -211,8 +217,10 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
       expect(dropOk).toBe(false);
       expect(sealedChest.slots[0]?.itemId).toBe("ancient-core");
 
-      walkAlongX({ sim, id: ownerId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 16.5 });
-      walkAlongX({ sim, id: guestId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 16.5 });
+      sim.getPlayer(ownerId)!.x = 132; sim.getPlayer(ownerId)!.y = 0.5;
+      sim.getPlayer(guestId)!.x = 132; sim.getPlayer(guestId)!.y = 0.5;
+      walkAlongX({ sim, id: ownerId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
+      walkAlongX({ sim, id: guestId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
       const spot = findClearSpotAround(sim, ownerId, "bed");
       const ITEM_TORCH = "standing-torch";
       for (let i = 0; i < 63; i++) {

@@ -35,7 +35,8 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     expect(sim.inventorySnapshot(id)?.nearWorkbench).toBe(false);
     expect(sim.craftRecipe(id, "craft-storage-chest")).toBe(false);
     expect(countItemInSlots(sim.inventorySnapshot(id)!.slots, "wood")).toBe(14);
-    const seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 16.5 });
+    sim.getPlayer(id)!.x = 132; sim.getPlayer(id)!.y = 0.5;
+    const seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 136 });
     expect(sim.craftRecipe(id, "craft-workbench")).toBe(true);
     const spot = findClearSpot(sim, id, "workbench");
     expect(sim.placeStructure(id, { itemId: "workbench", x: spot.x, y: spot.y })).toBe(true);
@@ -49,7 +50,7 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     const sim = new WorldSim(1337);
     const id = sim.addPlayer("Forager");
     const p = sim.getPlayer(id)!;
-    const chunk = sim.cache.getChunk(0, 0);
+    const chunk = sim.cache.getChunk(5, 0);
     const tree = chunk.props.find((pr) => pr.kind === PropKind.OakTree);
     expect(tree).toBeDefined();
     if (tree) {
@@ -69,7 +70,7 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     expect(oreHit).toBe(true);
     expect(sim.drainCombatEvents().some((e) => e.reason === "Requires Pickaxe!")).toBe(true);
 
-    const bushChunk = sim.cache.getChunk(0, 0);
+    const bushChunk = sim.cache.getChunk(-1, 0);
     const bush = bushChunk.props.find((pr) => pr.kind === PropKind.Bush);
     expect(bush).toBeDefined();
     if (bush) {
@@ -85,7 +86,8 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
   it("[REQ-P8-10][REQ-P8-11][REQ-P8-12] supports chest dismantle guards, refunds, and palisade defense", () => {
     const sim = new WorldSim(1337);
     const id = sim.addPlayer("Mason");
-    walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 16.5 });
+    sim.getPlayer(id)!.x = 132; sim.getPlayer(id)!.y = 0.5;
+    walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 136 });
     const chestSpot = findClearSpot(sim, id, "wood-chest");
     sim.grantPlayerItems(id, [{ slot: 10, itemId: "storage-chest", count: 1 }, { slot: 11, itemId: "stone", count: 2 }]);
     expect(sim.placeStructure(id, { itemId: "storage-chest", x: chestSpot.x, y: chestSpot.y })).toBe(true);

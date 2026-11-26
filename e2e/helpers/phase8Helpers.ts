@@ -54,11 +54,15 @@ export function findNearestSeedProp(opts: {
   const cache = new WorldChunkCache(1337);
   const o = opts.origin ?? { x: 0.5, y: 0.5 };
   const allowed = new Set<PropKind>(opts.kinds);
+  const ocx = Math.floor(o.x / 32);
+  const ocy = Math.floor(o.y / 32);
   let best: ChunkProp | null = null;
   let bestDist = opts.maxDist ?? 42;
-  for (const [cx, cy] of [[0, 0], [1, 0], [-1, 0], [0, -1], [0, 1]] as const) {
-    const hit = findBetterInChunk(cache.getChunk(cx, cy).props, { allowed, o, bestDist });
-    if (hit) { best = hit.prop; bestDist = hit.dist; }
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const hit = findBetterInChunk(cache.getChunk(ocx + dx, ocy + dy).props, { allowed, o, bestDist });
+      if (hit) { best = hit.prop; bestDist = hit.dist; }
+    }
   }
   if (!best) throw new Error(`No seed prop matching ${opts.kinds.join(",")} within ${bestDist}`);
   return { id: best.id, kind: best.kind, x: best.x, y: best.y };
@@ -94,8 +98,8 @@ function scanHalfPlaneBuildSpots(opts: {
   readonly cache: WorldChunkCache; readonly chosen: { readonly x: number; readonly y: number }[];
   readonly count: number; readonly dir: 1 | -1;
 }): void {
-  for (let dist = 14.5; dist <= 34 && opts.chosen.length < opts.count; dist += 0.5) {
-    for (let dy = 0; dy <= 36 && opts.chosen.length < opts.count; dy += 1) {
+  for (let dist = 136.5; dist <= 184 && opts.chosen.length < opts.count; dist += 0.5) {
+    for (let dy = 0; dy <= 44 && opts.chosen.length < opts.count; dy += 1) {
       tryAddBuildSpot(opts.cache, opts.chosen, { x: dist * opts.dir, y: spiralYOffset(dy) });
     }
   }

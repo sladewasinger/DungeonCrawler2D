@@ -2,7 +2,7 @@
 import { QUALITY_PRESETS, type QualityPresetId } from "@dc2d/content";
 import {
   TILE_PX, WorldChunkCache, sampleDayNight, sampleMacroBiome,
-  type GroundLootSnapshot, type PlayerSnapshot, type ProjectileSnapshot,
+  type CityNpcSnapshot, type CityProgressSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type ProjectileSnapshot,
   type WorldChestSnapshot, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { Application, Container } from "pixi.js";
@@ -25,9 +25,10 @@ import { WaterSurfaceEffect } from "../shaders/waterFilter.js";
 import { createPropTextureSet } from "../textures/propTextures.js";
 import { createTerrainTileAtlas } from "../textures/terrainTextures.js";
 import { ChunkRenderer } from "./chunkRenderer.js";
+import { CityNpcRenderer } from "./npcs/cityNpcRenderer.js";
 import { HubNpcOverlay } from "./npcs/hubNpcOverlay.js";
 import {
-  buildSceneCameraRig, reportWorldSceneShaders, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
+  ZoneTransitionCurtain, buildSceneCameraRig, reportWorldSceneShaders, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
 } from "./sceneCamera.js";
 import {
   applyWorldEventsBatch, bindSceneContextAndViewport, buildSceneFxSinks, collectActorParticleEmitters,
@@ -42,15 +43,17 @@ export interface SceneFrameInput {
   readonly projectiles?: readonly ProjectileSnapshot[]; readonly entities?: readonly WorldEntitySnapshot[];
   readonly chests?: readonly WorldChestSnapshot[]; readonly groundLoot?: readonly GroundLootSnapshot[];
   readonly webs?: WorldWebSnapshot | undefined; readonly events?: readonly WorldEvent[];
+  readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined; readonly cityProgress?: CityProgressSnapshot | undefined;
   readonly cursorClient?: { readonly x: number; readonly y: number } | null | undefined;
   readonly ghostEnabled?: boolean | undefined;
 }
 
- const CAMERA_TUNING = { defaultZoom: BASE_CAMERA_ZOOM, minZoom: 2.0, maxZoom: 8.0, followLerpRate: 9, hitstopTimeScale: 0.12, grassWindStrength: 0, canopyWindStrength: 0.9 } as const;
+const CAMERA_TUNING = { defaultZoom: BASE_CAMERA_ZOOM, minZoom: 2.0, maxZoom: 8.0, followLerpRate: 9, hitstopTimeScale: 0.12, grassWindStrength: 0, canopyWindStrength: 0.9 } as const;
 
 export class WorldScene {
   private readonly cameras: readonly Container[];
   private readonly filterHosts: readonly Container[];
+  private readonly ysortLayer: Container;
   private readonly waterEffect = new WaterSurfaceEffect();
   private readonly grassWind = new FoliageWindEffect();
   private readonly canopyWind = new FoliageWindEffect();
@@ -62,6 +65,8 @@ export class WorldScene {
   private readonly vfx = new CombatVfxLayer();
   private readonly harvestFx = new HarvestFxLayer();
   private readonly hubNpcs = new HubNpcOverlay();
+  private readonly cityNpcs = new CityNpcRenderer();
+  private readonly zoneCurtain: ZoneTransitionCurtain;
   private readonly placementGhost: PlacementGhostLayer;
   private readonly hitboxDebug = new HitboxDebugLayer();
   private readonly lighting: LightingSystem;
@@ -75,6 +80,8 @@ export class WorldScene {
   private shakeMag = 0;
   private shakeTime = 0;
   private zoom: number = BASE_CAMERA_ZOOM;
+  private dialogueFocus: { readonly x: number; readonly y: number } | null = null;
+  private dialogueZoomMult = 1;
   private canvasRect = { left: 0, top: 0, width: 1, height: 1 };
   private readonly unbindViewportSync: () => void;
 
@@ -84,7 +91,8 @@ export class WorldScene {
       app, waterFilter: this.waterEffect.filter, grassFilter: this.grassWind.filter,
       canopyFilter: this.canopyWind.filter, lightFilter: this.lighting.filter, grassWindStrength: CAMERA_TUNING.grassWindStrength,
     });
-    this.cameras = rig.cameras; this.filterHosts = rig.filterHosts;
+    this.cameras = rig.cameras; this.filterHosts = rig.filterHosts; this.ysortLayer = rig.layers.ysort;
+    this.zoneCurtain = new ZoneTransitionCurtain(app.stage);
     rig.cameras[2]!.addChild(this.castShadows.container);
     rig.cameras[3]!.addChild(this.gore.decalLayer, this.webLayer.container);
     this.pickups = new WorldPickupsRenderer(host, (lootId) => this.interactHandler?.(lootId));
@@ -141,14 +149,14 @@ export class WorldScene {
   }
   setZoom(zoom: number): void { this.zoom = sanitizeCameraZoom(zoom); }
   adjustZoom(factor: number): void { this.zoom = stepCameraZoom(this.zoom, factor); }
+  setDialogueFocus(target: { readonly x: number; readonly y: number } | null): void { this.dialogueFocus = target; }
 
   screenToWorldTile(clientX: number, clientY: number): { readonly x: number; readonly y: number } {
-    const rect = this.canvasRect;
-    const sw = this.app.screen.width;
-    const sh = this.app.screen.height;
+    const rect = this.canvasRect; const sw = this.app.screen.width; const sh = this.app.screen.height;
+    const z = this.zoom * this.dialogueZoomMult;
     const sx = ((clientX - rect.left) * sw) / Math.max(1, rect.width);
     const sy = ((clientY - rect.top) * sh) / Math.max(1, rect.height);
-    return { x: ((sx - sw * 0.5) / this.zoom + this.camX * TILE_PX) / TILE_PX, y: ((sy - sh * 0.5) / this.zoom + this.camY * TILE_PX) / TILE_PX };
+    return { x: ((sx - sw * 0.5) / z + this.camX * TILE_PX) / TILE_PX, y: ((sy - sh * 0.5) / z + this.camY * TILE_PX) / TILE_PX };
   }
 
   dispose(): void { this.unbindViewportSync(); }
@@ -158,16 +166,19 @@ export class WorldScene {
     const local = input.players.find((p) => p.id === input.localPlayerId) ?? input.players[0];
     this.syncEvents(input, local);
     const simDt = this.vfx.consumeHitstop(input.dt) ? input.dt * CAMERA_TUNING.hitstopTimeScale : input.dt;
+    this.dialogueZoomMult += ((this.dialogueFocus ? 1.45 : 1) - this.dialogueZoomMult) * Math.min(1, input.dt * 7);
     this.followTarget(local, input.dt);
     this.syncCameraContainers();
     this.chunks.syncVisibleChunks(input.cache, { x: this.camX, y: this.camY, radius: preset.chunkRadius });
-    const halfX = (this.app.screen.width * 0.5) / (this.zoom * TILE_PX);
-    const halfY = (this.app.screen.height * 0.5) / (this.zoom * TILE_PX);
+    const z = this.zoom * this.dialogueZoomMult;
+    const halfX = (this.app.screen.width * 0.5) / (z * TILE_PX); const halfY = (this.app.screen.height * 0.5) / (z * TILE_PX);
     const viewBounds = { minX: this.camX - halfX, maxX: this.camX + halfX, minY: this.camY - halfY, maxY: this.camY + halfY };
     const { lights, campfires, casters } = this.chunks.syncPlayersAndAtmosphere({
       cache: input.cache, players: input.players, entities: input.entities ?? [], localPlayerId: input.localPlayerId, viewBounds, timeSec: input.timeSec,
     });
+    this.cityNpcs.sync({ ysortLayer: this.ysortLayer, cache: input.cache, npcs: input.cityNpcs ?? [], timeSec: input.timeSec, viewBounds });
     this.renderEffectsAndLighting({ input, local, simDt, lights, campfires, casters, preset });
+    this.zoneCurtain.step({ zoneKey: input.cache.zoneId ?? "overworld", w: this.app.screen.width, h: this.app.screen.height, dt: input.dt });
     this.app.render();
     return { campfireDist: nearestCampfireDist(campfires, local), waterDist: nearestWaterDist(input.cache, local) };
   }
@@ -181,14 +192,15 @@ export class WorldScene {
   }): void {
     const { input, local, simDt, lights, campfires, casters, preset } = opts;
     const entities = input.entities ?? [];
-    this.pickups.sync({ chests: input.chests ?? [], groundLoot: input.groundLoot ?? [], local, cache: input.cache, timeSec: input.timeSec });
+    const z = this.zoom * this.dialogueZoomMult;
+    this.pickups.sync({ chests: input.chests ?? [], groundLoot: input.groundLoot ?? [], local, cache: input.cache, cityNpcs: input.cityNpcs, cityProgress: input.cityProgress, timeSec: input.timeSec });
     this.hubNpcs.sync(input.cache, local);
     const cursorWorld = input.cursorClient ? this.screenToWorldTile(input.cursorClient.x, input.cursorClient.y) : undefined;
     this.placementGhost.sync({ heldItem: local?.heldItem, player: local, cache: input.cache, cursorWorld, visible: input.ghostEnabled !== false });
     const dayNight = sampleDayNight(input.dayPhase);
     this.castShadows.update(casters, dayNight);
     updateWorldSceneShaders({
-      app: this.app, camX: this.camX, camY: this.camY, zoom: this.zoom, timeSec: input.timeSec, dayNight, preset,
+      app: this.app, camX: this.camX, camY: this.camY, zoom: z, timeSec: input.timeSec, dayNight, preset,
       waterEffect: this.waterEffect, grassWind: this.grassWind, canopyWind: this.canopyWind,
       grassWindStrength: CAMERA_TUNING.grassWindStrength, canopyWindStrength: CAMERA_TUNING.canopyWindStrength,
     });
@@ -196,7 +208,7 @@ export class WorldScene {
     this.lighting.renderPass({
       renderer: this.app.renderer, width: this.app.screen.width, height: this.app.screen.height,
       lightmapScale: preset.lightmapScale, timeSec: input.timeSec, dayNight,
-      camera: { x: this.camX, y: this.camY, zoom: this.zoom }, lights, godRaysEnabled: preset.godRays,
+      camera: { x: this.camX, y: this.camY, zoom: z }, lights, godRaysEnabled: preset.godRays,
     });
   }
 
@@ -237,11 +249,11 @@ export class WorldScene {
   }
 
   private followTarget(local: PlayerSnapshot | undefined, dt: number): void {
-    const next = stepCameraFollow({ local, dt, camX: this.camX, camY: this.camY, shakeMag: this.shakeMag, shakeTime: this.shakeTime, followLerpRate: CAMERA_TUNING.followLerpRate });
+    const next = stepCameraFollow({ local, dt, camX: this.camX, camY: this.camY, shakeMag: this.shakeMag, shakeTime: this.shakeTime, followLerpRate: CAMERA_TUNING.followLerpRate, dialogueFocus: this.dialogueFocus });
     this.camX = next.camX; this.camY = next.camY; this.shakeMag = next.shakeMag; this.shakeTime = next.shakeTime;
   }
 
   private syncCameraContainers(): void {
-    syncWorldCameraContainers({ app: this.app, filterHosts: this.filterHosts, cameras: this.cameras, camX: this.camX, camY: this.camY, zoom: this.zoom, shakeMag: this.shakeMag, shakeTime: this.shakeTime });
+    syncWorldCameraContainers({ app: this.app, filterHosts: this.filterHosts, cameras: this.cameras, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult, shakeMag: this.shakeMag, shakeTime: this.shakeTime });
   }
 }

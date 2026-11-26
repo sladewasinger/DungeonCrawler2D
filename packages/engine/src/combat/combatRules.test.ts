@@ -14,10 +14,10 @@ import { entityHurtbox } from "./hitboxes/combatShapes.js";
 describe("combatRules", () => {
   it("detects safe spawn campfire sanctuary and scales defense mitigation", () => {
     expect(isInSanctuary(0.5, 0.5)).toBe(true);
-    expect(isInSanctuary(13.5, 0.5)).toBe(true);
-    expect(isInSanctuary(15.5, 0.5)).toBe(false);
-    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 50, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: true }] }, 54.5, 50)).toBe(true);
-    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 50, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: false }] }, 51, 50)).toBe(false);
+    expect(isInSanctuary(120, 0)).toBe(true);
+    expect(isInSanctuary(135, 0)).toBe(false);
+    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 180, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: true }] }, 184.5, 50)).toBe(true);
+    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 180, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: false }] }, 181, 50)).toBe(false);
     expect(computeMitigatedDamage(20, 0)).toBe(20);
     expect(computeMitigatedDamage(20, 13)).toBeLessThan(15);
     expect(computeMitigatedDamage(1, 50)).toBe(1);

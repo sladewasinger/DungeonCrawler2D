@@ -118,10 +118,12 @@ describe("collision", () => {
   it("slows movement in shallow and deep water without blocking", () => {
     const cache = new WorldChunkCache(1337);
     let shallowCoord: { x: number; y: number } | null = null;
-    for (let x = 1; x < 30; x++) {
-      if (cache.tileAt(x, 0).ground === GroundKind.ShallowWater) {
-        shallowCoord = { x: x + 0.5, y: 0.5 };
-        break;
+    for (let y = -120; y <= 120 && !shallowCoord; y += 2) {
+      for (let x = 140; x < 260; x++) {
+        if (cache.tileAt(x, y).ground === GroundKind.ShallowWater) {
+          shallowCoord = { x: x + 0.5, y: y + 0.5 };
+          break;
+        }
       }
     }
     expect(shallowCoord).not.toBeNull();
@@ -203,7 +205,7 @@ describe("collision", () => {
 
   it("blocks movement at POI chests, campfires, and capsule tent footprints", () => {
     const cache = new WorldChunkCache(1337);
-    const poi = findChunkPoi(1337, 1, 0);
+    const poi = findChunkPoi(1337, 5, 0);
     expect(poi).not.toBeNull();
     if (!poi) return;
     const chestRes = stepRepeatedly({ cache, startX: poi.chestX, startY: poi.chestY + 1.2, dx: 0, dy: -0.35, ticks: 20 });

@@ -96,7 +96,7 @@ test("[REQ-P8-06][REQ-P8-18] bush forage prompt interaction and Reset Local Worl
   const project = testInfo.project.name;
   await verifyResetLocalWorldUi(page);
   await enterOverworld(page, `P8Forage_${project}`);
-  const bush = findNearestSeedProp({ kinds: [PropKind.Bush, PropKind.Wildflower], maxDist: 45 });
+  const bush = findNearestSeedProp({ kinds: [PropKind.Bush], maxDist: 45, origin: { x: -4.5, y: 10.5 } });
   await walkTowardPoint(page, { targetX: bush.x, targetY: bush.y, project, tolerance: 1.75, maxSteps: 28 });
   await expect(page.locator(SEL_PROMPT)).toBeVisible({ timeout: 8_000 });
   if (project === "mobile") await expect(page.locator(SEL_PROMPT)).toHaveText("FORAGE");

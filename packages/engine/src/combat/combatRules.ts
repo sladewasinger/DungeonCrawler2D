@@ -5,8 +5,10 @@ import type { EntityKind } from "./aiSensing.js";
 export { GORE_STYLES, GORE_SUBSTANCES };
 export type { GoreStyle, GoreSubstance };
 
+export const SANCTUARY_CITY_HALF_SIZE = 128;
+
 export const COMBAT_TUNING = {
-  sanctuary: { centerX: 0.5, centerY: 0.5, radiusTiles: 14 },
+  sanctuary: { centerX: 0.5, centerY: 0.5, radiusTiles: SANCTUARY_CITY_HALF_SIZE },
   vitals: { maxHp: 100, maxStamina: 100, staminaRegenPerSec: 24, blockStaminaRegenMult: 0.45 },
   movement: {
     runSpeedTilesPerSec: 5.6,
@@ -51,15 +53,16 @@ export interface Vec2Like {
 }
 
 export interface SanctuaryPoiSource {
+  readonly zoneId?: string | undefined;
   poisNear(x: number, y: number): readonly { readonly centerX: number; readonly centerY: number; readonly radiusX: number; readonly radiusY: number; readonly isSanctuary?: boolean | undefined }[];
 }
 
 export function isInSanctuary(x: number, y: number): boolean {
-  return Math.hypot(x - SANCTUARY_CENTER.x, y - SANCTUARY_CENTER.y) <= SANCTUARY_RADIUS;
+  return Math.abs(x) <= SANCTUARY_CITY_HALF_SIZE && Math.abs(y) <= SANCTUARY_CITY_HALF_SIZE;
 }
 
 export function isInWorldSanctuary(cache: SanctuaryPoiSource, x: number, y: number): boolean {
-  if (isInSanctuary(x, y)) return true;
+  if (cache.zoneId?.startsWith("interior:") || isInSanctuary(x, y)) return true;
   return cache.poisNear(x, y).some(
     (poi) => Boolean(poi.isSanctuary) && Math.hypot(x - poi.centerX, y - poi.centerY) <= Math.max(poi.radiusX, poi.radiusY) + 1.5,
   );

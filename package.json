@@ -27,7 +27,8 @@
     "ai:loop": "node scripts/verify/ai-loop.mjs",
     "ai:gate": "node scripts/verify/run-phase-gate.mjs",
     "sprite:bake": "node tools/sprite-studio/runBake.mjs",
-    "player:bake": "node tools/sprite-studio/runPlayerBake.mjs"
+    "player:bake": "node tools/sprite-studio/runPlayerBake.mjs",
+    "city:bake": "node tools/sprite-studio/bake/bakeCityAssets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

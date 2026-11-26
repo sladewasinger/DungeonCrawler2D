@@ -1,7 +1,7 @@
 /** Camera rig setup, shader parameter updates, and follow/shake math extracted cleanly from WorldScene. */
 import { QUALITY_PRESETS, type QualityPresetId } from "@dc2d/content";
 import { TILE_PX, sampleDayNight, type PlayerSnapshot } from "@dc2d/engine";
-import { Application, Container, Rectangle } from "pixi.js";
+import { Application, Container, Graphics, Rectangle } from "pixi.js";
 import type { FoliageWindEffect } from "../shaders/foliageWindFilter.js";
 import { getTilemapGlProgram } from "../shaders/tilemapMesh.js";
 import { reportShaderDiagnostics } from "../shaders/shaderDiag.js";
@@ -63,15 +63,19 @@ export function stepCameraFollow(opts: {
   readonly local: PlayerSnapshot | undefined; readonly dt: number;
   readonly camX: number; readonly camY: number; readonly shakeMag: number; readonly shakeTime: number;
   readonly followLerpRate: number;
+  readonly dialogueFocus?: { readonly x: number; readonly y: number } | null | undefined;
 }): { readonly camX: number; readonly camY: number; readonly shakeMag: number; readonly shakeTime: number } {
   let { camX, camY, shakeMag, shakeTime } = opts;
   shakeTime += opts.dt;
   shakeMag *= Math.exp(-16 * opts.dt);
   if (shakeMag < 0.08) shakeMag = 0;
-  if (opts.local) {
+  const focus = opts.dialogueFocus && opts.local
+    ? { x: (opts.local.x + opts.dialogueFocus.x) * 0.5, y: (opts.local.y + opts.dialogueFocus.y) * 0.5, elevation: opts.local.elevation }
+    : opts.local;
+  if (focus) {
     const follow = Math.min(1, opts.dt * opts.followLerpRate);
-    camX += (opts.local.x - camX) * follow;
-    camY += (opts.local.y - opts.local.elevation * 0.625 - camY) * follow;
+    camX += (focus.x - camX) * follow;
+    camY += (focus.y - focus.elevation * 0.625 - camY) * follow;
   }
   return { camX, camY, shakeMag, shakeTime };
 }
@@ -106,4 +110,24 @@ export function updateWorldSceneShaders(opts: {
     opts.grassWind.update({ timeSec: opts.timeSec, windStrength: opts.preset.windShader ? opts.grassWindStrength : 0, worldOriginX, worldOriginY, zoom: opts.zoom });
   }
   opts.canopyWind.update({ timeSec: opts.timeSec, windStrength: opts.preset.windShader ? opts.canopyWindStrength : 0, worldOriginX, worldOriginY, zoom: opts.zoom });
+}
+
+export class ZoneTransitionCurtain {
+  private readonly gfx = new Graphics();
+  private lastZoneKey = "";
+  private alpha = 0;
+
+  constructor(stage: Container) {
+    this.gfx.visible = false;
+    stage.addChild(this.gfx);
+  }
+
+  step(opts: { readonly zoneKey: string; readonly w: number; readonly h: number; readonly dt: number }): void {
+    if (this.lastZoneKey && this.lastZoneKey !== opts.zoneKey) this.alpha = 1;
+    this.lastZoneKey = opts.zoneKey;
+    if (this.alpha <= 0.01) { this.alpha = 0; this.gfx.visible = false; return; }
+    this.alpha = Math.max(0, this.alpha - opts.dt * 4.5);
+    this.gfx.visible = true;
+    this.gfx.clear().rect(0, 0, opts.w, opts.h).fill({ color: 0x06080d, alpha: this.alpha });
+  }
 }

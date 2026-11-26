@@ -159,7 +159,10 @@ export function buildFullWorldSaveSnapshot(opts: {
       activePlayers: opts.activePlayers, savedProfiles: opts.savedProfiles,
       normalizeName: normalizeOwnerKey,
       discoveryFor: (id) => opts.sim.discoverySnapshot(id),
-      hubExtrasFor: (acct) => opts.sim.hubs.exportAccountExtras(acct),
+      hubExtrasFor: (acct) => ({
+        ...opts.sim.hubs.exportAccountExtras(acct),
+        cityProgress: opts.sim.city.exportAccount(acct),
+      }),
     }),
   };
 }

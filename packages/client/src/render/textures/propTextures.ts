@@ -3,6 +3,7 @@ import { PropKind, type ChunkProp } from "@dc2d/engine";
 import type { Texture } from "pixi.js";
 import { createCampPropTextures, type CampPropTextures } from "../survival/campPropTextures.js";
 import { createBiomePropTextures, type BiomePropTextures } from "./biomes/biomePropTextures.js";
+import { CITY_PROP_KINDS, createCityPropTextures } from "./city/citySpriteRegistry.js";
 import { createBiomePoiTextures, type BiomePoiTextures } from "./pois/biomePoiTextures.js";
 import { createSafeRoomPropTextures, type SafeRoomPropTextures } from "./pois/safeRoomTextures.js";
 import {
@@ -33,6 +34,7 @@ export interface PropTextureSet extends CampPropTextures, BiomePropTextures, Bio
   readonly torchFrames: readonly Texture[];
   readonly tent: Texture;
   readonly ruinPillar: Texture;
+  readonly cityByKind: Readonly<Record<string, Texture>>;
 }
 
 function pickPoiOrHdFallback(assetKey: string, pngFn: () => Texture, hdFn: () => Texture): Texture {
@@ -60,6 +62,7 @@ export function createPropTextureSet(): PropTextureSet {
     ...createBiomePropTextures(),
     ...createBiomePoiTextures(),
     ...createSafeRoomPropTextures(),
+    cityByKind: createCityPropTextures(),
   };
 }
 
@@ -113,11 +116,13 @@ const TREE_TEXTURES: Partial<Record<PropKind, (p: PropTextureSet) => readonly [T
 export const REGISTERED_PROP_RENDER_KINDS: readonly PropKind[] = [
   ...(Object.keys(PROP_TEX_BY_KIND) as PropKind[]),
   ...(Object.keys(TREE_TEXTURES) as PropKind[]),
+  ...CITY_PROP_KINDS,
   PropKind.OakTree, PropKind.Stump, PropKind.TallGrass, PropKind.Wildflower, PropKind.WoodChest,
 ];
 
 export function resolvePropTexture(prop: ChunkProp, p: PropTextureSet): Texture {
   if (prop.kind === PropKind.Bush && prop.depleted) return p.bushStripped;
+  if (p.cityByKind[prop.kind]) return p.cityByKind[prop.kind]!;
   return PROP_TEX_BY_KIND[prop.kind]?.(p, prop.variant) ?? p.stump;
 }
 

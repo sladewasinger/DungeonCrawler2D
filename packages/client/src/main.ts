@@ -19,7 +19,7 @@ import { installMobileAutoFullscreen } from "./ui/fullscreen.js";
 import { HubModalController } from "./ui/hubs/hubModalController.js";
 import { HudRoot } from "./ui/hud/hudRoot.js";
 import { runBootPreloadFlow } from "./ui/loading/bootPreloader.js";
-import { formatCompassBiomeHint } from "./ui/map/mapPinRenderer.js";
+import { formatLocationCompassHint } from "./ui/map/mapPinRenderer.js";
 import { CombatFeedbackOverlay } from "./ui/overlays/combatFeedbackOverlay.js";
 import { ConnectionStatusOverlay } from "./ui/overlays/connectionOverlay.js";
 import type { SettingsMenu } from "./ui/settings/settingsMenu.js";
@@ -90,7 +90,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
   ctx.chat.pushMessages(opts.chatMessages, performance.now()); ctx.chat.pruneExpired(performance.now());
   ctx.discovery.sync({ x: lx, y: ly, worldSeed: view.cache.worldSeed, events, localPlayerId: view.localPlayerId, nowMs: performance.now(), onChime: () => ctx.audio.playUi("discover") });
   ctx.feedback.sync({ local, events, localId: view.localPlayerId, dt: opts.dt });
-  ctx.toolbar.sync({ mode: view.mode, dayPhase: view.dayPhase, dayPaused: view.dayPaused, quality: ctx.scene.qualityPreset(), activePanel: ctx.hud.activePanel(), settingsOpen: ctx.settings.isOpen(), playerX: lx, playerY: ly, biomeHint: formatCompassBiomeHint(view.cache.worldSeed, lx, ly), pingMs: view.pingMs });
+  ctx.toolbar.sync({ mode: view.mode, dayPhase: view.dayPhase, dayPaused: view.dayPaused, quality: ctx.scene.qualityPreset(), activePanel: ctx.hud.activePanel(), settingsOpen: ctx.settings.isOpen(), playerX: lx, playerY: ly, biomeHint: formatLocationCompassHint(view.cache, lx, ly), pingMs: view.pingMs });
   ctx.settings.syncExternalState(ctx.scene.qualityPreset(), ctx.scene.currentZoom());
 }
 
@@ -121,7 +121,7 @@ function stepConnectedTick(ctx: AppCtx & { readonly nowMs: number; readonly dt: 
   const dists = ctx.scene.renderFrame({
     dt: ctx.dt, timeSec: ctx.nowMs / 1000, dayPhase: view.dayPhase, cache: view.cache, players: view.players,
     localPlayerId: view.localPlayerId, projectiles: view.projectiles, entities: view.entities, chests: view.chests,
-    groundLoot: view.groundLoot, webs: view.webs, events: frameEvents,
+    groundLoot: view.groundLoot, webs: view.webs, events: frameEvents, cityNpcs: view.cityNpcs, cityProgress: view.cityProgress,
     cursorClient: ctx.input.mouseAim(ctx.nowMs),
     ghostEnabled: ctx.hud.activePanel() === "none" && !ctx.hubs.isOpen() && !ctx.settings.isOpen() && !ctx.chat.isOpen(),
   });
@@ -169,11 +169,17 @@ function mountAtmosphereToolbar(opts: {
 }
 
 function mountHubsAndOverlay(opts: {
-  readonly host: HTMLElement; readonly client: WorldClient; readonly audio: AudioEngine;
-  readonly onBeforeOpen: () => void;
+  readonly host: HTMLElement; readonly scene: WorldScene; readonly client: WorldClient;
+  readonly audio: AudioEngine; readonly onOpenCrafting: () => void; readonly onBeforeOpen: () => void;
 }): HubModalController {
+  const act = opts.client.hubs();
   return new HubModalController(opts.host, {
-    ...buildHubUiCallbacks(opts.client.hubs(), opts.audio),
+    ...buildHubUiCallbacks(act, opts.audio),
+    onDialogueAction: (npcId, action) => { act.dialogueAction(npcId, action); },
+    onEnterCottage: () => { act.enterDoor("interior:player-cottage"); opts.audio.playUi("open"); },
+    onOpenCrafting: opts.onOpenCrafting,
+    onSpeakChar: (ch, npc, idx) => opts.audio.speakNpcChar(ch, npc.voice, idx),
+    onFocusChange: (pos) => opts.scene.setDialogueFocus(pos),
     onBeforeOpen: opts.onBeforeOpen,
   });
 }
@@ -192,7 +198,7 @@ function mountUiControllers(opts: {
     ...buildClientHudActions(client, audio, () => { client.toggleTorch(); audio.playUi("click"); }),
     onPanelOpened: () => { hubsRef?.close(); chatRef?.closeInput(); settingsRef?.setOpen(false); },
   });
-  const hubs = mountHubsAndOverlay({ host, client, audio, onBeforeOpen: () => { hud.closePanels(); chatRef?.closeInput(); settingsRef?.setOpen(false); } });
+  const hubs = mountHubsAndOverlay({ host, scene, client, audio, onOpenCrafting: () => hud.toggleCrafting(), onBeforeOpen: () => { hud.closePanels(); chatRef?.closeInput(); settingsRef?.setOpen(false); } });
   hubsRef = hubs;
   const chat = new ChatOverlay(host, (text, shout) => client.sendChat(text, shout));
   chatRef = chat;

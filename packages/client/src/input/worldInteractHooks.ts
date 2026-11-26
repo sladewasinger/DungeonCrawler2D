@@ -69,22 +69,50 @@ function handleNearestChestInteract(opts: { readonly client: WorldClient; readon
   return false;
 }
 
-const HUB_PROMPT_KINDS = new Set<string>(["merchant", "blacksmith", "bounty-board", "guide", "stash"]);
+const HUB_PROMPT_KINDS = new Set<string>(["merchant", "blacksmith", "bounty-board", "guide", "stash", "housing"]);
+
+function tryHandleCityPromptAction(opts: {
+  readonly prompt: NonNullable<ReturnType<typeof resolveWorldInteractPrompt>>;
+  readonly client: WorldClient; readonly hubs: HubModalController; readonly audio: AudioEngine;
+  readonly snap: ReturnType<WorldClient["snapshot"]>;
+}): boolean {
+  const { prompt, client, hubs, audio, snap } = opts;
+  if (prompt.kind === "city-npc" && prompt.cityNpc) {
+    hubs.openDialogue({ npcId: prompt.cityNpc.id, pos: { x: prompt.cityNpc.x, y: prompt.cityNpc.y }, progress: snap.cityProgress, inv: snap.inventory });
+    audio.playUi("open");
+    return true;
+  }
+  if (prompt.kind === "enter-door" && prompt.doorId) { client.hubs().enterDoor(prompt.doorId); audio.playUi("open"); return true; }
+  if (prompt.kind === "exit-interior") { client.hubs().exitInterior(); audio.playUi("open"); return true; }
+  if (prompt.kind === "secret" && prompt.secretId) { client.hubs().claimSecret(prompt.secretId); audio.playUi("discover"); return true; }
+  return false;
+}
+
+function tryHandleCampPrompt(opts: {
+  readonly prompt: NonNullable<ReturnType<typeof resolveWorldInteractPrompt>>;
+  readonly client: WorldClient; readonly hud: HudRoot; readonly audio: AudioEngine;
+}): boolean {
+  if (opts.prompt.kind === "workbench" || opts.prompt.kind === "campfire") {
+    opts.hud.toggleCrafting(); opts.audio.playUi("open"); return true;
+  }
+  if (opts.prompt.kind === "bed" && opts.prompt.prop) {
+    opts.client.setRespawnBed(opts.prompt.prop.id); opts.audio.playUi("equip"); return true;
+  }
+  return false;
+}
 
 function handlePromptKindAction(opts: {
   readonly prompt: NonNullable<ReturnType<typeof resolveWorldInteractPrompt>>;
   readonly client: WorldClient; readonly hud: HudRoot; readonly hubs: HubModalController; readonly audio: AudioEngine;
+  readonly snap: ReturnType<WorldClient["snapshot"]>;
 }): boolean {
-  const { prompt, client, hud, hubs, audio } = opts;
-  if (prompt.kind === "workbench" || prompt.kind === "campfire") { hud.toggleCrafting(); audio.playUi("open"); return true; }
-  if (prompt.kind === "bed" && prompt.prop) { client.setRespawnBed(prompt.prop.id); audio.playUi("equip"); return true; }
-  if (HUB_PROMPT_KINDS.has(prompt.kind)) {
-    client.interactNpc(prompt.prop?.id ?? prompt.kind);
-    hubs.openStation(prompt.kind as HubStationKind);
-    audio.playUi("open");
-    return true;
-  }
-  return false;
+  const { prompt, client, hubs, audio } = opts;
+  if (tryHandleCampPrompt(opts) || tryHandleCityPromptAction(opts)) return true;
+  if (!HUB_PROMPT_KINDS.has(prompt.kind)) return false;
+  client.interactNpc(prompt.prop?.id ?? prompt.kind);
+  hubs.openStation(prompt.kind as HubStationKind);
+  audio.playUi("open");
+  return true;
 }
 
 export function handleWorldInteract(opts: {
@@ -100,8 +128,11 @@ export function handleWorldInteract(opts: {
   const me = snap.players.find((p) => p.id === snap.localPlayerId);
   const manual = me ? findManualLootInReach(snap.groundLoot, me) : undefined;
   if (manual) { client.pickupLoot(manual.id); audio.playUi("equip"); return true; }
-  const prompt = resolveWorldInteractPrompt({ nearestChest: undefined, nearestLoot: undefined, local: me, cache: snap.cache, touch: isTouchInputActive() });
-  return prompt ? handlePromptKindAction({ prompt, client, hud, hubs, audio }) : false;
+  const prompt = resolveWorldInteractPrompt({
+    nearestChest: undefined, nearestLoot: undefined, local: me, cache: snap.cache,
+    cityNpcs: snap.cityNpcs, cityProgress: snap.cityProgress, touch: isTouchInputActive(),
+  });
+  return prompt ? handlePromptKindAction({ prompt, client, hud, hubs, audio, snap }) : false;
 }
 
 function handleWorldDismantle(opts: { readonly client: WorldClient; readonly audio: AudioEngine }): void {
@@ -148,6 +179,8 @@ export function createOverworldModalRouter(opts: {
   router.register("character", { isOpen: () => hud.activePanel() === "character", open: () => hud.toggleCharacter(), close: () => hud.closePanels() });
   router.register("chest", { isOpen: () => hud.activePanel() === "chest", open: () => {}, close: () => hud.closePanels() });
   router.register("hub", { isOpen: () => hubs.isOpen(), open: () => {}, close: () => hubs.close() });
+  router.register("codex", { isOpen: () => hubs.activeStation() === "codex", open: () => hubs.openStation("codex"), close: () => hubs.close() });
+  router.register("dialogue", { isOpen: () => hubs.dialogue.isOpen(), open: () => {}, close: () => hubs.dialogue.close() });
   router.register("minimap", { isOpen: () => hud.isMapOpen(), open: () => hud.toggleMap(), close: closeMap });
   router.register("settings", { isOpen: () => settings.isOpen(), open: () => settings.setOpen(true), close: () => settings.setOpen(false) });
   router.register("chat", { isOpen: () => chat.isOpen(), open: () => chat.openInput(), close: () => chat.closeInput() });
@@ -197,6 +230,7 @@ export function createClientInputHooks(opts: {
     onToggleInventory: () => { modals.toggle("inventory"); audio.playUi("open"); },
     onToggleCharacter: () => { modals.toggle("character"); audio.playUi("open"); },
     onToggleMap: () => { modals.toggle("minimap"); audio.playUi("open"); },
+    onToggleCodex: () => { modals.toggle("codex"); audio.playUi("open"); },
     onInteract: () => onInteractWorld(),
     onDismantle: () => handleWorldDismantle({ client, audio }),
     onRotateGhost: () => { scene.cyclePlacementRotation(); audio.playUi("click"); },

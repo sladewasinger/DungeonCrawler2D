@@ -7,6 +7,7 @@ import {
 import { createStarterInventorySnapshot } from "../clientInventory.js";
 import type { ClientHubState } from "../hubClientBridge.js";
 import { OfflineWorldSaver, clearOfflineWorldState, loadOfflineWorldState } from "../offlinePersistence.js";
+import { stepOfflineCity } from "./offlineCity.js";
 import { stepOfflineFog } from "./offlineHubs.js";
 import {
   applyOfflineConsumableUse, bindOfflineBed, buildOfflineWorldSnapshot, createOfflineRuntime,
@@ -44,7 +45,10 @@ export class OfflineWorldController {
 
   step(slice: OfflineStateSlice, dt: number): { readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot } {
     const player = stepOfflineSurvival(slice.cache, slice.player, dt);
-    if (slice.hub) stepOfflineFog({ hub: slice.hub, player, dayPhase: slice.dayPhase });
+    if (slice.hub) {
+      stepOfflineFog({ hub: slice.hub, player, dayPhase: slice.dayPhase });
+      stepOfflineCity(slice.hub, dt, slice.dayPhase);
+    }
     const nearCampfire = isNearOfflinePropKind(slice.cache, player, PropKind.Campfire);
     const nearWorkbench = isNearOfflinePropKind(slice.cache, player, PropKind.Workbench);
     const inventory = nearCampfire !== slice.inventory.nearCampfire || nearWorkbench !== slice.inventory.nearWorkbench

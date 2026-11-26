@@ -1,5 +1,6 @@
 /** Server-authoritative Merchant buy/sell & Blacksmith reforge/upgrade operations [REQ-P9-08..11]. */
 import {
+  applyAffinityDiscount,
   computeSellPrice,
   findMerchantOffer,
   maxStackForItem,
@@ -45,11 +46,19 @@ export function findNearestHubStation(
   return match;
 }
 
+const INTERIOR_STATIONS: Readonly<Partial<Record<string, readonly (NpcKind | "stash")[]>>> = {
+  "interior:merchant": ["merchant"],
+  "interior:blacksmith": ["blacksmith"],
+  "interior:guild": ["guide", "bounty-board", "stash"],
+};
+
 export function isNearHubStationKind(
   cache: WorldChunkCache,
   pos: { readonly x: number; readonly y: number },
   expected: readonly (NpcKind | "stash")[],
 ): boolean {
+  const interiorMatch = INTERIOR_STATIONS[cache.zoneId];
+  if (interiorMatch && expected.some((k) => interiorMatch.includes(k))) return true;
   for (const prop of cache.propsNear(pos.x, pos.y)) {
     const hubKind = PROP_TO_NPC[prop.kind];
     if (!hubKind || !expected.includes(hubKind)) continue;
@@ -68,11 +77,13 @@ export function executeMerchantBuy(opts: {
   readonly offerId: string;
   readonly count: number;
   readonly worldSeed: number;
+  readonly affinity?: number | undefined;
 }): { readonly ok: boolean; readonly gold: number; readonly inventory: PlayerInventoryState; readonly message: string } {
   const offer = findMerchantOffer(opts.offerId, opts.worldSeed);
   if (!offer) return { ok: false, gold: opts.gold, inventory: opts.inventory, message: "Offer unavailable" };
   const bundles = Math.max(1, Math.min(64, Math.floor(opts.count)));
-  const totalCost = offer.goldCost * bundles;
+  const unitCost = applyAffinityDiscount(offer.goldCost, opts.affinity ?? 0);
+  const totalCost = unitCost * bundles;
   if (opts.gold < totalCost) return { ok: false, gold: opts.gold, inventory: opts.inventory, message: "Not enough Gold" };
 
   const totalUnits = offer.quantity * bundles;
@@ -112,6 +123,7 @@ export function executeBlacksmithReforge(opts: {
   readonly inventory: PlayerInventoryState;
   readonly slotIndex: number;
   readonly rollSeed: number;
+  readonly affinity?: number | undefined;
 }): { readonly ok: boolean; readonly gold: number; readonly inventory: PlayerInventoryState; readonly message: string } {
   const unitRoll = (Math.abs(Math.sin(opts.rollSeed * 12.9898) * 43758.5453)) % 1;
   const res = applyBlacksmithReforge({
@@ -121,9 +133,11 @@ export function executeBlacksmithReforge(opts: {
     unitRoll,
   });
   if (!res.ok) return { ok: false, gold: opts.gold, inventory: opts.inventory, message: res.error ?? "Reforge failed" };
+  const rawCost = opts.gold - res.gold;
+  const finalGold = opts.gold - applyAffinityDiscount(rawCost, opts.affinity ?? 0);
   return {
     ok: true,
-    gold: res.gold,
+    gold: rawCost > 0 ? finalGold : res.gold,
     inventory: { ...opts.inventory, slots: res.slots },
     message: `Reforged ${res.updatedItem?.prefixId ?? "gear"}`,
   };
@@ -133,6 +147,7 @@ export function executeBlacksmithUpgrade(opts: {
   readonly gold: number;
   readonly inventory: PlayerInventoryState;
   readonly slotIndex: number;
+  readonly affinity?: number | undefined;
 }): { readonly ok: boolean; readonly gold: number; readonly inventory: PlayerInventoryState; readonly message: string } {
   const res = applyBlacksmithUpgrade({
     slots: opts.inventory.slots,
@@ -140,9 +155,11 @@ export function executeBlacksmithUpgrade(opts: {
     slotIndex: opts.slotIndex,
   });
   if (!res.ok) return { ok: false, gold: opts.gold, inventory: opts.inventory, message: res.error ?? "Upgrade failed" };
+  const rawCost = opts.gold - res.gold;
+  const finalGold = opts.gold - applyAffinityDiscount(rawCost, opts.affinity ?? 0);
   return {
     ok: true,
-    gold: res.gold,
+    gold: rawCost > 0 ? finalGold : res.gold,
     inventory: { ...opts.inventory, slots: res.slots },
     message: `Upgraded to +${res.updatedItem?.upgradeLevel ?? 1}`,
   };

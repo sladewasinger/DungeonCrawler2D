@@ -1,7 +1,7 @@
 /** Shared network input builders, snapshots types, and local stealth flash helpers for WorldClient. */
 import {
   sampleStealthExposure, isInWorldSanctuary, type ActiveBountyState, type ActiveQuestState,
-  type CharacterAppearance, type ChatEntry, type ClientMessage, type DiscoveryStateSnapshot,
+  type CharacterAppearance, type ChatEntry, type CityNpcSnapshot, type CityProgressSnapshot, type ClientMessage, type DiscoveryStateSnapshot,
   type FogState, type GroundLootSnapshot, type InventorySlot, type InventorySnapshot,
   type PlayerSnapshot, type ProjectileSnapshot, type WorldChestSnapshot,
   type WorldChunkCache, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
@@ -44,6 +44,9 @@ export interface WorldViewState {
   readonly stash: readonly InventorySlot[];
   readonly bounties: readonly ActiveBountyState[];
   readonly quests: readonly ActiveQuestState[];
+  readonly zoneId: string;
+  readonly cityNpcs: readonly CityNpcSnapshot[];
+  readonly cityProgress: CityProgressSnapshot;
   readonly selfAdmin?: boolean | undefined; readonly pingMs?: number | null | undefined;
 }
 

@@ -50,5 +50,9 @@ export type {
   PropSpec,
   PropStealthSpec,
 } from "./propSpecTypes.js";
-export { CHUNK_SIZE, GROUND_KIND_VALUES, GroundKind, NPC_KINDS, PROP_KIND_VALUES, PropKind, TILE_PX } from "./world.js";
-export type { BiomeKind, DangerTier, NpcKind, PoiCategory, PoiKind, PoiLayoutKind } from "./world.js";
+export {
+  CHUNK_SIZE, GROUND_KIND_VALUES, GroundKind, INTERIOR_IDS, NPC_KINDS, PROP_KIND_VALUES, PropKind, TILE_PX,
+} from "./world.js";
+export type {
+  BiomeKind, DangerTier, InteriorId, NpcKind, PoiCategory, PoiKind, PoiLayoutKind, ZoneKind,
+} from "./world.js";

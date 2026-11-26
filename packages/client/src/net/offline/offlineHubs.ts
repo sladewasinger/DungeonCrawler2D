@@ -11,6 +11,7 @@ import {
 } from "@dc2d/engine";
 import type { ClientHubState } from "../hubClientBridge.js";
 import type { OfflineWorldSnapshot } from "../offlinePersistence.js";
+import { createDefaultCityProgress, createInitialOfflineCityNpcs } from "./offlineCity.js";
 
 const DAYTIME_PERIODS = new Set(["Dawn", "Day", "Golden Hour"]);
 const HUB_NOTICE_KIND = "hubNotice" as const;
@@ -35,14 +36,27 @@ function pushGoldGain(ctx: Pick<OfflineHubMutateContext, "player" | "events">, v
 const cloneInvSlots = (slots: readonly InventorySlot[]): InventorySlot[] =>
   slots.map((s) => (s ? makeSlotItem(s.itemId, s.count, { prefixId: s.prefixId, upgradeLevel: s.upgradeLevel }) : null));
 
+export function consumeGold(hub: ClientHubState, amount: number): boolean {
+  if (amount <= 0) return true;
+  if (hub.gold < amount) return false;
+  hub.gold -= amount;
+  return true;
+}
+
+function hydrateOptionalCollections(saved: OfflineWorldSnapshot, hub: ClientHubState): void {
+  if (saved.stashSlots) hub.stash = saved.stashSlots.map((s) => (s ? { ...s } : null));
+  if (saved.bounties?.length) hub.bounties = saved.bounties.map((b) => ({ ...b }));
+  if (saved.quests?.length) hub.quests = saved.quests.map((q) => ({ ...q }));
+}
+
 export function hydrateOfflineHubState(saved: OfflineWorldSnapshot, hub: ClientHubState): void {
   hub.gold = saved.gold ?? 0;
   hub.fog = saved.fogMask ? decodeFogMask(saved.fogMask) : createFogState();
   hub.fogVersion += 1;
   hub.lastFogKey = "";
-  if (saved.stashSlots) hub.stash = saved.stashSlots.map((s) => (s ? { ...s } : null));
-  if (saved.bounties?.length) hub.bounties = saved.bounties.map((b) => ({ ...b }));
-  if (saved.quests?.length) hub.quests = saved.quests.map((q) => ({ ...q }));
+  hydrateOptionalCollections(saved, hub);
+  hub.cityProgress = saved.cityProgress ? { ...saved.cityProgress } : createDefaultCityProgress();
+  hub.cityNpcs = createInitialOfflineCityNpcs();
 }
 
 export function serializeOfflineHubState(hub: ClientHubState) {
@@ -52,6 +66,7 @@ export function serializeOfflineHubState(hub: ClientHubState) {
     stashSlots: hub.stash.map((s) => (s ? { ...s } : null)),
     bounties: hub.bounties.map((b) => ({ ...b })),
     quests: hub.quests.map((q) => ({ ...q })),
+    cityProgress: hub.cityProgress,
   };
 }
 

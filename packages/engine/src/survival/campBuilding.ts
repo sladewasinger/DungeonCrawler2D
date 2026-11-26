@@ -1,6 +1,6 @@
 /** Pure camp structure definitions, prop/light converters, and placement validity rules. */
 import { STRUCTURE_KINDS, type StructureKind } from "@dc2d/contracts";
-import { SANCTUARY_CENTER, SANCTUARY_RADIUS } from "../combat/combatRules.js";
+import { SANCTUARY_RADIUS } from "../combat/combatRules.js";
 import type { WorldChunkCache } from "../world/collision.js";
 import { closestObstacleCorePoint, propCollisionOffsetY, propStructureShape } from "../world/propFootprints.js";
 import { GroundKind, PropKind, type ChunkProp, type PointLightSpec } from "../world/types.js";
@@ -84,7 +84,8 @@ const SANCTUARY_BUILD_MARGIN = 1.5;
 const POI_BUILD_MARGIN = 1.5;
 
 function isInBuildExclusionZone(cache: WorldChunkCache, x: number, y: number): boolean {
-  if (Math.hypot(x - SANCTUARY_CENTER.x, y - SANCTUARY_CENTER.y) <= SANCTUARY_RADIUS + SANCTUARY_BUILD_MARGIN) return true;
+  const margin = SANCTUARY_RADIUS + SANCTUARY_BUILD_MARGIN;
+  if (Math.abs(x) <= margin && Math.abs(y) <= margin) return true;
   return cache.poisNear(x, y).some((poi) =>
     Math.hypot(x - poi.centerX, y - poi.centerY) <= Math.max(poi.radiusX, poi.radiusY) + POI_BUILD_MARGIN,
   );

@@ -111,12 +111,17 @@ function buildClientSnapshot(input: {
   };
 }
 
-function makeTickBroadcastData(sim: WorldSim, includeEvents: boolean): TickBroadcastData {
-  const { projectiles, entities, chests, groundLoot, webs } = sim.combatSnapshots(true);
-  const chatMessages = includeEvents ? sim.drainChatMessages() : [];
+function makeZoneBroadcastData(opts: {
+  readonly sim: WorldSim; readonly zoneId: string; readonly includeEvents: boolean; readonly allChat: readonly ChatEntry[];
+}): TickBroadcastData {
+  const { sim, zoneId, includeEvents, allChat } = opts;
+  const { projectiles, entities, chests, groundLoot, webs } = sim.zoneCombatSnapshots(zoneId, true);
+  const players = sim.zoneSnapshots(zoneId);
+  const playerIds = new Set(players.map((p) => p.id));
+  const chatMessages = allChat.filter((m) => playerIds.has(m.senderId));
   const base: TickBroadcastData = {
-    players: sim.snapshots(), projectiles, entities, chests, groundLoot, ...(webs ? { webs } : {}),
-    events: includeEvents ? sim.drainCombatEvents() : [],
+    players, projectiles, entities, chests, groundLoot, ...(webs ? { webs } : {}),
+    events: includeEvents ? sim.drainZoneEvents(zoneId) : [],
     ...(chatMessages.length > 0 ? { chatMessages } : {}),
     worldDeltas: sim.worldDeltaSnapshot(), deltaRev: sim.cache.deltaRevision(),
   };
@@ -130,9 +135,13 @@ export function broadcastTickSnapshots(ctx: { readonly clients: Map<WebSocket, C
     if (withEvents) { ctx.sim.drainCombatEvents(); ctx.sim.drainChatMessages(); }
     return;
   }
-  const data = makeTickBroadcastData(ctx.sim, withEvents);
+  const allChat = withEvents ? ctx.sim.drainChatMessages() : [];
+  const byZone = new Map<string, TickBroadcastData>();
   for (const [ws, session] of ctx.clients) {
     if (ws.readyState === WebSocket.CLOSING || ws.readyState === WebSocket.CLOSED) { session.cleanup(); continue; }
+    const zId = ctx.sim.zones.zoneIdForPlayer(session.playerId);
+    let data = byZone.get(zId);
+    if (!data) { data = makeZoneBroadcastData({ sim: ctx.sim, zoneId: zId, includeEvents: withEvents, allChat }); byZone.set(zId, data); }
     sendJson(ws, buildClientSnapshot({ sim: ctx.sim, session, data }));
   }
 }
@@ -218,6 +227,7 @@ export function completeHelloHandshake(opts: {
     t: "welcome", playerId, worldSeed: opts.sim.worldSeed, dayPhase: opts.sim.dayPhase, dayPaused: opts.sim.dayPaused, tickRate: TICK_RATE,
     ...(auth.issuedCredentials ? { accountId: auth.issuedCredentials.accountId, resumeToken: auth.issuedCredentials.resumeToken } : {}),
   });
-  sendJson(opts.ws, buildClientSnapshot({ sim: opts.sim, session, data: makeTickBroadcastData(opts.sim, false) }));
+  const initData = makeZoneBroadcastData({ sim: opts.sim, zoneId: opts.sim.zones.zoneIdForPlayer(playerId), includeEvents: false, allChat: [] });
+  sendJson(opts.ws, buildClientSnapshot({ sim: opts.sim, session, data: initData }));
   return session;
 }

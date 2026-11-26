@@ -1,5 +1,7 @@
 /** Deterministic infinite chunk cache and continuous sliding movement collision. */
+import type { InteriorId } from "@dc2d/contracts";
 import { generateChunk } from "./chunkGenerator.js";
+import { generateInteriorChunk, type PlacedFurnitureItem } from "./city/interiorLayouts.js";
 import { forEachFootTile, resolveDestElevation } from "./jumpPhysics.js";
 import { WorldDeltaOverlay, type DepletedPropDelta, type WorldDeltaSnapshot } from "../survival/worldDeltas.js";
 import type { PlacedStructureRecord } from "../survival/campBuilding.js";
@@ -10,15 +12,30 @@ export type { BlockingObstacle };
 
 export interface TileLookup { readonly ground: GroundKind; readonly elevation: number; readonly stairs: boolean; }
 
+export interface WorldChunkCacheOptions {
+  readonly maxCachedChunks?: number | undefined;
+  readonly zoneId?: string | undefined;
+  readonly interiorFurniture?: readonly PlacedFurnitureItem[] | undefined;
+}
+
 export class WorldChunkCache {
   readonly maxCachedChunks: number;
+  readonly zoneId: string;
+  private interiorFurniture: readonly PlacedFurnitureItem[];
   private readonly chunks = new Map<string, WorldChunk>();
   private readonly deltaOverlay = new WorldDeltaOverlay();
   private lastChunkKey: string | null = null;
   private lastChunk: WorldChunk | null = null;
 
-  constructor(readonly worldSeed: number, options?: { readonly maxCachedChunks?: number | undefined }) {
+  constructor(readonly worldSeed: number, options?: WorldChunkCacheOptions) {
     this.maxCachedChunks = Math.max(16, options?.maxCachedChunks ?? 256);
+    this.zoneId = options?.zoneId ?? "overworld";
+    this.interiorFurniture = options?.interiorFurniture ?? [];
+  }
+
+  setInteriorFurniture(furniture: readonly PlacedFurnitureItem[]): void {
+    this.interiorFurniture = furniture;
+    this.deleteCachedChunk(chunkKey(0, 0));
   }
 
   getChunk(cx: number, cy: number): WorldChunk {
@@ -30,7 +47,10 @@ export class WorldChunkCache {
       this.lastChunkKey = key; this.lastChunk = existing;
       return existing;
     }
-    const generated = this.deltaOverlay.applyChunkDeltas(generateChunk(this.worldSeed, cx, cy));
+    const base = this.zoneId.startsWith("interior:")
+      ? generateInteriorChunk({ interiorId: this.zoneId as InteriorId, cx, cy, furniture: this.interiorFurniture })
+      : generateChunk(this.worldSeed, cx, cy);
+    const generated = this.deltaOverlay.applyChunkDeltas(base);
     this.chunks.set(key, generated);
     if (this.chunks.size > this.maxCachedChunks) this.deleteCachedChunk(this.chunks.keys().next().value);
     this.lastChunkKey = key; this.lastChunk = generated;

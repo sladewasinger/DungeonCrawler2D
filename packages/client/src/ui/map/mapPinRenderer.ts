@@ -2,7 +2,7 @@
 import { getBiomeEntry } from "@dc2d/content";
 import { drawShieldBadge } from "./fogOverlay.js";
 import {
-  TOTAL_POI_TYPES, computeDangerTier, getPoiCatalogEntry, sampleMacroBiome,
+  CITY_DISTRICTS, CITY_GATES, TOTAL_POI_TYPES, computeDangerTier, getPoiCatalogEntry, isInHavenholdCity, sampleMacroBiome,
   type DiscoveryStateSnapshot, type PoiCategory, type PoiKind, type WorldChunkCache,
 } from "@dc2d/engine";
 
@@ -138,22 +138,52 @@ function drawRevealedBeacons(opts: {
   }
 }
 
+function drawHavenholdOverlays(opts: {
+  readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
+  readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
+}): void {
+  if ((opts.cache.zoneId ?? "overworld") !== "overworld") return;
+  const center = opts.mapPx * 0.5;
+  for (const gate of CITY_GATES) {
+    const px = center + (gate.x - opts.localX) * opts.zoom;
+    const py = center + (gate.y - opts.localY) * opts.zoom;
+    if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#fbbf24", shape: "diamond" });
+  }
+  opts.ctx.save();
+  opts.ctx.font = "bold 9px sans-serif";
+  opts.ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+  opts.ctx.textAlign = "center";
+  for (const d of CITY_DISTRICTS) {
+    const px = center + (d.pinX - opts.localX) * opts.zoom;
+    const py = center + (d.pinY - opts.localY) * opts.zoom;
+    if (inBounds(px, py, opts.mapPx)) opts.ctx.fillText(d.name.split(" ")[0] ?? d.id, px, py);
+  }
+  opts.ctx.restore();
+}
+
 export function drawMapPins(opts: {
   readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
   readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
   readonly discovery?: DiscoveryStateSnapshot | undefined; readonly nowMs: number;
 }): void {
+  drawHavenholdOverlays(opts);
   const discovered = new Set(opts.discovery?.discoveredPoiIds ?? []);
   drawWindowPoiPins({ ...opts, discovered });
   drawRevealedBeacons({ ...opts, beacons: opts.discovery?.revealedBeacons ?? [] });
 }
 
-export function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
+function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
+  if (isInHavenholdCity(x, y)) return `Havenhold Citadel · Safe · ${Math.round(Math.hypot(x, y))}m`;
   const biome = sampleMacroBiome(worldSeed, x, y);
   const entry = getBiomeEntry(biome);
   const tier = computeDangerTier(biome, x, y);
   const dist = Math.round(Math.hypot(x, y));
   return `${entry.displayName} · T${ROMAN[tier] ?? tier} · ${dist}m`;
+}
+
+export function formatLocationCompassHint(cache: WorldChunkCache, x: number, y: number): string {
+  if (cache.zoneId?.startsWith("interior:")) return "Havenhold Interior · Safe";
+  return formatCompassBiomeHint(cache.worldSeed, x, y);
 }
 
 export function formatMapFooterSummary(opts: {

@@ -125,7 +125,8 @@ export class MinimapOverlay {
     opts: { readonly cache: WorldChunkCache; readonly fogVersion?: number | undefined },
     v: { readonly tx0: number; readonly ty0: number; readonly nowMs: number },
   ): boolean {
-    const cacheKey = `${opts.cache.worldSeed}:${v.tx0}:${v.ty0}:${this.zoom}:${opts.fogVersion ?? 0}`;
+    const zone = opts.cache.zoneId ?? "overworld";
+    const cacheKey = `${opts.cache.worldSeed}:${zone}:${v.tx0}:${v.ty0}:${this.zoom}:${opts.fogVersion ?? 0}`;
     return cacheKey === this.terrainCacheKey && v.nowMs - this.lastDrawMs < 95;
   }
 
@@ -146,7 +147,8 @@ export class MinimapOverlay {
   }
 
   private refreshTerrainLayer(cache: WorldChunkCache, tx0: number, ty0: number): void {
-    const key = `${cache.worldSeed}:${tx0}:${ty0}:${this.zoom}`;
+    const zone = cache.zoneId ?? "overworld";
+    const key = `${cache.worldSeed}:${zone}:${tx0}:${ty0}:${this.zoom}`;
     if (key === this.terrainCacheKey) return;
     this.terrainCacheKey = key;
     const ctx = this.terrainBuf.getContext("2d");

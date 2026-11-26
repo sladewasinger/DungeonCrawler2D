@@ -1,11 +1,13 @@
 /** WebSocket connection, lifecycle, and snapshot helper utilities for WorldClient. */
 import { isBowItem, resolveItemInstance } from "@dc2d/content";
 import {
-  DEFAULT_APPEARANCE, MAX_CHAT_LENGTH, PROTOCOL_VERSION, STEALTH_TUNING, ServerMessageSchema, computePlayerGearStats,
+  DEFAULT_APPEARANCE, MAX_CHAT_LENGTH, PROTOCOL_VERSION, STEALTH_TUNING, ServerMessageSchema, WorldChunkCache, computePlayerGearStats,
   type ChatEntry, type ClientMessage, type DiscoveryStateSnapshot, type GroundLootSnapshot, type InventorySnapshot, type PlayerSnapshot,
-  type ProjectileSnapshot, type ServerMessage, type WorldChestSnapshot, type WorldChunkCache,
+  type ProjectileSnapshot, type ServerMessage, type WorldChestSnapshot,
   type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
+
+const OVERWORLD_ZONE_ID = "overworld";
 import { IDLE_GATE, resolvePendingGate, type PendingGate } from "../actionGate.js";
 import { heldItemForInventory, makeLocalChatEcho, reconcileInventorySnapshot, tickLocalBubbleState } from "../clientInventory.js";
 import { applyServerHubSnapshot, type ClientHubState } from "../hubClientBridge.js";
@@ -38,7 +40,7 @@ export interface ServerSnapshotTarget {
   groundLoot: readonly GroundLootSnapshot[];
   webs: WorldWebSnapshot | undefined;
   chests: readonly WorldChestSnapshot[];
-  readonly cache: WorldChunkCache;
+  cache: WorldChunkCache;
   queuedEvents: WorldEvent[];
   readonly queuedChat: ChatEntry[];
   readonly swing: LocalSwingTracker;
@@ -107,7 +109,20 @@ export function applyServerSnapshotMessage(t: ServerSnapshotTarget, msg: Extract
   if (msg.selfDiscovery) t.discovery = msg.selfDiscovery;
   reconcilePlayersWithGates({ t, players: msg.players, serverAck, nowMs });
   applyServerHubSnapshot(t.hub, msg, t.localPlayer);
+  syncSnapshotZoneCache(t, msg);
   applyStreamEntities({ t, msg, serverAck, nowMs });
+}
+
+function syncSnapshotZoneCache(t: ServerSnapshotTarget, msg: Extract<ServerMessage, { t: "snapshot" }>): void {
+  const nextZone = msg.zoneId ?? OVERWORLD_ZONE_ID;
+  const furn = msg.selfCityProgress?.cottageFurniture ?? t.hub.cityProgress.cottageFurniture;
+  const zoneChanged = t.cache.zoneId !== nextZone;
+  if (!zoneChanged && nextZone === "interior:player-cottage") {
+    t.cache.setInteriorFurniture(furn);
+    return;
+  }
+  if (!zoneChanged) return;
+  t.cache = new WorldChunkCache(t.cache.worldSeed, { zoneId: nextZone, interiorFurniture: furn });
 }
 
 export function buildPlayersForSnapshot(opts: {

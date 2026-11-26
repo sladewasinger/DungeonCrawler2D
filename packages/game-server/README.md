@@ -7,6 +7,7 @@ Tier-4 authoritative 20 Hz Node + `ws` multiplayer game server built over `@dc2d
 | --- | --- |
 | [`src/net/`](./src/net/README.md) | WebSocket `/health` & game server, 20 Hz coalesced broadcasts, rate/origin limits, session/admin auth, AOI redaction |
 | [`src/sim/`](./src/sim/README.md) | `WorldSim` loop, combat, inventory, proximity chat, training dummies |
+| [`src/sim/city/`](./src/sim/city/README.md) | Havenhold NPCs, Pocket Interiors, Mysteries, Saloon, Minigames, and Cottage Housing |
 | [`src/sim/admin/`](./src/sim/admin/README.md) | Authenticated server chat slash commands (`/god`, `/give`, `/tp`, `/biome`, `/poi`) |
 | [`src/sim/exploration/`](./src/sim/exploration/README.md) | Shrines, waystones, brazier puzzles, and biome/POI discovery tracking |
 | [`src/sim/wildlife/`](./src/sim/wildlife/README.md) | Living wildlife/POI ecology, scent trails, wolf packs, swept projectiles, and seeded loot |

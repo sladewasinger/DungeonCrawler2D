@@ -1,4 +1,4 @@
-/** 32x32 pixel-art terrain tiles and extruded 136x306 GPU tileset atlas (nearest + 1px gutter). */
+/** 32x32 pixel-art terrain tiles and extruded 136x714 GPU tileset atlas (nearest + 1px gutter). */
 import { GroundKind } from "@dc2d/engine";
 import { Texture } from "pixi.js";
 import { createPixelCanvas, seededPixelNoise } from "./pixelCanvas.js";
@@ -16,7 +16,7 @@ export { TERRAIN_TEX_PX } from "./terrainTileDetails.js";
 const TERRAIN_ATLAS_PAD = 1;
 export const TERRAIN_ATLAS_STRIDE = TERRAIN_TEX_PX + TERRAIN_ATLAS_PAD * 2;
 const TERRAIN_ATLAS_COLS = 4;
-const TERRAIN_ATLAS_ROWS = 17;
+const TERRAIN_ATLAS_ROWS = 21;
 
 export interface TerrainTileAtlas {
   readonly variants: ReadonlyMap<GroundKind, readonly HTMLCanvasElement[]>;
@@ -43,6 +43,10 @@ const GROUND_PALETTES: Readonly<Record<GroundKind, TilePalette>> = {
   [GroundKind.AshGround]: { base: "#706b68", mid: "#605b58", dark: "#46423f", highlight: "#8b8580", accent: "#b88a4a" },
   [GroundKind.RuinFlagstone]: { base: "#474657", mid: "#3a3949", dark: "#272634", highlight: "#626078", accent: "#9f6af2" },
   [GroundKind.CursedMoss]: { base: "#3a2e54", mid: "#302547", dark: "#211933", highlight: "#544178", accent: "#c084fc" },
+  [GroundKind.CityCobble]: { base: "#6f7785", mid: "#5c6472", dark: "#3f4652", highlight: "#919ba8", accent: "#cbd5e1" },
+  [GroundKind.CityPlazaStone]: { base: "#8b929d", mid: "#767d88", dark: "#565d68", highlight: "#b2bac6", accent: "#e2e8f0" },
+  [GroundKind.CityWoodPlank]: { base: "#8f623d", mid: "#795131", dark: "#57371e", highlight: "#b27c4f", accent: "#d4a679" },
+  [GroundKind.CityGardenGrass]: { base: "#4f9b4c", mid: "#428640", dark: "#2e652e", highlight: "#73bf64", accent: "#f6e05e" },
 };
 
 const GROUND_KINDS: readonly GroundKind[] = [
@@ -50,6 +54,7 @@ const GROUND_KINDS: readonly GroundKind[] = [
   GroundKind.MeadowGrass, GroundKind.ForestFloor, GroundKind.DirtPath, GroundKind.CliffStone, GroundKind.MossStone,
   GroundKind.AutumnGrass, GroundKind.AutumnFloor, GroundKind.BogMud, GroundKind.BogMoss,
   GroundKind.SlateRock, GroundKind.AshGround, GroundKind.RuinFlagstone, GroundKind.CursedMoss,
+  GroundKind.CityCobble, GroundKind.CityPlazaStone, GroundKind.CityWoodPlank, GroundKind.CityGardenGrass,
 ];
 
 function pickGrainColor(r: number, palette: TilePalette): string | null {

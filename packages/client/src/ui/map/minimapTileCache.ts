@@ -21,6 +21,10 @@ const GROUND_RGB: Readonly<Record<number, readonly [number, number, number]>> = 
   [GroundKind.AshGround]: [112, 107, 104],
   [GroundKind.RuinFlagstone]: [71, 70, 87],
   [GroundKind.CursedMoss]: [58, 46, 84],
+  [GroundKind.CityCobble]: [111, 119, 133],
+  [GroundKind.CityPlazaStone]: [139, 146, 157],
+  [GroundKind.CityWoodPlank]: [143, 98, 61],
+  [GroundKind.CityGardenGrass]: [79, 155, 76],
 };
 
 function renderChunkBitmap(cache: WorldChunkCache, cx: number, cy: number): HTMLCanvasElement {
@@ -53,7 +57,8 @@ export class MinimapTileCache {
 
   acquireChunk(cache: WorldChunkCache, cx: number, cy: number): HTMLCanvasElement {
     const rev = cache.chunkRevision(cx, cy);
-    const key = `${cache.worldSeed}:${cx}:${cy}:${rev}`;
+    const zone = cache.zoneId ?? "overworld";
+    const key = `${cache.worldSeed}:${zone}:${cx}:${cy}:${rev}`;
     const existing = this.chunks.get(key);
     if (existing) {
       this.chunks.delete(key);

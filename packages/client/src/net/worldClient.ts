@@ -162,7 +162,7 @@ export class WorldClient {
     this.dayPhase = t.dayPhase; this.dayPaused = t.dayPaused; this.selfAdmin = t.selfAdmin; this.inventory = t.inventory;
     this.localPlayer = t.localPlayer; this.remotePlayers = t.remotePlayers; this.projectiles = t.projectiles;
     this.entities = t.entities; this.groundLoot = t.groundLoot; this.webs = t.webs;
-    this.chests = t.chests; this.queuedEvents = t.queuedEvents; this.discovery = t.discovery;
+    this.chests = t.chests; this.cache = t.cache; this.queuedEvents = t.queuedEvents; this.discovery = t.discovery;
   }
   private applyWelcome(msg: Extract<ServerMessage, { t: "welcome" }>): void {
     clearAllManagedTimers(this.timers); this.mode = "server"; this.reconnectAttempt = 0; this.pingTimerSec = 0;
@@ -215,7 +215,7 @@ export class WorldClient {
   }
   debugSpawn(kind: EntityKind, count = 1): void { this.send({ t: "debugSpawn", kind, count, seq: this.nextSeq() }); }
   private offlineCtx() {
-    return { hub: this.hub, inv: this.inventory, player: this.localPlayer, worldSeed: this.cache.worldSeed, events: this.queuedEvents };
+    return { hub: this.hub, inv: this.inventory, player: this.localPlayer, cache: this.cache, worldSeed: this.cache.worldSeed, events: this.queuedEvents };
   }
   sendAdmin(req: AdminSendRequest): void {
     if (this.mode !== "server" && tryOfflineAdminMutation({ req, offline: this.offline, slice: this.offlineSlice(), commit: (i) => this.commitOfflineInv(i) })) return;
@@ -225,8 +225,8 @@ export class WorldClient {
   interactNpc(npcId: string): void { if (this.mode === "server") this.send({ t: "interactNpc", npcId }); }
   hubs(): HubActionClient {
     return (this.hubActionsCache ??= createHubActionClient({
-      isServer: () => this.mode === "server", nextSeq: () => this.nextSeq(), send: (m) => this.send(m),
-      getOfflineCtx: () => this.offlineCtx(), commitOfflineInv: (inv) => this.commitOfflineInv(inv),
+      isServer: () => this.mode === "server", nextSeq: () => this.nextSeq(), send: (m) => this.send(m), getOfflineCtx: () => this.offlineCtx(),
+      commitOfflineState: (r) => { if (r.player) this.localPlayer = r.player; if (r.nextCache) this.cache = r.nextCache; this.commitOfflineInv(r.inv); },
     }));
   }
   private runStruct(req: Parameters<typeof applyClientStructureAction>[0]["req"], seq: number): void {

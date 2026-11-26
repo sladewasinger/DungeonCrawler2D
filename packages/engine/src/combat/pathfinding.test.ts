@@ -8,6 +8,7 @@ import { findTilePath } from "./pathfinding.js";
 class RiverBarrierCache extends WorldChunkCache {
   override tileAt(wx: number, wy: number) {
     if (Math.floor(wx) === 10) return { ground: GroundKind.DeepWater, elevation: 0, stairs: false };
+    if (Math.floor(wx) === 11 && Math.floor(wy) === 0) return { ground: GroundKind.DeepWater, elevation: 0, stairs: false };
     return super.tileAt(wx, wy);
   }
 }
@@ -95,7 +96,7 @@ describe("pathfinding", () => {
 
   it("routes around POI chests and campfires without stepping through their colliders", () => {
     const cache = new WorldChunkCache(1337);
-    const poi = findChunkPoi(1337, 1, 0);
+    const poi = findChunkPoi(1337, 5, 0);
     expect(poi).not.toBeNull();
     if (!poi) return;
     const fireCenter = propFootprintCenter({ kind: PropKind.Campfire, x: poi.centerX, y: poi.centerY + 0.8 });

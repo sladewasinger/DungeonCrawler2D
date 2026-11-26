@@ -32,7 +32,7 @@ function isSafeRoomAnchor(input: {
   readonly biome: string;
   readonly dangerTier: number;
 }): boolean {
-  if (Math.hypot(input.wx, input.wy) < 64) return false;
+  if (Math.hypot(input.wx, input.wy) < 176) return false;
   if (input.dangerTier < 2 || input.dangerTier > 4 || input.biome === "cursed-ruinlands") return false;
   return Math.abs(input.cx) % 4 === 2 && Math.abs(input.cy) % 4 === 2;
 }
@@ -53,11 +53,12 @@ const RUINS_LAYOUTS: readonly (readonly [number, PoiLayoutKind])[] = [
   [0.38, LAYOUT_RUINS_SHRINE], [0.8, "ruins-colonnade"], [1.0, "ruins-sanctum"],
 ];
 
+const isCityChunkBox = (cx: number, cy: number): boolean => Math.max(Math.abs(cx), Math.abs(cy)) <= 4;
+
 function starterPoiLayout(cx: number, cy: number): PoiLayoutKind | "skip" | null {
-  if (cx === 1 && cy === 0) return "camp-courtyard";
-  if (cx === -1 && cy === 0) return LAYOUT_RUINS_SHRINE;
-  if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return "skip";
-  return null;
+  if (cx === 5 && cy === 0) return "camp-courtyard";
+  if (cx === -6 && cy === 0) return LAYOUT_RUINS_SHRINE;
+  return isCityChunkBox(cx, cy) ? "skip" : null;
 }
 
 function chooseChunkPoiLayout(worldSeed: number, cx: number, cy: number): PoiLayoutKind | null {
@@ -145,7 +146,7 @@ function isFlatDryFootprint(opts: {
   readonly centerWx: number; readonly centerWy: number; readonly rx: number; readonly ry: number;
   readonly tileGrid?: ChunkTileGrid | undefined;
 }): number | null {
-  if (Math.hypot(opts.centerWx, opts.centerWy) < 15) return null;
+  if (Math.max(Math.abs(opts.centerWx), Math.abs(opts.centerWy)) <= 134) return null;
   const fast = opts.tileGrid
     ? checkFlatDryGrid({ grid: opts.tileGrid, cx: opts.cx, cy: opts.cy, centerWx: opts.centerWx, centerWy: opts.centerWy, rx: opts.rx, ry: opts.ry })
     : "fallback";

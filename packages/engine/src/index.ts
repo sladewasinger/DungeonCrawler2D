@@ -6,6 +6,8 @@ export {
   CHUNK_SIZE,
   GROUND_KIND_VALUES,
   GroundKind,
+  INTERIOR_IDS,
+  NPC_KINDS,
   PROP_KIND_VALUES,
   PropKind,
   TILE_PX,
@@ -16,7 +18,10 @@ export type {
   EffectAction,
   EffectRule,
   EffectTrigger,
+  InteriorId,
+  NpcKind,
   PropSpec,
+  ZoneKind,
 } from "@dc2d/contracts";
 export {
   chunkKey,
@@ -226,9 +231,13 @@ export {
 } from "./net/worldDeltaSchemas.js";
 export * from "./world/fog/fogOfWar.js";
 export * from "./world/pois/safeRoomLayout.js";
+export * from "./world/city/cityLayout.js";
+export * from "./world/city/cityGenerator.js";
+export * from "./world/city/interiorLayouts.js";
+export * from "./city/minigames.js";
 export * from "./inventory/stashOps.js";
 export * from "./inventory/upgradeOps.js";
 export * from "./net/hubSchemas.js";
+export * from "./net/citySchemas.js";
 export type { ArmorUpgradeMap } from "./inventory/slotModel.js";
-export { NPC_KINDS } from "@dc2d/contracts";
-export type { NpcKind } from "@dc2d/contracts";
+export { SANCTUARY_CITY_HALF_SIZE as COMBAT_SANCTUARY_HALF_SIZE } from "./combat/combatRules.js";

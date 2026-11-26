@@ -3,6 +3,7 @@ import {
   COMBAT_TUNING, SURVIVAL_BUFF_TUNING, clamp, computeSurvivalRegen, cloneInventoryState, encodeFogMask, sanitizeCharacterAppearance,
   type ActiveBountyState, type ActiveQuestState, type FogState, type InventorySlot, type PlayerBubble, type PlayerSnapshot, type WorldChunkCache,
 } from "@dc2d/engine";
+import type { PersistedCityProgress } from "../city/cityCoordinator.js";
 import { resolvePlayerGear } from "../combat/gearEffects.js";
 import type { CombatPlayerRef } from "../combatActions.js";
 import { playerCombatExtras } from "../combatSim.js";
@@ -90,6 +91,7 @@ export interface PersistedHubExtras {
   readonly stashSlots?: readonly InventorySlot[] | undefined;
   readonly bounties?: readonly ActiveBountyState[] | undefined;
   readonly quests?: readonly ActiveQuestState[] | undefined;
+  readonly cityProgress?: PersistedCityProgress | undefined;
 }
 
 function buildHubRecordFields(hubExtras: PersistedHubExtras | undefined) {
@@ -98,6 +100,7 @@ function buildHubRecordFields(hubExtras: PersistedHubExtras | undefined) {
     ...(hubExtras.stashSlots ? { stashSlots: hubExtras.stashSlots } : {}),
     ...(hubExtras.bounties ? { bounties: hubExtras.bounties } : {}),
     ...(hubExtras.quests ? { quests: hubExtras.quests } : {}),
+    ...(hubExtras.cityProgress ? { cityProgress: hubExtras.cityProgress } : {}),
   };
 }
 

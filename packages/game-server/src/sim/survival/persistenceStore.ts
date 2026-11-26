@@ -3,6 +3,7 @@ import type {
   ActiveBountyState, ActiveQuestState, CharacterAppearance, DepletedPropDelta,
   DiscoveryStateSnapshot, InventorySlot, PlacedStructureRecord, PlayerInventoryState,
 } from "@dc2d/engine";
+import type { PersistedCityProgress } from "../city/cityCoordinator.js";
 import type { SavedBedBinding } from "./campStructures.js";
 import type { SavedChestRecord } from "../wildlife/loot/lootManager.js";
 
@@ -20,6 +21,7 @@ export interface PersistedPlayerRecord {
   readonly stashSlots?: readonly InventorySlot[] | undefined;
   readonly bounties?: readonly ActiveBountyState[] | undefined;
   readonly quests?: readonly ActiveQuestState[] | undefined;
+  readonly cityProgress?: PersistedCityProgress | undefined;
   readonly wellFedTimer?: number | undefined;
   readonly invigoratedTimer?: number | undefined;
   readonly restedTimer?: number | undefined;

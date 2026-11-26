@@ -66,6 +66,8 @@ export class CombatWorld {
   readonly discovery = new DiscoveryTracker();
   readonly poiInteractions = new PoiInteractionManager();
   onDiscoveryEvent?: ((opts: { readonly playerId: string; readonly kind: "discover" | "attune-waystone" }) => void) | undefined;
+  onArrowHitProp?: ((ownerId: string, prop: import("@dc2d/engine").ChunkProp) => void) | undefined;
+  onSparDummyDefeated?: ((actorId: string) => void) | undefined;
   private readonly projectiles: SimProjectile[] = [];
   private events: WorldEvent[] = [];
   private nextProjId = 1;
@@ -218,10 +220,7 @@ export class CombatWorld {
         this.onDiscoveryEvent?.({ playerId: pl.id, kind: "discover" });
       }
     }
-    stepTrainingDummies({
-      dummies: this.dummies, dt, players: targets, events: this.events,
-      onStrike: (entity, target, dmg) => { const hit = players.get(target.id); if (hit) resolveDummyStrikeOnPlayer({ entity, target: hit, damage: dmg, events: this.events }); },
-    });
+    stepTrainingDummies({ dummies: this.dummies, dt, players: targets, events: this.events, onStrike: (entity, target, dmg) => { const hit = players.get(target.id); if (hit) resolveDummyStrikeOnPlayer({ entity, target: hit, damage: dmg, events: this.events }); } });
     this.webs.step({ cache: this.cache, players: targets, dt });
     const preEcoEvents = this.events.length;
     this.ecology.step({
@@ -231,19 +230,14 @@ export class CombatWorld {
       spawnWeb: (spider, target) => this.projectiles.push(createWebProjectile({ id: `p${this.nextProjId++}`, spider, targetX: target.x, targetY: target.y })),
     });
     this.structures.damagePalisadesFromEvents({ events: this.events, fromIdx: preEcoEvents, cache: this.cache });
-    stepProjectileList({ cache: this.cache, projectiles: this.projectiles, dummies: this.dummies, ecology: this.ecology, players, events: this.events, webs: this.webs, dt });
+    stepProjectileList({ cache: this.cache, projectiles: this.projectiles, dummies: this.dummies, ecology: this.ecology, players, events: this.events, webs: this.webs, onArrowHitProp: this.onArrowHitProp, dt });
+    emitSparDummyWins(this.events, preEcoEvents, this.onSparDummyDefeated);
     return discoveredAny;
   }
-
-  private handleCreatureStrike(players: Map<string, CombatPlayerRef>, entity: WildlifeEntity, targetId: string): void {
-    applyCreatureStrikeToPlayer({ hitPlayer: players.get(targetId), entity, cache: this.cache, events: this.events });
-  }
+  private handleCreatureStrike(players: Map<string, CombatPlayerRef>, entity: WildlifeEntity, targetId: string): void { applyCreatureStrikeToPlayer({ hitPlayer: players.get(targetId), entity, cache: this.cache, events: this.events }); }
   moveMultiplier(p: CombatPlayerRef): number { return computePlayerMoveMultiplier(p); }
   pushEvent(ev: WorldEvent): void { this.events.push(ev); }
-  snapshots(redactUnopened = false) {
-    const eco = this.ecology.snapshots(redactUnopened); const webs = this.webs.snapshot();
-    return { entities: [...serializeDummies(this.dummies), ...eco.entities], projectiles: serializeProjectiles(this.projectiles), chests: eco.chests, groundLoot: eco.groundLoot, ...(webs ? { webs } : {}) };
-  }
+  snapshots(redactUnopened = false) { const eco = this.ecology.snapshots(redactUnopened); const webs = this.webs.snapshot(); return { entities: [...serializeDummies(this.dummies), ...eco.entities], projectiles: serializeProjectiles(this.projectiles), chests: eco.chests, groundLoot: eco.groundLoot, ...(webs ? { webs } : {}) }; }
   drainEvents(): WorldEvent[] { const out = this.events; this.events = []; return out; }
   debugSpawnNearPlayer(p: CombatPlayerRef, kind: Parameters<WorldEcology["debugSpawnNearPlayer"]>[1], count = 1): void { this.ecology.debugSpawnNearPlayer(p, kind, count); }
   handleAdminAction(p: CombatPlayerRef, req: AdminActionRequest): boolean { return applyAdminAction({ player: p, cache: this.cache, webs: this.webs, events: this.events, req }); }
@@ -263,5 +257,13 @@ export class CombatWorld {
     if (input.bowDrawing) { c.bowCharge = Math.min(COMBAT_TUNING.bow.maxChargeSec, c.bowCharge + dt * (1 + resolvePlayerGear(p).bowDrawSpeedMult)); return; }
     if (!input.bowReleaseQueued && c.bowCharge <= 0) return;
     const chargeSec = c.bowCharge; c.bowCharge = 0; this.fireArrowIfReady(p, chargeSec);
+  }
+}
+
+function emitSparDummyWins(events: readonly WorldEvent[], fromIdx: number, onWin?: (actorId: string) => void): void {
+  if (!onWin) return;
+  for (let i = fromIdx; i < events.length; i++) {
+    const ev = events[i];
+    if (ev?.kind === "hit" && ev.fatal && ev.targetId === "dummy-spar" && ev.actorId) onWin(ev.actorId);
   }
 }

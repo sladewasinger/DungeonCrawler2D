@@ -6,7 +6,9 @@ import { isWildlifeVoiceKind, synthCreatureVocal, type CreatureVoiceKind } from 
 import { computeSpatialMix, createSpatialBus } from "./spatialMix.js";
 import { synthFootstep, synthJumpOrLand } from "./synthMovementSfx.js";
 import { synthCombatCue, synthImpact, synthSwing, synthUi, type CombatCueKind } from "./synthSfx.js";
+import { playAnimaleseChar } from "./voiceSynth.js";
 import { synthDismantleSfx, synthHarvestSfx, type HarvestSfxFamily } from "./weapons/synthWeaponSfx.js";
+import type { CityVoiceProfile } from "@dc2d/content";
 
 const UI_DISCOVERY_EVENTS = new Set<WorldEvent["kind"]>(["poiDiscover", "shrineActivate", "waystoneAttune", "vaultUnlock", "loreRead"]);
 const UNLOCK_EVENTS = ["pointerdown", "mousedown", "keydown", "touchstart", "click"] as const;
@@ -60,6 +62,12 @@ export class AudioEngine {
     synthUi(this.ctx, this.sfxGain, kind);
   }
 
+  speakNpcChar(ch: string, profile: CityVoiceProfile, stepIndex: number): void {
+    this.ensureUnlocked();
+    if (!this.ctx || !this.sfxGain || this.prefs.muted || this.prefs.sfx <= 0.001) return;
+    playAnimaleseChar({ ctx: this.ctx, dst: this.sfxGain, ch, profile, stepIndex });
+  }
+
   private playSpatialWorldEvent(ev: WorldEvent, listener: { readonly x: number; readonly y: number }): void {
     if (!this.ctx || !this.sfxGain) return;
     if (UI_DISCOVERY_EVENTS.has(ev.kind)) { this.playUi("discover"); return; }
@@ -95,22 +103,9 @@ export class AudioEngine {
     if (input.local) this.stepLocalMovementAudio(input.local, input.cache);
   }
 
-  private playCreatureVoice(opts: {
-    readonly kind: CreatureVoiceKind;
-    readonly vocal: CreatureVocalKind;
-    readonly dst: AudioNode;
-    readonly gainScale?: number;
-    readonly delaySec?: number;
-  }): void {
+  private playCreatureVoice(opts: { readonly kind: CreatureVoiceKind; readonly vocal: CreatureVocalKind; readonly dst: AudioNode; readonly gainScale?: number; readonly delaySec?: number }): void {
     if (!this.ctx) return;
-    synthCreatureVocal({
-      ctx: this.ctx,
-      dst: opts.dst,
-      kind: opts.kind,
-      vocal: opts.vocal,
-      gainScale: opts.gainScale,
-      delaySec: opts.delaySec,
-    });
+    synthCreatureVocal({ ctx: this.ctx, dst: opts.dst, kind: opts.kind, vocal: opts.vocal, gainScale: opts.gainScale, delaySec: opts.delaySec });
   }
 
   private dispatchHitEvent(ev: WorldEvent, dst: AudioNode): void {

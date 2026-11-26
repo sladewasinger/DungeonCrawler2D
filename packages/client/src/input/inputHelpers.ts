@@ -7,6 +7,7 @@ export interface InputCallbacks {
   readonly onToggleInventory: () => void;
   readonly onToggleCharacter: () => void;
   readonly onToggleMap?: () => void;
+  readonly onToggleCodex?: () => void;
   readonly onInteract?: () => void;
   readonly onDismantle?: () => void;
   readonly onRotateGhost?: () => void;
@@ -37,7 +38,7 @@ const GUARDED_BROWSER_COMBOS = new Set([
 const GUARDED_ALWAYS_COMBOS = new Set(["KeyS", "KeyO", "KeyP"]);
 
 const UI_OVERLAY_SELECTOR =
-  ".ow-hud, .ow-hotbar, .ow-modal, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui";
+  ".ow-hud, .ow-hotbar, .ow-modal, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui";
 
 const HOTBAR_DIGIT_MAP: Readonly<Record<string, number>> = {
   Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4,
@@ -110,6 +111,7 @@ export function applyControllerKeyboardAction(opts: {
     KeyH: callbacks.onToggleCharacter,
     KeyF: callbacks.onToggleTorch,
     KeyM: () => { callbacks.onToggleMap?.(); },
+    KeyJ: () => { callbacks.onToggleCodex?.(); },
     Escape: callbacks.onClosePanels,
   };
   actions[code]?.();

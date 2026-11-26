@@ -52,6 +52,7 @@ export class ChunkRenderer {
   private readonly playerViews = new Map<string, PlayerView>();
   private readonly cliffSprites = new Set<Sprite>();
   private readonly entities = new EntityRenderer();
+  private activeZoneKey = "";
 
   constructor(
     private readonly layers: WorldLayers,
@@ -68,7 +69,16 @@ export class ChunkRenderer {
     return undefined;
   }
 
+  clearAllChunks(): void {
+    for (const entry of Array.from(this.mounted.values())) this.unmountChunk(entry);
+  }
+
   syncVisibleChunks(cache: WorldChunkCache, focus: { readonly x: number; readonly y: number; readonly radius: number }): void {
+    const zKey = `${cache.worldSeed}:${cache.zoneId ?? "overworld"}`;
+    if (zKey !== this.activeZoneKey) {
+      this.activeZoneKey = zKey;
+      this.clearAllChunks();
+    }
     const centerCx = worldToChunkCoord(Math.floor(focus.x));
     const centerCy = worldToChunkCoord(Math.floor(focus.y));
     const needed = new Set<string>();

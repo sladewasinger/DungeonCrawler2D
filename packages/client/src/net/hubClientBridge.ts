@@ -1,12 +1,18 @@
 /** Client-side Sanctuary Hub & Fog state mirror, offline/online RPC dispatch, and UI sync helpers. */
 import { FLOOR_GUIDE_QUESTS, generateFloorBounties } from "@dc2d/content";
 import {
-  applyFogChunkDeltas, createEmptyStashSlots, createFogState,
-  type ActiveBountyState, type ActiveQuestState, type ClientMessage, type FogState,
-  type InventorySlot, type InventorySnapshot, type PlayerSnapshot, type ServerMessage, type WorldEvent,
+  applyFogChunkDeltas, createEmptyStashSlots, createFogState, WorldChunkCache,
+  type ActiveBountyState, type ActiveQuestState, type CityNpcSnapshot, type CityProgressSnapshot,
+  type ClientMessage, type FogState, type InteriorId, type InventorySlot, type InventorySnapshot,
+  type PlayerSnapshot, type ServerMessage, type WorldEvent,
 } from "@dc2d/engine";
+
+const OVERWORLD_ZONE_ID = "overworld";
 import type { AudioEngine } from "../audio/audioEngine.js";
 import type { HubModalController, HubUiCallbacks } from "../ui/hubs/hubModalController.js";
+import {
+  applyOfflineCityMessage, createDefaultCityProgress, createInitialOfflineCityNpcs,
+} from "./offline/offlineCity.js";
 import {
   applyOfflineBlacksmithOp, applyOfflineGiveGold, applyOfflineMerchantBuy, applyOfflineMerchantSell,
   applyOfflineObjectiveAction, applyOfflineStashMove,
@@ -22,6 +28,15 @@ export interface ClientHubState {
   stash: InventorySlot[];
   bounties: ActiveBountyState[];
   quests: ActiveQuestState[];
+  zoneId: string;
+  cityNpcs: CityNpcSnapshot[];
+  cityProgress: CityProgressSnapshot;
+}
+
+export interface CityCommitPayload {
+  readonly inv: InventorySnapshot;
+  readonly player?: PlayerSnapshot | undefined;
+  readonly nextCache?: WorldChunkCache | undefined;
 }
 
 export interface HubActionClient {
@@ -35,6 +50,21 @@ export interface HubActionClient {
   questClaim(questId: string): void;
   stashQuickMove(req: { readonly from: "stash" | "inv"; readonly slotIndex: number }): boolean;
   stashTakeAll(): boolean;
+  enterDoor(interiorId: InteriorId): boolean;
+  exitInterior(): boolean;
+  dialogueAction(npcId: string, action: string, payload?: string): boolean;
+  tavernBuy(offerId: string, count?: number): boolean;
+  tavernRest(): boolean;
+  giftNpc(npcId: string, slotIndex: number): boolean;
+  claimSecret(secretId: string): boolean;
+  minigameAction(req: {
+    readonly game: "dice" | "archery" | "sparring";
+    readonly op: "start" | "reroll" | "doubleDown" | "stand" | "cancel";
+    readonly wager?: number; readonly value?: number;
+  }): boolean;
+  buyCottage(): boolean;
+  placeCottageDecor(decorId: string, x: number, y: number): boolean;
+  removeCottageDecor(instanceId: string): boolean;
 }
 
 export interface HubActionBridgeDeps {
@@ -45,10 +75,11 @@ export interface HubActionBridgeDeps {
     readonly hub: ClientHubState;
     readonly inv: InventorySnapshot;
     readonly player: PlayerSnapshot;
+    readonly cache: WorldChunkCache;
     readonly worldSeed: number;
     readonly events: WorldEvent[];
   };
-  readonly commitOfflineInv: (inv: InventorySnapshot) => void;
+  readonly commitOfflineState: (res: CityCommitPayload) => void;
 }
 
 function buildDefaultBounties(worldSeed: number): ActiveBountyState[] {
@@ -74,12 +105,14 @@ export function createClientHubState(worldSeed: number): ClientHubState {
   return {
     gold: 0, fog: createFogState(), fogVersion: 0, lastFogKey: "",
     stash: createEmptyStashSlots(), bounties: buildDefaultBounties(worldSeed), quests: buildDefaultQuests(),
+    zoneId: OVERWORLD_ZONE_ID, cityNpcs: createInitialOfflineCityNpcs(), cityProgress: createDefaultCityProgress(),
   };
 }
 
 export function resetClientHubState(hub: ClientHubState, worldSeed: number): void {
   hub.gold = 0; hub.fog = createFogState(); hub.fogVersion += 1; hub.lastFogKey = "";
   hub.stash = createEmptyStashSlots(); hub.bounties = buildDefaultBounties(worldSeed); hub.quests = buildDefaultQuests();
+  hub.zoneId = OVERWORLD_ZONE_ID; hub.cityNpcs = createInitialOfflineCityNpcs(); hub.cityProgress = createDefaultCityProgress();
 }
 
 function syncGoldFromSnapshot(
@@ -89,6 +122,12 @@ function syncGoldFromSnapshot(
 ): void {
   const nextGold = msg.selfInventory?.gold ?? localPlayer?.gold;
   if (nextGold !== undefined) hub.gold = nextGold;
+}
+
+function syncCityHubFields(hub: ClientHubState, msg: Extract<ServerMessage, { t: "snapshot" }>): void {
+  if (msg.zoneId) hub.zoneId = msg.zoneId;
+  if (msg.cityNpcs) hub.cityNpcs = msg.cityNpcs.map((n) => ({ ...n }));
+  if (msg.selfCityProgress) hub.cityProgress = { ...msg.selfCityProgress };
 }
 
 export function applyServerHubSnapshot(
@@ -101,6 +140,7 @@ export function applyServerHubSnapshot(
   if (msg.selfStash) hub.stash = msg.selfStash.map((s) => (s ? { ...s } : null));
   if (msg.selfBounties) hub.bounties = msg.selfBounties.map((b) => ({ ...b }));
   if (msg.selfQuests) hub.quests = msg.selfQuests.map((q) => ({ ...q }));
+  syncCityHubFields(hub, msg);
 }
 
 function dispatchOfflineMutation(
@@ -109,7 +149,7 @@ function dispatchOfflineMutation(
 ): boolean {
   const next = run(deps.getOfflineCtx());
   if (!next) return false;
-  deps.commitOfflineInv(next);
+  deps.commitOfflineState({ inv: next });
   return true;
 }
 
@@ -120,6 +160,15 @@ function dispatchHubCall(
 ): boolean {
   if (deps.isServer()) { deps.send(msg); return true; }
   return dispatchOfflineMutation(deps, offlineRun);
+}
+
+function dispatchCityCall(deps: HubActionBridgeDeps, msg: ClientMessage): boolean {
+  if (deps.isServer()) { deps.send(msg); return true; }
+  const ctx = deps.getOfflineCtx();
+  const res = applyOfflineCityMessage({ msg, hub: ctx.hub, cache: ctx.cache, player: ctx.player, inventory: ctx.inv, events: ctx.events });
+  if (!res) return false;
+  deps.commitOfflineState({ inv: res.inventory, player: res.player, nextCache: res.nextCache });
+  return res.ok;
 }
 
 export function createHubActionClient(deps: HubActionBridgeDeps): HubActionClient {
@@ -134,6 +183,17 @@ export function createHubActionClient(deps: HubActionBridgeDeps): HubActionClien
     questClaim: (questId) => dispatchHubCall(deps, { t: "questClaim", questId }, (ctx) => applyOfflineObjectiveAction(ctx, { pool: "quest", mode: "claim", id: questId })),
     stashQuickMove: (req) => dispatchHubCall(deps, { t: "stashQuickMove", from: req.from, slotIndex: req.slotIndex }, (ctx) => applyOfflineStashMove(ctx, req)),
     stashTakeAll: () => dispatchHubCall(deps, { t: "stashTakeAll" }, (ctx) => applyOfflineStashMove(ctx, "takeAll")),
+    enterDoor: (interiorId) => dispatchCityCall(deps, { t: "enterDoor", interiorId }),
+    exitInterior: () => dispatchCityCall(deps, { t: "exitInterior" }),
+    dialogueAction: (npcId, action, payload) => dispatchCityCall(deps, { t: "dialogueAction", npcId, action, ...(payload ? { payload } : {}) }),
+    tavernBuy: (offerId, count = 1) => dispatchCityCall(deps, { t: "tavernBuy", offerId, count }),
+    tavernRest: () => dispatchCityCall(deps, { t: "tavernRest" }),
+    giftNpc: (npcId, slotIndex) => dispatchCityCall(deps, { t: "giftNpc", npcId, slotIndex }),
+    claimSecret: (secretId) => dispatchCityCall(deps, { t: "claimSecret", secretId }),
+    minigameAction: (req) => dispatchCityCall(deps, { t: "minigameAction", ...req }),
+    buyCottage: () => dispatchCityCall(deps, { t: "buyCottage" }),
+    placeCottageDecor: (decorId, x, y) => dispatchCityCall(deps, { t: "placeCottageDecor", decorId, x, y }),
+    removeCottageDecor: (instanceId) => dispatchCityCall(deps, { t: "removeCottageDecor", instanceId }),
   };
 }
 
@@ -149,6 +209,13 @@ export function buildHubUiCallbacks(client: HubActionClient, audio: AudioEngine)
     onQuestClaim: (questId) => { client.questClaim(questId); audio.playUi("discover"); },
     onStashQuickMove: (req) => { client.stashQuickMove(req); audio.playUi("click"); },
     onStashTakeAll: () => { client.stashTakeAll(); audio.playUi("equip"); },
+    onTavernBuy: (offerId, count) => { client.tavernBuy(offerId, count); audio.playUi("click"); },
+    onTavernRest: () => { client.tavernRest(); audio.playUi("discover"); },
+    onMinigameAction: (req) => { client.minigameAction(req); audio.playUi("click"); },
+    onBuyCottage: () => { client.buyCottage(); audio.playUi("discover"); },
+    onPlaceCottageDecor: (decorId, x, y) => { client.placeCottageDecor(decorId, x, y); audio.playUi("equip"); },
+    onRemoveCottageDecor: (id) => { client.removeCottageDecor(id); audio.playUi("click"); },
+    onGiftNpc: (npcId, slotIndex) => { client.giftNpc(npcId, slotIndex); audio.playUi("discover"); },
   };
 }
 
@@ -156,10 +223,12 @@ export function syncHubOverlayFrame(opts: {
   readonly hubs: HubModalController;
   readonly view: WorldViewState;
   readonly events: readonly WorldEvent[];
+  readonly nowMs?: number | undefined;
 }): void {
   opts.hubs.sync({
     inv: opts.view.inventory, gold: opts.view.gold, worldSeed: opts.view.cache.worldSeed,
     stash: opts.view.stash, bounties: opts.view.bounties, quests: opts.view.quests,
+    zoneId: opts.view.zoneId, cityProgress: opts.view.cityProgress, nowMs: opts.nowMs ?? performance.now(),
   });
   if (!opts.hubs.isOpen()) return;
   for (const ev of opts.events) {

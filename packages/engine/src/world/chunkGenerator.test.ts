@@ -16,7 +16,7 @@ describe("chunkGenerator", () => {
   it("keeps the spawn glade clear and places a warm campfire with point light", () => {
     const originChunk = generateChunk(1337, 0, 0);
     const spawnIdx = worldTileIndex(0, 0);
-    expect(originChunk.ground[spawnIdx]).toBe(GroundKind.DirtPath);
+    expect(originChunk.ground[spawnIdx]).toBe(GroundKind.CityPlazaStone);
     const campfire = originChunk.props.find((p) => p.kind === PropKind.Campfire);
     expect(campfire).toBeDefined();
     expect(originChunk.lights.some((light) => light.kind === "campfire")).toBe(true);

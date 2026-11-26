@@ -81,7 +81,7 @@ export class WorldEcology {
   }
 
   private isValidWildlifeSpawn(wx: number, wy: number): boolean {
-    if (isInWorldSanctuary(this.cache, wx, wy)) return false;
+    if (this.cache.zoneId !== "overworld" || isInWorldSanctuary(this.cache, wx, wy)) return false;
     const ground = this.cache.tileAt(Math.floor(wx), Math.floor(wy)).ground;
     return ground !== GroundKind.DeepWater && ground !== GroundKind.ShallowWater;
   }
@@ -91,6 +91,7 @@ export class WorldEcology {
   }
 
   private spawnChunkWildlife(cx: number, cy: number): void {
+    if (this.cache.zoneId !== "overworld") return;
     if (this.list.filter((e) => !e.corpse).length >= AI_TUNING.maxActiveWildlife) return;
     const plan = buildChunkWildlifeSpawns({ cache: this.cache, cx, cy, resolveKind: (r, wx, wy) => this.pickSpawnKind(r, wx, wy) });
     for (const s of plan) {

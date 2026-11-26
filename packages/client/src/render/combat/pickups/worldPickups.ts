@@ -1,5 +1,5 @@
 /** Renders POI chests, floating Open/Pickup/POI prompts, and ground loot/arrow views. */
-import { AI_TUNING, TILE_PX, type GroundLootSnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache } from "@dc2d/engine";
+import { AI_TUNING, TILE_PX, type CityNpcSnapshot, type CityProgressSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache } from "@dc2d/engine";
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { isTouchInputActive } from "../../../input/inputMode.js";
 import { resolveWorldInteractPrompt } from "../../../ui/discovery/poiPromptHelper.js";
@@ -124,12 +124,17 @@ export class WorldPickupsRenderer {
     readonly groundLoot: readonly GroundLootSnapshot[];
     readonly local: PlayerSnapshot | undefined;
     readonly cache?: WorldChunkCache | undefined;
+    readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined;
+    readonly cityProgress?: CityProgressSnapshot | undefined;
     readonly timeSec: number;
   }): void {
     const nearChest = this.syncChests(opts.chests, opts.local);
     const nearLoot = this.syncGroundLoot(opts.groundLoot, opts.local, opts.timeSec);
     this.nearLootId = nearChest ? undefined : nearLoot?.id;
-    const prompt = resolveWorldInteractPrompt({ nearestChest: nearChest, nearestLoot: nearLoot, local: opts.local, cache: opts.cache, touch: isTouchInputActive() });
+    const prompt = resolveWorldInteractPrompt({
+      nearestChest: nearChest, nearestLoot: nearLoot, local: opts.local, cache: opts.cache,
+      cityNpcs: opts.cityNpcs, cityProgress: opts.cityProgress, touch: isTouchInputActive(),
+    });
     this.promptBtn.hidden = !prompt;
     if (!prompt) { this.promptBtn.textContent = ""; delete this.promptBtn.dataset.kind; return; }
     this.promptBtn.dataset.kind = prompt.kind;

@@ -1,1 +1,6524 @@
-{"tilePx":16,"assets":{"slime":{"width":96,"height":96,"contentWidth":52,"contentHeight":39,"scale":0.3333,"anchorX":0.5,"anchorY":0.8125,"animations":{"sheetPath":"/assets/creatures/slime-sheet.webp","frameWidth":96,"frameHeight":96,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":9,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":9,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":9,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":9,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":9,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":13,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":13,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":13,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":13,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":13,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"wolf":{"width":120,"height":120,"contentWidth":24,"contentHeight":61,"scale":0.3333,"anchorX":0.5,"anchorY":0.8,"animations":{"sheetPath":"/assets/creatures/wolf-sheet.webp","frameWidth":120,"frameHeight":120,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":9,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":9,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":9,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":9,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":9,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":13,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":13,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":13,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":13,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":13,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"boar":{"width":120,"height":120,"contentWidth":30,"contentHeight":47,"scale":0.3333,"anchorX":0.5,"anchorY":0.8,"animations":{"sheetPath":"/assets/creatures/boar-sheet.webp","frameWidth":120,"frameHeight":120,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":9,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":9,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":9,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":9,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":9,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":13,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":13,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":13,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":13,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":13,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":11,"loopStart":3,"loopEnd":6,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15],[6,15],[7,15]]},"se":{"fps":11,"loopStart":3,"loopEnd":6,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16],[6,16],[7,16]]},"side":{"fps":11,"loopStart":3,"loopEnd":6,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17],[6,17],[7,17]]},"ne":{"fps":11,"loopStart":3,"loopEnd":6,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18],[6,18],[7,18]]},"north":{"fps":11,"loopStart":3,"loopEnd":6,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19],[6,19],[7,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"spider":{"width":120,"height":120,"contentWidth":68,"contentHeight":54,"scale":0.3333,"anchorX":0.5,"anchorY":0.8,"animations":{"sheetPath":"/assets/creatures/spider-sheet.webp","frameWidth":120,"frameHeight":120,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":10,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":10,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":10,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":10,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":10,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":14,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":14,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":14,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":14,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":14,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":12,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"goblin":{"width":96,"height":96,"contentWidth":42,"contentHeight":46,"scale":0.3333,"anchorX":0.5,"anchorY":0.8125,"animations":{"sheetPath":"/assets/creatures/goblin-sheet.webp","frameWidth":96,"frameHeight":96,"clips":{"idle":{"south":{"fps":7,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":7,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":7,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":7,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":7,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":9,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":9,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":9,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":9,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":9,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":13,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":13,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":13,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":13,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":13,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"skeleton":{"width":144,"height":144,"contentWidth":36,"contentHeight":75,"scale":0.3333,"anchorX":0.5,"anchorY":0.8333,"animations":{"sheetPath":"/assets/creatures/skeleton-sheet.webp","frameWidth":144,"frameHeight":144,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":8,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":8,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":8,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":8,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":8,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":12,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":12,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":12,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":12,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":12,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":11,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"orc":{"width":168,"height":168,"contentWidth":80,"contentHeight":83,"scale":0.3333,"anchorX":0.5,"anchorY":0.8393,"animations":{"sheetPath":"/assets/creatures/orc-sheet.webp","frameWidth":168,"frameHeight":168,"clips":{"idle":{"south":{"fps":6,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":6,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":6,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":6,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":6,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":8,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":8,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":8,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":8,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":8,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":11,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":11,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":11,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":11,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":11,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":10,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":10,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":10,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":10,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":10,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"bear":{"width":168,"height":168,"contentWidth":44,"contentHeight":75,"scale":0.3333,"anchorX":0.5,"anchorY":0.8214,"animations":{"sheetPath":"/assets/creatures/bear-sheet.webp","frameWidth":168,"frameHeight":168,"clips":{"idle":{"south":{"fps":5,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":5,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":5,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":5,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":5,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":7,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":7,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":7,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":7,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":7,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":11,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":11,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":11,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":11,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":11,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"golem":{"width":192,"height":192,"contentWidth":116,"contentHeight":109,"scale":0.3333,"anchorX":0.5,"anchorY":0.875,"animations":{"sheetPath":"/assets/creatures/golem-sheet.webp","frameWidth":192,"frameHeight":192,"clips":{"idle":{"south":{"fps":5,"frames":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},"se":{"fps":5,"frames":[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]]},"side":{"fps":5,"frames":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]]},"ne":{"fps":5,"frames":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]]},"north":{"fps":5,"frames":[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]]}},"walk":{"south":{"fps":7,"frames":[[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]]},"se":{"fps":7,"frames":[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]]},"side":{"fps":7,"frames":[[0,7],[1,7],[2,7],[3,7],[4,7],[5,7]]},"ne":{"fps":7,"frames":[[0,8],[1,8],[2,8],[3,8],[4,8],[5,8]]},"north":{"fps":7,"frames":[[0,9],[1,9],[2,9],[3,9],[4,9],[5,9]]}},"run":{"south":{"fps":10,"frames":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]]},"se":{"fps":10,"frames":[[0,11],[1,11],[2,11],[3,11],[4,11],[5,11]]},"side":{"fps":10,"frames":[[0,12],[1,12],[2,12],[3,12],[4,12],[5,12]]},"ne":{"fps":10,"frames":[[0,13],[1,13],[2,13],[3,13],[4,13],[5,13]]},"north":{"fps":10,"frames":[[0,14],[1,14],[2,14],[3,14],[4,14],[5,14]]}},"attack":{"south":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,15],[1,15],[2,15],[3,15],[4,15],[5,15]]},"se":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,16],[1,16],[2,16],[3,16],[4,16],[5,16]]},"side":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,17],[1,17],[2,17],[3,17],[4,17],[5,17]]},"ne":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,18],[1,18],[2,18],[3,18],[4,18],[5,18]]},"north":{"fps":9,"loopStart":3,"loopEnd":5,"frames":[[0,19],[1,19],[2,19],[3,19],[4,19],[5,19]]}},"corpse":{"south":{"fps":1,"frames":[[0,20]]},"se":{"fps":1,"frames":[[0,20]]},"side":{"fps":1,"frames":[[0,20]]},"ne":{"fps":1,"frames":[[0,20]]},"north":{"fps":1,"frames":[[0,20]]}}}}},"palisade":{"path":"/assets/pois/palisade.webp","width":64,"height":64,"contentWidth":34,"contentHeight":39,"scale":0.5,"anchorX":0.5,"anchorY":0.94},"bandit-tent":{"path":"/assets/pois/bandit-tent.webp","width":64,"height":64,"contentWidth":60,"contentHeight":56,"scale":0.5,"anchorX":0.5,"anchorY":0.94},"ruin-pillar":{"path":"/assets/pois/ruin-pillar.webp","width":64,"height":64,"contentWidth":35,"contentHeight":56,"scale":0.5,"anchorX":0.5,"anchorY":0.94},"chest-wood-closed":{"path":"/assets/pois/chest-wood-closed.webp","width":64,"height":64,"contentWidth":34,"contentHeight":32,"scale":0.5,"anchorX":0.5,"anchorY":0.93},"chest-wood-open":{"path":"/assets/pois/chest-wood-open.webp","width":64,"height":64,"contentWidth":34,"contentHeight":32,"scale":0.5,"anchorX":0.5,"anchorY":0.93},"chest-stone-closed":{"path":"/assets/pois/chest-stone-closed.webp","width":64,"height":64,"contentWidth":34,"contentHeight":32,"scale":0.5,"anchorX":0.5,"anchorY":0.93},"chest-stone-open":{"path":"/assets/pois/chest-stone-open.webp","width":64,"height":64,"contentWidth":34,"contentHeight":32,"scale":0.5,"anchorX":0.5,"anchorY":0.93},"gear-sword":{"path":"/assets/gear/sword.webp","width":50,"height":18,"contentWidth":46,"contentHeight":14,"scale":0.3333,"anchorX":0.23,"anchorY":0.5},"gear-axe":{"path":"/assets/gear/axe.webp","width":40,"height":22,"contentWidth":36,"contentHeight":18,"scale":0.3333,"anchorX":0.23,"anchorY":0.42},"gear-pickaxe":{"path":"/assets/gear/pickaxe.webp","width":37,"height":36,"contentWidth":33,"contentHeight":32,"scale":0.3333,"anchorX":0.23,"anchorY":0.5},"gear-bow":{"path":"/assets/gear/bow.webp","width":32,"height":50,"contentWidth":28,"contentHeight":46,"scale":0.3333,"anchorX":0.45,"anchorY":0.5},"gear-bow-drawn":{"path":"/assets/gear/bow-drawn.webp","width":32,"height":48,"contentWidth":28,"contentHeight":44,"scale":0.3333,"anchorX":0.56,"anchorY":0.5},"gear-shield":{"path":"/assets/gear/wooden-shield.webp","width":26,"height":28,"contentWidth":22,"contentHeight":24,"scale":0.3333,"anchorX":0.5,"anchorY":0.5},"gear-torch-0":{"path":"/assets/gear/torch-0.webp","width":14,"height":38,"contentWidth":10,"contentHeight":34,"scale":0.3333,"anchorX":0.5,"anchorY":0.72},"gear-torch-1":{"path":"/assets/gear/torch-1.webp","width":14,"height":40,"contentWidth":10,"contentHeight":36,"scale":0.3333,"anchorX":0.5,"anchorY":0.72},"gear-torch-2":{"path":"/assets/gear/torch-2.webp","width":14,"height":38,"contentWidth":10,"contentHeight":34,"scale":0.3333,"anchorX":0.5,"anchorY":0.72},"gear-torch-3":{"path":"/assets/gear/torch-3.webp","width":14,"height":40,"contentWidth":10,"contentHeight":36,"scale":0.3333,"anchorX":0.5,"anchorY":0.72},"gear-lantern-0":{"path":"/assets/gear/lantern-0.webp","width":16,"height":28,"contentWidth":12,"contentHeight":24,"scale":0.3333,"anchorX":0.5,"anchorY":0.5},"gear-lantern-1":{"path":"/assets/gear/lantern-1.webp","width":14,"height":28,"contentWidth":10,"contentHeight":24,"scale":0.3333,"anchorX":0.5,"anchorY":0.5},"gear-flint-dagger":{"path":"/assets/gear/flint-dagger.webp","width":34,"height":14,"contentWidth":30,"contentHeight":10,"scale":0.3333,"anchorX":0.24,"anchorY":0.5},"gear-wooden-spear":{"path":"/assets/gear/wooden-spear.webp","width":66,"height":12,"contentWidth":62,"contentHeight":8,"scale":0.3333,"anchorX":0.34,"anchorY":0.5},"gear-iron-greatsword":{"path":"/assets/gear/iron-greatsword.webp","width":67,"height":22,"contentWidth":63,"contentHeight":18,"scale":0.3333,"anchorX":0.26,"anchorY":0.5}}}
+{
+  "tilePx": 16,
+  "assets": {
+    "slime": {
+      "width": 96,
+      "height": 96,
+      "contentWidth": 52,
+      "contentHeight": 39,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8125,
+      "animations": {
+        "sheetPath": "/assets/creatures/slime-sheet.webp",
+        "frameWidth": 96,
+        "frameHeight": 96,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "wolf": {
+      "width": 120,
+      "height": 120,
+      "contentWidth": 24,
+      "contentHeight": 61,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "animations": {
+        "sheetPath": "/assets/creatures/wolf-sheet.webp",
+        "frameWidth": 120,
+        "frameHeight": 120,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "boar": {
+      "width": 120,
+      "height": 120,
+      "contentWidth": 30,
+      "contentHeight": 47,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "animations": {
+        "sheetPath": "/assets/creatures/boar-sheet.webp",
+        "frameWidth": 120,
+        "frameHeight": 120,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 6,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ],
+                [
+                  6,
+                  15
+                ],
+                [
+                  7,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 6,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ],
+                [
+                  6,
+                  16
+                ],
+                [
+                  7,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 6,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ],
+                [
+                  6,
+                  17
+                ],
+                [
+                  7,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 6,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ],
+                [
+                  6,
+                  18
+                ],
+                [
+                  7,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 6,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ],
+                [
+                  6,
+                  19
+                ],
+                [
+                  7,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "spider": {
+      "width": 120,
+      "height": 120,
+      "contentWidth": 68,
+      "contentHeight": 54,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "animations": {
+        "sheetPath": "/assets/creatures/spider-sheet.webp",
+        "frameWidth": 120,
+        "frameHeight": 120,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 14,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 14,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 14,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 14,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 14,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 12,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "goblin": {
+      "width": 96,
+      "height": 96,
+      "contentWidth": 42,
+      "contentHeight": 46,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8125,
+      "animations": {
+        "sheetPath": "/assets/creatures/goblin-sheet.webp",
+        "frameWidth": 96,
+        "frameHeight": 96,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 13,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "skeleton": {
+      "width": 144,
+      "height": 144,
+      "contentWidth": 36,
+      "contentHeight": 75,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8333,
+      "animations": {
+        "sheetPath": "/assets/creatures/skeleton-sheet.webp",
+        "frameWidth": 144,
+        "frameHeight": 144,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 12,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 12,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 12,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 12,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 12,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "orc": {
+      "width": 168,
+      "height": 168,
+      "contentWidth": 80,
+      "contentHeight": 83,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8393,
+      "animations": {
+        "sheetPath": "/assets/creatures/orc-sheet.webp",
+        "frameWidth": 168,
+        "frameHeight": 168,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 6,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 8,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 10,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 10,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 10,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 10,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 10,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "bear": {
+      "width": 168,
+      "height": 168,
+      "contentWidth": 44,
+      "contentHeight": 75,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.8214,
+      "animations": {
+        "sheetPath": "/assets/creatures/bear-sheet.webp",
+        "frameWidth": 168,
+        "frameHeight": 168,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 11,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "golem": {
+      "width": 192,
+      "height": 192,
+      "contentWidth": 116,
+      "contentHeight": 109,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.875,
+      "animations": {
+        "sheetPath": "/assets/creatures/golem-sheet.webp",
+        "frameWidth": 192,
+        "frameHeight": 192,
+        "clips": {
+          "idle": {
+            "south": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "se": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ]
+            },
+            "side": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            },
+            "north": {
+              "fps": 5,
+              "frames": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  5,
+                  4
+                ]
+              ]
+            }
+          },
+          "walk": {
+            "south": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "se": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ]
+              ]
+            },
+            "side": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  7
+                ],
+                [
+                  4,
+                  7
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  2,
+                  8
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  8
+                ],
+                [
+                  5,
+                  8
+                ]
+              ]
+            },
+            "north": {
+              "fps": 7,
+              "frames": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  1,
+                  9
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  9
+                ],
+                [
+                  4,
+                  9
+                ],
+                [
+                  5,
+                  9
+                ]
+              ]
+            }
+          },
+          "run": {
+            "south": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  10
+                ],
+                [
+                  3,
+                  10
+                ],
+                [
+                  4,
+                  10
+                ],
+                [
+                  5,
+                  10
+                ]
+              ]
+            },
+            "se": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  11
+                ],
+                [
+                  1,
+                  11
+                ],
+                [
+                  2,
+                  11
+                ],
+                [
+                  3,
+                  11
+                ],
+                [
+                  4,
+                  11
+                ],
+                [
+                  5,
+                  11
+                ]
+              ]
+            },
+            "side": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  12
+                ],
+                [
+                  1,
+                  12
+                ],
+                [
+                  2,
+                  12
+                ],
+                [
+                  3,
+                  12
+                ],
+                [
+                  4,
+                  12
+                ],
+                [
+                  5,
+                  12
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  13
+                ],
+                [
+                  1,
+                  13
+                ],
+                [
+                  2,
+                  13
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  13
+                ],
+                [
+                  5,
+                  13
+                ]
+              ]
+            },
+            "north": {
+              "fps": 10,
+              "frames": [
+                [
+                  0,
+                  14
+                ],
+                [
+                  1,
+                  14
+                ],
+                [
+                  2,
+                  14
+                ],
+                [
+                  3,
+                  14
+                ],
+                [
+                  4,
+                  14
+                ],
+                [
+                  5,
+                  14
+                ]
+              ]
+            }
+          },
+          "attack": {
+            "south": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  15
+                ],
+                [
+                  1,
+                  15
+                ],
+                [
+                  2,
+                  15
+                ],
+                [
+                  3,
+                  15
+                ],
+                [
+                  4,
+                  15
+                ],
+                [
+                  5,
+                  15
+                ]
+              ]
+            },
+            "se": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  1,
+                  16
+                ],
+                [
+                  2,
+                  16
+                ],
+                [
+                  3,
+                  16
+                ],
+                [
+                  4,
+                  16
+                ],
+                [
+                  5,
+                  16
+                ]
+              ]
+            },
+            "side": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  17
+                ],
+                [
+                  1,
+                  17
+                ],
+                [
+                  2,
+                  17
+                ],
+                [
+                  3,
+                  17
+                ],
+                [
+                  4,
+                  17
+                ],
+                [
+                  5,
+                  17
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  1,
+                  18
+                ],
+                [
+                  2,
+                  18
+                ],
+                [
+                  3,
+                  18
+                ],
+                [
+                  4,
+                  18
+                ],
+                [
+                  5,
+                  18
+                ]
+              ]
+            },
+            "north": {
+              "fps": 9,
+              "loopStart": 3,
+              "loopEnd": 5,
+              "frames": [
+                [
+                  0,
+                  19
+                ],
+                [
+                  1,
+                  19
+                ],
+                [
+                  2,
+                  19
+                ],
+                [
+                  3,
+                  19
+                ],
+                [
+                  4,
+                  19
+                ],
+                [
+                  5,
+                  19
+                ]
+              ]
+            }
+          },
+          "corpse": {
+            "south": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "se": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "side": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "ne": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            },
+            "north": {
+              "fps": 1,
+              "frames": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "palisade": {
+      "path": "/assets/pois/palisade.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 34,
+      "contentHeight": 39,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.94
+    },
+    "bandit-tent": {
+      "path": "/assets/pois/bandit-tent.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 60,
+      "contentHeight": 56,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.94
+    },
+    "ruin-pillar": {
+      "path": "/assets/pois/ruin-pillar.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 35,
+      "contentHeight": 56,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.94
+    },
+    "chest-wood-closed": {
+      "path": "/assets/pois/chest-wood-closed.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 34,
+      "contentHeight": 32,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.93
+    },
+    "chest-wood-open": {
+      "path": "/assets/pois/chest-wood-open.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 34,
+      "contentHeight": 32,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.93
+    },
+    "chest-stone-closed": {
+      "path": "/assets/pois/chest-stone-closed.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 34,
+      "contentHeight": 32,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.93
+    },
+    "chest-stone-open": {
+      "path": "/assets/pois/chest-stone-open.webp",
+      "width": 64,
+      "height": 64,
+      "contentWidth": 34,
+      "contentHeight": 32,
+      "scale": 0.5,
+      "anchorX": 0.5,
+      "anchorY": 0.93
+    },
+    "gear-sword": {
+      "path": "/assets/gear/sword.webp",
+      "width": 50,
+      "height": 18,
+      "contentWidth": 46,
+      "contentHeight": 14,
+      "scale": 0.3333,
+      "anchorX": 0.23,
+      "anchorY": 0.5
+    },
+    "gear-axe": {
+      "path": "/assets/gear/axe.webp",
+      "width": 40,
+      "height": 22,
+      "contentWidth": 36,
+      "contentHeight": 18,
+      "scale": 0.3333,
+      "anchorX": 0.23,
+      "anchorY": 0.42
+    },
+    "gear-pickaxe": {
+      "path": "/assets/gear/pickaxe.webp",
+      "width": 37,
+      "height": 36,
+      "contentWidth": 33,
+      "contentHeight": 32,
+      "scale": 0.3333,
+      "anchorX": 0.23,
+      "anchorY": 0.5
+    },
+    "gear-bow": {
+      "path": "/assets/gear/bow.webp",
+      "width": 32,
+      "height": 50,
+      "contentWidth": 28,
+      "contentHeight": 46,
+      "scale": 0.3333,
+      "anchorX": 0.45,
+      "anchorY": 0.5
+    },
+    "gear-bow-drawn": {
+      "path": "/assets/gear/bow-drawn.webp",
+      "width": 32,
+      "height": 48,
+      "contentWidth": 28,
+      "contentHeight": 44,
+      "scale": 0.3333,
+      "anchorX": 0.56,
+      "anchorY": 0.5
+    },
+    "gear-shield": {
+      "path": "/assets/gear/wooden-shield.webp",
+      "width": 26,
+      "height": 28,
+      "contentWidth": 22,
+      "contentHeight": 24,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    "gear-torch-0": {
+      "path": "/assets/gear/torch-0.webp",
+      "width": 14,
+      "height": 38,
+      "contentWidth": 10,
+      "contentHeight": 34,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.72
+    },
+    "gear-torch-1": {
+      "path": "/assets/gear/torch-1.webp",
+      "width": 14,
+      "height": 40,
+      "contentWidth": 10,
+      "contentHeight": 36,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.72
+    },
+    "gear-torch-2": {
+      "path": "/assets/gear/torch-2.webp",
+      "width": 14,
+      "height": 38,
+      "contentWidth": 10,
+      "contentHeight": 34,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.72
+    },
+    "gear-torch-3": {
+      "path": "/assets/gear/torch-3.webp",
+      "width": 14,
+      "height": 40,
+      "contentWidth": 10,
+      "contentHeight": 36,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.72
+    },
+    "gear-lantern-0": {
+      "path": "/assets/gear/lantern-0.webp",
+      "width": 16,
+      "height": 28,
+      "contentWidth": 12,
+      "contentHeight": 24,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    "gear-lantern-1": {
+      "path": "/assets/gear/lantern-1.webp",
+      "width": 14,
+      "height": 28,
+      "contentWidth": 10,
+      "contentHeight": 24,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    "gear-flint-dagger": {
+      "path": "/assets/gear/flint-dagger.webp",
+      "width": 34,
+      "height": 14,
+      "contentWidth": 30,
+      "contentHeight": 10,
+      "scale": 0.3333,
+      "anchorX": 0.24,
+      "anchorY": 0.5
+    },
+    "gear-wooden-spear": {
+      "path": "/assets/gear/wooden-spear.webp",
+      "width": 66,
+      "height": 12,
+      "contentWidth": 62,
+      "contentHeight": 8,
+      "scale": 0.3333,
+      "anchorX": 0.34,
+      "anchorY": 0.5
+    },
+    "gear-iron-greatsword": {
+      "path": "/assets/gear/iron-greatsword.webp",
+      "width": 67,
+      "height": 22,
+      "contentWidth": 63,
+      "contentHeight": 18,
+      "scale": 0.3333,
+      "anchorX": 0.26,
+      "anchorY": 0.5
+    },
+    "city-wall": {
+      "path": "/assets/city/city-wall.webp",
+      "width": 68,
+      "height": 80,
+      "contentWidth": 64,
+      "contentHeight": 76,
+      "scale": 0.35,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "city-wall-tower": {
+      "path": "/assets/city/city-wall-tower.webp",
+      "width": 100,
+      "height": 132,
+      "contentWidth": 96,
+      "contentHeight": 128,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "city-gate-tower": {
+      "path": "/assets/city/city-gate-tower.webp",
+      "width": 130,
+      "height": 128,
+      "contentWidth": 126,
+      "contentHeight": 124,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "building-wall": {
+      "path": "/assets/city/building-wall.webp",
+      "width": 68,
+      "height": 74,
+      "contentWidth": 64,
+      "contentHeight": 70,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "cottage-roof": {
+      "path": "/assets/city/cottage-roof.webp",
+      "width": 188,
+      "height": 118,
+      "contentWidth": 184,
+      "contentHeight": 114,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "facade-saloon": {
+      "path": "/assets/city/facade-saloon.webp",
+      "width": 244,
+      "height": 220,
+      "contentWidth": 240,
+      "contentHeight": 216,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "facade-blacksmith": {
+      "path": "/assets/city/facade-blacksmith.webp",
+      "width": 240,
+      "height": 207,
+      "contentWidth": 236,
+      "contentHeight": 203,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "facade-merchant": {
+      "path": "/assets/city/facade-merchant.webp",
+      "width": 240,
+      "height": 199,
+      "contentWidth": 236,
+      "contentHeight": 195,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "facade-artisan": {
+      "path": "/assets/city/facade-artisan.webp",
+      "width": 240,
+      "height": 199,
+      "contentWidth": 236,
+      "contentHeight": 195,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "facade-guild": {
+      "path": "/assets/city/facade-guild.webp",
+      "width": 257,
+      "height": 201,
+      "contentWidth": 253,
+      "contentHeight": 197,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "facade-cottage": {
+      "path": "/assets/city/facade-cottage.webp",
+      "width": 216,
+      "height": 204,
+      "contentWidth": 212,
+      "contentHeight": 200,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "bar-counter": {
+      "path": "/assets/city/bar-counter.webp",
+      "width": 118,
+      "height": 67,
+      "contentWidth": 114,
+      "contentHeight": 63,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "tavern-table": {
+      "path": "/assets/city/tavern-table.webp",
+      "width": 66,
+      "height": 55,
+      "contentWidth": 62,
+      "contentHeight": 51,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "ale-barrel": {
+      "path": "/assets/city/ale-barrel.webp",
+      "width": 42,
+      "height": 57,
+      "contentWidth": 38,
+      "contentHeight": 53,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "forge-hearth": {
+      "path": "/assets/city/forge-hearth.webp",
+      "width": 88,
+      "height": 88,
+      "contentWidth": 84,
+      "contentHeight": 84,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "weapon-rack": {
+      "path": "/assets/city/weapon-rack.webp",
+      "width": 62,
+      "height": 55,
+      "contentWidth": 58,
+      "contentHeight": 51,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "market-stall": {
+      "path": "/assets/city/market-stall.webp",
+      "width": 96,
+      "height": 95,
+      "contentWidth": 92,
+      "contentHeight": 91,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "craft-rack": {
+      "path": "/assets/city/craft-rack.webp",
+      "width": 66,
+      "height": 67,
+      "contentWidth": 62,
+      "contentHeight": 63,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "crate-stack": {
+      "path": "/assets/city/crate-stack.webp",
+      "width": 59,
+      "height": 64,
+      "contentWidth": 55,
+      "contentHeight": 60,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "city-fountain": {
+      "path": "/assets/city/city-fountain.webp",
+      "width": 116,
+      "height": 96,
+      "contentWidth": 112,
+      "contentHeight": 92,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "city-lantern": {
+      "path": "/assets/city/city-lantern.webp",
+      "width": 30,
+      "height": 78,
+      "contentWidth": 26,
+      "contentHeight": 74,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.94
+    },
+    "city-bench": {
+      "path": "/assets/city/city-bench.webp",
+      "width": 70,
+      "height": 52,
+      "contentWidth": 66,
+      "contentHeight": 48,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "planter-box": {
+      "path": "/assets/city/planter-box.webp",
+      "width": 60,
+      "height": 47,
+      "contentWidth": 56,
+      "contentHeight": 43,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "town-well": {
+      "path": "/assets/city/town-well.webp",
+      "width": 80,
+      "height": 103,
+      "contentWidth": 76,
+      "contentHeight": 99,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "cottage-bookshelf": {
+      "path": "/assets/city/cottage-bookshelf.webp",
+      "width": 62,
+      "height": 67,
+      "contentWidth": 58,
+      "contentHeight": 63,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "cottage-rug": {
+      "path": "/assets/city/cottage-rug.webp",
+      "width": 102,
+      "height": 61,
+      "contentWidth": 98,
+      "contentHeight": 57,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    "trophy-rack": {
+      "path": "/assets/city/trophy-rack.webp",
+      "width": 60,
+      "height": 55,
+      "contentWidth": 56,
+      "contentHeight": 51,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "lore-pedestal": {
+      "path": "/assets/city/lore-pedestal.webp",
+      "width": 40,
+      "height": 60,
+      "contentWidth": 36,
+      "contentHeight": 56,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.9
+    },
+    "archery-target": {
+      "path": "/assets/city/archery-target.webp",
+      "width": 50,
+      "height": 49,
+      "contentWidth": 46,
+      "contentHeight": 45,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    },
+    "interior-door": {
+      "path": "/assets/city/interior-door.webp",
+      "width": 64,
+      "height": 75,
+      "contentWidth": 60,
+      "contentHeight": 71,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.82
+    },
+    "cottage-for-sale": {
+      "path": "/assets/city/cottage-for-sale.webp",
+      "width": 43,
+      "height": 53,
+      "contentWidth": 39,
+      "contentHeight": 49,
+      "scale": 0.3333,
+      "anchorX": 0.5,
+      "anchorY": 0.92
+    }
+  }
+}

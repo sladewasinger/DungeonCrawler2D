@@ -2,20 +2,30 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFogState, applyFogChunkDeltas, isInWorldSanctuary } from "@dc2d/engine";
+import { CITY_HERO_DOORS, createFogState, applyFogChunkDeltas, isInWorldSanctuary } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "../worldSim.js";
 
 const SWORD_ID = "sword";
+const MERCHANT_ID = "npc-merchant" as const;
 
 function placeNearProp(sim: WorldSim, playerId: string, propKind: string): void {
   const p = sim.getPlayer(playerId);
   if (!p) throw new Error("missing player");
+  if (sim.zones.zoneIdForPlayer(playerId) !== "overworld") sim.handleCityMessage(playerId, { t: "exitInterior" }, true);
+  if (propKind === MERCHANT_ID || propKind === "npc-blacksmith") {
+    const targetInterior = propKind === MERCHANT_ID ? "interior:merchant" : "interior:blacksmith";
+    const door = CITY_HERO_DOORS.find((d) => d.interiorId === targetInterior)!;
+    p.x = door.doorX; p.y = door.doorY;
+    sim.handleCityMessage(playerId, { t: "enterDoor", interiorId: targetInterior });
+    return;
+  }
+  const cache = sim.zones.zoneForPlayer(playerId).cache;
   const prop = [
-    ...sim.cache.getChunk(0, 0).props,
-    ...sim.cache.getChunk(-1, 0).props,
-    ...sim.cache.getChunk(0, -1).props,
-    ...sim.cache.getChunk(-1, -1).props,
+    ...cache.getChunk(0, 0).props,
+    ...cache.getChunk(-1, 0).props,
+    ...cache.getChunk(0, -1).props,
+    ...cache.getChunk(-1, -1).props,
   ].find((pr) => pr.kind === propKind);
   if (!prop) throw new Error(`missing prop ${propKind}`);
   p.x = prop.x;
@@ -66,7 +76,7 @@ describe("Phase 9 authoritative hubs, economy, stash & fog persistence", () => {
     const id = sim.addPlayer("Smith");
     const p = sim.getPlayer(id)!;
 
-    placeNearProp(sim, id, "npc-merchant");
+    placeNearProp(sim, id, MERCHANT_ID);
     expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: "offer-arrows", count: 1 })).toBe(false);
     sim.handleAdminAction(id, { action: "giveGold", count: 500 });
     expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: "offer-arrows", count: 1 })).toBe(true);
@@ -87,7 +97,7 @@ describe("Phase 9 authoritative hubs, economy, stash & fog persistence", () => {
     expect(p.inventory.slots[12]?.upgradeLevel).toBe(3);
     expect(sim.handleHubMessage(id, { t: "blacksmithUpgrade", slotIndex: 12 })).toBe(false);
 
-    placeNearProp(sim, id, "npc-merchant");
+    placeNearProp(sim, id, MERCHANT_ID);
     const goldBeforeSell = p.gold;
     expect(sim.handleHubMessage(id, { t: "merchantSell", slotIndex: 12 })).toBe(true);
     expect(p.gold).toBeGreaterThan(goldBeforeSell);
@@ -100,7 +110,7 @@ describe("Phase 9 authoritative hubs, economy, stash & fog persistence", () => {
     const p = sim.getPlayer(id)!;
     expect(isInWorldSanctuary(sim.cache, p.x, p.y)).toBe(true);
 
-    const wolf = sim.combat.ecology.spawnEntity({ kind: "wolf", x: 22, y: 0.5, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const wolf = sim.combat.ecology.spawnEntity({ kind: "wolf", x: 140, y: 0.5, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     sim.combat.ecology.damageEntity({ entity: wolf, damage: 999, dirX: 1, dirY: 0, goreStyle: "splatter", actorId: id, events: [] });
     expect(p.gold).toBeGreaterThan(0);
   });

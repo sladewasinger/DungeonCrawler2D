@@ -1,6 +1,6 @@
 /** Seed-keyed localStorage offline world snapshot persistence and 5s throttled flush helper. */
 import {
-  ActiveBountyStateSchema, ActiveQuestStateSchema, DepletedPropSchema, InventorySnapshotSchema,
+  ActiveBountyStateSchema, ActiveQuestStateSchema, CityProgressSnapshotSchema, DepletedPropSchema, InventorySnapshotSchema,
   PlacedStructureSchema, SlotItemSchema, WorldChestSnapshotSchema,
 } from "@dc2d/engine";
 import { z } from "zod";
@@ -41,6 +41,7 @@ export const OfflineWorldSnapshotSchema = z.object({
   stashSlots: z.array(SlotItemSchema.nullable()).length(27).optional(),
   bounties: z.array(ActiveBountyStateSchema).optional(),
   quests: z.array(ActiveQuestStateSchema).optional(),
+  cityProgress: CityProgressSnapshotSchema.optional(),
 });
 
 export type OfflineWorldSnapshot = z.infer<typeof OfflineWorldSnapshotSchema>;

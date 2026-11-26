@@ -22,9 +22,11 @@ export { TERRAIN_TEX_PX, type TilePalette } from "./terrainTileMotifs.js";
 const GRASS_SET = new Set<GroundKind>([
   GroundKind.Grass, GroundKind.MeadowGrass, GroundKind.ForestFloor,
   GroundKind.AutumnGrass, GroundKind.AutumnFloor, GroundKind.BogMoss, GroundKind.CursedMoss,
+  GroundKind.CityGardenGrass,
 ]);
 const EARTH_SET = new Set<GroundKind>([GroundKind.Sand, GroundKind.DirtPath, GroundKind.BogMud, GroundKind.AshGround]);
 const STONE_SET = new Set<GroundKind>([GroundKind.CliffStone, GroundKind.MossStone, GroundKind.SlateRock, GroundKind.RuinFlagstone]);
+const CITY_ARCH_SET = new Set<GroundKind>([GroundKind.CityCobble, GroundKind.CityPlazaStone, GroundKind.CityWoodPlank]);
 
 export interface DetailPaintInput {
   readonly ctx: CanvasRenderingContext2D;
@@ -34,10 +36,33 @@ export interface DetailPaintInput {
 }
 
 export function paintOrganicDetails(input: DetailPaintInput): void {
-  if (GRASS_SET.has(input.kind)) paintFoliageOverlay(input);
+  if (CITY_ARCH_SET.has(input.kind)) paintCityArchOverlay(input);
+  else if (GRASS_SET.has(input.kind)) paintFoliageOverlay(input);
   else if (EARTH_SET.has(input.kind)) paintEarthOverlay(input);
   else if (STONE_SET.has(input.kind)) paintStoneOverlay(input);
   else paintWaterRipples(input.ctx, input.variant, input.palette);
+}
+
+function paintCityArchOverlay(input: DetailPaintInput): void {
+  const { ctx, kind, variant, palette: p } = input;
+  if (kind === GroundKind.CityWoodPlank) {
+    for (let y = 0; y < TERRAIN_TEX_PX; y += 8) {
+      px(ctx, p.dark, [0, y, TERRAIN_TEX_PX, 1]);
+      px(ctx, p.highlight, [0, y + 1, TERRAIN_TEX_PX, 1]);
+      const seamX = (8 + (y / 8) * 11 + variant * 5) % 28;
+      px(ctx, p.dark, [seamX, y, 1, 8]);
+    }
+    return;
+  }
+  const step = kind === GroundKind.CityPlazaStone ? 16 : 8;
+  for (let row = 0; row < TERRAIN_TEX_PX; row += step) {
+    px(ctx, p.dark, [0, row, TERRAIN_TEX_PX, 1]);
+    px(ctx, p.highlight, [1, row + 1, TERRAIN_TEX_PX - 2, 1]);
+    const stagger = (row / step) % 2 === 1 ? step / 2 : 0;
+    for (let x = stagger; x < TERRAIN_TEX_PX; x += step) {
+      px(ctx, p.dark, [x, row, 1, step]);
+    }
+  }
 }
 
 function paintClovers(ctx: CanvasRenderingContext2D, variant: number, p: TilePalette): void {

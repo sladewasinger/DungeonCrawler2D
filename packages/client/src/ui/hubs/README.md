@@ -8,4 +8,7 @@ HTML modals and collapsible HUD tracker for Floor 1 Sanctuary Hubs & outer Front
 - `bountyModal.ts` & `bountyTrackerHud.ts`: 3-Bounty Board UI and compact live HUD objective tracker (`[REQ-P9-12]`).
 - `guideModal.ts`: Floor Guide Mentor side-quests with dialogue & reward turn-in (`[REQ-P9-13]`).
 - `stashModal.ts`: `27`-slot personal Sanctuary Stash bidirectional transfer & Take All UI (`[REQ-P9-06]`).
-- `hubModalController.ts`: Unified controller connecting all 5 hub panels to `ModalRouter` and `WorldClient`.
+- `tavernModal.ts`: The Rusty Flagon Saloon menu, Hearth Rest, and Tavern Dice launcher (`[REQ-P9-28]`).
+- `housingModal.ts`: West Row Player Cottage Deed purchase & interior furniture decorator (`[REQ-P9-34]`).
+- `cityCodexModal.ts`: Havenhold City Codex `[J]` for 5 Mysteries, 12 Secrets & 22 Citizens (`[REQ-P9-35]`).
+- `hubModalController.ts`: Unified controller connecting all Sanctuary & City panels, Dialogue, Tavern Dice, and Arena HUD to `ModalRouter` and `WorldClient`.

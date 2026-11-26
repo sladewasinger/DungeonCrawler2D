@@ -5,7 +5,8 @@ Tier-3 platform-free, deterministic core simulation rules (`zod`, `@dc2d/contrac
 ## Architecture & Directories
 | Directory | Covers |
 | --- | --- |
-| [`src/world/`](./src/world/README.md) | Seeded `32×32` chunk generation, 5 macro biomes, 20 POIs, sliding collision, jump physics, prop footprints |
+| [`src/world/`](./src/world/README.md) | Seeded `32×32` chunk generation, Havenhold city & pocket interiors, 5 macro biomes, 20 POIs, sliding collision |
+| [`src/city/`](./src/city/README.md) | Pure Tavern Dice & Garrison Arena minigame state machines and reward evaluators |
 | [`src/combat/`](./src/combat/README.md) | `COMBAT_TUNING`, stealth visibility, AI perception & A*, gait clock, weapon movesets, hurtbox/hitbox math |
 | [`src/inventory/`](./src/inventory/README.md) | True 36-slot inventory operations, armor slots, aggregated gear stats/perks, and crafting validation |
 | [`src/survival/`](./src/survival/README.md) | Tool-gated resource harvesting, camp structures (`STRUCTURE_SPECS`), survival buffs, and `WorldDeltaOverlay` |

@@ -56,10 +56,10 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
   it("deals Pickaxe 1.4x armor-crush vs golem + 0.65-tile AoE slam, and Spear Shield-Poke without dropping block", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     const cw = new CombatWorld(new TestCache());
-    const p = makeArmedPlayer({ id: "p1", x: 20, y: 12, heldItem: "pickaxe" });
+    const p = makeArmedPlayer({ id: "p1", x: 160, y: 12, heldItem: "pickaxe" });
     const map = new Map([[p.id, p]]);
-    const golem = cw.ecology.spawnEntity({ kind: "golem", x: 21.1, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
-    const splashGoblin = cw.ecology.spawnEntity({ kind: "goblin", x: 21.2, y: 12.45, homeRadius: 8, poiId: null, packId: null, packSlot: 1 });
+    const golem = cw.ecology.spawnEntity({ kind: "golem", x: 161.1, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const splashGoblin = cw.ecology.spawnEntity({ kind: "goblin", x: 161.2, y: 12.45, homeRadius: 8, poiId: null, packId: null, packSlot: 1 });
     golem.facingX = -1; splashGoblin.facingX = -1;
 
     const golemHpBefore = golem.hp;
@@ -71,7 +71,7 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
     expect(splashGoblin.hp).toBeLessThan(gobHpBefore);
 
     const spearCw = new CombatWorld(new TestCache());
-    const sp = makeArmedPlayer({ id: "sp", x: 20, y: 12, heldItem: SPEAR_ID });
+    const sp = makeArmedPlayer({ id: "sp", x: 160, y: 12, heldItem: SPEAR_ID });
     const sMap = new Map([[sp.id, sp]]);
     spearCw.stepPlayerAction({
       player: sp, players: sMap, dt: 0.05,
@@ -84,9 +84,9 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
 
   it("applies Torch burn DoT (1.35x vs spider), water extinguish, Dagger 3x backstab & Timed Parry Riposte", () => {
     const cw = new CombatWorld(new TestCache());
-    const p = makeArmedPlayer({ id: "p1", x: 20, y: 12, heldItem: "torch" });
+    const p = makeArmedPlayer({ id: "p1", x: 160, y: 12, heldItem: "torch" });
     const map = new Map([[p.id, p]]);
-    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 21.1, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 161.1, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     spider.facingX = -1;
     swingAndResolve({ cw, p, map });
     expect(spider.burnTimer).toBeGreaterThan(2.0);
@@ -94,7 +94,7 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
     expect(cw.drainEvents().some((e) => e.kind === "burnTick" && e.targetId === spider.id)).toBe(true);
 
     const waterCw = new CombatWorld(new TestCache(GroundKind.ShallowWater));
-    const wp = makeArmedPlayer({ id: "pw", x: 20, y: 12, heldItem: "sword" });
+    const wp = makeArmedPlayer({ id: "pw", x: 160, y: 12, heldItem: "sword" });
     wp.inWater = true; wp.combat.burnTimer = 2.0;
     const wMap = new Map([[wp.id, wp]]);
     waterCw.stepPlayerAction({
@@ -105,10 +105,10 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
     expect(waterCw.drainEvents().some((e) => e.kind === "burnExtinguish")).toBe(true);
 
     const dagCw = new CombatWorld(new TestCache());
-    const dp = makeArmedPlayer({ id: "dp", x: 28.9, y: 12, heldItem: DAGGER_ID });
+    const dp = makeArmedPlayer({ id: "dp", x: 168.9, y: 12, heldItem: DAGGER_ID });
     dp.crouching = true; dp.visibility = 0.35; dp.noiseRadius = 0.4;
     const dMap = new Map([[dp.id, dp]]);
-    const daggerGob = dagCw.ecology.spawnEntity({ kind: "goblin", x: 30, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const daggerGob = dagCw.ecology.spawnEntity({ kind: "goblin", x: 170, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     daggerGob.facingX = 1; daggerGob.facingY = 0; daggerGob.targetPlayerId = null;
     swingAndResolve({ cw: dagCw, p: dp, map: dMap });
     const backHit = dagCw.drainEvents().find((e) => e.kind === "backstab" && e.targetId === daggerGob.id);
@@ -133,8 +133,8 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
 
     const runBlock = (heldItem: string, offhand: string | null, holdTicksBefore: number) => {
       const cw = new CombatWorld(new TestCache());
-      const att = makeArmedPlayer({ id: "att", x: 20, y: 12, heldItem: "sword" });
-      const def = makeArmedPlayer({ id: "def", x: 21.1, y: 12, heldItem, offhand });
+      const att = makeArmedPlayer({ id: "att", x: 160, y: 12, heldItem: "sword" });
+      const def = makeArmedPlayer({ id: "def", x: 161.1, y: 12, heldItem, offhand });
       def.aimX = -1; def.facingX = -1;
       const map = new Map([[att.id, att], [def.id, def]]);
       for (let i = 0; i < holdTicksBefore; i++) {
@@ -167,20 +167,20 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
     expect(getItemDef("frost-hatchet")?.harvestPower).toBe(56);
 
     const cw = new CombatWorld(new TestCache());
-    const archer = makeArmedPlayer({ id: "arc", x: 20, y: 12, heldItem: "bow" });
+    const archer = makeArmedPlayer({ id: "arc", x: 160, y: 12, heldItem: "bow" });
     archer.inventory.slots[0] = { itemId: "bow", count: 1, prefixId: "blazing" };
     archer.inventory.slots[1] = { itemId: "arrow", count: 10 };
     const aMap = new Map([[archer.id, archer]]);
-    const bear = cw.ecology.spawnEntity({ kind: "bear", x: 22.5, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const bear = cw.ecology.spawnEntity({ kind: "bear", x: 162.5, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     cw.stepPlayerAction({ player: archer, players: aMap, dt: 0.4, input: { moveX: 0, moveY: 0, attackQueued: false, bowDrawing: true, bowReleaseQueued: false, blockHeld: false, dodgeQueued: false } });
     cw.stepPlayerAction({ player: archer, players: aMap, dt: 0.05, input: { moveX: 0, moveY: 0, attackQueued: false, bowDrawing: false, bowReleaseQueued: true, blockHeld: false, dodgeQueued: false } });
     expect(cw.snapshots().projectiles[0]?.element).toBe("fire");
     for (let i = 0; i < 8; i++) cw.stepWorld({ players: aMap, dt: 0.05, dayPhase: 0.5, timeSec: i * 0.05 });
     expect(bear.burnTimer).toBeGreaterThan(0);
 
-    const bleeder = makeArmedPlayer({ id: "bld", x: 20, y: 20, heldItem: "frost-hatchet" });
+    const bleeder = makeArmedPlayer({ id: "bld", x: 160, y: 20, heldItem: "frost-hatchet" });
     const bMap = new Map([[bleeder.id, bleeder]]);
-    const target = cw.ecology.spawnEntity({ kind: "bear", x: 21.1, y: 20, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const target = cw.ecology.spawnEntity({ kind: "bear", x: 161.1, y: 20, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     target.facingX = -1;
     swingAndResolve({ cw, p: bleeder, map: bMap });
     cw.drainEvents();
