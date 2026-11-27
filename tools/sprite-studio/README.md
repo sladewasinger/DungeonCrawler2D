@@ -72,6 +72,10 @@ Modular 3D-to-2D sprite kit for Havenhold Sanctuary Town (`tools/sprite-studio/b
   - `blender/city/kit_props.py` & `kit_props_interiors.py` -> `kit/kit_props.blend` (`169` exterior & interior props).
   - `blender/city/kit_foliage.py` -> `kit/kit_foliage.blend` (`44` trees, shrubs, vines, flowers, pots, tufts).
   - `blender/city/render_city_asset.py` & `assemble_building.py`: Renders all 366 kit pieces + 105 typed building recipes (`packages/content/src/city/buildings/havenholdRecipes.json`).
+- **Blender GUI Per-Building `.blend` Editing (`tools/sprite-studio/buildings/<id>.blend`)**:
+  - Export all procedural buildings cleanly (without overwriting existing edited `.blend` files): `npm run city:bake -- --buildings-only --save-blend --skip-render`.
+  - Open any `tools/sprite-studio/buildings/<id>.blend` directly in Blender (`Numpad 0` previews locked `38°` `CityCam`, non-rendering `Footprint_Guide` shows exact in-game tile bounds, all `HH_*` cel materials are retained via `use_fake_user`).
+  - Run `npm run city:bake -- --buildings-only --only <id>` to render color/depth/emissive directly from `<id>.blend` (automatically frames `CityCam`, updates `.webp` + `sprite-manifest.json`). Add `--force-procedural` only if you want to regenerate `<id>.blend` from `havenholdRecipes.json`.
 - **Node Downsampler & Contact Sheets**:
   - `npm run city:bake`: Runs Blender kit generation/render (supports `--only <id>`, `--kit <arch|props|foliage|buildings>`, `--legacy`), downsamples `4× -> 48 px/tile` with `cityDownsample.mjs`, writes WebPs to `packages/client/public/assets/city/kit/` and PNG cache to `tools/sprite-studio/.city-cache/`.
   - `npm run city:sheets`: Runs `bake/makeContactSheets.mjs` + `bake/sheetCompositor.mjs` to produce the 8 Gate G2 verification sheets under `artifacts/town-gates/G2/`.

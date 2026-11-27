@@ -5,6 +5,9 @@ import json
 import math
 import os
 import sys
+import bmesh
+import bpy
+from mathutils import Vector
 
 CITY_DIR = os.path.dirname(os.path.abspath(__file__))
 if CITY_DIR not in sys.path:
@@ -45,6 +48,10 @@ def parse_args():
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--kit", default="")
+    ap.add_argument("--blend-dir", default="")
+    ap.add_argument("--save-blend", action="store_true")
+    ap.add_argument("--force-procedural", action="store_true")
+    ap.add_argument("--skip-render", action="store_true")
     return ap.parse_args(argv)
 
 
@@ -76,7 +83,81 @@ def collect_deps(recipes):
     return {k: sorted(v) for k, v in deps.items()}
 
 
-def assemble_and_render(r, out_dir, anchors_out):
+def _add_footprint_guide(poly_3d):
+    if len(poly_3d) < 3:
+        return
+    mesh = bpy.data.meshes.new("Footprint_Guide")
+    bm = bmesh.new()
+    verts = [bm.verts.new((px, py, 0.01)) for px, py in poly_3d]
+    for i in range(len(verts)):
+        bm.edges.new((verts[i], verts[(i + 1) % len(verts)]))
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("Footprint_Guide", mesh)
+    obj.hide_render = True
+    obj.display_type = "WIRE"
+    bpy.context.scene.collection.objects.link(obj)
+
+
+def _mark_palette_fake_users(mats):
+    for mat in mats.values():
+        mat.use_fake_user = True
+
+
+def _measure_scene_bounds(fallback_w, fallback_d):
+    y_scale = 1.0 / math.sin(math.radians(PITCH_DEG))
+    xs, ys, zs = [], [], []
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        for corner in obj.bound_box:
+            wc = obj.matrix_world @ Vector(corner)
+            xs.append(wc.x)
+            ys.append(wc.y)
+            zs.append(wc.z)
+    if not xs:
+        return fallback_w, fallback_d, 3.0
+    w_world = max(fallback_w, max(xs) - min(xs))
+    d_world = max(fallback_d, (max(ys) - min(ys)) / y_scale)
+    peak_z = max(1.5, max(zs))
+    return w_world, d_world, peak_z
+
+
+def _frame_scene(w_frame, d_frame, peak_z):
+    proj_h = d_frame + peak_z * math.cos(math.radians(PITCH_DEG)) + 2.6
+    proj_w = w_frame + 2.2
+    span_tiles = max(6, min(28, int(math.ceil(max(proj_w, proj_h)))))
+    px = span_tiles * RENDER_PX_PER_TILE
+    target_z = peak_z * 0.44
+    setup_kit_render_scene(width_px=px, height_px=px, target_z=target_z)
+    return px, target_z
+
+
+def _render_framed_scene(r, out_dir, anchors_out, foot_d, px, target_z):
+    render_city_pair(out_dir, r["id"])
+    render_emissive_mask(out_dir, r["id"])
+    south_base_raw_y = px * 0.5 + (0.5 * foot_d + target_z * math.cos(math.radians(PITCH_DEG))) * RENDER_PX_PER_TILE
+    anchors_out[r["id"]] = {"rawWidthPx": px, "rawHeightPx": px, "southBaseRawY": south_base_raw_y}
+
+
+def render_from_blend(r, blend_path, out_dir, anchors_out):
+    bpy.ops.wm.open_mainfile(filepath=blend_path)
+    xs = [p[0] for p in r["footprint"]]
+    ys = [p[1] for p in r["footprint"]]
+    w = float(max(2, max(xs) - min(xs)))
+    d = float(max(2, max(ys) - min(ys)))
+    w_frame, d_frame, peak_z = _measure_scene_bounds(w, d)
+    px, target_z = _frame_scene(w_frame, d_frame, peak_z)
+    _render_framed_scene(r, out_dir, anchors_out, d, px, target_z)
+
+
+def assemble_and_render(r, out_dir, anchors_out, args):
+    blend_path = os.path.join(args.blend_dir, f"{r['id']}.blend") if args.blend_dir else ""
+    if blend_path and os.path.exists(blend_path) and not args.force_procedural:
+        if not args.skip_render:
+            render_from_blend(r, blend_path, out_dir, anchors_out)
+        return
+
     studio_core.clear_scene()
     mats = ensure_palette()
     xs = [p[0] for p in r["footprint"]]
@@ -113,16 +194,17 @@ def assemble_and_render(r, out_dir, anchors_out):
     add_building_vines(b, w, d_3d, floors, ground_h, r, poly_xy=poly_3d, top_z=top_z)
 
     b.build()
-    proj_h = d + peak_z * math.cos(math.radians(PITCH_DEG)) + 2.6
-    proj_w = w + 2.2
-    span_tiles = max(6, min(28, int(math.ceil(max(proj_w, proj_h)))))
-    px = span_tiles * RENDER_PX_PER_TILE
-    target_z = peak_z * 0.44
-    setup_kit_render_scene(width_px=px, height_px=px, target_z=target_z)
-    render_city_pair(out_dir, r["id"])
-    render_emissive_mask(out_dir, r["id"])
-    south_base_raw_y = px * 0.5 + (0.5 * d + target_z * math.cos(math.radians(PITCH_DEG))) * RENDER_PX_PER_TILE
-    anchors_out[r["id"]] = {"rawWidthPx": px, "rawHeightPx": px, "southBaseRawY": south_base_raw_y}
+    _add_footprint_guide(poly_3d)
+    bpy.context.scene["dc2d_building_id"] = r["id"]
+    bpy.context.scene["dc2d_footprint_w"] = w
+    bpy.context.scene["dc2d_footprint_d"] = d
+    px, target_z = _frame_scene(w, d, peak_z)
+    _mark_palette_fake_users(mats)
+    if args.save_blend and blend_path:
+        os.makedirs(args.blend_dir, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
+    if not args.skip_render:
+        _render_framed_scene(r, out_dir, anchors_out, d, px, target_z)
 
 
 def main():
@@ -137,14 +219,16 @@ def main():
     ]
     anchors = {}
     for r in selected:
-        assemble_and_render(r, args.out, anchors)
-    deps_path = os.path.join(args.out, "building_deps.json")
-    with open(deps_path, "w", encoding="utf-8") as f:
-        json.dump(collect_deps(recipes), f, indent=2)
-    anchors_path = os.path.join(args.out, "building_anchors.json")
-    with open(anchors_path, "w", encoding="utf-8") as f:
-        json.dump(anchors, f, indent=2)
-    print(f"[assemble_building] rendered {len(selected)}/{len(recipes)} buildings -> {args.out}")
+        assemble_and_render(r, args.out, anchors, args)
+    if not args.skip_render:
+        deps_path = os.path.join(args.out, "building_deps.json")
+        with open(deps_path, "w", encoding="utf-8") as f:
+            json.dump(collect_deps(recipes), f, indent=2)
+        anchors_path = os.path.join(args.out, "building_anchors.json")
+        with open(anchors_path, "w", encoding="utf-8") as f:
+            json.dump(anchors, f, indent=2)
+    mode = "saved/verified" if args.skip_render else "rendered"
+    print(f"[assemble_building] {mode} {len(selected)}/{len(recipes)} buildings -> {args.blend_dir if args.skip_render else args.out}")
 
 
 if __name__ == "__main__":

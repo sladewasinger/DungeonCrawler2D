@@ -14,43 +14,25 @@ const REPO_ASSETS = path.join(ROOT_DIR, "packages/client/public/assets");
 const CITY_OUT = path.join(REPO_ASSETS, "city");
 const KIT_WEBP_OUT = path.join(CITY_OUT, "kit");
 const KIT_CACHE_PNG = path.join(STUDIO_DIR, ".city-cache");
+const BUILDINGS_BLEND_DIR = path.join(STUDIO_DIR, "buildings");
 const RECIPES_PATH = path.join(ROOT_DIR, "packages/content/src/city/buildings/havenholdRecipes.json");
 const MANIFEST_PATH = path.join(REPO_ASSETS, "sprite-manifest.json");
 const DEFAULT_SCALE = 0.3333;
 
-const CITY_ASSET_SPECS = [
-  { id: "city-wall", scale: 0.35, anchorX: 0.5, anchorY: 0.90 },
-  { id: "city-wall-tower", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "city-gate-tower", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "building-wall", scale: 0.3333, anchorX: 0.5, anchorY: 0.90 },
-  { id: "cottage-roof", scale: 0.3333, anchorX: 0.5, anchorY: 0.88 },
-  { id: "facade-saloon", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "facade-blacksmith", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "facade-merchant", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "facade-artisan", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "facade-guild", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "facade-cottage", scale: 0.3333, anchorX: 0.5, anchorY: 0.92 },
-  { id: "bar-counter", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.88 },
-  { id: "tavern-table", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.88 },
-  { id: "ale-barrel", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "forge-hearth", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "weapon-rack", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.92 },
-  { id: "market-stall", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "craft-rack", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "crate-stack", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "city-fountain", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.86 },
-  { id: "city-lantern", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.94 },
-  { id: "city-bench", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.88 },
-  { id: "planter-box", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.88 },
-  { id: "town-well", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "cottage-bookshelf", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.92 },
-  { id: "cottage-rug", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.5 },
-  { id: "trophy-rack", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "lore-pedestal", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.90 },
-  { id: "archery-target", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.92 },
-  { id: "interior-door", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.82 },
-  { id: "cottage-for-sale", scale: DEFAULT_SCALE, anchorX: 0.5, anchorY: 0.92 },
+const LEGACY_ENTRIES = [
+  ["city-wall", 0.35, 0.90], ["city-wall-tower", 0.3333, 0.92], ["city-gate-tower", 0.3333, 0.92],
+  ["building-wall", 0.3333, 0.90], ["cottage-roof", 0.3333, 0.88], ["facade-saloon", 0.3333, 0.92],
+  ["facade-blacksmith", 0.3333, 0.92], ["facade-merchant", 0.3333, 0.92], ["facade-artisan", 0.3333, 0.92],
+  ["facade-guild", 0.3333, 0.92], ["facade-cottage", 0.3333, 0.92], ["bar-counter", DEFAULT_SCALE, 0.88],
+  ["tavern-table", DEFAULT_SCALE, 0.88], ["ale-barrel", DEFAULT_SCALE, 0.90], ["forge-hearth", DEFAULT_SCALE, 0.90],
+  ["weapon-rack", DEFAULT_SCALE, 0.92], ["market-stall", DEFAULT_SCALE, 0.90], ["craft-rack", DEFAULT_SCALE, 0.90],
+  ["crate-stack", DEFAULT_SCALE, 0.90], ["city-fountain", DEFAULT_SCALE, 0.86], ["city-lantern", DEFAULT_SCALE, 0.94],
+  ["city-bench", DEFAULT_SCALE, 0.88], ["planter-box", DEFAULT_SCALE, 0.88], ["town-well", DEFAULT_SCALE, 0.90],
+  ["cottage-bookshelf", DEFAULT_SCALE, 0.92], ["cottage-rug", DEFAULT_SCALE, 0.5], ["trophy-rack", DEFAULT_SCALE, 0.90],
+  ["lore-pedestal", DEFAULT_SCALE, 0.90], ["archery-target", DEFAULT_SCALE, 0.92],
+  ["interior-door", DEFAULT_SCALE, 0.82], ["cottage-for-sale", DEFAULT_SCALE, 0.92],
 ];
+const CITY_ASSET_SPECS = LEGACY_ENTRIES.map(([id, scale, anchorY]) => ({ id, scale, anchorX: 0.5, anchorY }));
 
 export function locateBlenderExecutable() {
   if (process.env.BLENDER_BIN && fs.existsSync(process.env.BLENDER_BIN)) return process.env.BLENDER_BIN;
@@ -65,13 +47,21 @@ export function locateBlenderExecutable() {
   return "blender";
 }
 
+const VALUE_FLAGS = { "--only": "only", "--kit": "kit" };
+const BOOL_FLAGS = {
+  "--legacy": "legacy",
+  "--buildings-only": "buildingsOnly",
+  "--save-blend": "saveBlend",
+  "--force-procedural": "forceProcedural",
+  "--skip-render": "skipRender",
+};
+
 function parseCliArgs(argv) {
-  const out = { only: "", kit: "", legacy: false, buildingsOnly: false };
+  const out = { only: "", kit: "", legacy: false, buildingsOnly: false, saveBlend: false, forceProcedural: false, skipRender: false };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--only" && argv[i + 1]) out.only = argv[++i];
-    else if (argv[i] === "--kit" && argv[i + 1]) out.kit = argv[++i];
-    else if (argv[i] === "--legacy") out.legacy = true;
-    else if (argv[i] === "--buildings-only") out.buildingsOnly = true;
+    const arg = argv[i];
+    if (VALUE_FLAGS[arg] && argv[i + 1]) out[VALUE_FLAGS[arg]] = argv[++i];
+    else if (BOOL_FLAGS[arg]) out[BOOL_FLAGS[arg]] = true;
   }
   return out;
 }
@@ -176,13 +166,24 @@ function renderSingleKit(cfg) {
   for (const [id, info] of Object.entries(idx)) cfg.meta.assets[id] = { sub: cfg.kit.sub, ...info };
 }
 
+function appendBuildingCliFlags(bArgs, opts) {
+  bArgs.push("--blend-dir", BUILDINGS_BLEND_DIR);
+  if (opts.only) bArgs.push("--only", opts.only);
+  if (opts.kit) bArgs.push("--kit", opts.kit);
+  if (opts.saveBlend) bArgs.push("--save-blend");
+  if (opts.forceProcedural) bArgs.push("--force-procedural");
+  if (opts.skipRender) bArgs.push("--skip-render");
+}
+
 function renderAssembledBuildings(blenderExe, rawRoot, opts) {
   const bOut = path.join(rawRoot, "buildings");
   const assembleScript = path.join(STUDIO_DIR, "blender/city/assemble_building.py");
   const bArgs = [BLENDER_BG_FLAG, BLENDER_EXIT_FLAG, "1", "--python", assembleScript, "--", "--recipes", RECIPES_PATH, "--out", bOut];
-  if (opts.only) bArgs.push("--only", opts.only);
-  if (opts.kit) bArgs.push("--kit", opts.kit);
+  appendBuildingCliFlags(bArgs, opts);
   execFileSync(blenderExe, bArgs, { stdio: "inherit" });
+  if (opts.skipRender) {
+    return fs.existsSync(BUILDINGS_BLEND_DIR) ? fs.readdirSync(BUILDINGS_BLEND_DIR).filter((f) => f.endsWith(".blend")).length : 0;
+  }
   const rawAnchorsPath = path.join(bOut, ANCHORS_FILE_NAME);
   const rawAnchors = fs.existsSync(rawAnchorsPath) ? JSON.parse(fs.readFileSync(rawAnchorsPath, "utf8")) : null;
   const bIds = fs.readdirSync(bOut).filter((f) => f.endsWith(".png") && !f.endsWith("_depth.png") && !f.endsWith("_emissive.png")).map((f) => f.replace(/\.png$/, ""));
@@ -251,6 +252,10 @@ export function bakeKitsAndBuildings(opts = {}) {
   const meta = { assets: {} };
   if (!opts.kit && !opts.buildingsOnly) for (const kit of kits) renderSingleKit({ blenderExe, rawRoot, kit, renderScript, playerBlend, opts, meta });
   const bCount = renderAssembledBuildings(blenderExe, rawRoot, opts);
+  if (opts.skipRender) {
+    console.log(`[city:bake] exported ${bCount} building .blend files -> ${BUILDINGS_BLEND_DIR}`);
+    return;
+  }
   const existingIdxPath = path.join(KIT_CACHE_PNG, "kit_index.json");
   const prev = fs.existsSync(existingIdxPath) ? JSON.parse(fs.readFileSync(existingIdxPath, "utf8")) : { assets: {} };
   fs.writeFileSync(existingIdxPath, `${JSON.stringify({ assets: { ...prev.assets, ...meta.assets } }, null, 2)}\n`);
