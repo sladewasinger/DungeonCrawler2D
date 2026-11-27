@@ -70,19 +70,37 @@ export async function testBaywalkPlantersAndBuntingShots(page: Page, qaDir: stri
   await page.screenshot({ path: resolve(qaDir, "planters-and-bunting.png") });
 }
 
-export async function testDoorKnocksReadablesCritterSecret(page: Page): Promise<void> {
+async function verifyCenteredReadableModal(page: Page, qaDir?: string): Promise<void> {
+  await pressInteractAt(page, { x: -44.0, y: -44.0 });
+  const modal = page.locator(".ow-readable-modal");
+  await expect(modal).toBeVisible({ timeout: 3_000 });
+  await expect(modal).toContainText("Tied Parcel Letter");
+  const box = await modal.boundingBox();
+  expect(box?.width ?? 0, "Readable modal must span substantial screen width").toBeGreaterThan(480);
+  if (box) {
+    expect(Math.abs(box.x + box.width * 0.5 - 640), "Readable modal horizontally centered").toBeLessThan(80);
+    expect(Math.abs(box.y + box.height * 0.5 - 360), "Readable modal vertically centered").toBeLessThan(80);
+  }
+  if (qaDir) await page.screenshot({ path: resolve(qaDir, "readable-modal.png") });
+  await page.keyboard.press("Escape");
+  await expect(modal).toBeHidden({ timeout: 2_000 });
+}
+
+export async function testDoorKnocksReadablesCritterSecret(page: Page, qaDir?: string): Promise<void> {
   const toast = page.locator(NOTICE_SEL);
   await setDayTime(page, 0.50);
-  await pressInteractAt(page, { x: -49.5, y: 25.5 });
+  await pressInteractAt(page, { x: -5.5, y: -1.8 });
+  await page.waitForTimeout(160);
+  if (await toast.isVisible().catch(() => false)) {
+    await expect(toast, "Animal critters must use feathers + audio only, no text toast").not.toContainText(/Bawk|Coo|Purr|Quack/);
+  }
+  await pressInteractAt(page, { x: -49.5, y: 34.6 });
   await expect(toast).toContainText("Condemned Tenement", { timeout: 3_000 });
   await setDayTime(page, 0.92);
-  await pressInteractAt(page, { x: -44.5, y: 2.5 });
+  await pressInteractAt(page, { x: -45.5, y: 10.6 });
   await expect(toast).toContainText("Dyers' Drying Loft", { timeout: 3_000 });
   await setDayTime(page, 0.50);
-  await pressInteractAt(page, { x: -44.0, y: -44.0 });
-  await expect(toast).toContainText("Tied Parcel Letter", { timeout: 3_000 });
-  await pressInteractAt(page, { x: -41.0, y: -34.5 });
-  await expect(toast).toContainText("Bawk", { timeout: 3_000 });
+  await verifyCenteredReadableModal(page, qaDir);
   const beforeSecrets = await page.evaluate(() => (window as unknown as { admin?: { state(): { discoveredSecrets?: number } } }).admin?.state().discoveredSecrets ?? 0);
   await pressInteractAt(page, { x: -10.5, y: -10.5 });
   await expect(toast).toBeVisible({ timeout: 3_000 });
@@ -90,31 +108,43 @@ export async function testDoorKnocksReadablesCritterSecret(page: Page): Promise<
   expect(afterSecrets).toBeGreaterThanOrEqual(beforeSecrets);
 }
 
-async function assertNpcFrozenAndNoMouthFlap(page: Page, npcId: string, startNpc: LiveNpcCoord): Promise<void> {
+async function assertNpcFrozenAndNoMouthFlap(page: Page, npcId: string): Promise<void> {
   await expect(page.locator(".ow-dlg-mouth")).toHaveCount(0);
   await expect(page.locator(".ow-zoom-controls .ow-zoom-btn").first()).toHaveAttribute("data-locked", "true");
   await assertZeroScrollbars(page, DLG_BOX, `Dialogue:${npcId}`);
+  const startNpc = (await readLiveNpcs(page)).find((n) => n.id === npcId);
   await page.waitForTimeout(260);
   const later = (await readLiveNpcs(page)).find((n) => n.id === npcId);
-  if (later) {
+  if (startNpc && later) {
     expect(Math.hypot(later.x - startNpc.x, later.y - startNpc.y), `${npcId} walked while talking`).toBeLessThan(0.18);
   }
+}
+
+async function finishSpeechAndAskTopic(page: Page): Promise<void> {
+  const fHint = page.locator(".ow-dlg-f-hint").first();
+  if (await fHint.isVisible().catch(() => false)) await page.keyboard.press("KeyF");
+  await page.waitForTimeout(80);
+  if ((await page.locator(".ow-dlg-choices button").count()) <= 1) await page.keyboard.press("KeyF");
+  expect(await page.locator(".ow-dlg-choices button").count()).toBeGreaterThan(1);
+  const firstTopic = page.locator(".ow-dlg-choices [data-topic-id]").first();
+  if (!(await firstTopic.isVisible().catch(() => false))) return;
+  const topicId = await firstTopic.getAttribute("data-topic-id");
+  await firstTopic.click();
+  await page.keyboard.press("KeyF");
+  if (topicId) await expect(page.locator(`.ow-dlg-choices [data-topic-id='${topicId}']`)).toHaveCount(0);
 }
 
 async function talkToLiveNpc(opts: {
   readonly page: Page; readonly npcId: string; readonly shotPath?: string; readonly clickAction?: string; readonly testWalkAway?: boolean;
 }): Promise<boolean> {
-  const npcs = await readLiveNpcs(opts.page);
-  const npc = npcs.find((n) => n.id === opts.npcId && n.zoneId === "overworld");
+  const npc = (await readLiveNpcs(opts.page)).find((n) => n.id === opts.npcId && n.zoneId === "overworld");
   if (!npc) return false;
   await pressInteractAt(opts.page, { x: npc.x, y: npc.y + 0.9 });
   const dlg = opts.page.locator(DLG_BOX);
   await expect(dlg).toBeVisible({ timeout: 3_000 });
   await expect(opts.page.locator(".ow-dlg-bars")).toBeVisible();
-  expect(await opts.page.locator(".ow-dlg-choices button").count()).toBeGreaterThan(1);
-  await assertNpcFrozenAndNoMouthFlap(opts.page, opts.npcId, npc);
-  const gossip = opts.page.locator(".ow-dlg-choices [data-topic-id='gossip']");
-  if (await gossip.isVisible().catch(() => false)) await gossip.click();
+  await finishSpeechAndAskTopic(opts.page);
+  await assertNpcFrozenAndNoMouthFlap(opts.page, opts.npcId);
   await opts.page.mouse.wheel(0, 500);
   await expect(dlg).toBeVisible();
   if (opts.shotPath) await opts.page.screenshot({ path: opts.shotPath });
@@ -123,11 +153,11 @@ async function talkToLiveNpc(opts: {
     if (await actBtn.isVisible().catch(() => false)) await actBtn.click();
   }
   if (opts.testWalkAway) {
-    await opts.page.keyboard.down("KeyS");
-    await opts.page.waitForTimeout(1_400);
-    await opts.page.keyboard.up("KeyS");
+    await opts.page.keyboard.down("KeyS"); await opts.page.waitForTimeout(1_400); await opts.page.keyboard.up("KeyS");
     await expect(dlg).toBeHidden({ timeout: 3_000 });
   } else {
+    if (await dlg.isVisible().catch(() => false)) await opts.page.keyboard.press("KeyE");
+    await expect(dlg).toBeHidden({ timeout: 2_000 });
     await dismissNoticeAndDlg(opts.page);
   }
   return true;

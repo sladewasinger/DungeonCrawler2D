@@ -96,17 +96,56 @@ const INTERIOR_FURNISHINGS: Readonly<Record<InteriorId, readonly FurnPlacement[]
   ],
 };
 
+export interface CeilingFixtureEntry {
+  readonly fixture: Sprite;
+  readonly chain: Sprite;
+  readonly baseX: number;
+  readonly baseY: number;
+  readonly phase: number;
+}
+
+export interface CeilingParallaxPose {
+  readonly fixtureX: number; readonly fixtureY: number;
+  readonly chainX: number; readonly chainY: number;
+  readonly rotation: number;
+}
+
+/** Projects closer-to-camera ceiling parallax and gentle side-to-side sway without stretch/ripple [REQ-P14-65]. */
+export function computeCeilingParallaxPose(opts: {
+  readonly baseX: number; readonly baseY: number;
+  readonly camX: number; readonly camY: number;
+  readonly timeSec: number; readonly phase: number;
+}): CeilingParallaxPose {
+  const dx = opts.baseX - opts.camX;
+  const dy = opts.baseY - opts.camY;
+  const swing = Math.sin(opts.timeSec * 0.9 + opts.phase);
+  const swayX = swing * 1.4;
+  return {
+    fixtureX: opts.baseX + dx * 0.22 + swayX,
+    fixtureY: opts.baseY + dy * 0.22,
+    chainX: opts.baseX + dx * 0.27 + swayX * 0.45,
+    chainY: opts.baseY - 8 + dy * 0.27,
+    rotation: swing * 0.022,
+  };
+}
+
 export interface InteriorFurnishingsMount {
   readonly sprites: readonly Sprite[];
   readonly glows: readonly { readonly sprite: Sprite; readonly phase: number }[];
   setVisible(visible: boolean): void;
-  step(timeSec: number): void;
+  step(timeSec: number, camPx?: { readonly x: number; readonly y: number }): void;
   destroy(): void;
+}
+
+interface FurnOutBucket {
+  sprites: Sprite[];
+  glows: { sprite: Sprite; phase: number }[];
+  ceilings: CeilingFixtureEntry[];
 }
 
 function addWarmGlowAura(opts: {
   readonly item: FurnPlacement; readonly yPx: number; readonly zIndex: number;
-  readonly layers: WorldLayers; readonly out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] };
+  readonly layers: WorldLayers; readonly out: FurnOutBucket;
 }): void {
   const gl = new Sprite(warmAuraTexture());
   gl.anchor.set(0.5, 0.5); gl.scale.set(1.9); gl.blendMode = "add";
@@ -129,32 +168,34 @@ function computePlacementPose(item: FurnPlacement) {
 }
 
 function addCeilingFixture(opts: {
-  readonly item: FurnPlacement; readonly layers: WorldLayers;
-  readonly out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] };
+  readonly item: FurnPlacement; readonly layers: WorldLayers; readonly out: FurnOutBucket;
 }): void {
   const { item, layers, out } = opts;
   const asset = getLoadedSpriteAsset(item.path);
   if (!asset) return;
   const blur = getCeilingDofBlur();
-  const yPx = item.y * TILE_PX - 26;
+  const baseX = item.x * TILE_PX;
+  const baseY = item.y * TILE_PX - 26;
+  const ceilingParent = layers.ceiling ?? layers.canopy;
   const chain = new Sprite(getCeilingChainTex());
   chain.anchor.set(0.5, 1);
-  chain.position.set(item.x * TILE_PX, yPx - 8);
+  chain.position.set(baseX, baseY - 8);
   chain.alpha = 0.72; chain.zIndex = 8999; chain.filters = [blur];
-  layers.canopy.addChild(chain); out.sprites.push(chain);
+  ceilingParent.addChild(chain); out.sprites.push(chain);
 
   const sp = new Sprite(asset.texture);
   sp.scale.set(asset.scale * (item.scaleMult ?? 1.65));
   sp.anchor.set(0.5, 0.5);
-  sp.position.set(item.x * TILE_PX, yPx);
+  sp.position.set(baseX, baseY);
   sp.alpha = 0.88; sp.zIndex = 9000; sp.filters = [blur];
-  layers.canopy.addChild(sp); out.sprites.push(sp);
+  ceilingParent.addChild(sp); out.sprites.push(sp);
+  out.ceilings.push({ fixture: sp, chain, baseX, baseY, phase: (item.x * 0.9 + item.y * 1.3) % 6.28 });
   if (item.glow) addWarmGlowAura({ item, yPx: item.y * TILE_PX, zIndex: 500, layers, out });
 }
 
 function addRugPlacement(opts: {
   readonly item: FurnPlacement; readonly pose: ReturnType<typeof computePlacementPose>;
-  readonly layers: WorldLayers; readonly out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] };
+  readonly layers: WorldLayers; readonly out: FurnOutBucket;
 }): void {
   const sp = new Sprite(getWovenRugTexture(opts.item.path));
   sp.scale.set(1 / 3); sp.anchor.set(0.5, 0.5); sp.position.set(opts.item.x * TILE_PX, opts.pose.yPx); sp.zIndex = opts.pose.zIndex;
@@ -163,9 +204,7 @@ function addRugPlacement(opts: {
 }
 
 function addFurnPlacement(opts: {
-  readonly item: FurnPlacement;
-  readonly layers: WorldLayers;
-  readonly out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] };
+  readonly item: FurnPlacement; readonly layers: WorldLayers; readonly out: FurnOutBucket;
 }): void {
   const { item, layers, out } = opts;
   if (item.layer === LAYER_CEILING) { addCeilingFixture({ item, layers, out }); return; }
@@ -183,18 +222,32 @@ function addFurnPlacement(opts: {
   if (item.glow) addWarmGlowAura({ item, yPx: pose.yPx, zIndex: pose.zIndex, layers, out });
 }
 
-function buildMountHandle(out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] }): InteriorFurnishingsMount {
+function stepCeilings(ceilings: readonly CeilingFixtureEntry[], timeSec: number, camPx?: { readonly x: number; readonly y: number }): void {
+  for (const c of ceilings) {
+    const pose = computeCeilingParallaxPose({
+      baseX: c.baseX, baseY: c.baseY, camX: camPx?.x ?? c.baseX, camY: camPx?.y ?? c.baseY, timeSec, phase: c.phase,
+    });
+    c.fixture.position.set(pose.fixtureX, pose.fixtureY);
+    c.fixture.rotation = pose.rotation;
+    c.chain.position.set(pose.chainX, pose.chainY);
+  }
+}
+
+function buildMountHandle(out: FurnOutBucket): InteriorFurnishingsMount {
   return {
     sprites: out.sprites,
     glows: out.glows,
     setVisible: (v) => { for (const sp of out.sprites) sp.visible = v; },
-    step: (t) => { for (const g of out.glows) g.sprite.alpha = 0.55 + Math.sin(t * 7.5 + g.phase) * 0.14; },
+    step: (t, camPx) => {
+      for (const g of out.glows) g.sprite.alpha = 0.55 + Math.sin(t * 7.5 + g.phase) * 0.14;
+      stepCeilings(out.ceilings, t, camPx);
+    },
     destroy: () => { for (const sp of out.sprites) sp.destroy(); },
   };
 }
 
 export function mountInteriorFurnishings(interiorId: InteriorId, layers: WorldLayers): InteriorFurnishingsMount {
-  const out = { sprites: [] as Sprite[], glows: [] as { sprite: Sprite; phase: number }[] };
+  const out: FurnOutBucket = { sprites: [], glows: [], ceilings: [] };
   for (const item of INTERIOR_FURNISHINGS[interiorId]) addFurnPlacement({ item, layers, out });
   return buildMountHandle(out);
 }

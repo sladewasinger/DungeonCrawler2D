@@ -126,14 +126,10 @@ export class ChunkRenderer {
   }
 
   syncPlayersAndAtmosphere(input: {
-    readonly cache: WorldChunkCache;
-    readonly players: readonly PlayerSnapshot[];
-    readonly entities?: readonly WorldEntitySnapshot[];
-    readonly localPlayerId?: string | undefined;
-    readonly viewBounds?: TileBounds | undefined;
-    readonly timeSec: number;
-    readonly dayPhase?: number | undefined;
-    readonly dt?: number | undefined;
+    readonly cache: WorldChunkCache; readonly players: readonly PlayerSnapshot[]; readonly entities?: readonly WorldEntitySnapshot[];
+    readonly localPlayerId?: string | undefined; readonly viewBounds?: TileBounds | undefined;
+    readonly timeSec: number; readonly dayPhase?: number | undefined; readonly dt?: number | undefined;
+    readonly camPx?: { readonly x: number; readonly y: number } | undefined;
   }): { lights: PointLightSpec[]; campfires: PointLightSpec[]; casters: ShadowCaster[] } {
     this.reconcilePlayerViews(input.cache, input.players, input.timeSec);
     const localPlayer = input.localPlayerId ? input.players.find((p) => p.id === input.localPlayerId) : input.players[0];
@@ -183,6 +179,7 @@ export class ChunkRenderer {
       readonly players: readonly PlayerSnapshot[]; readonly localPlayer?: PlayerSnapshot | undefined;
       readonly viewBounds?: TileBounds | undefined; readonly timeSec: number;
       readonly dayPhase?: number | undefined; readonly dt?: number | undefined;
+      readonly camPx?: { readonly x: number; readonly y: number } | undefined;
     },
     out: { readonly lights: PointLightSpec[]; readonly campfires: PointLightSpec[]; readonly casters: ShadowCaster[] },
   ): void {
@@ -194,7 +191,7 @@ export class ChunkRenderer {
     if (chunk.goldenDressing) this.stepDressingVisuals({ dressing: chunk.goldenDressing, dp, vb, timeSec: input.timeSec, lights: out.lights });
     if (!inView) return;
     if (chunk.goldenBuildings) stepGoldenBuildings({ mounts: chunk.goldenBuildings, player: input.localPlayer, dayPhase: dp, dt: input.dt ?? 0.016, timeSec: input.timeSec });
-    chunk.interiorFurnishings?.step(input.timeSec);
+    chunk.interiorFurnishings?.step(input.timeSec, input.camPx);
     appendVisibleChunkCasters(chunk, vb, out.casters);
     animateChunkPropsAndFoliage({ chunk, players: input.players, propsAtlas: this.atlases.props, viewBounds: vb, timeSec: input.timeSec });
   }

@@ -2,11 +2,22 @@
 import { AI_TUNING, TILE_PX, type CityNpcSnapshot, type CityProgressSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache } from "@dc2d/engine";
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { isTouchInputActive } from "../../../input/inputMode.js";
-import { resolveWorldInteractPrompt } from "../../../ui/discovery/poiPromptHelper.js";
+import { resolveWorldInteractPrompt, type WorldPromptKind } from "../../../ui/discovery/poiPromptHelper.js";
 import { HD_PROP_SCALE } from "../../textures/propTextures.js";
 import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import { ELEVATION_LIFT_PX } from "../../world/cliffStrips.js";
 import { createGroundLootView, syncGroundLootView, type LootView } from "./lootViewHelpers.js";
+
+const PROMPT_HEAD_LIFT_TILES: Readonly<Record<string, number>> = {
+  "city-npc": 2.15,
+  "enter-door": 1.55, "knock-door": 1.55, "exit-interior": 1.55,
+  poi: 1.55, "bounty-board": 1.55, housing: 1.55, stash: 1.55, guide: 1.55, merchant: 1.55, blacksmith: 1.55,
+  critter: 1.05,
+};
+
+export function promptHeadOffsetTiles(kind: WorldPromptKind): number {
+  return PROMPT_HEAD_LIFT_TILES[kind] ?? 1.1;
+}
 
 const PROMPT_CSS = `
 .ow-chest-prompt {
@@ -169,9 +180,9 @@ export class WorldPickupsRenderer {
     if (!prompt.worldPos) { this.resetPromptFallbackPos(); return; }
     this.drawTargetRing(prompt.worldPos, prompt.locked, timeSec);
     if (!projectWorld) { this.resetPromptFallbackPos(); return; }
-    const pt = projectWorld(prompt.worldPos.x, prompt.worldPos.y, prompt.worldPos.elevation ?? 0);
+    const pt = projectWorld(prompt.worldPos.x, prompt.worldPos.y - promptHeadOffsetTiles(prompt.kind), prompt.worldPos.elevation ?? 0);
     const left = Math.max(88, Math.min(window.innerWidth - 88, pt.x));
-    const top = Math.max(46, Math.min(window.innerHeight - 104, pt.y - 44));
+    const top = Math.max(46, Math.min(window.innerHeight - 104, pt.y - 12));
     this.promptBtn.classList.add("ow-world-anchored");
     this.promptBtn.style.left = `${Math.round(left)}px`;
     this.promptBtn.style.top = `${Math.round(top)}px`;

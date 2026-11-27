@@ -227,6 +227,11 @@ const TOOLBAR_CSS = `
     bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
   }
 }
+@media (max-width: 900px) {
+  .ow-combat-cluster {
+    bottom: max(134px, calc(env(safe-area-inset-bottom) + var(--ow-slot-size) + 98px));
+  }
+}
 `;
 
 export function ensureToolbarStyles(): void {

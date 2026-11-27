@@ -83,7 +83,22 @@ int fetchNeighborKind(ivec2 cell, ivec2 d, int cs, int selfKind, int edgeFringe)
   return edgeFringe > 0 ? fringeCodeToKind(edgeFringe, selfKind) : selfKind;
 }
 
+ivec2 tilePhaseOffset(ivec2 cell) {
+  uint h = uint(cell.x) * 374761393u + uint(cell.y) * 668265263u;
+  h = (h ^ (h >> 13)) * 1274126177u;
+  h = h ^ (h >> 16);
+  return ivec2(int(h & 3u) * 8, int((h >> 2) & 3u) * 8);
+}
+
+vec3 sampleTile(int kind, int variant, ivec2 cell, ivec2 px, int inner, int stride) {
+  ivec2 off = tilePhaseOffset(cell);
+  ivec2 spx = ivec2((px.x + off.x) % inner, (px.y + off.y) % inner);
+  ivec2 atlasPx = ivec2(variant * stride + 1 + spx.x, kind * stride + 1 + spx.y);
+  return texelFetch(uAtlas, atlasPx, 0).rgb;
+}
+
 vec3 paintRoundedCornerAndEdge(vec3 rgb, int selfK, int nK, int sK, int wK, int eK, int variant, ivec2 cell, ivec2 px, int inner, int stride) {
+  if (selfK <= 1) return rgb;
   int tSelf = tileTier(selfK);
   bool eN = nK > 1 && tSelf > tileTier(nK);
   bool eS = sK > 1 && tSelf > tileTier(sK);
@@ -171,20 +186,6 @@ vec3 applyGroundAo(vec3 rgb, ivec2 px, int aoMask, int inner) {
   if ((aoMask & 4) != 0 && px.x >= inner - 6) rgb = mix(rgb, aoColor, 0.16);
   if ((aoMask & 8) != 0 && px.y >= inner - 6) rgb = mix(rgb, aoColor, 0.16);
   return rgb;
-}
-
-ivec2 tilePhaseOffset(ivec2 cell) {
-  uint h = uint(cell.x) * 374761393u + uint(cell.y) * 668265263u;
-  h = (h ^ (h >> 13)) * 1274126177u;
-  h = h ^ (h >> 16);
-  return ivec2(int(h & 3u) * 8, int((h >> 2) & 3u) * 8);
-}
-
-vec3 sampleTile(int kind, int variant, ivec2 cell, ivec2 px, int inner, int stride) {
-  ivec2 off = tilePhaseOffset(cell);
-  ivec2 spx = ivec2((px.x + off.x) % inner, (px.y + off.y) % inner);
-  ivec2 atlasPx = ivec2(variant * stride + 1 + spx.x, kind * stride + 1 + spx.y);
-  return texelFetch(uAtlas, atlasPx, 0).rgb;
 }
 
 void main(void) {

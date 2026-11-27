@@ -20,7 +20,7 @@ export interface DialogueSyncInput {
   readonly playerPos?: { readonly x: number; readonly y: number } | undefined; readonly zoneId?: string | undefined;
   readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined;
 }
-const CLOSE_KEYS = new Set(["Escape", "e", "E"]);
+const CLOSE_KEYS = new Set(["Escape"]);
 const SKIP_KEYS = new Set(["f", "F", "Enter", " "]);
 const OFF_DUTY_ACTIONS = new Set<DialogueServiceAction>(["openMerchant", "openBlacksmith", "openArtisanCraft"]);
 

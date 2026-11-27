@@ -18,10 +18,11 @@ import {
 
 const QA_DIR = resolve(process.cwd(), "artifacts/headed-qa");
 const VP_DIR = resolve(QA_DIR, "viewpoints");
+const ID_GUILD: InteriorId = "interior:guild";
 
 const WALK_TOUR: readonly { readonly label: string; readonly x: number; readonly y: number; readonly direct?: boolean }[] = [
   { label: "lantern-market", x: -10, y: -4 },
-  { label: "anvil-row", x: -36, y: -8 },
+  { label: "anvil-row", x: -38, y: -8 },
   { label: "mill-gate-exit", x: -60, y: -7.5 },
   { label: "wilderness-west-26", x: -88, y: -7.5, direct: true },
   { label: "mill-gate-return", x: -56, y: -7.5, direct: true },
@@ -54,11 +55,26 @@ async function setHudHidden(page: Page, hide: boolean): Promise<void> {
   }, hide);
 }
 
+async function inspectGuildHallExtras(page: Page): Promise<void> {
+  const compass = (await page.locator(".ow-compass-coords").innerText()).trim();
+  expect(compass).toContain("Guild Hall");
+  expect(compass).not.toMatch(/Havenhold|Newbury|Safe|Vault/);
+  await walkRoutePoint(page, { x: 4.5, y: 5.6, label: "guild-bounty-board", tol: 1.4, maxMs: 5_000 });
+  await page.keyboard.press("KeyE");
+  const board = page.locator(".ow-bounty-board");
+  await expect(board).toBeVisible({ timeout: 3_000 });
+  const box = await board.boundingBox();
+  expect(box?.height ?? 0, "Full-screen Bounty Board height").toBeGreaterThanOrEqual(420);
+  await page.screenshot({ path: resolve(QA_DIR, "bounty-board.png") });
+  await page.keyboard.press("Escape");
+  await expect(board).toBeHidden({ timeout: 2_000 });
+}
+
 async function testPocketInteriors(page: Page): Promise<void> {
   const interiors: readonly { readonly id: InteriorId; readonly doorX: number; readonly doorY: number; readonly file: string }[] = [
     { id: "interior:tavern", doorX: 31, doorY: -11, file: "interior-tavern.png" },
     { id: "interior:blacksmith", doorX: -47, doorY: -11, file: "interior-blacksmith.png" },
-    { id: "interior:guild", doorX: -2, doorY: -46, file: "interior-guild.png" },
+    { id: ID_GUILD, doorX: -2, doorY: -46, file: "interior-guild.png" },
   ];
   for (const spot of interiors) {
     const spec = INTERIOR_SPECS[spot.id];
@@ -68,24 +84,33 @@ async function testPocketInteriors(page: Page): Promise<void> {
     await expect.poll(async () => (await readHeroState(page)).zoneId, { timeout: 4_000 }).toBe(spot.id);
     await walkRoutePoint(page, { x: spec.width * 0.5, y: spec.height * 0.52, label: `${spot.file}-inside`, tol: 1.6, maxMs: 6_000 });
     await page.screenshot({ path: resolve(QA_DIR, spot.file) });
+    if (spot.id === ID_GUILD) await inspectGuildHallExtras(page);
     await walkRoutePoint(page, { x: spec.exitX, y: spec.exitY - 0.5, label: `${spot.file}-exit`, tol: 1.5, maxMs: 6_000 });
     await assertInteriorExitVoidClamp(page, spec);
     await page.keyboard.press("KeyE");
     await expect.poll(async () => (await readHeroState(page)).zoneId, { timeout: 4_000 }).toBe("overworld");
+    if (spot.id === ID_GUILD) {
+      await expect(page.locator(".ow-discovery-toast.visible")).toContainText("Returned to Newbury");
+    }
   }
 }
 
-async function testRoofFadeShopsAndOcclusion(page: Page): Promise<void> {
-  const shops: readonly { readonly sx: number; readonly sy: number; readonly inX: number; readonly inY: number; readonly shot?: string }[] = [
-    { sx: -17.5, sy: -3.5, inX: -17.5, inY: -7.0, shot: "roof-fade-bakery.png" },
-    { sx: 5.5, sy: -44.0, inX: 8.5, inY: -44.0 },
-    { sx: -17.0, sy: 0.2, inX: -17.0, inY: 4.0 },
-  ];
-  for (const sh of shops) {
-    await teleportPlayer(page, { x: sh.sx, y: sh.sy });
-    await walkRoutePoint(page, { x: sh.inX, y: sh.inY, label: `shop-${sh.inX},${sh.inY}`, tol: 1.2, maxMs: 6_000 });
-    if (sh.shot) await page.screenshot({ path: resolve(QA_DIR, sh.shot) });
-  }
+async function testOutdoorStallsDiagonalAndTrees(page: Page): Promise<void> {
+  const outdoor = (await page.locator(".ow-compass-coords").innerText()).trim();
+  expect(outdoor).toContain("Newbury");
+  expect(outdoor).not.toContain("Havenhold");
+  await teleportPlayer(page, { x: -17.5, y: -3.5 });
+  await page.keyboard.down("KeyW"); await page.waitForTimeout(1_400); await page.keyboard.up("KeyW");
+  expect((await readHeroState(page)).y, "Former walk-in bakery must be solid").toBeGreaterThan(-5.8);
+  await page.screenshot({ path: resolve(QA_DIR, "outdoor-stalls.png") });
+  await teleportPlayer(page, { x: -39.5, y: 24.5 });
+  await walkRoutePoint(page, { x: -33.5, y: 22.0, label: "diagonal-wall", tol: 1.5, maxMs: 5_000 });
+  await page.screenshot({ path: resolve(QA_DIR, "diagonal-wall.png") });
+  await teleportPlayer(page, { x: -29.0, y: -42.5 });
+  await page.waitForTimeout(160);
+  await teleportPlayer(page, { x: -29.0, y: -45.5 });
+  await page.waitForTimeout(160);
+  await page.screenshot({ path: resolve(QA_DIR, "tree-ysort.png") });
   await teleportPlayer(page, { x: -13.0, y: -23.5 });
   await page.waitForTimeout(260);
   await page.screenshot({ path: resolve(QA_DIR, "occlusion-behind.png") });
@@ -139,8 +164,8 @@ test.describe("Havenhold Headed Chrome Full QA", () => {
     await testBaywalkPlantersAndBuntingShots(page, QA_DIR);
     await runWalkTour(page);
     await testPocketInteriors(page);
-    await testRoofFadeShopsAndOcclusion(page);
-    await testDoorKnocksReadablesCritterSecret(page);
+    await testOutdoorStallsDiagonalAndTrees(page);
+    await testDoorKnocksReadablesCritterSecret(page, QA_DIR);
     await testFiveNpcDialoguesAndServices(page, QA_DIR);
     await testWorldMap(page, QA_DIR);
     const motionResults = await captureAllViewpoints(page);

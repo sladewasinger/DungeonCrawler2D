@@ -139,7 +139,7 @@ function readAdminState(client: WorldClient): Record<string, unknown> {
     zoneId: snap.zoneId, cityNpcCount: snap.cityNpcs.length,
     cityNpcs: snap.cityNpcs.map((n) => ({ id: n.id, zoneId: n.zoneId, x: n.x, y: n.y })),
     ownsCottage: snap.cityProgress.ownsCottage,
-    discoveredSecrets: snap.cityProgress.discoveredSecrets.length, godMode: Boolean(me.godMode),
+    discoveredSecrets: snap.cityProgress.discoveredSecrets.length, godMode: Boolean(me.godMode), torchLit: Boolean(me.torchLit),
   };
 }
 

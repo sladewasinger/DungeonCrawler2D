@@ -22,6 +22,7 @@ export interface WorldLayers {
   readonly grass: Container;
   readonly ysort: Container;
   readonly canopy: Container;
+  readonly ceiling?: Container | undefined;
 }
 
 export interface MountedPropEntry {

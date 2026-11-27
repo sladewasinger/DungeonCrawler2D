@@ -89,7 +89,10 @@ export class DiscoveryIndexModal {
   }
 
   isOpen(): boolean { return this.open; }
-  setOpen(next: boolean): void { this.open = next; this.el.hidden = !next; if (next) this.lastFp = ""; }
+  setOpen(next: boolean): void {
+    if (this.open === next) return;
+    this.open = next; this.el.hidden = !next; if (next) this.lastFp = "";
+  }
   toggle(): void { this.setOpen(!this.open); }
 
   sync(state: DiscoveryIndexState, progress?: CityProgressSnapshot | undefined): void {

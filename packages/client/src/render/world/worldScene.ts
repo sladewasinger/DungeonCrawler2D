@@ -183,6 +183,7 @@ export class WorldScene {
     const { lights, campfires, casters } = this.chunks.syncPlayersAndAtmosphere({
       cache: input.cache, players: input.players, entities: input.entities ?? [], localPlayerId: input.localPlayerId,
       viewBounds, timeSec: input.timeSec, dayPhase: input.dayPhase, dt: input.dt,
+      camPx: { x: this.camX * TILE_PX, y: this.camY * TILE_PX },
     });
     this.cityNpcs.sync({ ysortLayer: this.ysortLayer, cache: input.cache, npcs: input.cityNpcs ?? [], timeSec: input.timeSec, viewBounds });
     this.ambientLife.sync({ ysortLayer: this.ysortLayer, cache: input.cache, localPlayer: local, timeSec: input.timeSec, inTown: input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1 });

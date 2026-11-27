@@ -211,7 +211,6 @@ function relaxZoneGroupPass(group: readonly SimulatedCityNpc[]): void {
     }
   }
 }
-
 function separateOverlappingNpcs(npcs: Map<string, SimulatedCityNpc>): void {
   const byZone = new Map<string, SimulatedCityNpc[]>();
   for (const n of npcs.values()) {
@@ -222,7 +221,6 @@ function separateOverlappingNpcs(npcs: Map<string, SimulatedCityNpc>): void {
     for (let pass = 0; pass < 3; pass++) relaxZoneGroupPass(group);
   }
 }
-
 export function createSimulatedCityNpcMap(): Map<string, SimulatedCityNpc> {
   const npcs = new Map<string, SimulatedCityNpc>();
   for (const def of CITY_NPC_ROSTER) {
@@ -237,12 +235,10 @@ export function createSimulatedCityNpcMap(): Map<string, SimulatedCityNpc> {
   separateOverlappingNpcs(npcs);
   return npcs;
 }
-
 export function stepSimulatedCityNpcs(npcs: Map<string, SimulatedCityNpc>, dtSeconds: number, dayPhase: number): void {
   for (const npc of npcs.values()) stepSingleNpcState(npc, dtSeconds, dayPhase);
   separateOverlappingNpcs(npcs);
 }
-
 export function toCityNpcSnapshot(npc: SimulatedCityNpc, affinity: number): CityNpcSnapshot {
   return {
     id: npc.def.id, name: npc.def.name, title: npc.def.title, role: npc.def.role,

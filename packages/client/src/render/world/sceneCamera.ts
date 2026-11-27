@@ -12,7 +12,7 @@ export interface SceneCameraRig {
   readonly sceneRoot: Container;
   readonly cameras: readonly Container[];
   readonly filterHosts: readonly Container[];
-  readonly layers: { readonly ground: Container; readonly water: Container; readonly grass: Container; readonly ysort: Container; readonly canopy: Container };
+  readonly layers: { readonly ground: Container; readonly water: Container; readonly grass: Container; readonly ysort: Container; readonly canopy: Container; readonly ceiling: Container };
   readonly emissiveCam: Container;
 }
 
@@ -24,11 +24,12 @@ export function buildSceneCameraRig(opts: {
   readonly lightFilter: LightingSystem["filter"];
   readonly grassWindStrength: number;
 }): SceneCameraRig {
-  const [groundCam, waterCam, shadowCam, goreCam, grassCam, ysortCam, canopyCam, emissiveCam] =
-    Array.from({ length: 8 }, () => new Container());
+  const [groundCam, waterCam, shadowCam, goreCam, grassCam, ysortCam, canopyCam, ceilingCam, emissiveCam] =
+    Array.from({ length: 9 }, () => new Container());
   groundCam!.sortableChildren = true;
   ysortCam!.sortableChildren = true;
-  const cameras = [groundCam!, waterCam!, shadowCam!, goreCam!, grassCam!, ysortCam!, canopyCam!, emissiveCam!];
+  ceilingCam!.sortableChildren = true;
+  const cameras = [groundCam!, waterCam!, shadowCam!, goreCam!, grassCam!, ysortCam!, canopyCam!, ceilingCam!, emissiveCam!];
   const [waterHost, grassHost, canopyHost] = [new Container(), new Container(), new Container()];
   const sceneRoot = new Container();
   const filterHosts = opts.grassWindStrength > 0 ? [sceneRoot, waterHost, grassHost, canopyHost] : [sceneRoot, waterHost, canopyHost];
@@ -37,11 +38,11 @@ export function buildSceneCameraRig(opts: {
   if (opts.grassWindStrength > 0) grassHost.filters = [opts.grassFilter];
   canopyHost.filters = [opts.canopyFilter];
   sceneRoot.filters = [opts.lightFilter];
-  sceneRoot.addChild(groundCam!, waterHost, shadowCam!, goreCam!, grassHost, ysortCam!, canopyHost);
+  sceneRoot.addChild(groundCam!, waterHost, shadowCam!, goreCam!, grassHost, ysortCam!, canopyHost, ceilingCam!);
   opts.app.stage.addChild(sceneRoot, emissiveCam!);
   return {
     sceneRoot, cameras, filterHosts,
-    layers: { ground: groundCam!, water: waterCam!, grass: grassCam!, ysort: ysortCam!, canopy: canopyCam! },
+    layers: { ground: groundCam!, water: waterCam!, grass: grassCam!, ysort: ysortCam!, canopy: canopyCam!, ceiling: ceilingCam! },
     emissiveCam: emissiveCam!,
   };
 }

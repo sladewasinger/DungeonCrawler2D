@@ -61,6 +61,31 @@ async function assertPagedModalNoScrollbars(page: Page, modalSel: string, tabsSe
   }
 }
 
+async function verifySettingsTabs(page: Page, qaDir: string, isMobile: boolean): Promise<void> {
+  await page.keyboard.press(KEY_ESC);
+  await expect(page.locator(SEL_SETTINGS)).toBeVisible({ timeout: 3_000 });
+  const homeBox = await page.locator(SEL_SETTINGS).boundingBox();
+  await assertZeroScrollbars(page, SEL_SETTINGS_BODY, "Settings Home");
+  for (const id of ["graphics", "gameplay", "audio", "controls"]) {
+    await page.locator(`[data-testid='settings-tab-${id}']`).click();
+    await page.waitForTimeout(70);
+    await assertZeroScrollbars(page, SEL_SETTINGS_BODY, `Settings:${id}`);
+    const tabBox = await page.locator(SEL_SETTINGS).boundingBox();
+    if (homeBox && tabBox) {
+      expect(Math.abs(tabBox.width - homeBox.width), `Settings ${id} width jump`).toBeLessThanOrEqual(2);
+      expect(Math.abs(tabBox.height - homeBox.height), `Settings ${id} height jump`).toBeLessThanOrEqual(2);
+    }
+    if (id === "gameplay" && !isMobile) await verifyParentCensorGate(page);
+    await page.locator(".ow-settings-tab:has-text('Overview')").click();
+  }
+  await page.locator("[data-testid='settings-respawn-btn']").click();
+  await expect(page.locator("[data-testid='confirm-respawn-btn']")).toBeVisible();
+  if (!isMobile) await page.screenshot({ path: resolve(qaDir, "settings-modal.png") });
+  await page.locator("button:has-text('Keep Playing')").click();
+  await page.keyboard.press(KEY_ESC);
+  await expect(page.locator(SEL_SETTINGS)).toBeHidden({ timeout: 2_000 });
+}
+
 export async function testJournalCodexAndSettings(page: Page, qaDir: string, isMobile: boolean): Promise<void> {
   await page.keyboard.press("KeyJ");
   await assertPagedModalNoScrollbars(page, ".ow-journal-modal", ".ow-journal-modal .ow-hub-tabs");
@@ -74,22 +99,7 @@ export async function testJournalCodexAndSettings(page: Page, qaDir: string, isM
   await page.keyboard.press(KEY_ESC);
   await expect(page.locator(".ow-discovery-index-modal")).toBeHidden({ timeout: 2_000 });
 
-  await page.keyboard.press(KEY_ESC);
-  await expect(page.locator(SEL_SETTINGS)).toBeVisible({ timeout: 3_000 });
-  await assertZeroScrollbars(page, SEL_SETTINGS_BODY, "Settings Home");
-  for (const id of ["graphics", "gameplay", "audio", "controls"]) {
-    await page.locator(`[data-testid='settings-tab-${id}']`).click();
-    await page.waitForTimeout(70);
-    await assertZeroScrollbars(page, SEL_SETTINGS_BODY, `Settings:${id}`);
-    if (id === "gameplay" && !isMobile) await verifyParentCensorGate(page);
-    await page.locator(".ow-settings-back").click();
-  }
-  await page.locator("[data-testid='settings-respawn-btn']").click();
-  await expect(page.locator("[data-testid='confirm-respawn-btn']")).toBeVisible();
-  if (!isMobile) await page.screenshot({ path: resolve(qaDir, "settings-modal.png") });
-  await page.locator(".ow-settings-back").click();
-  await page.keyboard.press(KEY_ESC);
-  await expect(page.locator(SEL_SETTINGS)).toBeHidden({ timeout: 2_000 });
+  await verifySettingsTabs(page, qaDir, isMobile);
 }
 
 async function verifyParentCensorGate(page: Page): Promise<void> {
@@ -99,10 +109,10 @@ async function verifyParentCensorGate(page: Page): Promise<void> {
   const gate = page.locator(".ow-censor-gate");
   await expect(gate).toBeVisible();
   await gate.locator("input").fill("nope");
-  await gate.locator("button:has-text('Unlock')").click();
+  await gate.locator("[data-testid='parent-censor-confirm']").click();
   await expect(gate.locator(".ow-censor-err")).toBeVisible();
   await gate.locator("input").fill("I'm a parent!");
-  await gate.locator("button:has-text('Unlock')").click();
+  await gate.locator("[data-testid='parent-censor-confirm']").click();
   await expect(gate).toBeHidden();
   await expect(toggle).toHaveAttribute(ATTR_ACTIVE, "false");
   await toggle.click();
