@@ -181,7 +181,7 @@ export class WorldSim {
   setDayPhase(dayPhase: number, paused?: boolean): void { this.dayPhase = wrapDayPhase(dayPhase); if (paused !== undefined) this.dayPaused = paused; }
   ackActionSeq(playerId: string, seq?: number): void { const p = this.playersById.get(playerId); if (p && seq !== undefined && seq > p.lastActionAckSeq && seq <= p.lastActionAckSeq + 1024) p.lastActionAckSeq = seq; }
   actionAckSeq(playerId: string): number { return this.playersById.get(playerId)?.lastActionAckSeq ?? 0; }
-  selectHotbar(playerId: string, slot: number): void { const p = this.playersById.get(playerId); if (p && slot >= 0 && slot < HOTBAR_SLOT_COUNT) p.selectedHotbar = slot; }
+  selectHotbar(playerId: string, slot: number): void { const p = this.playersById.get(playerId); if (p && slot >= -1 && slot < HOTBAR_SLOT_COUNT) p.selectedHotbar = slot; }
   grantPlayerItems(playerId: string, entries: readonly { readonly slot: number; readonly itemId: string; readonly count: number }[]): void { const p = this.playersById.get(playerId); if (p) applyLoadoutEntries(p.inventory, entries); }
   moveSlot(playerId: string, move: { readonly from: number; readonly to: number }): void { const p = this.playersById.get(playerId); if (p && movePlayerInventorySlot(p.inventory, move)) this.persistPlayer(p); }
   equipArmor(playerId: string, req: { readonly slotIndex: number; readonly targetArmor?: ArmorSlotKey | undefined }): void {

@@ -23,7 +23,7 @@ export class ReadableModal {
     ensureDiscoveryStyles();
     this.backdropEl = domNode("div", "ow-readable-backdrop");
     this.backdropEl.hidden = true;
-    this.modalEl = domNode("section", "ow-modal ow-readable-modal");
+    this.modalEl = domNode("section", "ow-readable-modal");
     this.modalEl.setAttribute("role", "dialog");
     this.modalEl.setAttribute("aria-modal", "true");
 

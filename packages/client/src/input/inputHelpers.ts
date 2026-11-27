@@ -45,7 +45,7 @@ const GUARDED_BROWSER_COMBOS = new Set([
 const GUARDED_ALWAYS_COMBOS = new Set(["KeyS", "KeyO", "KeyP"]);
 
 const UI_OVERLAY_SELECTOR =
-  ".ow-hud, .ow-hotbar, .ow-use-held-btn, .ow-modal, .ow-readable-backdrop, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui, .ow-chest-prompt";
+  ".ow-hud, .ow-hotbar, .ow-use-held-btn, .ow-modal, .ow-readable-backdrop, .ow-bounty-backdrop, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui, .ow-chest-prompt";
 
 const HOTBAR_DIGIT_MAP: Readonly<Record<string, number>> = {
   Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4,

@@ -1,5 +1,6 @@
 /** Phased startup preloader baking sprites, icons, gore masks, and hero portraits before the title opens. */
-import { BODY_STYLES, HAIR_STYLES, type ArmorEquipment, type CharacterAppearance } from "@dc2d/engine";
+import { CITY_NPC_ROSTER, getHavenholdRaster } from "@dc2d/content";
+import { BODY_STYLES, HAIR_STYLES, getGoldenBlockBuildings, type ArmorEquipment, type CharacterAppearance } from "@dc2d/engine";
 import { getCharacterPortraitUrl, getCharacterSpriteSet } from "../../render/character/characterSprites.js";
 import {
   getGrippingHandTexture, getInHandTorchFrames, getShieldTexture, getWaistLanternFrames,
@@ -68,14 +69,24 @@ function warmHeroSpritesAndPortraits(appearance: CharacterAppearance): void {
   }
 }
 
+function warmTownAndNpcs(): void {
+  getHavenholdRaster();
+  getGoldenBlockBuildings();
+  if (typeof document === "undefined") return;
+  for (const npc of CITY_NPC_ROSTER) getCharacterSpriteSet(npc.appearance, EMPTY_ARMOR);
+}
+
 async function warmGameplayTexturesAndHero(opts: {
   readonly appearance: CharacterAppearance;
   readonly onProgress: BootProgressCallback;
 }): Promise<void> {
-  opts.onProgress(0.78, "Baking combat & item textures...");
+  opts.onProgress(0.76, "Baking combat & item textures...");
   await yieldToPaint();
   warmCombatAndGearTextures();
-  opts.onProgress(0.88, "Baking hero sprites & portraits...");
+  opts.onProgress(0.84, "Warming Newbury town & citizens...");
+  await yieldToPaint();
+  warmTownAndNpcs();
+  opts.onProgress(0.92, "Baking hero sprites & portraits...");
   await yieldToPaint();
   warmHeroSpritesAndPortraits(opts.appearance);
   opts.onProgress(1, "Ready!");

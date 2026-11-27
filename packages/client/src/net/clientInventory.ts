@@ -69,8 +69,9 @@ export function applyCraftRecipe(inv: InventorySnapshot, recipeId: string): Inve
 }
 
 export function applySelectHotbar(inv: InventorySnapshot, slot: number): InventorySnapshot {
-  if (slot < 0 || slot >= HOTBAR_SLOT_COUNT) return inv;
-  return { ...inv, selectedHotbar: slot };
+  if (slot < -1 || slot >= HOTBAR_SLOT_COUNT) return inv;
+  const next = slot >= 0 && slot === inv.selectedHotbar ? -1 : slot;
+  return { ...inv, selectedHotbar: next };
 }
 
 export function heldItemForInventory(inv: InventorySnapshot): string | null {

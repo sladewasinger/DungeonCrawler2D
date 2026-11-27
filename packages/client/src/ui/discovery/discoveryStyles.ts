@@ -51,6 +51,11 @@ const CSS = `
 .ow-readable-modal {
   position: relative; width: min(820px, 92vw); min-height: min(460px, 76vh);
   display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  padding: 26px 30px; border-radius: 10px;
+  background: linear-gradient(180deg, #271b12 0%, #17100b 100%);
+  border: 3px solid #caa04b; color: #f5ebd6;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.88), inset 0 0 0 2px #4c3420;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   padding: 28px 32px; border-radius: 14px;
   background: linear-gradient(180deg, #271e16 0%, #19130d 100%);
   border: 3px solid #caa04b; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88), inset 0 0 0 2px #47321f;

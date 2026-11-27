@@ -60,6 +60,19 @@ export function reportWorldSceneShaders(opts: {
   ]);
 }
 
+export function shouldSnapCamera(opts: {
+  readonly initialized: boolean;
+  readonly prevZoneId: string | null;
+  readonly nextZoneId: string | undefined;
+  readonly camX: number;
+  readonly camY: number;
+  readonly targetX: number;
+  readonly targetY: number;
+}): boolean {
+  if (!opts.initialized || opts.prevZoneId !== (opts.nextZoneId ?? null)) return true;
+  return Math.hypot(opts.targetX - opts.camX, opts.targetY - opts.camY) > 10;
+}
+
 export function stepCameraFollow(opts: {
   readonly local: PlayerSnapshot | undefined; readonly dt: number;
   readonly camX: number; readonly camY: number; readonly shakeMag: number; readonly shakeTime: number;

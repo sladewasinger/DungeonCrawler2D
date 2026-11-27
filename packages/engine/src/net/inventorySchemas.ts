@@ -3,7 +3,7 @@ import { ARMOR_SLOT_KEYS } from "@dc2d/contracts";
 import { z } from "zod";
 import { TOTAL_INVENTORY_SLOTS } from "../inventory/slotModel.js";
 
-const HotbarIndexSchema = z.number().int().min(0).max(8);
+const HotbarIndexSchema = z.number().int().min(-1).max(8);
 const SeqSchema = z.number().int().nonnegative().max(2_147_483_647).optional();
 
 export const ArmorSlotKeySchema = z.enum(ARMOR_SLOT_KEYS);

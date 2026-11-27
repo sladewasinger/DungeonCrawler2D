@@ -12,7 +12,9 @@ export function isUsableHeldItem(itemId: string | null | undefined): boolean {
 export function resolveGameCursorMode(opts: {
   readonly heldItem: string | null | undefined;
   readonly hoverInteractable?: boolean | undefined;
+  readonly modalOpen?: boolean | undefined;
 }): GameCursorMode {
+  if (opts.modalOpen) return "default";
   if (opts.hoverInteractable) return "interact";
   if (!opts.heldItem) return "default";
   if (isBowItem(opts.heldItem)) return "bow";
@@ -55,10 +57,10 @@ function ensureCustomCursorStyles(): void {
   style.id = "ow-custom-cursor-css";
   style.textContent = `
     body:not(.ow-touch-mode), body:not(.ow-touch-mode) * { cursor: var(--ow-cursor-active) !important; }
-    body:not(.ow-touch-mode) :is(.ow-modal, .ow-dlg-box, .ow-settings-modal, .ow-readable-modal, .ow-hotbar, .ow-hud, .ow-title-card) {
+    body:not(.ow-touch-mode) :is(.ow-modal, .ow-dlg-box, .ow-settings-modal, .ow-readable-modal, .ow-bounty-backdrop, .ow-bounty-board, .ow-hotbar, .ow-hud, .ow-title-card) {
       cursor: var(--ow-cursor-default) !important;
     }
-    body:not(.ow-touch-mode) :is(button, a, [role="button"], input[type="range"], input[type="checkbox"], select, summary, .ow-dlg-btn, .ow-dlg-text, .ow-slot, .ow-settings-tab, .ow-use-held-btn, .ow-zoom-btn, .ow-readable-close) {
+    body:not(.ow-touch-mode) :is(button, a, [role="button"], input[type="range"], input[type="checkbox"], select, summary, .ow-dlg-btn, .ow-dlg-text, .ow-slot, .ow-settings-tab, .ow-use-held-btn, .ow-zoom-btn, .ow-readable-close, .ow-bounty-action-btn, .ow-bounty-close-btn) {
       cursor: var(--ow-cursor-pointer) !important;
     }
     body:not(.ow-touch-mode) :is(input[type="text"], input[type="search"], textarea) {
@@ -76,6 +78,7 @@ export class GameCursorController {
     readonly host: HTMLElement;
     readonly heldItem: string | null | undefined;
     readonly hoverInteractable?: boolean | undefined;
+    readonly modalOpen?: boolean | undefined;
     readonly touch: boolean;
   }): void {
     ensureCustomCursorStyles();
@@ -92,7 +95,7 @@ export class GameCursorController {
       this.activeTouch = false;
       document.body.classList.remove("ow-touch-mode");
     }
-    const mode = resolveGameCursorMode({ heldItem: opts.heldItem, hoverInteractable: opts.hoverInteractable });
+    const mode = resolveGameCursorMode({ heldItem: opts.heldItem, hoverInteractable: opts.hoverInteractable, modalOpen: opts.modalOpen });
     if (mode === this.lastMode) return;
     this.lastMode = mode;
     const uri = CURSOR_URIS[mode];

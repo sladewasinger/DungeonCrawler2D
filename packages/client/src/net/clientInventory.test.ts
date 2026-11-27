@@ -2,13 +2,15 @@ import { isBowItem, isShieldItem } from "@dc2d/content";
 import { createEmptyChestSlots, TOTAL_INVENTORY_SLOTS } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { resolvePendingGate } from "./actionGate.js";
-import { applyChestTakeAll, applyChestTransfer, createStarterInventorySnapshot, reconcileInventorySnapshot } from "./clientInventory.js";
+import { applyChestTakeAll, applyChestTransfer, applySelectHotbar, createStarterInventorySnapshot, heldItemForInventory, reconcileInventorySnapshot } from "./clientInventory.js";
 import { createDefaultPlayer, reconcilePredictedPlayer } from "./worldPrediction.js";
+
+const SPEAR = "wooden-spear";
 
 describe("reconcileInventorySnapshot", () => {
   it("equips starter chest, legs, and feet armor without helmet and starts with wooden-spear only", () => {
     const starter = createStarterInventorySnapshot();
-    expect(starter.slots[0]).toEqual({ itemId: "wooden-spear", count: 1 });
+    expect(starter.slots[0]).toEqual({ itemId: SPEAR, count: 1 });
     expect(starter.slots.slice(1).every((s) => s === null)).toBe(true);
     expect(starter.armor).toEqual({
       head: null,
@@ -101,5 +103,19 @@ describe("reconcileInventorySnapshot", () => {
 
     const cleared = reconcilePredictedPlayer(withBubble, { ...local });
     expect(cleared.activeBubble).toBeUndefined();
+  });
+
+  it("toggles active hotbar slot off to unarmed (-1) when re-selected [REQ-P14-59]", () => {
+    const start = createStarterInventorySnapshot();
+    expect(start.selectedHotbar).toBe(0);
+    expect(heldItemForInventory(start)).toBe(SPEAR);
+
+    const unarmed = applySelectHotbar(start, 0);
+    expect(unarmed.selectedHotbar).toBe(-1);
+    expect(heldItemForInventory(unarmed)).toBeNull();
+
+    const rearmed = applySelectHotbar(unarmed, 0);
+    expect(rearmed.selectedHotbar).toBe(0);
+    expect(heldItemForInventory(rearmed)).toBe(SPEAR);
   });
 });

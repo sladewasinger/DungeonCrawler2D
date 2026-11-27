@@ -33,7 +33,7 @@ import { isLocalhostOrigin, TitleScreen } from "./ui/title/titleScreen.js";
 interface AppCtx {
   readonly host: HTMLElement; readonly cursor: GameCursorController;
   readonly scene: WorldScene; readonly client: WorldClient; readonly input: InputController; readonly toolbar: AtmosphereToolbar;
-  readonly hud: HudRoot; readonly hubs: HubModalController; readonly chat: ChatOverlay; readonly discovery: DiscoveryOverlay; readonly feedback: CombatFeedbackOverlay;
+  readonly hud: HudRoot; readonly hubs: HubModalController; readonly chat: ChatOverlay; readonly discovery: DiscoveryOverlay; readonly readableModal: ReadableModal; readonly feedback: CombatFeedbackOverlay;
   readonly connOverlay: ConnectionStatusOverlay; readonly audio: AudioEngine; readonly settings: SettingsMenu; readonly useHold: ItemUseHoldController;
   readonly velTracker: EntityVelocityTracker; readonly titleScreen: TitleScreen;
 }
@@ -94,7 +94,7 @@ function resolveAimForTick(opts: {
 const mergeFrameChat = (pre: WorldViewState, view: WorldViewState) => [...(pre.chatMessages ?? []), ...(view.chatMessages ?? [])];
 
 const isAnyUiModalOpen = (ctx: AppCtx): boolean =>
-  ctx.hud.activePanel() !== "none" || ctx.hubs.isOpen() || ctx.settings.isOpen() || ctx.chat.isOpen();
+  ctx.hud.activePanel() !== "none" || ctx.hud.isMapOpen() || ctx.hubs.isOpen() || ctx.readableModal.isOpen() || ctx.settings.isOpen() || ctx.chat.isOpen();
 
 function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewState; readonly events: WorldViewState["events"]; readonly chatMessages: NonNullable<WorldViewState["chatMessages"]>; readonly dt: number; readonly dists: { readonly campfireDist: number; readonly waterDist: number } }): void {
   const { ctx, view, events, dists } = opts;
@@ -115,7 +115,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
     zoom: ctx.scene.currentZoom(), zoomBaseline: ctx.scene.zoomBaseline(), zoomLocked: ctx.scene.isZoomLocked(),
   });
   ctx.settings.syncExternalState(ctx.scene.qualityPreset(), ctx.scene.currentZoom(), ctx.scene.zoomBaseline());
-  ctx.cursor.sync({ host: ctx.host, heldItem: local?.heldItem, hoverInteractable: ctx.scene.isHoveringInteractable(), touch: isTouchViewport() });
+  ctx.cursor.sync({ host: ctx.host, heldItem: local?.heldItem, hoverInteractable: ctx.scene.isHoveringInteractable(), modalOpen: isAnyUiModalOpen(ctx), touch: isTouchViewport() });
 }
 function syncPlayableBuildState(ctx: AppCtx, pre: WorldViewState): PlayerSnapshot | undefined {
   const preLocal = pre.players.find((p) => p.id === pre.localPlayerId);
@@ -225,7 +225,7 @@ function mountUiControllers(opts: {
   settingsRef = settings; modalsRef = createOverworldModalRouter({ hud, hubs, readableModal, chat, settings });
   inputRef = createClientInputHooks({ host, scene, client, hud, discovery, audio, settings, modals: modalsRef, onInteractWorld, onUseHoldStart, onUseHoldEnd: () => useHold.cancel() });
   inputRef.setCrouchMode(settings.currentPrefs().crouchMode);
-  return { hud, hubs, chat, discovery, feedback, connOverlay, input: inputRef, toolbar, settings, useHold, onInteractWorld };
+  return { hud, hubs, chat, discovery, readableModal, feedback, connOverlay, input: inputRef, toolbar, settings, useHold, onInteractWorld };
 }
 
 async function mountOverworldApp(host: HTMLElement, opts: { readonly skipTitle: boolean; readonly offlineOnly: boolean }): Promise<AppCtx> {

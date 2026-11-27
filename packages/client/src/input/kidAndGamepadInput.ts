@@ -96,7 +96,10 @@ export class KidAndGamepadTracker {
 function dispatchPadHudToggles(pad: GamepadPollResult, callbacks: InputCallbacks, selectedSlot: number): void {
   if (pad.map) callbacks.onToggleMap?.();
   if (pad.settings) callbacks.onClosePanels();
-  if (pad.hotbarStep !== 0) callbacks.onSelectHotbar((selectedSlot + pad.hotbarStep + 9) % 9);
+  if (pad.hotbarStep !== 0) {
+    const base = selectedSlot < 0 ? 0 : selectedSlot;
+    callbacks.onSelectHotbar((base + pad.hotbarStep + 9) % 9);
+  }
 }
 
 export function dispatchPadActions(opts: {

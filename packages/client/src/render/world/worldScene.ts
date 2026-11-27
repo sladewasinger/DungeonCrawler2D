@@ -37,7 +37,7 @@ import { CityNpcRenderer } from "./npcs/cityNpcRenderer.js";
 import { HubNpcOverlay } from "./npcs/hubNpcOverlay.js";
 import {
   ZoneTransitionCurtain, buildSceneCameraRig, projectScreenToWorldTile, projectWorldTileToScreen,
-  reportWorldSceneShaders, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
+  reportWorldSceneShaders, shouldSnapCamera, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
 } from "./sceneCamera.js";
 import {
   applyWorldEventsBatch, bindSceneContextAndViewport, buildSceneFxSinks, collectActorParticleEmitters,
@@ -86,12 +86,10 @@ export class WorldScene {
   private webglContextLost = false;
   private interactHandler: ((lootId?: string) => void) | null = null;
   private qualityId: QualityPresetId = defaultQualityPreset();
-  private camX = 0.5;
-  private camY = 0.5;
-  private shakeMag = 0;
-  private shakeTime = 0;
-  private zoom: number = 4.0;
-  private dialogueFocus: { readonly x: number; readonly y: number } | null = null;
+  private camX = 0.5; private camY = 0.5;
+  private cameraInitialized = false; private lastCameraZoneId: string | null = null;
+  private shakeMag = 0; private shakeTime = 0;
+  private zoom: number = 4.0; private dialogueFocus: { readonly x: number; readonly y: number } | null = null;
   private dialogueZoomMult = 1;
   private canvasRect = { left: 0, top: 0, width: 1, height: 1 };
   private readonly unbindViewportSync: () => void;
@@ -176,7 +174,7 @@ export class WorldScene {
     const simDt = this.vfx.consumeHitstop(input.dt) ? input.dt * CAMERA_TUNING.hitstopTimeScale : input.dt;
     const targetDlgMult = this.dialogueFocus ? Math.max(1.85, 7.6 / Math.max(2, this.zoom)) : 1;
     this.dialogueZoomMult += (targetDlgMult - this.dialogueZoomMult) * Math.min(1, input.dt * 7.5);
-    this.followTarget(local, input.dt);
+    this.followTarget(local, input.dt, input.cache.zoneId);
     this.syncCameraContainers();
     this.chunks.syncVisibleChunks(input.cache, { x: this.camX, y: this.camY, radius: preset.chunkRadius });
     const z = this.zoom * this.dialogueZoomMult;
@@ -247,7 +245,12 @@ export class WorldScene {
     const shake = applyWorldEventsBatch({ events, localId: input.localPlayerId, entities: input.entities, local, leaveSmokeDur: PLAYER_LEAVE_SMOKE_DURATION_SEC, sinks });
     if (shake > 0) this.shakeMag = Math.max(this.shakeMag, shake);
   }
-  private followTarget(local: PlayerSnapshot | undefined, dt: number): void {
+  private followTarget(local: PlayerSnapshot | undefined, dt: number, zoneId?: string | undefined): void {
+    const zId = zoneId ?? "overworld";
+    if (local && shouldSnapCamera({ initialized: this.cameraInitialized, prevZoneId: this.lastCameraZoneId, nextZoneId: zId, camX: this.camX, camY: this.camY, targetX: local.x, targetY: local.y - local.elevation * 0.625 })) {
+      this.camX = local.x; this.camY = local.y - local.elevation * 0.625;
+      this.cameraInitialized = true; this.lastCameraZoneId = zId; return;
+    }
     const next = stepCameraFollow({ local, dt, camX: this.camX, camY: this.camY, shakeMag: this.shakeMag, shakeTime: this.shakeTime, followLerpRate: CAMERA_TUNING.followLerpRate, dialogueFocus: this.dialogueFocus });
     this.camX = next.camX; this.camY = next.camY; this.shakeMag = next.shakeMag; this.shakeTime = next.shakeTime;
   }
