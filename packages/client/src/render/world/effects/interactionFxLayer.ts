@@ -1,7 +1,7 @@
 /** World-space sensory VFX for door knocks, relic reveals, direct forage item arcs, tree landing dust & sparkles. */
 import { TILE_PX } from "@dc2d/engine";
-import { Container, Graphics, Sprite, Texture, type Text } from "pixi.js";
-import { getItemIconUrl } from "../../../ui/icons/itemIcons.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
+import { getItemHeldTexture } from "../../../ui/icons/itemIcons.js";
 import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
 import { createCrispWorldText } from "../crispWorldText.js";
 
@@ -16,16 +16,9 @@ interface RelicPillarFx {
 }
 interface FloatingPopText { readonly label: Text; age: number; readonly ttl: number }
 
-const iconTexCache = new Map<string, Texture>();
-
-function getItemWorldTexture(itemId: string): Texture | null {
-  const cached = iconTexCache.get(itemId);
-  if (cached) return cached;
+function getItemWorldTexture(itemId: string): ReturnType<typeof getItemHeldTexture> {
   if (typeof document === "undefined") return null;
-  const tex = Texture.from(getItemIconUrl(itemId));
-  tex.source.scaleMode = "nearest";
-  iconTexCache.set(itemId, tex);
-  return tex;
+  return getItemHeldTexture(itemId);
 }
 
 export class InteractionFxLayer {
