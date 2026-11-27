@@ -1,14 +1,13 @@
-/** Letterboxed Cinematic Dialogue Modal with typewriter voice, topics, gifting & walk-away auto-close [REQ-P9-26][REQ-P14-31][REQ-P14-32]. */
-import {
-  getAffinityTier, getCityNpcDef, getItemDef, getNpcDialogueSpec,
-  type CityNpcDef, type DialogueChoiceDef, type DialogueServiceAction, type DialogueTopicSpec, type PortraitEmotion,
-} from "@dc2d/content";
+/** Letterboxed Cinematic Dialogue Modal with typewriter voice, progressive topics, gifting & [E]/[F] controls. */
+import { getAffinityTier, getCityNpcDef, getNpcDialogueSpec, type CityNpcDef, type DialogueChoiceDef, type DialogueServiceAction, type DialogueTopicSpec, type PortraitEmotion } from "@dc2d/content";
 import type { CityNpcSnapshot, CityProgressSnapshot, InventorySnapshot } from "@dc2d/engine";
 import { domNode } from "../hud/slotRenderer.js";
 import { buildDialogueChoiceEntries, DialogueChoiceController } from "./dialogueChoiceList.js";
 import { paintNpcPortrait } from "./dialoguePortrait.js";
 import { ensureDialogueStyles } from "./dialogueStyles.js";
-import { splitDialogueIntoChunks } from "./dialogueTextChunks.js";
+import { computeDialogueFingerprint, isDialogueOutOfRange, pickGiftableSlot, pickOpeningLine, splitDialogueIntoChunks } from "./dialogueTextChunks.js";
+
+export { isDialogueOutOfRange, pickGiftableSlot };
 
 export interface DialogueModalActions {
   readonly onSpeakChar: (ch: string, npc: CityNpcDef, stepIdx: number) => void;
@@ -16,52 +15,14 @@ export interface DialogueModalActions {
   readonly onGiftNpc: (npcId: string, slotIndex: number) => void;
   readonly onFocusChange: (npcPos: { readonly x: number; readonly y: number } | null, npcId?: string | null) => void;
 }
-
 export interface DialogueSyncInput {
-  readonly nowMs: number;
-  readonly progress?: CityProgressSnapshot | undefined;
-  readonly inv?: InventorySnapshot | undefined;
-  readonly playerPos?: { readonly x: number; readonly y: number } | undefined;
-  readonly zoneId?: string | undefined;
+  readonly nowMs: number; readonly progress?: CityProgressSnapshot | undefined; readonly inv?: InventorySnapshot | undefined;
+  readonly playerPos?: { readonly x: number; readonly y: number } | undefined; readonly zoneId?: string | undefined;
   readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined;
 }
-
-const MAX_DIALOGUE_DIST_TILES = 4.2;
-
-function isItemGiftable(itemId: string): boolean {
-  const def = getItemDef(itemId);
-  return Boolean(def && def.weaponArchetype === undefined && def.armorSlot === undefined);
-}
-
-export function pickGiftableSlot(inv: InventorySnapshot | undefined, npc: CityNpcDef): { readonly index: number; readonly itemId: string } | null {
-  if (!inv) return null;
-  const fav = new Set(npc.favoriteGifts);
-  let fallback: { readonly index: number; readonly itemId: string } | null = null;
-  for (let i = 0; i < inv.slots.length; i++) {
-    const itemId = inv.slots[i]?.itemId;
-    if (!itemId || !isItemGiftable(itemId)) continue;
-    if (fav.has(itemId)) return { index: i, itemId };
-    fallback ??= { index: i, itemId };
-  }
-  return fallback;
-}
-
-function dialogueSyncFingerprint(npcId: string, score: number, inv?: InventorySnapshot | undefined): string {
-  const slotIdx = inv?.selectedHotbar ?? 0;
-  const itemId = inv?.slots[slotIdx]?.itemId ?? "-";
-  return `${npcId}:${score}:${slotIdx}:${itemId}`;
-}
-
-export function isDialogueOutOfRange(opts: {
-  readonly zoneId?: string | undefined;
-  readonly anchorZoneId: string | null;
-  readonly playerPos?: { readonly x: number; readonly y: number } | undefined;
-  readonly targetPos: { readonly x: number; readonly y: number } | null;
-}): boolean {
-  if (opts.zoneId && opts.anchorZoneId && opts.zoneId !== opts.anchorZoneId) return true;
-  if (!opts.playerPos || !opts.targetPos) return false;
-  return Math.hypot(opts.targetPos.x - opts.playerPos.x, opts.targetPos.y - opts.playerPos.y) > MAX_DIALOGUE_DIST_TILES;
-}
+const CLOSE_KEYS = new Set(["Escape", "e", "E"]);
+const SKIP_KEYS = new Set(["f", "F", "Enter", " "]);
+const OFF_DUTY_ACTIONS = new Set<DialogueServiceAction>(["openMerchant", "openBlacksmith", "openArtisanCraft"]);
 
 export class DialogueModal {
   readonly barsEl: HTMLElement;
@@ -80,25 +41,21 @@ export class DialogueModal {
   private fullText = "";
   private chunks: readonly string[] = [];
   private chunkIdx = 0;
+  private readonly askedTopicIds = new Set<string>();
+  private npcZoneId: string | undefined;
   private cachedMenuEntries: ReturnType<typeof buildDialogueChoiceEntries> = [];
-  private charIdx = 0;
-  private stepAccMs = 0;
-  private lastTickMs = 0;
-  private lastProgressFp = "";
+  private charIdx = 0; private stepAccMs = 0; private lastTickMs = 0; private lastProgressFp = "";
   private readonly choiceCtrl = new DialogueChoiceController();
-  private tryAdvanceTypingOnE(ev: KeyboardEvent): boolean {
-    if (ev.key !== "e" && ev.key !== "E") return false;
-    if (this.charIdx >= this.fullText.length) return false;
-    this.advanceTextOrChunk();
-    return true;
+
+  private handleModalKey(ev: KeyboardEvent): boolean {
+    if (CLOSE_KEYS.has(ev.key)) { this.close(); return true; }
+    if (SKIP_KEYS.has(ev.key) && this.charIdx < this.fullText.length) { this.advanceTextOrChunk(); return true; }
+    return this.choiceCtrl.handleKey(ev);
   }
 
   private readonly onWindowKey = (ev: KeyboardEvent): void => {
     if (!this.activeNpc || ev.altKey || ev.ctrlKey || ev.metaKey) return;
-    if (this.tryAdvanceTypingOnE(ev) || this.choiceCtrl.handleKey(ev)) {
-      ev.preventDefault();
-      ev.stopPropagation();
-    }
+    if (this.handleModalKey(ev)) { ev.preventDefault(); ev.stopPropagation(); }
   };
 
   constructor(host: HTMLElement, private readonly actions: DialogueModalActions) {
@@ -136,7 +93,7 @@ export class DialogueModal {
     const spec = getNpcDialogueSpec(npc.id, npc.ambientLines[0]);
     const nextIdx = ((this.lastGreetingIdx.get(npc.id) ?? -1) + 1) % spec.greetings.length;
     this.lastGreetingIdx.set(npc.id, nextIdx);
-    const base = nextIdx === 0 ? spec.greeting : (spec.greetings[nextIdx] ?? spec.greeting);
+    const base = pickOpeningLine({ npc, npcZoneId: this.npcZoneId, baseDefault: spec.greeting, alt: spec.greetings[nextIdx], useDefault: nextIdx === 0, idx: nextIdx });
     const tierExtra = nextIdx === 0 && tier !== "Stranger" && spec.tierLines[tier] !== base ? ` ${spec.tierLines[tier]}` : "";
     return { line: `${base}${tierExtra}`, choices: spec.choices, topics: spec.topics };
   }
@@ -147,13 +104,11 @@ export class DialogueModal {
   }): boolean {
     const npc = getCityNpcDef(opts.npcId);
     if (!npc) return false;
-    this.activeNpc = npc;
-    this.anchorPos = opts.pos;
-    this.anchorZoneId = opts.zoneId ?? null;
+    this.activeNpc = npc; this.anchorPos = opts.pos; this.anchorZoneId = opts.zoneId ?? null;
+    this.npcZoneId = opts.zoneId; this.askedTopicIds.clear();
     const score = opts.progress?.affinities[npc.id] ?? 0;
     const { line, choices, topics } = this.nextOpeningGreeting(npc, score);
-    this.speakerEl.textContent = npc.name;
-    this.roleEl.textContent = `· ${npc.title}`;
+    this.speakerEl.textContent = npc.name; this.roleEl.textContent = `· ${npc.title}`;
     this.updateAffinityBar(score);
     this.rebuildChoices(npc, { choices, topics }, opts.inv);
     this.playLine(line, "neutral");
@@ -164,33 +119,31 @@ export class DialogueModal {
   }
 
   private playLine(line: string, emotion: PortraitEmotion): void {
-    this.chunks = splitDialogueIntoChunks(line);
-    this.chunkIdx = 0;
+    this.chunks = splitDialogueIntoChunks(line); this.chunkIdx = 0;
     if (this.activeNpc) paintNpcPortrait(this.portrait, this.activeNpc, emotion);
     this.startChunk(0);
   }
 
   private startChunk(idx: number): void {
-    this.chunkIdx = idx;
-    this.fullText = this.chunks[idx] ?? "";
+    this.chunkIdx = idx; this.fullText = this.chunks[idx] ?? "";
     this.charIdx = 0; this.stepAccMs = 0; this.lastTickMs = performance.now();
-    this.textEl.textContent = "";
-    this.syncChoicesForChunk();
+    this.textEl.textContent = ""; this.syncChoicesForChunk();
   }
 
   private syncChoicesForChunk(): void {
+    if (this.charIdx < this.fullText.length) {
+      this.choiceCtrl.renderSkipPrompt(this.choicesEl, () => this.advanceTextOrChunk(), () => this.close()); return;
+    }
     if (this.chunkIdx + 1 < this.chunks.length) {
-      this.choiceCtrl.renderContinue(this.choicesEl, () => this.startChunk(this.chunkIdx + 1), () => this.close());
-      return;
+      this.choiceCtrl.renderContinue(this.choicesEl, () => this.startChunk(this.chunkIdx + 1), () => this.close()); return;
     }
     this.choiceCtrl.render(this.choicesEl, this.cachedMenuEntries);
   }
 
   private advanceTextOrChunk(): void {
     if (this.charIdx < this.fullText.length) {
-      this.charIdx = this.fullText.length;
-      this.textEl.textContent = this.fullText;
-      return;
+      this.charIdx = this.fullText.length; this.textEl.textContent = this.fullText;
+      this.syncChoicesForChunk(); return;
     }
     if (this.chunkIdx + 1 < this.chunks.length) this.startChunk(this.chunkIdx + 1);
   }
@@ -198,20 +151,29 @@ export class DialogueModal {
   close(): void {
     if (!this.activeNpc) return;
     window.removeEventListener("keydown", this.onWindowKey, true);
-    this.activeNpc = null;
-    this.anchorPos = null;
-    this.anchorZoneId = null;
-    this.barsEl.hidden = true; this.boxEl.hidden = true;
-    this.actions.onFocusChange(null, null);
+    this.activeNpc = null; this.anchorPos = null; this.anchorZoneId = null; this.npcZoneId = undefined;
+    this.barsEl.hidden = true; this.boxEl.hidden = true; this.actions.onFocusChange(null, null);
   }
 
   private isOutOfRange(opts: DialogueSyncInput): boolean {
     if (!this.activeNpc) return false;
     const live = opts.cityNpcs?.find((n) => n.id === this.activeNpc?.id);
-    return isDialogueOutOfRange({
-      zoneId: opts.zoneId, anchorZoneId: this.anchorZoneId, playerPos: opts.playerPos,
-      targetPos: live ? { x: live.x, y: live.y } : this.anchorPos,
+    return isDialogueOutOfRange({ zoneId: opts.zoneId, anchorZoneId: this.anchorZoneId, playerPos: opts.playerPos, targetPos: live ? { x: live.x, y: live.y } : this.anchorPos });
+  }
+
+  private refreshLiveChoices(opts: DialogueSyncInput): void {
+    const npc = this.activeNpc;
+    if (!npc) return;
+    const live = opts.cityNpcs?.find((n) => n.id === npc.id);
+    if (live) this.npcZoneId = live.zoneId;
+    const { score, fp } = computeDialogueFingerprint({
+      npcId: npc.id, progress: opts.progress, inv: opts.inv, askedCount: this.askedTopicIds.size, zoneId: this.npcZoneId,
     });
+    if (fp === this.lastProgressFp) return;
+    this.lastProgressFp = fp;
+    this.updateAffinityBar(score);
+    const spec = getNpcDialogueSpec(npc.id, npc.ambientLines[0]);
+    this.rebuildChoices(npc, { choices: spec.choices, topics: spec.topics }, opts.inv);
   }
 
   sync(input: number | DialogueSyncInput, legacyProgress?: CityProgressSnapshot | undefined, legacyInv?: InventorySnapshot | undefined): void {
@@ -219,29 +181,20 @@ export class DialogueModal {
     const opts: DialogueSyncInput = typeof input === "number" ? { nowMs: input, progress: legacyProgress, inv: legacyInv } : input;
     if (this.isOutOfRange(opts)) { this.close(); return; }
     this.stepTypewriter(opts.nowMs);
-    const score = opts.progress?.affinities[this.activeNpc.id] ?? 0;
-    const fp = dialogueSyncFingerprint(this.activeNpc.id, score, opts.inv);
-    if (fp === this.lastProgressFp) return;
-    this.lastProgressFp = fp;
-    this.updateAffinityBar(score);
-    const spec = getNpcDialogueSpec(this.activeNpc.id, this.activeNpc.ambientLines[0]);
-    this.rebuildChoices(this.activeNpc, { choices: spec.choices, topics: spec.topics }, opts.inv);
+    this.refreshLiveChoices(opts);
   }
 
   private stepTypewriter(nowMs: number): void {
     const npc = this.activeNpc;
     if (!npc || this.charIdx >= this.fullText.length) return;
-    const dtMs = Math.min(80, Math.max(0, nowMs - this.lastTickMs));
-    this.lastTickMs = nowMs;
-    this.stepAccMs += dtMs;
+    const dtMs = Math.min(80, Math.max(0, nowMs - this.lastTickMs)); this.lastTickMs = nowMs; this.stepAccMs += dtMs;
     const stepMs = Math.max(18, npc.voice.cadenceMs * 0.65);
     while (this.stepAccMs >= stepMs && this.charIdx < this.fullText.length) {
-      this.stepAccMs -= stepMs;
-      const ch = this.fullText[this.charIdx] ?? "";
-      this.charIdx += 1;
-      this.textEl.textContent = this.fullText.slice(0, this.charIdx);
+      this.stepAccMs -= stepMs; const ch = this.fullText[this.charIdx] ?? "";
+      this.charIdx += 1; this.textEl.textContent = this.fullText.slice(0, this.charIdx);
       this.actions.onSpeakChar(ch, npc, this.charIdx);
     }
+    if (this.charIdx >= this.fullText.length) this.syncChoicesForChunk();
   }
 
   private updateAffinityBar(score: number): void {
@@ -250,18 +203,26 @@ export class DialogueModal {
     this.affFillEl.style.width = `${Math.min(100, Math.max(0, score))}%`;
   }
 
+  private handleServiceChoice(npc: CityNpcDef, c: DialogueChoiceDef): void {
+    if (c.action === "close") { this.close(); return; }
+    if (this.npcZoneId === "interior:tavern" && OFF_DUTY_ACTIONS.has(c.action)) {
+      this.playLine("Shop's shuttered till sunrise! Meet me by my stall tomorrow—tonight I'm enjoying a pint.", "happy"); return;
+    }
+    this.actions.onChoiceAction(npc.id, c.action, c.payload);
+  }
+
   private rebuildChoices(
     npc: CityNpcDef,
     opts: { readonly choices: readonly DialogueChoiceDef[]; readonly topics: readonly DialogueTopicSpec[] },
     inv?: InventorySnapshot | undefined,
   ): void {
+    const remaining = opts.topics.filter((t) => !this.askedTopicIds.has(t.id));
+    const shownTopics = this.askedTopicIds.size === 0 ? remaining.slice(0, 1) : remaining;
+    const gift = this.askedTopicIds.size === 0 ? null : pickGiftableSlot(inv, npc);
     this.cachedMenuEntries = buildDialogueChoiceEntries({
-      npc, choices: opts.choices, topics: opts.topics, gift: pickGiftableSlot(inv, npc),
-      onChoice: (c) => {
-        if (c.action === "close") this.close();
-        else this.actions.onChoiceAction(npc.id, c.action, c.payload);
-      },
-      onTopic: (line, emotion) => this.playLine(line, emotion),
+      npc, choices: opts.choices, topics: shownTopics, gift,
+      onChoice: (c) => this.handleServiceChoice(npc, c),
+      onTopic: (t) => { this.askedTopicIds.add(t.id); this.lastProgressFp = ""; this.rebuildChoices(npc, opts, inv); this.playLine(t.line, t.emotion); },
       onGift: (slotIdx) => this.actions.onGiftNpc(npc.id, slotIdx),
     });
     this.syncChoicesForChunk();

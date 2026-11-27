@@ -75,6 +75,13 @@ export const DIALOGUE_CSS = `
   border-radius: 4px; background: rgba(184,139,61,0.22); color: #e7c67e; flex: 0 0 auto;
 }
 .ow-dlg-label { flex: 1; min-width: 0; }
+.ow-dlg-f-hint {
+  margin-left: auto; padding: 2px 8px; border-radius: 4px;
+  background: rgba(250, 204, 21, 0.22); border: 1px solid #fde047;
+  color: #fef08a; font-size: 12px; font-weight: 900; opacity: 0; transition: opacity 0.1s;
+}
+.ow-dlg-btn[data-selected="true"] .ow-dlg-f-hint,
+.ow-dlg-btn-continue .ow-dlg-f-hint { opacity: 1; }
 @media (max-width: 640px) {
   .ow-dlg-box { top: 53%; padding: 14px; width: 96vw; }
   .ow-dlg-portrait { width: 82px; height: 82px; }

@@ -36,6 +36,8 @@ export interface CityNpcDef {
   readonly voice: CityVoiceProfile;
   readonly favoriteGifts: readonly string[];
   readonly ambientLines: readonly string[];
+  readonly wakePhase?: number | undefined;
+  readonly tipsyNightLines?: readonly string[] | undefined;
 }
 
 const Z_OV = "overworld" as const;
@@ -79,6 +81,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
     appearance: { body: "male", skin: "bronze", eyeColor: "amber", hairStyle: "short", hairColor: "red" },
     voice: { waveform: W_SAW, baseHz: 132, cadenceMs: 64 }, favoriteGifts: [GIFT_INGOT, GIFT_SUN],
     ambientLines: ["Good steel sings on the anvil.", "Bring sunstone if you want a real edge."],
+    tipsyNightLines: ["*Hic*... best forge in Newb'ry! Ask anyone once my tongs cool down...", "Three pints o' stout... an' still stronger'n half the Watch!"],
   },
   {
     id: "merchant-valeria", name: "Valeria", title: "Emporium Factor", role: "merchant", homeZone: Z_MER,
@@ -159,6 +162,8 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
     appearance: { body: "male", skin: "tan", eyeColor: "hazel", hairStyle: "long", hairColor: "white" },
     voice: { waveform: W_TRI, baseHz: 162, cadenceMs: 68 }, favoriteGifts: [GIFT_BERRY, "swiftness-draught"],
     ambientLines: ["Back in my day we fought spiders uphill!", "Never skimp on torches in the deep."],
+    wakePhase: 0.34,
+    tipsyNightLines: ["*Hic*! Told ya—four spiders uphill! Ask Barnaby!", "One more flagon an' I'll chart Floor Four before breakfast..."],
   },
   {
     id: "npc-elara", name: "Elara", title: "Botanical Herbalist", role: ROLE_TOWN, homeZone: Z_OV,
@@ -175,6 +180,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
     appearance: { body: "male", skin: "bronze", eyeColor: "brown", hairStyle: "short", hairColor: "brown" },
     voice: { waveform: W_TRI, baseHz: 168, cadenceMs: 54 }, favoriteGifts: ["stone", "copper-ingot"],
     ambientLines: ["Ashlar joints hold for centuries.", "Left my mason mark on the north tower."],
+    tipsyNightLines: ["Ev'ry plumb-line's leanin' sideways tonight... or maybe it's the cider *hic*..."],
   },
   {
     id: "npc-pip", name: "Pip", title: "Errand Runner", role: ROLE_TOWN, homeZone: Z_OV,
@@ -239,6 +245,8 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
     appearance: { body: "male", skin: "warm", eyeColor: "hazel", hairStyle: "spiky", hairColor: "auburn" },
     voice: { waveform: W_SQR, baseHz: 165, cadenceMs: 54 }, favoriteGifts: [GIFT_BANDAGE, GIFT_MEAT],
     ambientLines: ["Ugh... twisted my ankle by the old well.", "Keep it quiet from Orin, alright?"],
+    wakePhase: 0.34,
+    tipsyNightLines: ["Shhh... *hic*... don't tell Sentinel Orin my boots are in the washbasin..."],
   },
   ...EXTRA_TOWN_NPCS,
 ];

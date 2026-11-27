@@ -67,7 +67,7 @@ function buildTopics(npc: CityNpcDef): readonly DialogueTopicSpec[] {
     {
       id: "who",
       label: l1,
-      line: `I'm ${npc.name}, ${npc.title} here in Havenhold. ${npc.ambientLines[0] ?? "Honest craft keeps every terrace running."}`,
+      line: `I'm ${npc.name}, ${npc.title} here in Newbury. ${npc.ambientLines[0] ?? "Honest craft keeps every terrace running."}`,
       emotion: "happy",
     },
     {
@@ -100,7 +100,7 @@ export function buildRichDialogueForNpc(npc: CityNpcDef): NpcRichDialogue {
     worldReactiveLines: buildWorldReactive(),
     nightLine: "Keep your lantern trimmed after dusk—the watch lowers traffic down the side alleys once curfew rings.",
     giftResponses: {
-      loved: "Oh—that's genuinely one of my favorite things in Havenhold! Thank you kindly!",
+      loved: "Oh—that's genuinely one of my favorite things in Newbury! Thank you kindly!",
       liked: "Hey, this comes in handy right away. I appreciate you thinking of me.",
       neutral: "Much obliged, traveler. Kind of you to share.",
       disliked: "Hmm, I don't have much use for this, though I appreciate the thought.",

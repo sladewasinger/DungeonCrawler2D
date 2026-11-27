@@ -134,7 +134,7 @@ function handlePromptKindAction(opts: {
 }
 
 function closeOpenInteractModal(opts: { readonly hud: HudRoot; readonly hubs: HubModalController; readonly readableModal: ReadableModal }): boolean {
-  if (opts.hubs.dialogue.isOpen()) return false;
+  if (opts.hubs.dialogue.isOpen()) { opts.hubs.dialogue.close(); return true; }
   if (opts.readableModal.isOpen()) { opts.readableModal.close(); return true; }
   if (opts.hubs.isOpen()) { opts.hubs.close(); return true; }
   if (opts.hud.activePanel() === "chest") { opts.hud.closePanels(); return true; }

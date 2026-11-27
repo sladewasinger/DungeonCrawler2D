@@ -1,7 +1,7 @@
 /** Hierarchical single-screen vertical RPG dialogue choice list with sub-menus & pinned Farewell. */
 import {
   getItemDef, type CityNpcDef, type DialogueChoiceDef, type DialogueServiceAction,
-  type DialogueTopicSpec, type PortraitEmotion,
+  type DialogueTopicSpec,
 } from "@dc2d/content";
 import { domNode } from "../hud/slotRenderer.js";
 
@@ -57,7 +57,9 @@ function buildChoiceButton(entry: ChoiceListEntry, index: number): HTMLButtonEle
   tagEl.textContent = entry.tag;
   const labelEl = domNode("span", "ow-dlg-label");
   labelEl.textContent = entry.label;
-  b.append(keyBadge, tagEl, labelEl);
+  const fHint = domNode("span", "ow-dlg-f-hint");
+  fHint.textContent = "[F]";
+  b.append(keyBadge, tagEl, labelEl, fHint);
   b.addEventListener("click", entry.onActivate);
   return b;
 }
@@ -68,7 +70,7 @@ export function buildDialogueChoiceEntries(opts: {
   readonly topics: readonly DialogueTopicSpec[];
   readonly gift: { readonly index: number; readonly itemId: string } | null;
   readonly onChoice: (c: DialogueChoiceDef) => void;
-  readonly onTopic: (line: string, emotion: PortraitEmotion) => void;
+  readonly onTopic: (topic: DialogueTopicSpec) => void;
   readonly onGift: (slotIdx: number) => void;
 }): ChoiceListEntry[] {
   const out: ChoiceListEntry[] = opts.choices.map((c, idx) => ({
@@ -78,7 +80,7 @@ export function buildDialogueChoiceEntries(opts: {
   }));
   const topicEntries: ChoiceListEntry[] = opts.topics.map((t) => ({
     kind: "topic", tag: "Talk", label: t.label, topicId: t.id,
-    onActivate: () => opts.onTopic(t.line, t.emotion),
+    onActivate: () => opts.onTopic(t),
   }));
   const closeIdx = out.findIndex((e) => e.action === "close");
   const insertAt = closeIdx >= 0 ? closeIdx : out.length;
@@ -122,7 +124,7 @@ const KEY_DELTA: Readonly<Record<string, number>> = {
   ArrowDown: 1, s: 1, S: 1, ArrowUp: -1, w: -1, W: -1,
 };
 
-const SELECT_KEYS = new Set(["Enter", "e", "E"]);
+const SELECT_KEYS = new Set(["Enter", "f", "F"]);
 
 function hotkeyButtonIndex(key: string, inContinue: boolean, selectedIdx: number): number {
   if (SELECT_KEYS.has(key)) return selectedIdx >= 0 ? selectedIdx : (inContinue ? 0 : -1);
@@ -146,6 +148,17 @@ export class DialogueChoiceController {
     this.inContinue = false;
     this.selectedIdx = -1;
     this.paintCurrentMenu();
+  }
+
+  renderSkipPrompt(container: HTMLElement, onSkip: () => void, onFarewell: () => void): void {
+    this.container = container;
+    this.inContinue = true;
+    this.selectedIdx = -1;
+    const list: ChoiceListEntry[] = [
+      { kind: "continue", tag: "Skip", label: "▸ Skip speech", onActivate: onSkip },
+      { kind: "choice", tag: "Leave", label: "Farewell", action: "close", onActivate: onFarewell },
+    ];
+    this.paintEntries(list);
   }
 
   renderContinue(container: HTMLElement, onContinue: () => void, onFarewell: () => void): void {
@@ -208,7 +221,7 @@ export class DialogueChoiceController {
     const idx = hotkeyButtonIndex(key, this.inContinue, this.selectedIdx);
     const btn = idx >= 0 ? this.buttons[idx] : undefined;
     btn?.click();
-    return Boolean(btn) || key === "e" || key === "E";
+    return Boolean(btn);
   }
 
   handleKey(ev: KeyboardEvent): boolean {

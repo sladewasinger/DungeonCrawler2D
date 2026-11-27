@@ -1,7 +1,7 @@
 /** Walk-away auto-close & giftable-slot filter unit tests [REQ-P14-31][REQ-P14-32]. */
 import { getCityNpcDef } from "@dc2d/content";
 import { describe, expect, it, vi } from "vitest";
-import { DialogueChoiceController } from "./dialogueChoiceList.js";
+import { buildDialogueChoiceEntries, DialogueChoiceController } from "./dialogueChoiceList.js";
 import { isDialogueOutOfRange, pickGiftableSlot } from "./dialogueModal.js";
 import { splitDialogueIntoChunks } from "./dialogueTextChunks.js";
 
@@ -49,7 +49,7 @@ describe("DialogueModal playability [REQ-P14-31][REQ-P14-32]", () => {
     expect(chunks.join(" ")).toContain("iron ingots");
   });
 
-  it("highlights options only after keyboard navigation, clears on mouse, and selects with [E] without closing", () => {
+  it("highlights options on arrow nav, renders [F] badge, skips with [F], activates with [F], and closes with [E]", () => {
     const ctrl = new DialogueChoiceController();
     const container = {
       replaceChildren: (...nodes: unknown[]) => { buttons.splice(0, buttons.length, ...(nodes as HTMLButtonElement[])); },
@@ -78,18 +78,28 @@ describe("DialogueModal playability [REQ-P14-31][REQ-P14-32]", () => {
         { kind: "choice", tag: "Leave", label: "Farewell", action: "close", onActivate: onClose },
       ]);
       expect(buttons.every((b) => b.dataset.selected === undefined)).toBe(true);
-      expect(ctrl.handleKey({ key: "e" } as KeyboardEvent)).toBe(true);
+      const firstChildren = (buttons[0] as unknown as { children: { className: string; textContent: string }[] }).children;
+      expect(firstChildren.some((c) => c.className === "ow-dlg-f-hint" && c.textContent === "[F]")).toBe(true);
+      expect(ctrl.handleKey({ key: "e" } as KeyboardEvent)).toBe(false);
       expect(onTalk).not.toHaveBeenCalled();
-      expect(onClose).not.toHaveBeenCalled();
 
       ctrl.handleKey({ key: "ArrowDown" } as KeyboardEvent);
       expect(buttons[0]?.dataset.selected).toBe("true");
-      ctrl.handleKey({ key: "e" } as KeyboardEvent);
+      expect(ctrl.handleKey({ key: "f" } as KeyboardEvent)).toBe(true);
       expect(onTalk).toHaveBeenCalledTimes(1);
       expect(onClose).not.toHaveBeenCalled();
 
       ctrl.clearSelection();
       expect(buttons[0]?.dataset.selected).toBeUndefined();
+
+      const bram = getCityNpcDef("smith-bramwell")!;
+      const opened = buildDialogueChoiceEntries({
+        npc: bram, choices: [{ id: "bye", label: "Farewell", action: "close" }],
+        topics: [{ id: "who", label: "Ask", line: "Hi", emotion: "happy" }], gift: null,
+        onChoice: () => {}, onTopic: () => {}, onGift: () => {},
+      });
+      expect(opened[0]?.topicId).toBe("who");
+      expect(opened[opened.length - 1]?.action).toBe("close");
     } finally {
       globalThis.document = origDoc;
     }

@@ -41,6 +41,7 @@ export const EXTRA_TOWN_NPCS: readonly CityNpcDef[] = [
     appearance: { body: "male", skin: "bronze", eyeColor: "green", hairStyle: "short", hairColor: "auburn" },
     voice: voice("sawtooth", 148, 56), favoriteGifts: ["cooked-meat", "herb"],
     ambientLines: ["Silver-perch on crushed ice, straight off the canal!", "Keep an eye on your bootlaces near the harbor nets."],
+    tipsyNightLines: ["Smell o' smoked perch stays in a coat through three pints!", "Dock lanterns sway nicer after midnight ale, aye?"],
   },
   {
     id: "npc-wren", name: "Auntie Wren", title: "Tea House Proprietor", role: ROLE_TOWN, homeZone: Z_OV,

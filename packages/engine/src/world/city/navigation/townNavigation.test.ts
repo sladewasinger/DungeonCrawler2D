@@ -36,4 +36,43 @@ describe("Havenhold Town Navigation [REQ-P14-27]", () => {
     expect(push.x).toBeLessThan(0);
     expect(Math.abs(push.y)).toBeLessThan(1e-6);
   });
+
+function traceNightBramwell(npcs: ReturnType<typeof createSimulatedCityNpcMap>) {
+  const bram = npcs.get("smith-bramwell");
+  if (!bram) throw new Error("Missing smith-bramwell");
+  let sawOverworldWalk = false;
+  let maxStep = 0;
+  let prevZone = bram.zoneId;
+  let prevX = bram.x;
+  let prevY = bram.y;
+  for (let t = 0; t < 320; t++) {
+    stepSimulatedCityNpcs(npcs, 0.25, 0.86);
+    if (bram.zoneId === "overworld") sawOverworldWalk = true;
+    if (bram.zoneId === prevZone) maxStep = Math.max(maxStep, Math.hypot(bram.x - prevX, bram.y - prevY));
+    prevZone = bram.zoneId; prevX = bram.x; prevY = bram.y;
+  }
+  return { bram, sawOverworldWalk, maxStep };
+}
+
+function assertMinNpcPairwiseSpacing(npcs: ReturnType<typeof createSimulatedCityNpcMap>, minGap: number): void {
+  const list = [...npcs.values()];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i]; if (!a) continue;
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j];
+      if (b && a.zoneId === b.zoneId) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(minGap);
+    }
+  }
+}
+
+  it("[REQ-P14-57] walks NPCs through pocket doors instead of teleporting and keeps >= 0.85 pairwise separation", () => {
+    const npcs = createSimulatedCityNpcMap();
+    const bramInit = npcs.get("smith-bramwell");
+    expect(bramInit?.zoneId).toBe("interior:blacksmith");
+    const traced = traceNightBramwell(npcs);
+    expect(traced.sawOverworldWalk).toBe(true);
+    expect(traced.bram.zoneId).toBe("interior:tavern");
+    expect(traced.maxStep).toBeLessThan(2.0);
+    assertMinNpcPairwiseSpacing(npcs, 0.85);
+  });
 });

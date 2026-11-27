@@ -55,7 +55,8 @@ describe("Havenhold City authoritative server simulation", () => {
     expect(Math.hypot(pipAfter.x - pipBefore.x, pipAfter.y - pipBefore.y)).toBeGreaterThan(0.5);
 
     sim.setDayPhase(0.9, true);
-    sim.step(0.1);
+    // [REQ-P14-57] NPCs walk through doors on schedule transitions rather than teleporting on tick 1
+    for (let i = 0; i < 160; i++) sim.step(0.5);
     const nightTavernNpcs = sim.city.npcs.snapshotsForZone(TAVERN_ID, {});
     expect(nightTavernNpcs.some((n) => n.id === SMITH_ID)).toBe(true);
     sim.handleCityMessage(p1, { t: "dialogueAction", npcId: "npc-pip", action: "talk" });
