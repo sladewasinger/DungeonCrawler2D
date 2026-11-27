@@ -1,8 +1,9 @@
 /** Prop hit wobble, tint flash, decaying 24x4px micro HP bars, cracks, tree tip-over, and tool hints. */
 import { TILE_PX, type PlayerSnapshot, type WorldEvent } from "@dc2d/engine";
-import { Container, Graphics, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { isTreeProp } from "../textures/propTextures.js";
 import { ELEVATION_LIFT_PX } from "../world/cliffStrips.js";
+import { createCrispWorldText } from "../world/crispWorldText.js";
 import type { MountedPropEntry } from "../world/chunkProps.js";
 
 export type PropLookup = (propId: string) => MountedPropEntry | undefined;
@@ -159,11 +160,7 @@ export class PropHitVisuals {
 
   private spawnHint(opts: { readonly x: number; readonly y: number; readonly elev: number; readonly text: string; readonly color: number }): void {
     if (this.hints.length >= 8) { const oldest = this.hints.shift(); oldest?.label.destroy(); }
-    const label = new Text({
-      text: opts.text,
-      style: { fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: "800", fill: opts.color, stroke: { color: 0x090d14, width: 3 } },
-    });
-    label.anchor.set(0.5, 1);
+    const label = createCrispWorldText({ text: opts.text, fill: opts.color, worldSizePx: 8.5, anchorX: 0.5, anchorY: 1 });
     label.position.set(opts.x * TILE_PX, opts.y * TILE_PX - opts.elev * ELEVATION_LIFT_PX - 18);
     this.container.addChild(label);
     this.hints.push({ label, age: 0, ttl: 1.35 });

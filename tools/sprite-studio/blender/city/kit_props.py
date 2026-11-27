@@ -92,14 +92,28 @@ def build_street_props(mats, col):
     b.box((0.28, 0.06, 0.08), (-0.16, 0, 0.62), "brass", rot_deg=(0, 20, 0))
     b.build(col)
 
-    for pid, r in [("prop-fountain-clock-tower", 1.15), ("prop-fountain-civic", 0.95), ("prop-fountain-garden", 0.75)]:
+    b = mk("prop-fountain-clock-tower", (2.8, 2.8))
+    b.cyl(1.32, 1.38, 0.16, (0, 0, 0.08), "stone_md", segs=8)
+    b.cyl(1.20, 1.15, 0.24, (0, 0, 0.26), "limestone", segs=8)
+    b.cyl(1.05, 1.05, 0.06, (0, 0, 0.39), "water", segs=8)
+    b.cyl(0.30, 0.22, 0.62, (0, 0, 0.66), "stone_lt", segs=8)
+    b.cyl(0.72, 0.52, 0.18, (0, 0, 0.88), "limestone", segs=8)
+    b.cyl(0.60, 0.60, 0.06, (0, 0, 0.94), "water", segs=8)
+    b.cyl(0.24, 0.20, 0.52, (0, 0, 1.18), "stone_lt", segs=8)
+    for sx, sy in [(-0.30, 0), (0.30, 0), (0, -0.30), (0, 0.30)]:
+        b.box((0.18, 0.10, 0.08), (sx * 0.75, sy * 0.75, 1.10), "brass")
+    b.box((0.46, 0.46, 0.42), (0, 0, 1.56), "brass", bevel=0.02)
+    b.cyl(0.17, 0.17, 0.50, (0, 0, 1.56), "cream", segs=12, rot_deg=(90, 0, 0))
+    b.cyl(0.17, 0.17, 0.50, (0, 0, 1.56), "cream", segs=12, rot_deg=(0, 90, 0))
+    b.cyl(0.32, 0.04, 0.34, (0, 0, 1.94), "copper", segs=8)
+    b.sphere(0.08, (0, 0, 2.12), "brass")
+    b.build(col)
+
+    for pid, r in [("prop-fountain-civic", 0.95), ("prop-fountain-garden", 0.75)]:
         b = mk(pid, (2.2, 2.2))
         b.cyl(r, r * 0.96, 0.32, (0, 0, 0.16), "limestone", segs=14)
         b.cyl(r * 0.84, r * 0.84, 0.06, (0, 0, 0.30), "water", segs=14)
-        b.cyl(0.24, 0.16, 0.85 if r > 1.0 else 0.55, (0, 0, 0.62), "stone_lt", segs=10)
-        if pid == "prop-fountain-clock-tower":
-            b.cyl(0.22, 0.22, 0.45, (0, 0, 1.25), "brass", segs=10)
-            b.cyl(0.15, 0.15, 0.24, (0, -0.14, 1.25), "cream", segs=12, rot_deg=(90, 0, 0))
+        b.cyl(0.24, 0.16, 0.55, (0, 0, 0.62), "stone_lt", segs=10)
         b.build(col)
 
     for pid, acc in [("prop-statue-founder", "brass"), ("prop-statue-knight", "iron")]:

@@ -1,6 +1,7 @@
 /** Overhead floating role badges and interaction highlights for Sanctuary Hub NPCs. */
 import { PropKind, TILE_PX, type ChunkProp, type PlayerSnapshot, type WorldChunkCache } from "@dc2d/engine";
-import { Container, Text } from "pixi.js";
+import { Container, type Text } from "pixi.js";
+import { createCrispWorldText } from "../crispWorldText.js";
 
 export interface HubNpcCue {
   readonly propId: string;
@@ -42,22 +43,7 @@ function collectNearbyHubNpcCues(opts: {
 }
 
 function makeNpcLabel(cue: HubNpcCue): Text {
-  const lbl = new Text({
-    text: cue.title,
-    resolution: 2,
-    roundPixels: false,
-    textureStyle: { scaleMode: "linear" },
-    style: {
-      fontSize: 26,
-      fontWeight: "800",
-      fill: cue.accent,
-      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-      stroke: { color: 0x090d14, width: 6, join: "round" },
-    },
-  });
-  lbl.anchor.set(0.5, 1);
-  lbl.scale.set(0.24);
-  return lbl;
+  return createCrispWorldText({ text: cue.title, fill: cue.accent, worldSizePx: 6.24, anchorX: 0.5, anchorY: 1 });
 }
 
 export class HubNpcOverlay {

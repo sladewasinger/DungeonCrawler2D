@@ -1,9 +1,10 @@
 /** Ground loot visuals: crisp angled recoverable arrows and real pixel-art item icon sprites. */
 import type { GroundLootSnapshot, PlayerSnapshot, WorldChestSnapshot } from "@dc2d/engine";
 import { AI_TUNING } from "@dc2d/engine";
-import { Container, Graphics, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
 import { getItemHeldTexture } from "../../../ui/icons/itemIcons.js";
 import { ELEVATION_LIFT_PX } from "../../world/cliffStrips.js";
+import { createCrispWorldText } from "../../world/crispWorldText.js";
 
 function findTapChestAt(opts: {
   readonly chests: readonly WorldChestSnapshot[]; readonly world: { readonly x: number; readonly y: number }; readonly me: PlayerSnapshot;
@@ -61,16 +62,7 @@ function createArrowView(item: GroundLootSnapshot): LootView {
 }
 
 function createCountBadge(count: number): Text {
-  const txt = new Text({
-    text: String(count), resolution: 2, roundPixels: false, textureStyle: { scaleMode: "linear" },
-    style: {
-      fontSize: 28, fontWeight: "800", fill: 0xfef08a,
-      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-      stroke: { color: 0x0f172a, width: 6, join: "round" },
-    },
-  });
-  txt.anchor.set(1, 1);
-  txt.scale.set(0.24);
+  const txt = createCrispWorldText({ text: String(count), fill: 0xfef08a, worldSizePx: 6.72, strokeColor: 0x0f172a, anchorX: 1, anchorY: 1 });
   txt.position.set(7, 2);
   return txt;
 }

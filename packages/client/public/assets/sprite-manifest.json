@@ -8232,10 +8232,10 @@
     },
     "kit/props/furn-chandelier-brass": {
       "path": "/assets/city/kit/props/furn-chandelier-brass.webp",
-      "width": 40,
-      "height": 33,
-      "contentWidth": 40,
-      "contentHeight": 33,
+      "width": 68,
+      "height": 53,
+      "contentWidth": 68,
+      "contentHeight": 53,
       "scale": 0.3333,
       "anchorX": 0.5,
       "anchorY": 0.9
@@ -8392,10 +8392,10 @@
     },
     "kit/props/furn-stash-chest": {
       "path": "/assets/city/kit/props/furn-stash-chest.webp",
-      "width": 40,
-      "height": 36,
-      "contentWidth": 40,
-      "contentHeight": 36,
+      "width": 74,
+      "height": 44,
+      "contentWidth": 74,
+      "contentHeight": 44,
       "scale": 0.3333,
       "anchorX": 0.5,
       "anchorY": 0.9
@@ -8982,10 +8982,10 @@
     },
     "kit/props/prop-fountain-clock-tower": {
       "path": "/assets/city/kit/props/prop-fountain-clock-tower.webp",
-      "width": 114,
-      "height": 102,
-      "contentWidth": 114,
-      "contentHeight": 102,
+      "width": 138,
+      "height": 129,
+      "contentWidth": 138,
+      "contentHeight": 129,
       "scale": 0.3333,
       "anchorX": 0.5,
       "anchorY": 0.9

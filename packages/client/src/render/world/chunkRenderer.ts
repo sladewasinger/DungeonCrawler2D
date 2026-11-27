@@ -17,6 +17,7 @@ import {
   collectDressingNightLights, destroyChunkGoldenDressing, mountChunkGoldenDressing,
   setChunkGoldenDressingVisible, stepChunkGoldenDressing,
 } from "./city/cityDressingLayer.js";
+import type { FountainFxEntry } from "./city/fountainWaterFx.js";
 import { mountInteriorFurnishings } from "./city/interiorFurnishingLayer.js";
 import { mountInteriorShell } from "./city/interiorShellLayer.js";
 import { animateChunkPropsAndFoliage, mountChunkProp, type MountedChunk, type MountedPropEntry, type WorldLayers } from "./chunkProps.js";
@@ -55,11 +56,13 @@ function setChunkExtrasVisible(chunk: MountedChunk, visible: boolean): void {
   if (chunk.goldenBuildings) setGoldenBuildingsVisible(chunk.goldenBuildings, visible);
   if (chunk.goldenDressing) setChunkGoldenDressingVisible(chunk.goldenDressing, visible);
   if (chunk.interiorShell) chunk.interiorShell.sprite.visible = visible;
+  for (const fx of chunk.fountainFx ?? []) fx.gfx.visible = visible;
   chunk.interiorFurnishings?.setVisible(visible);
 }
 function destroyChunkExtras(entry: MountedChunk): void {
   if (entry.goldenBuildings) destroyGoldenBuildings(entry.goldenBuildings);
   if (entry.goldenDressing) destroyChunkGoldenDressing(entry.goldenDressing);
+  for (const fx of entry.fountainFx ?? []) fx.gfx.destroy();
   entry.interiorShell?.destroy(); entry.interiorFurnishings?.destroy();
 }
 
@@ -217,6 +220,7 @@ export class ChunkRenderer {
   private mountStripsAndProps(cache: WorldChunkCache, loc: { readonly cx: number; readonly cy: number }, target: {
     readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[]; readonly ysortSprites: Sprite[];
     readonly canopySprites: { sprite: Sprite; wx: number; wy: number }[]; readonly animatedProps: { sprite: Sprite; kind: PropKind; phase: number }[];
+    readonly fountainFx: FountainFxEntry[];
     readonly propSprites: Map<string, MountedPropEntry>; readonly casters: ShadowCaster[];
   }): void {
     for (const strip of bakeElevatedChunkRows(cache, this.atlases.terrain, loc)) {
@@ -251,7 +255,7 @@ export class ChunkRenderer {
     baked.ground.mesh.zIndex = -1000;
     baked.ground.mesh.position.set(px, py); this.layers.ground.addChild(baked.ground.mesh);
     if (baked.water) { baked.water.mesh.position.set(px, py); this.layers.water.addChild(baked.water.mesh); }
-    const target = { grassSprites: [] as { sprite: Sprite; wx: number; wy: number }[], ysortSprites: [] as Sprite[], canopySprites: [] as { sprite: Sprite; wx: number; wy: number }[], animatedProps: [] as { sprite: Sprite; kind: PropKind; phase: number }[], propSprites: new Map<string, MountedPropEntry>(), casters: [] as ShadowCaster[] };
+    const target = { grassSprites: [] as { sprite: Sprite; wx: number; wy: number }[], ysortSprites: [] as Sprite[], canopySprites: [] as { sprite: Sprite; wx: number; wy: number }[], animatedProps: [] as { sprite: Sprite; kind: PropKind; phase: number }[], fountainFx: [] as FountainFxEntry[], propSprites: new Map<string, MountedPropEntry>(), casters: [] as ShadowCaster[] };
     this.mountStripsAndProps(cache, loc, target);
     this.mounted.set(loc.key, { key: loc.key, cx: loc.cx, cy: loc.cy, revision: cache.chunkRevision(loc.cx, loc.cy), ground: baked.ground, water: baked.water, ...target, lights: chunk.lights, ...this.mountTownOrInterior(cache, loc) });
   }

@@ -4,7 +4,8 @@ import { Texture } from "pixi.js";
 import { canvasToNearestTexture, createPixelCanvas } from "../textures/pixelCanvas.js";
 import { TERRAIN_TEX_PX, type TerrainTileAtlas } from "../textures/terrainTextures.js";
 import { isGoldenSuppressedTile, paintGoldenBuildingPad, paintGreyboxSouthWall, paintGreyboxTopCell } from "./cityGreybox.js";
-import { detectStairAscentDir, paintStairCell } from "./stairPainter.js";
+import { detectStairAscentDir, detectStairEdgeFlags, paintStairCell } from "./stairPainter.js";
+import { paintElevatedTileTransitions } from "./tileTransitionHelper.js";
 
 export const ELEVATION_LIFT_PX = 10;
 const LIFT_TEX_PX = ELEVATION_LIFT_PX * 2;
@@ -137,12 +138,19 @@ function paintTileSurface(opts: {
   const v = ctx.variant[worldTileIndex(ctx.lx, ctx.ly)] ?? 0;
   const img = ctx.atlas.variants.get(ground)?.[v % 4];
   if (img) ctx.canvasData.ctx.drawImage(img, px, 0);
+  paintElevatedTileTransitions({
+    ctx: ctx.canvasData.ctx, cache: ctx.cache, atlas: ctx.atlas,
+    px, wx: ctx.wx, wy: ctx.wy, elev: ctx.elev, ground, variantIdx: v,
+  });
 }
 
 function paintRowCell(ctx: RowCellCtx): void {
   const px = ctx.lx * TERRAIN_TEX_PX;
   if (ctx.isStair) {
-    paintStairCell(ctx.canvasData.ctx, px, detectStairAscentDir({ cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, baseElev: ctx.elev - 1 }));
+    const baseElev = ctx.elev - 1;
+    const dir = detectStairAscentDir({ cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, baseElev });
+    const edges = detectStairEdgeFlags({ cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, baseElev, dir });
+    paintStairCell({ ctx: ctx.canvasData.ctx, px, dir, edges });
     return;
   }
   const tile = ctx.cache.tileAt(ctx.wx, ctx.wy);
@@ -184,7 +192,7 @@ function bakeSingleElevationRow(input: {
     texture: canvasToNearestTexture(canvasData.canvas),
     x: input.cx * CHUNK_SIZE * TILE_PX,
     y: wy * TILE_PX - input.elev * ELEVATION_LIFT_PX,
-    zIndex: wy * TILE_PX + (input.elev - 1),
+    zIndex: wy * TILE_PX + (input.elev - 1) - 6,
     scale: STRIP_SCALE,
   };
 }

@@ -191,6 +191,7 @@ export class WorldPickupsRenderer {
     const elev = pos.elevation ?? 0;
     const pulse = 1 + Math.sin(timeSec * 6.5) * 0.08;
     this.targetHighlight.position.set(pos.x * TILE_PX, pos.y * TILE_PX - elev * ELEVATION_LIFT_PX);
+    this.targetHighlight.zIndex = Math.round(pos.y * TILE_PX) + elev * 2 - 1;
     this.targetHighlight.clear();
     const color = locked ? 0xf97316 : 0xfde047;
     this.targetHighlight.ellipse(0, 1, 8.5 * pulse, 4.0 * pulse)

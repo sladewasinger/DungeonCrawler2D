@@ -28,29 +28,115 @@ uniform float uTileInner;
 uniform float uTileStride;
 uniform float uLayerMode;
 
-vec4 fringeColor(int code) {
-  if (code == 1) return vec4(227.0, 201.0, 146.0, 148.0) / 255.0;
-  if (code == 2) return vec4(176.0, 134.0, 92.0, 142.0) / 255.0;
-  if (code == 3) return vec4(109.0, 170.0, 75.0, 148.0) / 255.0;
-  if (code == 4) return vec4(92.0, 153.0, 72.0, 148.0) / 255.0;
-  if (code == 5) return vec4(140.0, 148.0, 62.0, 140.0) / 255.0;
-  if (code == 6) return vec4(55.0, 104.0, 80.0, 140.0) / 255.0;
-  if (code == 7) return vec4(58.0, 46.0, 84.0, 140.0) / 255.0;
-  if (code == 8) return vec4(106.0, 74.0, 50.0, 152.0) / 255.0;
-  if (code == 9) return vec4(207.0, 198.0, 166.0, 146.0) / 255.0;
-  if (code == 10) return vec4(143.0, 110.0, 77.0, 142.0) / 255.0;
-  if (code == 11) return vec4(166.0, 164.0, 155.0, 140.0) / 255.0;
-  if (code == 12) return vec4(122.0, 128.0, 138.0, 128.0) / 255.0;
-  if (code == 13) return vec4(104.0, 110.0, 120.0, 128.0) / 255.0;
-  if (code == 14) return vec4(194.0, 184.0, 162.0, 136.0) / 255.0;
-  if (code == 15) return vec4(156.0, 88.0, 68.0, 128.0) / 255.0;
-  return vec4(0.0);
+int tileTier(int k) {
+  if (k <= 1) return 0;
+  if (k == 2 || k == 5 || k == 6 || k == 7 || k == 10 || k == 11 || k == 13 || k == 14 || k == 26) return 1;
+  if (k == 3 || k == 4 || k == 8 || k == 9 || k == 12 || k == 16 || k == 20 || k == 29) return 2;
+  if (k == 25 || k == 30) return 3;
+  return 4;
 }
 
-int fringeReach(int coord) {
-  int wave = ((coord / 3) + (coord / 5)) & 1;
-  int broad = (coord / 7) & 1;
-  return 3 + wave + broad;
+int fringeCodeToKind(int c, int fallback) {
+  if (c == 1) return 2;
+  if (c == 2) return 6;
+  if (c == 3) return 4;
+  if (c == 4) return 3;
+  if (c == 5) return 9;
+  if (c == 6) return 12;
+  if (c == 7) return 16;
+  if (c == 8) return 30;
+  if (c == 9) return 25;
+  if (c == 10) return 26;
+  if (c == 11) return 32;
+  if (c == 12) return 21;
+  if (c == 13) return 22;
+  if (c == 14) return 23;
+  if (c == 15) return 24;
+  return fallback;
+}
+
+vec3 borderDarkCol(int k) {
+  if (k == 24) return vec3(44.0, 29.0, 31.0) / 255.0;
+  if (k == 19 || k == 27) return vec3(38.0, 26.0, 17.0) / 255.0;
+  int t = tileTier(k);
+  if (t == 4) return vec3(39.0, 42.0, 51.0) / 255.0;
+  if (t == 3) return vec3(62.0, 52.0, 38.0) / 255.0;
+  if (t == 2) return vec3(34.0, 63.0, 28.0) / 255.0;
+  return vec3(60.0, 40.0, 26.0) / 255.0;
+}
+
+vec3 borderRimCol(int k) {
+  if (k == 24) return vec3(207.0, 142.0, 114.0) / 255.0;
+  if (k == 19 || k == 27) return vec3(169.0, 129.0, 85.0) / 255.0;
+  int t = tileTier(k);
+  if (t == 4) return vec3(196.0, 191.0, 178.0) / 255.0;
+  if (t == 3) return vec3(223.0, 213.0, 180.0) / 255.0;
+  if (t == 2) return vec3(114.0, 179.0, 78.0) / 255.0;
+  return vec3(157.0, 115.0, 75.0) / 255.0;
+}
+
+int fetchNeighborKind(ivec2 cell, ivec2 d, int cs, int selfKind, int edgeFringe) {
+  ivec2 nb = cell + d;
+  if (nb.x >= 0 && nb.x < cs && nb.y >= 0 && nb.y < cs) {
+    return int(floor(texelFetch(uChunkMap, nb, 0).r * 255.0 + 0.5));
+  }
+  return edgeFringe > 0 ? fringeCodeToKind(edgeFringe, selfKind) : selfKind;
+}
+
+vec3 paintRoundedCornerAndEdge(vec3 rgb, int selfK, int nK, int sK, int wK, int eK, int variant, ivec2 cell, ivec2 px, int inner, int stride) {
+  int tSelf = tileTier(selfK);
+  bool eN = nK > 1 && tSelf > tileTier(nK);
+  bool eS = sK > 1 && tSelf > tileTier(sK);
+  bool eW = wK > 1 && tSelf > tileTier(wK);
+  bool eE = eK > 1 && tSelf > tileTier(eK);
+  float R = 9.0;
+  float sz = float(inner);
+  vec2 p = vec2(px) + 0.5;
+  vec3 dark = borderDarkCol(selfK);
+  vec3 rim = borderRimCol(selfK);
+
+  bool oNW = eN && eW; bool oNE = eN && eE; bool oSW = eS && eW; bool oSE = eS && eE;
+  if (eN && (!oNW || p.x >= R) && (!oNE || p.x <= sz - R)) {
+    if (p.y < 1.6) rgb = mix(rgb, dark, 0.85); else if (p.y < 3.0) rgb = mix(rgb, rim, 0.72);
+  }
+  if (eS && (!oSW || p.x >= R) && (!oSE || p.x <= sz - R)) {
+    if (p.y > sz - 1.6) rgb = mix(rgb, dark, 0.85); else if (p.y > sz - 3.0) rgb = mix(rgb, rim, 0.72);
+  }
+  if (eW && (!oNW || p.y >= R) && (!oSW || p.y <= sz - R)) {
+    if (p.x < 1.6) rgb = mix(rgb, dark, 0.85); else if (p.x < 3.0) rgb = mix(rgb, rim, 0.72);
+  }
+  if (eE && (!oNE || p.y >= R) && (!oSE || p.y <= sz - R)) {
+    if (p.x > sz - 1.6) rgb = mix(rgb, dark, 0.85); else if (p.x > sz - 3.0) rgb = mix(rgb, rim, 0.72);
+  }
+
+  vec2 cPts[4] = vec2[4](vec2(R, R), vec2(sz - R, R), vec2(R, sz - R), vec2(sz - R, sz - R));
+  bool oMask[4] = bool[4](oNW, oNE, oSW, oSE);
+  int uKinds[4] = int[4](nK, nK, sK, sK);
+  bool qCond[4] = bool[4](p.x < R && p.y < R, p.x > sz - R && p.y < R, p.x < R && p.y > sz - R, p.x > sz - R && p.y > sz - R);
+  for (int i = 0; i < 4; i++) {
+    if (!oMask[i] || !qCond[i]) continue;
+    float d = length(p - cPts[i]);
+    if (d > R) rgb = sampleTile(uKinds[i], variant, cell, px, inner, stride);
+    if (d >= R - 1.5 && d <= R + 0.6) rgb = mix(rgb, dark, 0.85);
+    else if (d >= R - 2.9 && d < R - 1.5) rgb = mix(rgb, rim, 0.72);
+  }
+
+  bool iNW = tileTier(nK) > tSelf && tileTier(wK) > tSelf && tileTier(nK) == tileTier(wK);
+  bool iNE = tileTier(nK) > tSelf && tileTier(eK) > tSelf && tileTier(nK) == tileTier(eK);
+  bool iSW = tileTier(sK) > tSelf && tileTier(wK) > tSelf && tileTier(sK) == tileTier(wK);
+  bool iSE = tileTier(sK) > tSelf && tileTier(eK) > tSelf && tileTier(sK) == tileTier(eK);
+  vec2 vPts[4] = vec2[4](vec2(0.0, 0.0), vec2(sz, 0.0), vec2(0.0, sz), vec2(sz, sz));
+  bool iMask[4] = bool[4](iNW, iNE, iSW, iSE);
+  int oKinds[4] = int[4](nK, nK, sK, sK);
+  for (int i = 0; i < 4; i++) {
+    if (!iMask[i]) continue;
+    float d = length(p - vPts[i]);
+    int ok = oKinds[i];
+    if (d < R) rgb = sampleTile(ok, variant, cell, px, inner, stride);
+    if (d >= R - 0.6 && d <= R + 1.5) rgb = mix(rgb, borderDarkCol(ok), 0.85);
+    else if (d >= R - 2.2 && d < R - 0.6) rgb = mix(rgb, borderRimCol(ok), 0.72);
+  }
+  return rgb;
 }
 
 int cornerBandWidth(int row) {
@@ -132,36 +218,12 @@ void main(void) {
   }
 
   vec3 rgb = sampleTile(packed.r, variant, cell, px, inner, stride);
-  int northFringe = packed.b & 15;
-  int westFringe = (packed.b >> 4) & 15;
-  int southFringe = packed.a & 15;
-  int eastFringe = (packed.a >> 4) & 15;
-  int nReach = fringeReach(px.x + (cell.x & 3));
-  int wReach = fringeReach(px.y + (cell.y & 3));
-  int sReach = fringeReach(px.x + ((cell.x + 2) & 3));
-  int eReach = fringeReach(px.y + ((cell.y + 2) & 3));
-  if (northFringe > 0 && px.y <= nReach) {
-    vec4 fc = fringeColor(northFringe);
-    float fade = px.y == nReach ? ((px.x & 1) == 0 ? 0.55 : 0.0) : 1.0;
-    rgb = mix(rgb, fc.rgb, fc.a * fade);
-  }
-  if (westFringe > 0 && px.x <= wReach) {
-    vec4 fc = fringeColor(westFringe);
-    float fade = px.x == wReach ? ((px.y & 1) == 0 ? 0.55 : 0.0) : 1.0;
-    rgb = mix(rgb, fc.rgb, fc.a * fade);
-  }
-  if (southFringe > 0 && (inner - 1 - px.y) <= sReach) {
-    vec4 fc = fringeColor(southFringe);
-    int d = inner - 1 - px.y;
-    float fade = d == sReach ? ((px.x & 1) == 0 ? 0.55 : 0.0) : 1.0;
-    rgb = mix(rgb, fc.rgb, fc.a * fade);
-  }
-  if (eastFringe > 0 && (inner - 1 - px.x) <= eReach) {
-    vec4 fc = fringeColor(eastFringe);
-    int d = inner - 1 - px.x;
-    float fade = d == eReach ? ((px.y & 1) == 0 ? 0.55 : 0.0) : 1.0;
-    rgb = mix(rgb, fc.rgb, fc.a * fade);
-  }
+  int cs = int(uChunkSize);
+  int nK = fetchNeighborKind(cell, ivec2(0, -1), cs, packed.r, packed.b & 15);
+  int wK = fetchNeighborKind(cell, ivec2(-1, 0), cs, packed.r, (packed.b >> 4) & 15);
+  int sK = fetchNeighborKind(cell, ivec2(0, 1), cs, packed.r, packed.a & 15);
+  int eK = fetchNeighborKind(cell, ivec2(1, 0), cs, packed.r, (packed.a >> 4) & 15);
+  rgb = paintRoundedCornerAndEdge(rgb, packed.r, nK, sK, wK, eK, variant, cell, px, inner, stride);
   int aoMask = (packed.g >> 2) & 15;
   finalColor = vec4(applyGroundAo(rgb, px, aoMask, inner), 1.0);
 }

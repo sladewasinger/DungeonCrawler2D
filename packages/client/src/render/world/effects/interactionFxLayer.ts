@@ -1,8 +1,9 @@
 /** World-space sensory VFX for door knocks, relic reveals, direct forage item arcs, tree landing dust & sparkles. */
 import { TILE_PX } from "@dc2d/engine";
-import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture, type Text } from "pixi.js";
 import { getItemIconUrl } from "../../../ui/icons/itemIcons.js";
 import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
+import { createCrispWorldText } from "../crispWorldText.js";
 
 interface KnockWave { readonly g: Graphics; readonly baseX: number; readonly baseY: number; readonly delay: number; age: number; readonly ttl: number }
 interface SparkItem { readonly g: Graphics; x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; readonly ttl: number }
@@ -113,11 +114,7 @@ export class InteractionFxLayer {
 
   private spawnPop(opts: { readonly px: number; readonly py: number; readonly text: string; readonly color: number }): void {
     if (this.pops.length >= 8) this.pops.shift()?.label.destroy(true);
-    const label = new Text({
-      text: opts.text,
-      style: { fontFamily: "Trebuchet MS, system-ui, sans-serif", fontSize: 11, fontWeight: "800", fill: opts.color, stroke: { color: 0x090d14, width: 3 } },
-    });
-    label.anchor.set(0.5, 1);
+    const label = createCrispWorldText({ text: opts.text, fill: opts.color, worldSizePx: 8.5, anchorX: 0.5, anchorY: 1 });
     label.position.set(opts.px, opts.py);
     this.container.addChild(label);
     this.pops.push({ label, age: 0, ttl: 1.05 });

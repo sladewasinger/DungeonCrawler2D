@@ -144,7 +144,7 @@ function addCeilingFixture(opts: {
   layers.canopy.addChild(chain); out.sprites.push(chain);
 
   const sp = new Sprite(asset.texture);
-  sp.scale.set(asset.scale * (item.scaleMult ?? 1));
+  sp.scale.set(asset.scale * (item.scaleMult ?? 1.65));
   sp.anchor.set(0.5, 0.5);
   sp.position.set(item.x * TILE_PX, yPx);
   sp.alpha = 0.88; sp.zIndex = 9000; sp.filters = [blur];

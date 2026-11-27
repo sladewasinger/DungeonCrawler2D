@@ -106,7 +106,7 @@ export class WorldScene {
     this.zoneCurtain = new ZoneTransitionCurtain(app.stage);
     rig.cameras[2]!.addChild(this.castShadows.container);
     this.pickups = new WorldPickupsRenderer(host, (lootId) => this.interactHandler?.(lootId));
-    rig.cameras[3]!.addChild(this.gore.decalLayer, this.webLayer.container, this.stormLayer.root, this.pickups.targetHighlight);
+    rig.cameras[3]!.addChild(this.gore.decalLayer, this.webLayer.container, this.stormLayer.root);
     this.placementGhost = new PlacementGhostLayer(host);
     this.configureGoreLayers(rig.layers.ysort);
     rig.emissiveCam.addChild(this.particles.container, this.vfx.container, this.harvestFx.container, this.hubNpcs.container, this.placementGhost.container, this.gore.sparkLayer, this.hitboxDebug.container, this.critterFx.container, this.interactionFx.container);
@@ -124,7 +124,7 @@ export class WorldScene {
 
   private configureGoreLayers(ysortCam: Container): void {
     this.gore.attachElevatedLayer(ysortCam); this.gore.particleLayer.zIndex = 100_000;
-    ysortCam.addChild(this.pickups.container, this.gore.particleLayer);
+    ysortCam.addChild(this.pickups.targetHighlight, this.pickups.container, this.gore.particleLayer);
     const preset = QUALITY_PRESETS[this.qualityId];
     this.gore.setQualityBudget({ maxDecals: preset.maxGoreDecals, maxGoreParticles: preset.maxGoreParticles });
   }

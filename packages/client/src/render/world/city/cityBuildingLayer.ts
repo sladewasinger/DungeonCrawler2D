@@ -6,12 +6,14 @@ import { canvasToNearestTexture, createPixelCanvas } from "../../textures/pixelC
 import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import type { WorldLayers } from "../chunkProps.js";
 import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
-import { isActorBehindBuilding, stepOcclusionAlpha } from "./buildingOcclusion.js";
+import { isActorBehindBuilding, polygonYRangeAtX, stepOcclusionAlpha } from "./buildingOcclusion.js";
 import { computeWindowGlowAlpha } from "./windowLightSchedule.js";
 
 export interface MountedGoldenBuilding {
   readonly id: string;
   readonly bounds: GoldenBuildingBounds;
+  readonly footprint?: readonly (readonly [number, number])[] | undefined;
+  readonly elev: number;
   readonly scheduleId: LightScheduleId;
   readonly sprite: Sprite;
   readonly shadow: Graphics;
@@ -99,7 +101,7 @@ function mountSingleBuilding(b: GoldenBuildingBounds, layers: WorldLayers): Moun
 
   const fx = mountBuildingEffects({ b, cx, elev, hasChimney: Boolean(recipe?.chimneys.length), baseZ: sprite.zIndex, layers });
   const scheduleId = recipe?.emissiveWindows[0]?.scheduleId ?? "shop-evening";
-  return { id: b.id, bounds: b, scheduleId, sprite, shadow, ...fx, alpha: 1 };
+  return { id: b.id, bounds: b, footprint: recipe?.footprint, elev, scheduleId, sprite, shadow, ...fx, alpha: 1 };
 }
 
 export function mountChunkGoldenBuildings(
@@ -139,7 +141,14 @@ function stepSingleGoldenBuilding(m: MountedGoldenBuilding, opts: {
   readonly dt: number;
   readonly timeSec?: number;
 }): void {
-  const behind = opts.player ? isActorBehindBuilding(opts.player, m.bounds) : false;
+  if (opts.player && m.footprint && m.footprint.length >= 3) {
+    const px = Math.max(m.bounds.minX, Math.min(m.bounds.maxX, opts.player.x));
+    const yr = polygonYRangeAtX(m.footprint, px);
+    const edgeY = yr && Math.abs(opts.player.y - yr.maxY) < 4.5 ? yr.maxY : m.bounds.maxY;
+    m.sprite.zIndex = Math.round(edgeY * TILE_PX) + m.elev * 2;
+    if (m.glow) m.glow.zIndex = m.sprite.zIndex + 1;
+  }
+  const behind = opts.player ? isActorBehindBuilding(opts.player, { ...m.bounds, footprint: m.footprint }) : false;
   m.alpha = stepOcclusionAlpha(m.alpha, behind, opts.dt);
   m.sprite.alpha = m.alpha;
   stepSmokeWisp(m, opts.timeSec);

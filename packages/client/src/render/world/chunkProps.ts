@@ -9,6 +9,7 @@ import { HD_PROP_SCALE, isTreeProp, resolvePropTexture, resolveTreeTextures, typ
 import { getLoadedSpriteAsset } from "../textures/spriteManifest.js";
 import type { MountedGoldenBuilding } from "./city/cityBuildingLayer.js";
 import type { ChunkDressingMount } from "./city/cityDressingLayer.js";
+import { createFountainWaterFx, type FountainFxEntry } from "./city/fountainWaterFx.js";
 import type { InteriorFurnishingsMount } from "./city/interiorFurnishingLayer.js";
 import type { InteriorShellMount } from "./city/interiorShellLayer.js";
 
@@ -33,19 +34,15 @@ export interface MountedPropEntry {
 }
 
 export interface MountedChunk {
-  readonly key: string;
-  readonly cx: number;
-  readonly cy: number;
-  readonly revision?: number;
-  readonly ground: TilemapLayerHandle;
-  readonly water?: TilemapLayerHandle | undefined;
+  readonly key: string; readonly cx: number; readonly cy: number; readonly revision?: number;
+  readonly ground: TilemapLayerHandle; readonly water?: TilemapLayerHandle | undefined;
   readonly grassSprites: readonly { sprite: Sprite; wx: number; wy: number }[];
   readonly ysortSprites: readonly Sprite[];
   readonly canopySprites: readonly { sprite: Sprite; wx: number; wy: number; isRoof?: boolean }[];
   readonly animatedProps: readonly { sprite: Sprite; kind: PropKind; phase: number }[];
+  readonly fountainFx?: readonly FountainFxEntry[] | undefined;
   readonly propSprites: ReadonlyMap<string, MountedPropEntry>;
-  readonly lights: readonly PointLightSpec[];
-  readonly casters: readonly ShadowCaster[];
+  readonly lights: readonly PointLightSpec[]; readonly casters: readonly ShadowCaster[];
   readonly goldenBuildings?: readonly MountedGoldenBuilding[] | undefined;
   readonly goldenDressing?: ChunkDressingMount | undefined;
   readonly interiorShell?: InteriorShellMount | undefined;
@@ -53,12 +50,11 @@ export interface MountedChunk {
 }
 
 interface MountTarget {
-  readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[];
-  readonly ysortSprites: Sprite[];
+  readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[]; readonly ysortSprites: Sprite[];
   readonly canopySprites: { sprite: Sprite; wx: number; wy: number; isRoof?: boolean }[];
   readonly animatedProps: { sprite: Sprite; kind: PropKind; phase: number }[];
-  readonly propSprites: Map<string, MountedPropEntry>;
-  readonly casters: ShadowCaster[];
+  readonly fountainFx?: FountainFxEntry[];
+  readonly propSprites: Map<string, MountedPropEntry>; readonly casters: ShadowCaster[];
 }
 
 function resolvePoiSpec(kind: PropKind | undefined, tex: Texture): PoiPropSpriteSpec | null {
@@ -137,6 +133,11 @@ function applyMountedPropBehavior(input: {
   if (prop.kind === PropKind.Palisade && cache) mountPalisadeRails({ prop, cache, layers, propsAtlas, target });
   if (prop.kind === PropKind.Campfire || prop.kind === PropKind.Torch) {
     target.animatedProps.push({ sprite, kind: prop.kind, phase: prop.variant });
+  }
+  if (prop.kind === PropKind.CityFountain) {
+    const fx = createFountainWaterFx({ wx: prop.x, wy: prop.y, elevation: prop.elevation });
+    layers.ysort.addChild(fx.gfx);
+    target.fountainFx?.push(fx);
   }
 }
 
@@ -251,20 +252,21 @@ function updateGrassRustle(
 }
 
 export function animateChunkPropsAndFoliage(input: {
-  readonly chunk: MountedChunk;
-  readonly players: readonly PlayerSnapshot[];
-  readonly propsAtlas: PropTextureSet;
-  readonly viewBounds?: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number } | undefined;
-  readonly timeSec: number;
+  readonly chunk: MountedChunk; readonly players: readonly PlayerSnapshot[]; readonly propsAtlas: PropTextureSet;
+  readonly viewBounds?: ViewBounds | undefined; readonly timeSec: number;
+}): void {
+  for (const anim of input.chunk.animatedProps) animateFireSprite(anim, input.propsAtlas, input.timeSec);
+  if (input.chunk.fountainFx) for (const fx of input.chunk.fountainFx) fx.step(input.timeSec);
+  stepCanopyAndGrass(input);
+}
+
+function stepCanopyAndGrass(input: {
+  readonly chunk: MountedChunk; readonly players: readonly PlayerSnapshot[];
+  readonly viewBounds?: ViewBounds | undefined; readonly timeSec: number;
 }): void {
   const vb = input.viewBounds;
-  for (const anim of input.chunk.animatedProps) animateFireSprite(anim, input.propsAtlas, input.timeSec);
-  for (const canopy of input.chunk.canopySprites) {
-    if (!vb || inView(canopy.wx, canopy.wy, { b: vb, pad: 3 })) updateCanopyAlpha(canopy, input.players);
-  }
-  for (const grass of input.chunk.grassSprites) {
-    if (!vb || inView(grass.wx, grass.wy, { b: vb, pad: 1.5 })) updateGrassRustle(grass, input.players, input.timeSec);
-  }
+  for (const c of input.chunk.canopySprites) if (!vb || inView(c.wx, c.wy, { b: vb, pad: 3 })) updateCanopyAlpha(c, input.players);
+  for (const g of input.chunk.grassSprites) if (!vb || inView(g.wx, g.wy, { b: vb, pad: 1.5 })) updateGrassRustle(g, input.players, input.timeSec);
 }
 
 type ViewBounds = { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number };

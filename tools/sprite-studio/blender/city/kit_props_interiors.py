@@ -250,9 +250,15 @@ def build_interior_furniture(mats, col):
             b.sphere(0.14, (0, 0, 1.10), "iron")
         b.build(col)
 
-    b = mk("furn-stash-chest", (0.9, 0.8))
-    b.box((0.68, 0.46, 0.44), (0, 0, 0.22), "wood_dk", bevel=0.015)
-    b.box((0.72, 0.50, 0.08), (0, 0, 0.36), "brass")
+    b = mk("furn-stash-chest", (1.6, 0.9))
+    b.box((1.36, 0.62, 0.36), (0, 0, 0.18), "wood_dk", bevel=0.02)
+    b.box((1.38, 0.60, 0.18), (0, 0, 0.44), "wood_md", bevel=0.04)
+    for bx in (-0.46, 0.0, 0.46):
+        b.box((0.09, 0.64, 0.42), (bx, 0, 0.30), "brass")
+    b.box((1.40, 0.64, 0.05), (0, 0, 0.36), "brass")
+    b.box((0.18, 0.06, 0.16), (0, -0.32, 0.33), "brass")
+    b.box((0.10, 0.05, 0.12), (-0.66, 0, 0.24), "iron")
+    b.box((0.10, 0.05, 0.12), (0.66, 0, 0.24), "iron")
     b.build(col)
 
     b = mk("furn-mannequin", (0.7, 0.7))
@@ -277,8 +283,22 @@ def build_interior_furniture(mats, col):
     b.cyl(0.06, 0.08, 0.08, (0, 0, 0.28), "brass")
     b.build(col)
 
-    b = mk("furn-chandelier-brass", (1.0, 1.0))
-    b.cyl(0.36, 0.36, 0.06, (0, 0, 0.60), "brass", segs=10)
-    for cx, cy in [(-0.26, 0), (0.26, 0), (0, -0.26), (0, 0.26)]:
-        b.cyl(0.04, 0.04, 0.14, (cx, cy, 0.70), "window_glow")
+    b = mk("furn-chandelier-brass", (1.6, 1.6))
+    for lz in (0.84, 0.96, 1.08, 1.20):
+        b.box((0.04, 0.07, 0.14), (0, 0, lz), "iron", rot_deg=(0, 0, 45 if int(lz * 10) % 2 else 0))
+    b.cyl(0.16, 0.08, 0.28, (0, 0, 0.60), "brass", segs=10)
+    b.sphere(0.11, (0, 0, 0.42), "brass")
+    b.cyl(0.03, 0.07, 0.14, (0, 0, 0.28), "brass", segs=8)
+    import math
+    for i in range(16):
+        ang = i * (math.pi / 8.0)
+        rx, ry = 0.56 * math.cos(ang), 0.56 * math.sin(ang)
+        b.box((0.045, 0.24, 0.045), (rx, ry, 0.55), "brass", rot_deg=(0, 0, math.degrees(ang)))
+        if i % 2 == 0:
+            ix, iy = 0.28 * math.cos(ang), 0.28 * math.sin(ang)
+            b.box((0.52, 0.03, 0.035), (ix, iy, 0.56), "brass", rot_deg=(0, 0, math.degrees(ang)))
+            b.box((0.26, 0.025, 0.025), (ix * 0.65, iy * 0.65, 0.66), "iron", rot_deg=(0, 22, math.degrees(ang)))
+            b.cyl(0.09, 0.06, 0.03, (rx, ry, 0.58), "brass", segs=8)
+            b.cyl(0.032, 0.036, 0.14, (rx, ry, 0.66), "cream", segs=8)
+            b.sphere(0.055, (rx, ry, 0.77), "window_glow")
     b.build(col)
