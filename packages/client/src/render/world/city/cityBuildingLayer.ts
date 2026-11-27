@@ -6,7 +6,7 @@ import { canvasToNearestTexture, createPixelCanvas } from "../../textures/pixelC
 import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import type { WorldLayers } from "../chunkProps.js";
 import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
-import { isActorBehindBuilding, polygonYRangeAtX, stepOcclusionAlpha } from "./buildingOcclusion.js";
+import { actorPolygonFrontSortY, isActorBehindBuilding, stepOcclusionAlpha } from "./buildingOcclusion.js";
 import { computeWindowGlowAlpha } from "./windowLightSchedule.js";
 
 export interface MountedGoldenBuilding {
@@ -135,19 +135,25 @@ function stepWindowGlow(m: MountedGoldenBuilding, dayPhase: number): void {
   m.glow.visible = gAlpha > 0.02;
 }
 
+function boostPlayerFrontSort(opts: {
+  readonly m: MountedGoldenBuilding;
+  readonly player: { readonly x: number; readonly y: number } | undefined;
+  readonly playerRoot?: { zIndex: number } | undefined;
+}): void {
+  if (!opts.player || !opts.playerRoot) return;
+  const frontY = actorPolygonFrontSortY(opts.player, { ...opts.m.bounds, footprint: opts.m.footprint });
+  if (frontY === null) return;
+  opts.playerRoot.zIndex = Math.max(opts.playerRoot.zIndex, Math.round(frontY * TILE_PX) + opts.m.elev * 2 + 2);
+}
+
 function stepSingleGoldenBuilding(m: MountedGoldenBuilding, opts: {
   readonly player: { readonly x: number; readonly y: number } | undefined;
+  readonly playerRoot?: { zIndex: number } | undefined;
   readonly dayPhase: number;
   readonly dt: number;
   readonly timeSec?: number;
 }): void {
-  if (opts.player && m.footprint && m.footprint.length >= 3) {
-    const px = Math.max(m.bounds.minX, Math.min(m.bounds.maxX, opts.player.x));
-    const yr = polygonYRangeAtX(m.footprint, px);
-    const edgeY = yr && Math.abs(opts.player.y - yr.maxY) < 4.5 ? yr.maxY : m.bounds.maxY;
-    m.sprite.zIndex = Math.round(edgeY * TILE_PX) + m.elev * 2;
-    if (m.glow) m.glow.zIndex = m.sprite.zIndex + 1;
-  }
+  boostPlayerFrontSort({ m, player: opts.player, playerRoot: opts.playerRoot });
   const behind = opts.player ? isActorBehindBuilding(opts.player, { ...m.bounds, footprint: m.footprint }) : false;
   m.alpha = stepOcclusionAlpha(m.alpha, behind, opts.dt);
   m.sprite.alpha = m.alpha;
@@ -158,6 +164,7 @@ function stepSingleGoldenBuilding(m: MountedGoldenBuilding, opts: {
 export function stepGoldenBuildings(opts: {
   readonly mounts: readonly MountedGoldenBuilding[];
   readonly player: { readonly x: number; readonly y: number } | undefined;
+  readonly playerRoot?: { zIndex: number } | undefined;
   readonly dayPhase: number;
   readonly dt: number;
   readonly timeSec?: number;

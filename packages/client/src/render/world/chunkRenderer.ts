@@ -190,10 +190,15 @@ export class ChunkRenderer {
     const dp = input.dayPhase ?? 0.25;
     if (chunk.goldenDressing) this.stepDressingVisuals({ dressing: chunk.goldenDressing, dp, vb, timeSec: input.timeSec, lights: out.lights });
     if (!inView) return;
-    if (chunk.goldenBuildings) stepGoldenBuildings({ mounts: chunk.goldenBuildings, player: input.localPlayer, dayPhase: dp, dt: input.dt ?? 0.016, timeSec: input.timeSec });
+    if (chunk.goldenBuildings) this.stepChunkBuildings(chunk, input, dp);
     chunk.interiorFurnishings?.step(input.timeSec, input.camPx);
     appendVisibleChunkCasters(chunk, vb, out.casters);
     animateChunkPropsAndFoliage({ chunk, players: input.players, propsAtlas: this.atlases.props, viewBounds: vb, timeSec: input.timeSec });
+  }
+
+  private stepChunkBuildings(chunk: MountedChunk, input: { readonly localPlayer?: PlayerSnapshot | undefined; readonly timeSec: number; readonly dt?: number | undefined }, dp: number): void {
+    const playerRoot = input.localPlayer ? this.playerViews.get(input.localPlayer.id)?.root : undefined;
+    stepGoldenBuildings({ mounts: chunk.goldenBuildings!, player: input.localPlayer, playerRoot, dayPhase: dp, dt: input.dt ?? 0.016, timeSec: input.timeSec });
   }
 
   private stepDressingVisuals(opts: { readonly dressing: NonNullable<MountedChunk["goldenDressing"]>; readonly dp: number; readonly vb: TileBounds | undefined; readonly timeSec: number; readonly lights: PointLightSpec[] }): void {

@@ -21,6 +21,12 @@ export interface ElevatedRowStrip {
 
 const RIM_DARK = "#1b202a";
 
+/** Underlying terrain elevation with `+2` greybox building lift stripped so adjacent cliffs render cleanly. */
+export function effectiveTerrainElevation(cache: WorldChunkCache, wx: number, wy: number): number {
+  const t = cache.tileAt(wx, wy);
+  return isGoldenSuppressedTile(wx, wy, t.ground) ? getHavenholdElevationAt(wx, wy) : t.elevation;
+}
+
 function paintDropOffBevels(input: {
   readonly ctx: CanvasRenderingContext2D;
   readonly cache: WorldChunkCache;
@@ -33,19 +39,19 @@ function paintDropOffBevels(input: {
   const n = cache.tileAt(wx, wy - 1);
   const w = cache.tileAt(wx - 1, wy);
   const e = cache.tileAt(wx + 1, wy);
-  if (n.elevation < elev && !n.stairs) {
+  if (effectiveTerrainElevation(cache, wx, wy - 1) < elev && !n.stairs) {
     ctx.fillStyle = RIM_DARK;
     ctx.fillRect(px, 0, TERRAIN_TEX_PX, 2);
     ctx.fillStyle = "rgba(232, 244, 198, 0.42)";
     ctx.fillRect(px, 2, TERRAIN_TEX_PX, 4);
   }
-  if (w.elevation < elev && !w.stairs) {
+  if (effectiveTerrainElevation(cache, wx - 1, wy) < elev && !w.stairs) {
     ctx.fillStyle = RIM_DARK;
     ctx.fillRect(px, 0, 2, TERRAIN_TEX_PX);
     ctx.fillStyle = "rgba(232, 244, 198, 0.30)";
     ctx.fillRect(px + 2, 0, 4, TERRAIN_TEX_PX);
   }
-  if (e.elevation < elev && !e.stairs) {
+  if (effectiveTerrainElevation(cache, wx + 1, wy) < elev && !e.stairs) {
     ctx.fillStyle = RIM_DARK;
     ctx.fillRect(px + TERRAIN_TEX_PX - 2, 0, 2, TERRAIN_TEX_PX);
     ctx.fillStyle = "rgba(18, 24, 34, 0.34)";
@@ -96,7 +102,7 @@ function paintSouthCliffWall(input: {
 }): void {
   const { ctx, cache, wx, wy, px, elev } = input;
   const south = cache.tileAt(wx, wy + 1);
-  if (south.elevation >= elev || south.stairs) return;
+  if (effectiveTerrainElevation(cache, wx, wy + 1) >= elev || south.stairs) return;
 
   ctx.fillStyle = "#474c57";
   ctx.fillRect(px, TERRAIN_TEX_PX, TERRAIN_TEX_PX, LIFT_TEX_PX);
@@ -110,8 +116,8 @@ function paintSouthCliffWall(input: {
   paintCliffAshlarDetail({ ctx, px, wx, wy });
   paintCliffOverhangRim(ctx, px, wx);
   ctx.fillStyle = RIM_DARK;
-  if (cache.tileAt(wx - 1, wy).elevation < elev) ctx.fillRect(px, TERRAIN_TEX_PX, 2, LIFT_TEX_PX);
-  if (cache.tileAt(wx + 1, wy).elevation < elev) ctx.fillRect(px + TERRAIN_TEX_PX - 2, TERRAIN_TEX_PX, 2, LIFT_TEX_PX);
+  if (effectiveTerrainElevation(cache, wx - 1, wy) < elev) ctx.fillRect(px, TERRAIN_TEX_PX, 2, LIFT_TEX_PX);
+  if (effectiveTerrainElevation(cache, wx + 1, wy) < elev) ctx.fillRect(px + TERRAIN_TEX_PX - 2, TERRAIN_TEX_PX, 2, LIFT_TEX_PX);
 }
 
 interface RowCellCtx {

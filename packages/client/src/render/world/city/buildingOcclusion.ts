@@ -35,6 +35,18 @@ export function polygonYRangeAtX(
   return minY <= maxY ? { minY, maxY } : null;
 }
 
+/** Computes actor sort-Y strictly south of `b.maxY` when standing inside a polygonal L-cutout or chamfer notch. */
+export function actorPolygonFrontSortY(
+  actor: { readonly x: number; readonly y: number },
+  b: Pick<BuildingOcclusionBox, "minX" | "maxX" | "maxY" | "footprint">,
+): number | null {
+  if (!b.footprint || b.footprint.length < 3 || actor.y >= b.maxY) return null;
+  if (actor.x < b.minX - 0.35 || actor.x > b.maxX + 0.35) return null;
+  const px = Math.max(b.minX, Math.min(b.maxX, actor.x));
+  const yr = polygonYRangeAtX(b.footprint, px);
+  return yr && actor.y >= yr.maxY - 0.15 ? b.maxY + 0.18 : null;
+}
+
 /** True when an actor stands behind a building's projected upper walls & roof envelope. */
 export function isActorBehindBuilding(
   actor: { readonly x: number; readonly y: number },
