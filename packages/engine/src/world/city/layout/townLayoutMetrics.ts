@@ -79,10 +79,20 @@ function plazaSizeViolations(src: TownLayoutSource): string[] {
   });
 }
 
+function findStreetIndexAt(streets: readonly LayoutStreet[], cx: number, cy: number): number {
+  for (let si = streets.length - 1; si >= 0; si--) {
+    const s = streets[si];
+    if (s && distToPolyline(cx, cy, s.points) <= s.width * 0.5) return si;
+  }
+  return -1;
+}
+
 function featureAt(src: TownLayoutSource, r: TownRaster, idx: number): string | null {
   const si = r.street[idx] ?? -1;
   if (si >= 0) return `s${si}`;
   const cx = r.minX + (idx % r.width) + 0.5; const cy = r.minY + Math.floor(idx / r.width) + 0.5;
+  const streetIdx = findStreetIndexAt(src.streets, cx, cy);
+  if (streetIdx >= 0) return `s${streetIdx}`;
   for (let zi = src.zones.length - 1; zi >= 0; zi--) {
     const z = src.zones[zi];
     if (z && OPEN_ZONE_KINDS.has(z.kind) && pointInPolygon(cx, cy, z.polygon)) return `z${zi}`;

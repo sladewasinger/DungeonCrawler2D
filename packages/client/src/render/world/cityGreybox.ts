@@ -1,13 +1,21 @@
 /** G1 greybox rendering helpers for extruded town buildings, roof colors, walls, and door markers. */
-import { getActiveTownLayout, getHavenholdRaster, rasterIndexOf, type TownLayoutSource } from "@dc2d/content";
+import { getActiveTownLayout, getActiveTownMap, getBuildingAsset, getHavenholdRaster, rasterIndexOf, type TownLayoutSource } from "@dc2d/content";
 import { GroundKind, getBuildingAtTile, isGoldenBlockBuildingId, type WorldChunkCache } from "@dc2d/engine";
-import { getLoadedSpriteAsset } from "../textures/spriteManifest.js";
+import { getLoadedSpriteAsset, getLoadedSpriteIds } from "../textures/spriteManifest.js";
 import { TERRAIN_TEX_PX } from "../textures/terrainTextures.js";
+
+function resolveBuildingSpriteKey(id: string): string {
+  const placed = getActiveTownMap().buildings.find((b) => b.id === id);
+  const assetKey = placed ? getBuildingAsset(placed.assetId)?.spriteKey : undefined;
+  return assetKey ?? `kit/buildings/${id}`;
+}
 
 export function isGoldenSuppressedTile(wx: number, wy: number, ground: GroundKind): boolean {
   if (ground !== GroundKind.BuildingRoof) return false;
   const id = getBuildingAtTile(wx, wy);
-  return Boolean(id && isGoldenBlockBuildingId(id) && getLoadedSpriteAsset(`kit/buildings/${id}`));
+  if (!id || !isGoldenBlockBuildingId(id)) return false;
+  if (getLoadedSpriteIds().length === 0) return true;
+  return Boolean(getLoadedSpriteAsset(resolveBuildingSpriteKey(id)));
 }
 
 export function paintGoldenBuildingPad(ctx: CanvasRenderingContext2D, px: number): void {

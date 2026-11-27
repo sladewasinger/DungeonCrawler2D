@@ -5,6 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { registerTownEditorMiddleware } from "./viteTownEditorMiddleware.js";
 
 const clientRoot = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(clientRoot, "../..");
@@ -87,6 +88,7 @@ function buildPluginList() {
           resolve(repositoryRoot, "packages/content/src"),
         ]);
         server.middlewares.use("/__dev/save-pose-tuning", handleSavePoseTuning);
+        registerTownEditorMiddleware(server, repositoryRoot);
       },
     },
   ];
@@ -96,7 +98,10 @@ function resolveRollupInputs(command: string) {
   return {
     main: resolve(clientRoot, "index.html"),
     ...(command === "serve" || process.env.VITE_INCLUDE_DEV_TOOLS === "1"
-      ? { soundStudio: resolve(clientRoot, "sound-studio.html") }
+      ? {
+        soundStudio: resolve(clientRoot, "sound-studio.html"),
+        townEditor: resolve(clientRoot, "town-editor.html"),
+      }
       : {}),
   };
 }
