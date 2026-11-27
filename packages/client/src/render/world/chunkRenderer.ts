@@ -28,6 +28,9 @@ import { buildChunkTilemapMeshes } from "./tileBuilder.js";
 
 export interface TileBounds { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
 
+/** Pad chunk visibility tests by 14 tiles so tall building north roofs in cy+1 never pop out at chunk edges. */
+export const CHUNK_VISUAL_CULL_PAD_TILES = 14;
+
 const overlapsBounds = (q: { readonly x: number; readonly y: number; readonly b: TileBounds; readonly pad: number }): boolean =>
   q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;
 
@@ -36,6 +39,10 @@ function chunkOverlapsBounds(q: { readonly cx: number; readonly cy: number; read
   const minTy = q.cy * CHUNK_SIZE;
   return minTx + CHUNK_SIZE >= q.b.minX - q.pad && minTx <= q.b.maxX + q.pad
     && minTy + CHUNK_SIZE >= q.b.minY - q.pad && minTy <= q.b.maxY + q.pad;
+}
+
+export function isChunkInVisualBounds(cx: number, cy: number, vb: TileBounds | undefined): boolean {
+  return !vb || chunkOverlapsBounds({ cx, cy, b: vb, pad: CHUNK_VISUAL_CULL_PAD_TILES });
 }
 
 function appendVisibleChunkLights(chunk: MountedChunk, vb: TileBounds | undefined, out: { readonly lights: PointLightSpec[]; readonly campfires: PointLightSpec[] }): void {
@@ -82,34 +89,21 @@ export class ChunkRenderer {
   mountedCount(): number { return this.mounted.size; }
   propTextureSet(): PropTextureSet { return this.atlases.props; }
   findMountedProp(propId: string): MountedPropEntry | undefined {
-    for (const chunk of this.mounted.values()) {
-      const hit = chunk.propSprites.get(propId);
-      if (hit) return hit;
-    }
+    for (const chunk of this.mounted.values()) { const hit = chunk.propSprites.get(propId); if (hit) return hit; }
     return undefined;
   }
 
   findPlayerView(id: string): PlayerView | undefined { return this.playerViews.get(id); }
 
-  clearAllChunks(): void {
-    for (const entry of Array.from(this.mounted.values())) this.unmountChunk(entry);
-  }
+  clearAllChunks(): void { for (const entry of Array.from(this.mounted.values())) this.unmountChunk(entry); }
 
   syncVisibleChunks(cache: WorldChunkCache, focus: { readonly x: number; readonly y: number; readonly radius: number }): void {
     const zKey = `${cache.worldSeed}:${cache.zoneId ?? "overworld"}`;
-    if (zKey !== this.activeZoneKey) {
-      this.activeZoneKey = zKey;
-      this.clearAllChunks();
-    }
-    const centerCx = worldToChunkCoord(Math.floor(focus.x));
-    const centerCy = worldToChunkCoord(Math.floor(focus.y));
+    if (zKey !== this.activeZoneKey) { this.activeZoneKey = zKey; this.clearAllChunks(); }
+    const centerCx = worldToChunkCoord(Math.floor(focus.x)); const centerCy = worldToChunkCoord(Math.floor(focus.y));
     const needed = new Set<string>();
-    for (let dy = -focus.radius; dy <= focus.radius; dy++) {
-      this.syncChunkRow({ cache, centerCx, cy: centerCy + dy, radius: focus.radius, needed });
-    }
-    for (const entry of this.mounted.values()) {
-      if (!needed.has(entry.key)) this.unmountChunk(entry);
-    }
+    for (let dy = -focus.radius; dy <= focus.radius; dy++) this.syncChunkRow({ cache, centerCx, cy: centerCy + dy, radius: focus.radius, needed });
+    for (const entry of this.mounted.values()) if (!needed.has(entry.key)) this.unmountChunk(entry);
   }
 
   private syncChunkRow(input: {
@@ -184,7 +178,7 @@ export class ChunkRenderer {
     out: { readonly lights: PointLightSpec[]; readonly campfires: PointLightSpec[]; readonly casters: ShadowCaster[] },
   ): void {
     const vb = input.viewBounds;
-    const inView = !vb || chunkOverlapsBounds({ cx: chunk.cx, cy: chunk.cy, b: vb, pad: 4 });
+    const inView = isChunkInVisualBounds(chunk.cx, chunk.cy, vb);
     this.setChunkVisible(chunk, inView);
     appendVisibleChunkLights(chunk, vb, out);
     const dp = input.dayPhase ?? 0.25;
