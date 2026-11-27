@@ -60,3 +60,18 @@ After baking completes, press **`F5`** in your browser (`bakeVersion` in `player
 - `pixelPost.mjs`: Binary alpha cleanup, internal depth-crease separation, hue-shifted opaque crisp solid outlines (`applyOuterSelOut`, default `radiusPx = 2.0`), optional translucent gelatin body alpha (`applyTranslucentBodyAlpha`), horizontal centering, and foot grounding.
 - `bakeSpriteSheet.mjs` & `manifestSync.mjs`: Multi-clip spritesheet packer and `sprite-manifest.json` updater (`scale = 16 / pxPerMeter`).
 - `runBake.mjs`: Cross-platform wrapper backing `npm run sprite:bake -- <creature> [reviewPath] [--pxPerMeter <n>]`.
+
+
+## Gate G2 Havenhold Kit Pipeline
+
+Modular 3D-to-2D sprite kit for Havenhold Sanctuary Town (`tools/sprite-studio/blender/city/` and `tools/sprite-studio/bake/`):
+
+- **Blender 5.3 Kit Builders**:
+  - `blender/city/city_palette.py`: Master Piltover/Sump `TOWN_PALETTE_HEX` palette, locked `38°` orthographic `192 px/tile` (`4×`) studio camera, and multi-material `AssetBuilder`.
+  - `blender/city/kit_architecture.py` -> `kit/kit_architecture.blend` (`153` architecture pieces).
+  - `blender/city/kit_props.py` & `kit_props_interiors.py` -> `kit/kit_props.blend` (`169` exterior & interior props).
+  - `blender/city/kit_foliage.py` -> `kit/kit_foliage.blend` (`44` trees, shrubs, vines, flowers, pots, tufts).
+  - `blender/city/render_city_asset.py` & `assemble_building.py`: Renders all 366 kit pieces + 105 typed building recipes (`packages/content/src/city/buildings/havenholdRecipes.json`).
+- **Node Downsampler & Contact Sheets**:
+  - `npm run city:bake`: Runs Blender kit generation/render (supports `--only <id>`, `--kit <arch|props|foliage|buildings>`, `--legacy`), downsamples `4× -> 48 px/tile` with `cityDownsample.mjs`, writes WebPs to `packages/client/public/assets/city/kit/` and PNG cache to `tools/sprite-studio/.city-cache/`.
+  - `npm run city:sheets`: Runs `bake/makeContactSheets.mjs` + `bake/sheetCompositor.mjs` to produce the 8 Gate G2 verification sheets under `artifacts/town-gates/G2/`.

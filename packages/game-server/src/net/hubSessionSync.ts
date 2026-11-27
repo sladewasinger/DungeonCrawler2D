@@ -53,32 +53,23 @@ export function buildHubMessageHandlers(ctx: {
   const { msg, session, sim } = ctx;
   const pid = session.playerId;
   const adm = session.isAdmin;
+  const city = (m: ClientMessage) => sim.handleCityMessage(pid, m, adm);
+  const hub = (m: ClientMessage) => sim.handleHubMessage(pid, m);
+  const floor = (m: ClientMessage) => sim.handleFloorMessage(pid, m);
   return {
-    interactNpc: () => msg.t === "interactNpc" && sim.handleHubMessage(pid, msg),
-    merchantBuy: () => msg.t === "merchantBuy" && sim.handleHubMessage(pid, msg),
-    merchantSell: () => msg.t === "merchantSell" && sim.handleHubMessage(pid, msg),
-    blacksmithReforge: () => msg.t === "blacksmithReforge" && sim.handleHubMessage(pid, msg),
-    blacksmithUpgrade: () => msg.t === "blacksmithUpgrade" && sim.handleHubMessage(pid, msg),
-    bountyAccept: () => msg.t === "bountyAccept" && sim.handleHubMessage(pid, msg),
-    bountyClaim: () => msg.t === "bountyClaim" && sim.handleHubMessage(pid, msg),
-    questAccept: () => msg.t === "questAccept" && sim.handleHubMessage(pid, msg),
-    questClaim: () => msg.t === "questClaim" && sim.handleHubMessage(pid, msg),
-    stashTransfer: () => msg.t === "stashTransfer" && sim.handleHubMessage(pid, msg),
-    stashQuickMove: () => msg.t === "stashQuickMove" && sim.handleHubMessage(pid, msg),
-    stashTakeAll: () => msg.t === "stashTakeAll" && sim.handleHubMessage(pid, msg),
-    enterDoor: () => msg.t === "enterDoor" && sim.handleCityMessage(pid, msg, adm),
-    exitInterior: () => msg.t === "exitInterior" && sim.handleCityMessage(pid, msg, adm),
-    dialogueAction: () => msg.t === "dialogueAction" && sim.handleCityMessage(pid, msg, adm),
-    tavernBuy: () => msg.t === "tavernBuy" && sim.handleCityMessage(pid, msg, adm),
-    tavernRest: () => msg.t === "tavernRest" && sim.handleCityMessage(pid, msg, adm),
-    giftNpc: () => msg.t === "giftNpc" && sim.handleCityMessage(pid, msg, adm),
-    claimSecret: () => msg.t === "claimSecret" && sim.handleCityMessage(pid, msg, adm),
-    minigameAction: () => msg.t === "minigameAction" && sim.handleCityMessage(pid, msg, adm),
-    buyCottage: () => msg.t === "buyCottage" && sim.handleCityMessage(pid, msg, adm),
-    placeCottageDecor: () => msg.t === "placeCottageDecor" && sim.handleCityMessage(pid, msg, adm),
-    removeCottageDecor: () => msg.t === "removeCottageDecor" && sim.handleCityMessage(pid, msg, adm),
-    pickPerk: () => msg.t === "pickPerk" && sim.handleFloorMessage(pid, msg),
-    descendStairwell: () => msg.t === "descendStairwell" && sim.handleFloorMessage(pid, msg),
-    insertKeystone: () => msg.t === "insertKeystone" && sim.handleFloorMessage(pid, msg),
+    interactNpc: () => msg.t === "interactNpc" && hub(msg), merchantBuy: () => msg.t === "merchantBuy" && hub(msg),
+    merchantSell: () => msg.t === "merchantSell" && hub(msg), blacksmithReforge: () => msg.t === "blacksmithReforge" && hub(msg),
+    blacksmithUpgrade: () => msg.t === "blacksmithUpgrade" && hub(msg), bountyAccept: () => msg.t === "bountyAccept" && hub(msg),
+    bountyClaim: () => msg.t === "bountyClaim" && hub(msg), questAccept: () => msg.t === "questAccept" && hub(msg),
+    questClaim: () => msg.t === "questClaim" && hub(msg), stashTransfer: () => msg.t === "stashTransfer" && hub(msg),
+    stashQuickMove: () => msg.t === "stashQuickMove" && hub(msg), stashTakeAll: () => msg.t === "stashTakeAll" && hub(msg),
+    enterDoor: () => msg.t === "enterDoor" && city(msg), exitInterior: () => msg.t === "exitInterior" && city(msg),
+    dialogueAction: () => msg.t === "dialogueAction" && city(msg), npcFocus: () => msg.t === "npcFocus" && city(msg),
+    tavernBuy: () => msg.t === "tavernBuy" && city(msg), tavernRest: () => msg.t === "tavernRest" && city(msg),
+    giftNpc: () => msg.t === "giftNpc" && city(msg), claimSecret: () => msg.t === "claimSecret" && city(msg),
+    minigameAction: () => msg.t === "minigameAction" && city(msg), buyCottage: () => msg.t === "buyCottage" && city(msg),
+    placeCottageDecor: () => msg.t === "placeCottageDecor" && city(msg), removeCottageDecor: () => msg.t === "removeCottageDecor" && city(msg),
+    pickPerk: () => msg.t === "pickPerk" && floor(msg), descendStairwell: () => msg.t === "descendStairwell" && floor(msg),
+    insertKeystone: () => msg.t === "insertKeystone" && floor(msg),
   } as const;
 }

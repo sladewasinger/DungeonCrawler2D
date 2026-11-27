@@ -4,7 +4,7 @@ import { getCityNpcDef } from "@dc2d/content";
 import { computeVoiceGrainForChar, playAnimaleseChar } from "./voiceSynth.js";
 
 describe("Animalese dialogue voice synthesizer", () => {
-  it("[REQ-P9-27] skips punctuation, shapes distinct pitches per NPC timbre, and handles null WebAudio", () => {
+  it("[REQ-P9-27][REQ-P14-34] skips punctuation, shapes distinct pitches per NPC timbre, and handles null WebAudio", () => {
     const barnaby = getCityNpcDef("barkeep-barnaby")!.voice;
     const pip = getCityNpcDef("npc-pip")!.voice;
     expect(computeVoiceGrainForChar(" ", barnaby, 0)).toBeNull();

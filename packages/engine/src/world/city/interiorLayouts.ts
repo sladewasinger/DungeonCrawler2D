@@ -1,6 +1,12 @@
 /** Deterministic Pocket Interior layouts and chunk generator for all 6 Havenhold buildings. */
-import { GroundKind, PropKind, type InteriorId } from "@dc2d/contracts";
+import { GroundKind, INTERIOR_IDS, PropKind, type InteriorId } from "@dc2d/contracts";
+import { clamp } from "../../math/noise.js";
 import { CHUNK_SIZE, worldTileIndex, type ChunkProp, type PointLightSpec, type WorldChunk } from "../types.js";
+
+/** Walkable interior floor inset constants (single source of truth shared with shell & furnishing layers). */
+export const INTERIOR_WALL_SIDE_TILES = 1;
+export const INTERIOR_NORTH_WALL_TILES = 3;
+export const INTERIOR_SOUTH_WALL_TILES = 1;
 
 export interface InteriorPropPlacement {
   readonly kind: PropKind;
@@ -37,90 +43,117 @@ const HEARTH_GLOW = { color: 0xff8c38, radiusPx: 230, intensity: 1.25 } as const
 
 export const INTERIOR_SPECS: Readonly<Record<InteriorId, InteriorLayoutSpec>> = {
   "interior:tavern": {
-    id: "interior:tavern", title: "The Rusty Flagon", width: 24, height: 18,
-    floorGround: GroundKind.CityWoodPlank, spawnX: 12.5, spawnY: 14.8, exitX: 12.5, exitY: 16.2,
+    id: "interior:tavern", title: "The Rusty Flagon", width: 16, height: 12,
+    floorGround: GroundKind.CityWoodPlank, spawnX: 8, spawnY: 9.8, exitX: 8, exitY: 11.5,
     props: [
-      { kind: PropKind.BarCounter, x: 9.5, y: 5.5, radius: 0.45, blocks: true },
-      { kind: PropKind.BarCounter, x: 12.5, y: 5.5, radius: 0.45, blocks: true },
-      { kind: PropKind.BarCounter, x: 15.5, y: 5.5, radius: 0.45, blocks: true },
-      { kind: PropKind.Campfire, x: 20.5, y: 4.5, radius: 0.72, blocks: true, light: HEARTH_GLOW },
-      { kind: PropKind.TavernTable, x: 5.5, y: 9.5, radius: 0.42, blocks: true },
-      { kind: PropKind.TavernTable, x: 5.5, y: 13.5, radius: 0.42, blocks: true },
-      { kind: PropKind.TavernTable, x: 18.5, y: 9.5, radius: 0.42, blocks: true },
-      { kind: PropKind.TavernTable, x: 18.5, y: 13.5, radius: 0.42, blocks: true },
-      { kind: PropKind.TavernTable, x: 11.5, y: 10.5, radius: 0.42, blocks: true },
-      { kind: PropKind.AleBarrel, x: 3.0, y: 3.5, radius: 0.32, blocks: true },
-      { kind: PropKind.AleBarrel, x: 3.0, y: 5.5, radius: 0.32, blocks: true },
-      { kind: PropKind.LorePedestal, x: 3.5, y: 15.5, radius: 0.30, blocks: true },
-      { kind: PropKind.CityLantern, x: 12.5, y: 3.0, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.BarCounter, x: 5.5, y: 4.9, radius: 0.45, blocks: true },
+      { kind: PropKind.BarCounter, x: 8.0, y: 4.9, radius: 0.45, blocks: true },
+      { kind: PropKind.BarCounter, x: 10.5, y: 4.9, radius: 0.45, blocks: true },
+      { kind: PropKind.TavernTable, x: 3.5, y: 7.7, radius: 0.42, blocks: true },
+      { kind: PropKind.TavernTable, x: 12.5, y: 7.7, radius: 0.42, blocks: true },
+      { kind: PropKind.TavernTable, x: 5.5, y: 9.3, radius: 0.42, blocks: true },
+      { kind: PropKind.AleBarrel, x: 2.0, y: 4.1, radius: 0.34, blocks: true },
+      { kind: PropKind.AleBarrel, x: 2.0, y: 5.3, radius: 0.34, blocks: true },
+      { kind: PropKind.LorePedestal, x: 2.5, y: 9.5, radius: 0.30, blocks: true, light: HEARTH_GLOW },
     ],
   },
   "interior:blacksmith": {
-    id: "interior:blacksmith", title: "The Iron Anvil", width: 20, height: 16,
-    floorGround: GroundKind.CityPlazaStone, spawnX: 10.5, spawnY: 12.8, exitX: 10.5, exitY: 14.2,
+    id: "interior:blacksmith", title: "The Iron Anvil", width: 14, height: 12,
+    floorGround: GroundKind.CityPlazaStone, spawnX: 7, spawnY: 9.8, exitX: 7, exitY: 11.5,
     props: [
-      { kind: PropKind.ForgeHearth, x: 6.5, y: 3.5, radius: 0.55, blocks: true, light: HEARTH_GLOW },
-      { kind: PropKind.ForgeHearth, x: 14.5, y: 3.5, radius: 0.55, blocks: true, light: HEARTH_GLOW },
-      { kind: PropKind.WeaponRack, x: 3.5, y: 7.5, radius: 0.35, blocks: true },
-      { kind: PropKind.WeaponRack, x: 17.5, y: 7.5, radius: 0.35, blocks: true },
-      { kind: PropKind.CrateStack, x: 4.5, y: 12.5, radius: 0.38, blocks: true },
-      { kind: PropKind.LorePedestal, x: 3.5, y: 5.5, radius: 0.30, blocks: true },
-      { kind: PropKind.CityLantern, x: 10.5, y: 4.0, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.ForgeHearth, x: 4.4, y: 3.8, radius: 0.55, blocks: true, light: HEARTH_GLOW },
+      { kind: PropKind.ForgeHearth, x: 9.6, y: 3.8, radius: 0.55, blocks: true, light: HEARTH_GLOW },
+      { kind: PropKind.WeaponRack, x: 2.2, y: 7.4, radius: 0.35, blocks: true },
+      { kind: PropKind.WeaponRack, x: 11.8, y: 7.4, radius: 0.35, blocks: true },
+      { kind: PropKind.CrateStack, x: 11.0, y: 9.5, radius: 0.38, blocks: true },
+      { kind: PropKind.LorePedestal, x: 2.5, y: 5.5, radius: 0.30, blocks: true, light: WARM_GLOW },
     ],
   },
   "interior:merchant": {
-    id: "interior:merchant", title: "The Gilded Scale", width: 22, height: 16,
-    floorGround: GroundKind.CityWoodPlank, spawnX: 11.5, spawnY: 12.8, exitX: 11.5, exitY: 14.2,
+    id: "interior:merchant", title: "The Gilded Scale", width: 14, height: 12,
+    floorGround: GroundKind.CityWoodPlank, spawnX: 7, spawnY: 9.8, exitX: 7, exitY: 11.5,
     props: [
-      { kind: PropKind.CottageRug, x: 11.5, y: 9.0, radius: 0, blocks: false },
-      { kind: PropKind.MarketStall, x: 5.5, y: 6.5, radius: 0.45, blocks: true },
-      { kind: PropKind.MarketStall, x: 11.5, y: 6.5, radius: 0.45, blocks: true },
-      { kind: PropKind.MarketStall, x: 17.5, y: 6.5, radius: 0.45, blocks: true },
-      { kind: PropKind.CottageBookshelf, x: 4.5, y: 3.2, radius: 0.35, blocks: true },
-      { kind: PropKind.CrateStack, x: 18.5, y: 11.5, radius: 0.38, blocks: true },
-      { kind: PropKind.StashChest, x: 16.5, y: 3.5, radius: 0.24, blocks: true },
-      { kind: PropKind.LorePedestal, x: 18.5, y: 4.5, radius: 0.30, blocks: true },
-      { kind: PropKind.CityLantern, x: 11.5, y: 3.2, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.CottageRug, x: 7.0, y: 7.2, radius: 0, blocks: false },
+      { kind: PropKind.MarketStall, x: 4.5, y: 5.4, radius: 0.45, blocks: true },
+      { kind: PropKind.MarketStall, x: 9.5, y: 5.4, radius: 0.45, blocks: true },
+      { kind: PropKind.CottageBookshelf, x: 3.2, y: 3.8, radius: 0.35, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.CrateStack, x: 11.2, y: 8.5, radius: 0.38, blocks: true },
+      { kind: PropKind.StashChest, x: 10.5, y: 3.8, radius: 0.24, blocks: true },
+      { kind: PropKind.LorePedestal, x: 11.5, y: 5.2, radius: 0.30, blocks: true, light: WARM_GLOW },
     ],
   },
   "interior:artisan": {
-    id: "interior:artisan", title: "The Artisan's Workshop", width: 20, height: 16,
-    floorGround: GroundKind.CityWoodPlank, spawnX: 10.5, spawnY: 12.8, exitX: 10.5, exitY: 14.2,
+    id: "interior:artisan", title: "The Artisan's Workshop", width: 14, height: 12,
+    floorGround: GroundKind.CityWoodPlank, spawnX: 7, spawnY: 9.8, exitX: 7, exitY: 11.5,
     props: [
-      { kind: PropKind.Workbench, x: 8.5, y: 7.5, radius: 0.35, blocks: true },
-      { kind: PropKind.Workbench, x: 12.5, y: 7.5, radius: 0.35, blocks: true },
-      { kind: PropKind.CraftRack, x: 4.5, y: 4.0, radius: 0.35, blocks: true },
-      { kind: PropKind.CraftRack, x: 14.5, y: 4.0, radius: 0.35, blocks: true },
-      { kind: PropKind.CrateStack, x: 4.0, y: 11.5, radius: 0.38, blocks: true },
-      { kind: PropKind.LorePedestal, x: 16.5, y: 4.5, radius: 0.30, blocks: true },
-      { kind: PropKind.CityLantern, x: 10.5, y: 3.5, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.Workbench, x: 5.5, y: 6.2, radius: 0.35, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.Workbench, x: 8.8, y: 6.2, radius: 0.35, blocks: true },
+      { kind: PropKind.CraftRack, x: 3.5, y: 3.9, radius: 0.35, blocks: true },
+      { kind: PropKind.CraftRack, x: 10.0, y: 3.9, radius: 0.35, blocks: true },
+      { kind: PropKind.CrateStack, x: 3.0, y: 9.0, radius: 0.38, blocks: true },
+      { kind: PropKind.LorePedestal, x: 11.5, y: 5.2, radius: 0.30, blocks: true, light: WARM_GLOW },
     ],
   },
   "interior:guild": {
-    id: "interior:guild", title: "Havenhold Guild Hall & Vault", width: 24, height: 18,
-    floorGround: GroundKind.CityPlazaStone, spawnX: 12.5, spawnY: 14.8, exitX: 12.5, exitY: 16.2,
+    id: "interior:guild", title: "Havenhold Guild Hall & Vault", width: 16, height: 12,
+    floorGround: GroundKind.CityPlazaStone, spawnX: 8, spawnY: 9.8, exitX: 8, exitY: 11.5,
     props: [
-      { kind: PropKind.CottageRug, x: 12.5, y: 10.0, radius: 0, blocks: false },
-      { kind: PropKind.BountyBoard, x: 6.5, y: 5.5, radius: 0.34, blocks: true },
-      { kind: PropKind.StashChest, x: 18.5, y: 5.5, radius: 0.24, blocks: true },
-      { kind: PropKind.StashChest, x: 20.5, y: 5.5, radius: 0.24, blocks: true },
-      { kind: PropKind.CottageBookshelf, x: 5.5, y: 3.2, radius: 0.35, blocks: true },
-      { kind: PropKind.CottageBookshelf, x: 19.5, y: 3.2, radius: 0.35, blocks: true },
-      { kind: PropKind.LorePedestal, x: 18.5, y: 13.5, radius: 0.30, blocks: true },
-      { kind: PropKind.CityLantern, x: 12.5, y: 3.2, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.CottageRug, x: 8.0, y: 7.2, radius: 0, blocks: false },
+      { kind: PropKind.BountyBoard, x: 4.5, y: 4.5, radius: 0.34, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.StashChest, x: 11.5, y: 4.5, radius: 0.24, blocks: true },
+      { kind: PropKind.StashChest, x: 13.0, y: 4.5, radius: 0.24, blocks: true },
+      { kind: PropKind.CottageBookshelf, x: 3.2, y: 3.8, radius: 0.35, blocks: true },
+      { kind: PropKind.CottageBookshelf, x: 12.8, y: 3.8, radius: 0.35, blocks: true },
+      { kind: PropKind.LorePedestal, x: 13.5, y: 8.5, radius: 0.30, blocks: true, light: WARM_GLOW },
     ],
   },
   "interior:player-cottage": {
-    id: "interior:player-cottage", title: "Your Havenhold Cottage", width: 18, height: 14,
-    floorGround: GroundKind.CityWoodPlank, spawnX: 9.5, spawnY: 11.0, exitX: 9.5, exitY: 12.2,
+    id: "interior:player-cottage", title: "Your Havenhold Cottage", width: 12, height: 10,
+    floorGround: GroundKind.CityWoodPlank, spawnX: 6, spawnY: 8.2, exitX: 6, exitY: 9.5,
     props: [
-      { kind: PropKind.CityLantern, x: 9.5, y: 2.5, radius: 0.18, blocks: true, light: WARM_GLOW },
+      { kind: PropKind.CottageRug, x: 6.0, y: 5.8, radius: 0, blocks: false },
+      { kind: PropKind.CottageBookshelf, x: 2.5, y: 3.8, radius: 0.35, blocks: true, light: HEARTH_GLOW },
     ],
   },
 };
 
 export function getInteriorSpec(interiorId: InteriorId): InteriorLayoutSpec {
   return INTERIOR_SPECS[interiorId];
+}
+
+function resolveInteriorIdForZone(zoneId: string): InteriorId | null {
+  for (const id of INTERIOR_IDS) {
+    if (zoneId === id || zoneId.startsWith(`${id}:`)) return id;
+  }
+  return null;
+}
+
+export function clampInteriorPosition(zoneId: string, pos: { readonly x: number; readonly y: number }, radius: number): { readonly x: number; readonly y: number } {
+  const id = resolveInteriorIdForZone(zoneId);
+  if (!id) return pos;
+  const spec = INTERIOR_SPECS[id];
+  const x = clamp(pos.x, INTERIOR_WALL_SIDE_TILES + radius, spec.width - INTERIOR_WALL_SIDE_TILES - radius);
+  const inDoorway = Math.abs(x - spec.exitX) <= 0.85;
+  const maxY = inDoorway ? spec.height - 0.52 - Math.min(0.15, radius * 0.4) : spec.height - INTERIOR_SOUTH_WALL_TILES - radius;
+  const y = clamp(pos.y, INTERIOR_NORTH_WALL_TILES + radius, maxY);
+  return { x, y };
+}
+
+function isSouthDoorCutout(x: number, y: number, spec: InteriorLayoutSpec): boolean {
+  const doorMid = Math.floor(spec.exitX);
+  return y === spec.height - 1 && (x === doorMid - 1 || x === doorMid);
+}
+
+function isInteriorWalkableTile(lx: number, ly: number, spec: InteriorLayoutSpec): boolean {
+  if (
+    lx >= INTERIOR_WALL_SIDE_TILES
+    && lx < spec.width - INTERIOR_WALL_SIDE_TILES
+    && ly >= INTERIOR_NORTH_WALL_TILES
+    && ly < spec.height - INTERIOR_SOUTH_WALL_TILES
+  ) {
+    return true;
+  }
+  return isSouthDoorCutout(lx, ly, spec);
 }
 
 function buildInteriorTiles(spec: InteriorLayoutSpec): {
@@ -137,25 +170,12 @@ function buildInteriorTiles(spec: InteriorLayoutSpec): {
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const idx = worldTileIndex(lx, ly);
-      const inside = lx >= 0 && lx < spec.width && ly >= 0 && ly < spec.height;
-      ground[idx] = inside ? spec.floorGround : GroundKind.SlateRock;
-      elevation[idx] = inside ? 0 : 2;
+      ground[idx] = isInteriorWalkableTile(lx, ly, spec) ? spec.floorGround : GroundKind.InteriorVoid;
+      elevation[idx] = 0;
       variant[idx] = (lx + ly) % 4;
     }
   }
   return { ground, elevation, stairs, variant };
-}
-
-function pushPerimeterWalls(spec: InteriorLayoutSpec, props: ChunkProp[]): void {
-  for (let y = 0; y < spec.height; y++) {
-    for (let x = 0; x < spec.width; x++) {
-      if (x !== 0 && x !== spec.width - 1 && y !== 0 && y !== spec.height - 1) continue;
-      props.push({
-        id: `intwall:${x},${y}`, kind: PropKind.BuildingWall,
-        x: x + 0.5, y: y + 0.5, variant: 0, elevation: 0, radius: 0.48, blocksMovement: true,
-      });
-    }
-  }
 }
 
 function appendInteriorPropsAndLights(opts: {
@@ -198,15 +218,14 @@ export function generateInteriorChunk(opts: {
   if (cx !== 0 || cy !== 0) {
     const size = CHUNK_SIZE * CHUNK_SIZE;
     return {
-      cx, cy, ground: new Uint8Array(size).fill(GroundKind.SlateRock),
-      elevation: new Uint8Array(size).fill(2), stairs: new Uint8Array(size), variant: new Uint8Array(size),
+      cx, cy, ground: new Uint8Array(size).fill(GroundKind.InteriorVoid),
+      elevation: new Uint8Array(size).fill(0), stairs: new Uint8Array(size), variant: new Uint8Array(size),
       props: [], lights: [], pois: [],
     };
   }
   const tiles = buildInteriorTiles(spec);
   const props: ChunkProp[] = [];
   const lights: PointLightSpec[] = [];
-  pushPerimeterWalls(spec, props);
   appendInteriorPropsAndLights({ spec, furniture, props, lights });
   return { cx: 0, cy: 0, ...tiles, props, lights, pois: [] };
 }

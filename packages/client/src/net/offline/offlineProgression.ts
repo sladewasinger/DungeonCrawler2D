@@ -75,7 +75,8 @@ function advanceOfflineFloor(opts: {
   });
   opts.state.progression = grantCrawlerXp({ state: opts.state.progression, amount: 150, worldSeed: opts.worldSeed }).next;
   opts.events.push({ kind: "hubNotice", x: 0.5, y: 0.5, label: `Floor ${nextFloor} Reached!`, subtitle: "Descent countdown reset" });
-  return { ...opts.player, x: 0.5, y: 0.5, elevation: 0 };
+  const spawnElev = opts.cache.tileAt(0, 0).elevation;
+  return { ...opts.player, x: 0.5, y: 0.5, elevation: spawnElev };
 }
 
 function handleOfflineKeystone(opts: {
@@ -138,7 +139,8 @@ function resetOfflineFloor(opts: {
   opts.state.litPedestals.clear();
   opts.cache.setFloorNumber(1);
   opts.cache.setStairwellUnlocked(false);
-  return { ...opts.player, x: 0.5, y: 0.5, elevation: 0 };
+  const spawnElev = opts.cache.tileAt(0, 0).elevation;
+  return { ...opts.player, x: 0.5, y: 0.5, elevation: spawnElev };
 }
 
 export function applyOfflineFloorAdmin(opts: {

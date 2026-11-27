@@ -2,7 +2,7 @@
 export { BIOME_CATALOG, getBiomeEntry } from "./biomes/biomeCatalog.js";
 export type { AmbientParticleTheme, BiomeCatalogEntry, ContentBiomeId, ContentDangerTier } from "./biomes/biomeCatalog.js";
 export { PROP_SPECS, getPropSpec } from "./props/propSpecs.js";
-export { ITEM_CATALOG, STARTER_ARMOR, STARTER_LOADOUT, getItemDef, isBowItem, isMeleeItem, isShieldItem, maxStackForItem, resolveBlockMode } from "./items/catalog.js";
+export { ITEM_CATALOG, STARTER_ARMOR, STARTER_LOADOUT, getItemDef, isBowItem, isHotbarAutoEligible, isMeleeItem, isShieldItem, maxStackForItem, resolveBlockMode } from "./items/catalog.js";
 export { ALL_LOOT_TABLE_ITEM_IDS, classifyPoiLootCategory, rollChestLoot, rollEnemyDrop } from "./items/lootTables.js";
 export type { LootPoiCategory, RolledLootEntry } from "./items/lootTables.js";
 export type {
@@ -43,7 +43,7 @@ export {
 export type { ArmorVisualStyle, HairPalette, ToneTriad } from "./character/palettes.js";
 export { FOREST_LIGHT_STYLE, QUALITY_PRESETS } from "./world/palettes.js";
 export type { QualityPresetId, QualityPresetSpec } from "./world/palettes.js";
-export { ACTIVE_OUTLINE_STYLE } from "./world/outlineConfig.js";
+export { ACTIVE_OUTLINE_STYLE, TARGET_OUTLINE_WORLD_PX, outlineTexelsForScale } from "./world/outlineConfig.js";
 export type { OutlineStyleSpec } from "./world/outlineConfig.js";
 export * from "./city/npcRoster.js";
 export * from "./city/dialogueTrees.js";
@@ -51,6 +51,13 @@ export * from "./city/cityMysteries.js";
 export * from "./city/citySecrets.js";
 export * from "./city/tavernCatalog.js";
 export * from "./city/housingCatalog.js";
+export * from "./city/interactions/townReadables.js";
+export * from "./city/layout/layoutTypes.js";
+export * from "./city/buildings/buildingRecipeTypes.js";
+export { HAVENHOLD_RECIPES, buildHavenholdRecipes, getBuildingRecipe } from "./city/buildings/havenholdRecipes.js";
+export { HAVENHOLD_LAYOUT, CITY_VIEWPOINT_IDS, cityAnchor, getHavenholdRaster } from "./city/layout/havenholdLayout.js";
+export { rasterIndexOf, surfaceIndex } from "./city/layout/layoutRaster.js";
+export { distToPolyline, pointInPolygon, segmentLength, turnAngleDeg } from "./city/layout/layoutGeometry.js";
 export * from "./progression/perks.js";
 export * from "./progression/masteries.js";
 export * from "./progression/bossSpecs.js";

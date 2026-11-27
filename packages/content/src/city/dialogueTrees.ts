@@ -1,5 +1,10 @@
-/** Per-NPC cinematic dialogue trees, tier secrets, and service handoff choices. */
+/** Per-NPC cinematic dialogue trees, tier secrets, rich topics, and service handoff choices. */
+import { EXTRA_NPC_DIALOGUE_TREES } from "./dialogue/extraDialogueTrees.js";
+import { buildRichDialogueForNpc, type DialogueTopicSpec, type NpcGiftResponses, type PortraitEmotion } from "./dialogue/dialogueSpecs.js";
 import type { AffinityTier } from "./housingCatalog.js";
+import { getCityNpcDef } from "./npcRoster.js";
+
+export type { DialogueTopicSpec, NpcGiftResponses, PortraitEmotion };
 
 export type DialogueServiceAction =
   | "openMerchant"
@@ -14,6 +19,8 @@ export type DialogueServiceAction =
   | "startSparringDuel"
   | "openHousing"
   | "advanceMystery"
+  | "completeJob"
+  | "townService"
   | "close";
 
 export interface DialogueChoiceDef {
@@ -25,13 +32,24 @@ export interface DialogueChoiceDef {
 
 export interface NpcDialogueSpec {
   readonly greeting: string;
+  readonly greetings: readonly string[];
+  readonly tierLines: Readonly<Record<AffinityTier, string>>;
+  readonly topics: readonly DialogueTopicSpec[];
+  readonly worldReactiveLines: readonly string[];
+  readonly nightLine: string;
+  readonly giftResponses: NpcGiftResponses;
+  readonly choices: readonly DialogueChoiceDef[];
+}
+
+interface RawDialogueSpec {
+  readonly greeting: string;
   readonly tierLines: Readonly<Record<AffinityTier, string>>;
   readonly choices: readonly DialogueChoiceDef[];
 }
 
 const CHOICE_BYE: DialogueChoiceDef = { id: "bye", label: "Farewell", action: "close" };
 
-export const NPC_DIALOGUE_TREES: Readonly<Record<string, NpcDialogueSpec>> = {
+export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
   "guide-thorne": {
     greeting: "Welcome to Havenhold Guild Hall, delver. The frontier rewards preparation.",
     tierLines: {
@@ -109,12 +127,12 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, NpcDialogueSpec>> = {
       Honored: "Finest shot inside Havenhold's four walls.",
     },
     choices: [
-      { id: "archery", label: "Start 30s Archery Challenge (10g)", action: "startArcheryChallenge" },
+      { id: "archery", label: "Start 30s Archery Challenge (10g — Range Bow Loaned)", action: "startArcheryChallenge" },
       CHOICE_BYE,
     ],
   },
   "npc-captain-aldric": {
-    greeting: "Eyes sharp, soldier. Fancy a wagered sparring bout in the East Garrison Yard?",
+    greeting: "Eyes sharp, soldier. Fancy a wagered sparring bout in the Garrison Yard?",
     tierLines: {
       Stranger: "Fifteen Gold on the mat. Drop the sparring champion inside 30 seconds for 35g.",
       Acquaintance: "Corporal Doran never reported in from his western errand.",
@@ -127,7 +145,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, NpcDialogueSpec>> = {
     ],
   },
   "npc-greta": {
-    greeting: "Looking to put down roots in West Cottage Row? Best limestone foundation in Havenhold.",
+    greeting: "Looking to put down roots on Hearthstone Row? Best limestone foundation in Havenhold.",
     tierLines: {
       Stranger: "150 Gold buys the freehold deed—and full access to decorate your own home.",
       Acquaintance: "Survey the neighborhood with Elara and Clara if you want a tidy rebate.",
@@ -139,16 +157,26 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, NpcDialogueSpec>> = {
       CHOICE_BYE,
     ],
   },
+  ...EXTRA_NPC_DIALOGUE_TREES,
+};
+
+const DEFAULT_NPC_DEF = {
+  id: "villager", name: "Havenhold Citizen", title: "Resident", role: "townsfolk" as const, homeZone: "overworld" as const,
+  dayRoute: [], nightRoute: [], appearance: { body: "male" as const, skin: "warm" as const, eyeColor: "brown" as const, hairStyle: "short" as const, hairColor: "brown" as const },
+  voice: { waveform: "sine" as const, baseHz: 220, cadenceMs: 50 }, favoriteGifts: [], ambientLines: [],
 };
 
 export function getNpcDialogueSpec(npcId: string, fallbackLine?: string): NpcDialogueSpec {
   const found = NPC_DIALOGUE_TREES[npcId];
-  if (found) return found;
+  const npc = getCityNpcDef(npcId) ?? DEFAULT_NPC_DEF;
+  const rich = buildRichDialogueForNpc(npc);
+  if (found) return { ...rich, ...found };
   const line = fallbackLine ?? "Good day, traveler. Havenhold's walls hold firm.";
   return {
+    ...rich,
     greeting: line,
     tierLines: {
-      Stranger: line,
+      Stranger: "Stop by anytime—there's always news blowing up from the docks.",
       Acquaintance: "Always glad to see a familiar face walking the cobblestones.",
       Trusted: "You've proven a true friend to Havenhold.",
       Honored: "Every watchtower guard salutes when you pass.",

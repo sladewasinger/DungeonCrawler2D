@@ -1,8 +1,18 @@
 /** Pure spatial audio probe helpers and event-to-gore builders for WorldScene. */
 import {
-  GroundKind, WorldChunkCache,
+  ELEVATION_LIFT_TILES, GroundKind, TILE_PX, WorldChunkCache,
   type PlayerSnapshot, type PointLightSpec, type WorldEntitySnapshot, type WorldEvent,
 } from "@dc2d/engine";
+import { resolveFacingDir } from "../character/characterTypes.js";
+
+export function playerLanternSocketWorldPos(p: Pick<PlayerSnapshot, "x" | "y" | "elevation" | "facingX" | "facingY">): { readonly x: number; readonly y: number } {
+  const { dir, flipX } = resolveFacingDir(p.facingX, p.facingY);
+  const offPx = dir === "south" ? 4.4 : dir === "north" ? -4.4 : (flipX ? -3.4 : 4.2);
+  return {
+    x: p.x + offPx / TILE_PX,
+    y: p.y - 0.22 - p.elevation * ELEVATION_LIFT_TILES,
+  };
+}
 
 export interface SceneAudioDistances {
   readonly campfireDist: number;

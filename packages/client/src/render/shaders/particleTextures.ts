@@ -1,7 +1,7 @@
-/** Cached soft-dot, smoke puff, and water-ring textures plus additive/tint particle styling. */
+/** Cached soft-dot, crisp pixel-square spark, smoke puff, and water-ring textures. */
 import { Sprite, Texture } from "pixi.js";
 
-export type ParticleKind = "mote" | "leaf" | "autumnLeaf" | "spore" | "wisp" | "firefly" | "ember" | "ripple" | "smoke" | "flame";
+export type ParticleKind = "mote" | "leaf" | "autumnLeaf" | "spore" | "wisp" | "firefly" | "ember" | "ripple" | "smoke" | "flame" | "spark";
 
 const PARTICLE_VISUALS: Readonly<Record<ParticleKind, { tint: number; sx: number; sy: number; additive: boolean }>> = {
   mote: { tint: 0xfef08a, sx: 0.25, sy: 0.25, additive: true },
@@ -14,23 +14,40 @@ const PARTICLE_VISUALS: Readonly<Record<ParticleKind, { tint: number; sx: number
   ripple: { tint: 0xbae6fd, sx: 0.5, sy: 0.3, additive: false },
   smoke: { tint: 0xe2e8f0, sx: 0.72, sy: 0.66, additive: false },
   flame: { tint: 0xff9f38, sx: 0.36, sy: 0.54, additive: true },
+  spark: { tint: 0xfde047, sx: 0.85, sy: 0.85, additive: true },
 };
 
 export interface ParticleTextureBank {
   readonly glow: Texture;
   readonly ripple: Texture;
+  readonly spark: Texture;
   readonly smoke?: Texture;
 }
 
 export function applyParticleStyle(sprite: Sprite, kind: ParticleKind, textures: ParticleTextureBank): void {
   const vis = PARTICLE_VISUALS[kind];
   if (kind === "ripple") sprite.texture = textures.ripple;
+  else if (kind === "spark") sprite.texture = textures.spark;
   else if (kind === "smoke" && textures.smoke) sprite.texture = textures.smoke;
   else sprite.texture = textures.glow;
   sprite.tint = vis.tint;
   sprite.scale.set(vis.sx, vis.sy);
   sprite.blendMode = vis.additive ? "add" : "normal";
   sprite.visible = true;
+}
+
+export function createPixelSquareTexture(): Texture {
+  const c = document.createElement("canvas");
+  c.width = 4; c.height = 4;
+  const ctx = c.getContext("2d");
+  if (!ctx) return Texture.WHITE;
+  ctx.fillStyle = "rgba(255, 196, 64, 0.92)";
+  ctx.fillRect(0, 0, 4, 4);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(1, 1, 2, 2);
+  const tex = Texture.from(c);
+  tex.source.scaleMode = "nearest";
+  return tex;
 }
 
 export function createSoftDotTexture(): Texture {

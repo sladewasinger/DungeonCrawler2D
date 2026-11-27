@@ -46,6 +46,7 @@ export class ProgressionHudController {
     if (idx >= 0) this.modal.pickIndex(idx);
   }
 
+  badgeEl(): HTMLDivElement { return this.badge.el; }
   isOpen(): boolean { return this.modal.isOpen(); }
   setOpen(open: boolean): void { this.modal.setOpen(open); }
 

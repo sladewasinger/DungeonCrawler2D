@@ -39,6 +39,7 @@ export class HarvestFxLayer {
   }
 
   setPropLookup(fn: PropLookup): void { this.lookup = fn; }
+  setTreeLandHandler(fn: (opts: { readonly x: number; readonly y: number; readonly elev: number }) => void): void { this.propVisuals.onTreeLand = fn; }
 
   handleEvents(events: readonly WorldEvent[], players: readonly PlayerSnapshot[], fallbackElev = 0): void {
     for (const ev of events) this.handleSingleEvent(ev, players, fallbackElev);

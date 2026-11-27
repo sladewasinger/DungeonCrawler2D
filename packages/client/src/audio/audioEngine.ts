@@ -3,9 +3,14 @@ import { GroundKind, advanceGaitClock, createGaitClock, type CreatureVocalKind, 
 import { AmbienceBed } from "./ambienceBed.js";
 import { loadAudioPrefs, saveAudioPrefs, type AudioPrefs } from "./audioPrefs.js";
 import { isWildlifeVoiceKind, synthCreatureVocal, type CreatureVoiceKind } from "./creatures/synthCreatureSfx.js";
+import { synthAnimalCue, type CritterAudioSpecies } from "./creatures/synthAnimalSfx.js";
 import { computeSpatialMix, createSpatialBus } from "./spatialMix.js";
 import { synthFootstep, synthJumpOrLand } from "./synthMovementSfx.js";
 import { synthCombatCue, synthImpact, synthSwing, synthUi, type CombatCueKind } from "./synthSfx.js";
+import {
+  dispatchInteractionSfx, synthItemUseCue, type ConsumableCueKind, type InteractionCueKind,
+} from "./synthInteractionSfx.js";
+import { detectHourlyBellChime, resolveTownSoundscapeProfile } from "./townSoundscape.js";
 import { playAnimaleseChar } from "./voiceSynth.js";
 import { synthDismantleSfx, synthHarvestSfx, type HarvestSfxFamily } from "./weapons/synthWeaponSfx.js";
 import type { CityVoiceProfile } from "@dc2d/content";
@@ -34,32 +39,46 @@ export class AudioEngine {
   private prevAirborne = false;
   private activeVoices = 0;
   private unlockListenersAttached = true;
+  private prevDayPhase = -1;
+  private dialogueDucked = false;
+
+  setDialogueDucked(ducked: boolean): void {
+    this.dialogueDucked = ducked;
+  }
 
   private readonly handleUnlock = (): void => { this.ensureUnlocked(); };
 
   constructor() {
-    for (const evt of UNLOCK_EVENTS) {
-      window.addEventListener(evt, this.handleUnlock, { capture: true, passive: true });
-    }
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", () => this.syncPlaybackState());
-    }
+    for (const evt of UNLOCK_EVENTS) window.addEventListener(evt, this.handleUnlock, { capture: true, passive: true });
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => this.syncPlaybackState());
   }
 
   getPrefs(): AudioPrefs { return this.prefs; }
   getActiveVoiceCount(): number { return this.activeVoices; }
-
-  setPrefs(next: AudioPrefs): void {
-    this.prefs = next;
-    saveAudioPrefs(next);
-    this.syncGains();
-    this.syncPlaybackState();
-  }
+  setPrefs(next: AudioPrefs): void { this.prefs = next; saveAudioPrefs(next); this.syncGains(); this.syncPlaybackState(); }
 
   playUi(kind: "click" | "equip" | "craft" | "open" | "discover"): void {
     this.ensureUnlocked();
     if (!this.ctx || !this.sfxGain) return;
     synthUi(this.ctx, this.sfxGain, kind);
+  }
+
+  playAnimal(species: CritterAudioSpecies): void {
+    this.ensureUnlocked();
+    if (!this.ctx || !this.sfxGain || this.prefs.muted || this.prefs.sfx <= 0.001) return;
+    synthAnimalCue(this.ctx, this.sfxGain, species);
+  }
+
+  playInteraction(kind: InteractionCueKind): void {
+    this.ensureUnlocked();
+    if (!this.ctx || !this.sfxGain || this.prefs.muted || this.prefs.sfx <= 0.001) return;
+    dispatchInteractionSfx(this.ctx, this.sfxGain, kind);
+  }
+
+  playItemUseCue(kind: ConsumableCueKind, finished = false): void {
+    this.ensureUnlocked();
+    if (!this.ctx || !this.sfxGain || this.prefs.muted || this.prefs.sfx <= 0.001) return;
+    synthItemUseCue(this.ctx, this.sfxGain, { kind, finished });
   }
 
   speakNpcChar(ch: string, profile: CityVoiceProfile, stepIndex: number): void {
@@ -100,12 +119,24 @@ export class AudioEngine {
       ctx: this.ctx, musicDst: this.musicGain, sfxDst: this.sfxGain, dt: input.dt,
       dayPhase: input.dayPhase, campfireDist: input.campfireDist, waterDist: input.waterDist, tension: this.tension,
     });
-    if (input.local) this.stepLocalMovementAudio(input.local, input.cache);
+    if (input.local) {
+      if (input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1) {
+        this.stepTownAmbience(input.local.x, input.local.y, input.dayPhase);
+      }
+      this.stepLocalMovementAudio(input.local, input.cache);
+    }
+  }
+
+  private stepTownAmbience(x: number, y: number, dayPhase: number): void {
+    if (!this.ctx || !this.musicGain || !this.sfxGain) return;
+    const p = resolveTownSoundscapeProfile({ x, y, dayPhase, dialogueOpen: this.dialogueDucked });
+    this.musicGain.gain.setTargetAtTime(this.prefs.music * p.bedGain, this.ctx.currentTime, 0.25);
+    if (this.prevDayPhase >= 0 && detectHourlyBellChime(this.prevDayPhase, dayPhase) !== null) synthUi(this.ctx, this.sfxGain, "discover");
+    this.prevDayPhase = dayPhase;
   }
 
   private playCreatureVoice(opts: { readonly kind: CreatureVoiceKind; readonly vocal: CreatureVocalKind; readonly dst: AudioNode; readonly gainScale?: number; readonly delaySec?: number }): void {
-    if (!this.ctx) return;
-    synthCreatureVocal({ ctx: this.ctx, dst: opts.dst, kind: opts.kind, vocal: opts.vocal, gainScale: opts.gainScale, delaySec: opts.delaySec });
+    if (this.ctx) synthCreatureVocal({ ctx: this.ctx, dst: opts.dst, kind: opts.kind, vocal: opts.vocal, gainScale: opts.gainScale, delaySec: opts.delaySec });
   }
 
   private dispatchHitEvent(ev: WorldEvent, dst: AudioNode): void {
@@ -189,12 +220,7 @@ export class AudioEngine {
 
   private syncAirborneAudio(opts: { readonly ground: GroundKind; readonly airborne: boolean }): void {
     if (!this.ctx || !this.sfxGain || opts.airborne === this.prevAirborne) return;
-    synthJumpOrLand({
-      ctx: this.ctx,
-      dst: this.sfxGain,
-      landing: !opts.airborne,
-      inWater: this.isWaterGround(opts.ground),
-    });
+    synthJumpOrLand({ ctx: this.ctx, dst: this.sfxGain, landing: !opts.airborne, inWater: this.isWaterGround(opts.ground) });
     this.prevAirborne = opts.airborne;
   }
 
@@ -203,19 +229,14 @@ export class AudioEngine {
     const ground = this.resolveGroundForStep(local, cache);
     const airborne = (local.jumpZ ?? 0) > 0.03;
     this.syncAirborneAudio({ ground, airborne });
-    const sprinting = Boolean(local.sprinting);
-    const gait = advanceGaitClock(this.gaitClock, { x: local.x, y: local.y, moving: local.moving, sprinting, airborne });
-    if (gait.stepTriggered) {
-      synthFootstep({ ctx: this.ctx, dst: this.sfxGain, ground, sprinting, crouching: Boolean(local.crouching) });
-    }
+    const gait = advanceGaitClock(this.gaitClock, { x: local.x, y: local.y, moving: local.moving, sprinting: Boolean(local.sprinting), airborne });
+    if (gait.stepTriggered) synthFootstep({ ctx: this.ctx, dst: this.sfxGain, ground, sprinting: Boolean(local.sprinting), crouching: Boolean(local.crouching) });
   }
 
   private detachUnlockListeners(): void {
     if (!this.unlockListenersAttached) return;
     this.unlockListenersAttached = false;
-    for (const evt of UNLOCK_EVENTS) {
-      window.removeEventListener(evt, this.handleUnlock, { capture: true });
-    }
+    for (const evt of UNLOCK_EVENTS) window.removeEventListener(evt, this.handleUnlock, { capture: true });
   }
 
   private ensureUnlocked(): void {
@@ -227,40 +248,26 @@ export class AudioEngine {
       this.musicGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.value = -6;
-      this.compressor.knee.value = 12;
-      this.compressor.ratio.value = 12;
-      this.compressor.attack.value = 0.003;
-      this.compressor.release.value = 0.15;
-      this.musicGain.connect(this.masterGain);
-      this.sfxGain.connect(this.masterGain);
-      this.masterGain.connect(this.compressor);
-      this.compressor.connect(this.ctx.destination);
+      this.compressor.threshold.value = -6; this.compressor.knee.value = 12;
+      this.compressor.ratio.value = 12; this.compressor.attack.value = 0.003; this.compressor.release.value = 0.15;
+      this.musicGain.connect(this.masterGain); this.sfxGain.connect(this.masterGain);
+      this.masterGain.connect(this.compressor); this.compressor.connect(this.ctx.destination);
       this.syncGains();
     }
     if (this.ctx.state === "running") { this.detachUnlockListeners(); return; }
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume().then(() => {
-        this.syncGains();
-        if (this.ctx?.state === "running") this.detachUnlockListeners();
-      }).catch(() => {});
+      void this.ctx.resume().then(() => { this.syncGains(); if (this.ctx?.state === "running") this.detachUnlockListeners(); }).catch(() => {});
     }
   }
 
   private shouldSuspendAudio(): boolean {
-    const hidden = typeof document !== "undefined" && document.hidden;
-    return this.prefs.muted || hidden;
+    return this.prefs.muted || (typeof document !== "undefined" && document.hidden);
   }
 
   private syncPlaybackState(): void {
     if (!this.ctx) return;
-    if (this.shouldSuspendAudio()) {
-      if (this.ctx.state === "running") void this.ctx.suspend().catch(() => {});
-      return;
-    }
-    if (this.ctx.state === "suspended" && !this.unlockListenersAttached) {
-      void this.ctx.resume().catch(() => {});
-    }
+    if (this.shouldSuspendAudio()) { if (this.ctx.state === "running") void this.ctx.suspend().catch(() => {}); return; }
+    if (this.ctx.state === "suspended" && !this.unlockListenersAttached) void this.ctx.resume().catch(() => {});
   }
 
   private syncGains(): void {

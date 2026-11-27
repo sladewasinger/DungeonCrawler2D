@@ -28,7 +28,11 @@
     "ai:gate": "node scripts/verify/run-phase-gate.mjs",
     "sprite:bake": "node tools/sprite-studio/runBake.mjs",
     "player:bake": "node tools/sprite-studio/runPlayerBake.mjs",
-    "city:bake": "node tools/sprite-studio/bake/bakeCityAssets.mjs"
+    "city:bake": "node tools/sprite-studio/bake/bakeCityAssets.mjs",
+    "city:sheets": "node tools/sprite-studio/bake/makeContactSheets.mjs",
+    "town:overview": "tsx tools/town-layout/renderTownOverview.ts",
+    "qa:headed": "playwright test --config playwright.headed-qa.config.ts",
+    "qa:art-audit": "node tests/headed-qa/visual-craft-audit.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

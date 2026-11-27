@@ -7,6 +7,7 @@ import { domNode } from "./slotRenderer.js";
 const ACTIVE_ALERT_STATES = new Set(["chase", "flank", "charge", "alert"]);
 const LEAF_SVG = '<svg class="ow-stealth-pip" viewBox="0 0 12 12" fill="none"><path d="M2 10C2 5 6 2 10 2c0 4-3 8-8 8Z" fill="#4ade80"/></svg>';
 const FLAME_SVG = '<svg class="ow-stealth-pip" viewBox="0 0 12 12" fill="none"><path d="M6.2 1.5C8 3.6 9.2 5.3 9.2 7.2A3.2 3.2 0 1 1 2.8 7.2c0-1.5 1-2.8 2-3.9-.1 1 .4 1.6 1 1.9-.3-1.2.1-2.4.4-3.7Z" fill="#fb923c"/></svg>';
+const COIN_SVG = '<svg class="ow-gold-coin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#fef3c7" stroke-width="1"/><path d="M8 5.2v5.6" stroke="#92400e" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const EYE_CLOSED_PATH = "M2 7c5 3.4 11 3.4 16 0";
 
 interface StealthEyeDom {
@@ -18,13 +19,15 @@ interface StealthEyeDom {
 
 function createStealthEyeDom(pill: HTMLSpanElement): StealthEyeDom {
   const coverSvg = parseStaticSvg(LEAF_SVG);
-  const flameSvg = parseStaticSvg(FLAME_SVG);
   const eyeSvg = parseStaticSvg(
     '<svg class="ow-stealth-eye" viewBox="0 0 20 14" fill="none"><path d="M2 7c5 3.4 11 3.4 16 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="10" cy="7" rx="0" ry="0" fill="currentColor"/></svg>',
   );
+  const lbl = domNode("span", "ow-stealth-lbl");
+  lbl.textContent = "-- Stealth --";
+  const flameSvg = parseStaticSvg(FLAME_SVG);
   const eyeOutline = eyeSvg.querySelector("path")!;
   const eyePupil = eyeSvg.querySelector("ellipse")!;
-  pill.append(coverSvg, eyeSvg, flameSvg);
+  pill.append(coverSvg, eyeSvg, lbl, flameSvg);
   return { coverSvg, flameSvg, eyeOutline, eyePupil };
 }
 
@@ -103,11 +106,12 @@ function resolveStealthTier(vis: number, threat: "calm" | "suspect" | "spotted")
 
 export class VitalsBar {
   readonly el: HTMLDivElement;
-  readonly staminaRail: HTMLDivElement;
   private readonly hpFill: HTMLDivElement;
   private readonly hpText: HTMLSpanElement;
   private readonly stamFill: HTMLDivElement;
+  private readonly stamText: HTMLSpanElement;
   private readonly goldBadge: HTMLSpanElement;
+  private readonly goldNumEl: HTMLSpanElement;
   private readonly sanctuaryPill: HTMLSpanElement;
   private readonly stealthPill: HTMLSpanElement;
   private readonly stealthDom: StealthEyeDom;
@@ -120,28 +124,39 @@ export class VitalsBar {
 
   constructor(host: HTMLElement) {
     this.el = domNode("div", "ow-vitals");
-    const hpWrap = domNode("div", "ow-vbar ow-vbar-hp");
-    this.hpFill = domNode("div", "ow-vbar-fill");
-    this.hpText = domNode("span", "ow-vbar-text");
-    hpWrap.append(this.hpFill, this.hpText);
     this.buffTray = new BuffTray(host);
+    const statusRow = domNode("div", "ow-vitals-status");
     this.stealthPill = domNode("span", "ow-stealth-pill");
     this.stealthDom = createStealthEyeDom(this.stealthPill);
-    this.goldBadge = domNode("span", "ow-gold-badge");
-    this.goldBadge.textContent = "0g";
+    this.sanctuaryPill = domNode("span", "ow-sanctuary-pill");
+    this.sanctuaryPill.textContent = "Sanctuary";
+    this.sanctuaryPill.dataset.safe = "true";
+    this.goldBadge = domNode("span", "ow-gold-badge ow-gold-slot");
+    this.goldNumEl = domNode("span", "ow-gold-num");
+    this.goldNumEl.textContent = "0";
     this.goldBadge.dataset.gold = "0";
-    this.sanctuaryPill = domNode("span", "ow-sanctuary-pill"); this.sanctuaryPill.textContent = "Sanctuary";
-    this.el.append(hpWrap, this.buffTray.el, this.stealthPill, this.goldBadge, this.sanctuaryPill);
+    this.goldBadge.append(parseStaticSvg(COIN_SVG), this.goldNumEl);
+    statusRow.append(this.stealthPill, this.sanctuaryPill, this.goldBadge);
+
+    const hpWrap = domNode("div", "ow-vbar ow-vbar-hp");
+    this.hpFill = domNode("div", "ow-vbar-fill");
+    const hpTag = domNode("span", "ow-vbar-tag"); hpTag.textContent = "Health";
+    this.hpText = domNode("span", "ow-vbar-text");
+    hpWrap.append(this.hpFill, hpTag, this.hpText);
+
+    const stamWrap = domNode("div", "ow-vbar ow-vbar-stam");
+    this.stamFill = domNode("div", "ow-vbar-fill ow-stamina-fill");
+    this.stamFill.dataset.tier = "high";
+    const stamTag = domNode("span", "ow-vbar-tag"); stamTag.textContent = "Stamina";
+    this.stamText = domNode("span", "ow-vbar-text");
+    stamWrap.append(this.stamFill, stamTag, this.stamText);
+
+    this.el.append(statusRow, hpWrap, stamWrap);
     this.warmingBar = domNode("div", "ow-warming-bar"); this.warmingBar.hidden = true;
     this.warmingFill = domNode("div", "ow-warming-fill");
     this.warmingLabel = domNode("span", "ow-warming-label");
     this.warmingBar.append(this.warmingFill, this.warmingLabel);
-    this.staminaRail = domNode("div", "ow-stamina-rail");
-    this.staminaRail.setAttribute("aria-label", "Stamina");
-    this.stamFill = domNode("div", "ow-stamina-fill");
-    this.stamFill.dataset.tier = "high";
-    this.staminaRail.append(this.stamFill);
-    host.append(this.el, this.warmingBar, this.staminaRail);
+    host.append(this.el, this.warmingBar);
     this.syncStealthEye({ vis: 0.8, cover: false, lit: false, threat: "calm", open: resolveEyeOpenness(0.8, "calm"), openStep: 8, tier: "exposed" });
   }
 
@@ -153,10 +168,11 @@ export class VitalsBar {
     const openStep = Math.round(open * 10);
     const tier = resolveStealthTier(v.vis, threat);
     const wp = Math.round(v.warmProg * 20);
-    const key = `${v.hp}/${v.maxHp}:${v.stam}/${v.maxStam}:${v.safe}:${v.cover}:${v.lit}:${openStep}:${tier}:${v.fed}:${v.invig}:${v.rest}:${v.hot}:${wp}:${v.buffKind}:${v.buffSec}:${v.poison}:${v.poisonLocked}:${v.trapped}:${v.burn}:${v.god}`;
+    const warming = v.warmProg > 0.025 && v.warmProg < 1 && v.rest <= 0;
+    const key = `${v.hp}/${v.maxHp}:${v.stam}/${v.maxStam}:${v.safe}:${v.cover}:${v.lit}:${openStep}:${tier}:${v.fed}:${v.invig}:${v.rest}:${v.hot}:${warming ? 1 : 0}:${wp}:${v.buffKind}:${v.buffSec}:${v.poison}:${v.poisonLocked}:${v.trapped}:${v.burn}:${v.god}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
-    this.syncBars(v);
+    this.syncBars(v, warming);
     this.syncStealthEye({ vis: v.vis, cover: v.cover, lit: v.lit, threat, open, openStep, tier });
   }
 
@@ -164,22 +180,23 @@ export class VitalsBar {
     const g = Math.max(0, Math.floor(gold));
     if (this.goldBadge.dataset.gold === String(g)) return;
     this.goldBadge.dataset.gold = String(g);
-    this.goldBadge.textContent = `${g}g`;
+    this.goldNumEl.textContent = String(g);
   }
 
-  private syncBars(v: ReturnType<typeof readVitals>): void {
+  private syncBars(v: ReturnType<typeof readVitals>, warming: boolean): void {
     this.hpFill.style.width = `${Math.min(100, (v.hp / v.maxHp) * 100)}%`;
     this.hpText.textContent = `${v.hp}/${v.maxHp}`;
     const stamPct = Math.min(100, Math.max(0, (v.stam / v.maxStam) * 100));
-    this.stamFill.style.height = `${stamPct}%`;
+    this.stamFill.style.width = `${stamPct}%`;
     this.stamFill.dataset.tier = staminaTierForPct(stamPct);
-    this.sanctuaryPill.hidden = !v.safe;
+    this.stamText.textContent = `${v.stam}/${v.maxStam}`;
+    this.sanctuaryPill.dataset.safe = String(v.safe);
+    this.sanctuaryPill.textContent = v.safe ? "Sanctuary" : "Wilds";
     this.buffTray.sync({
       wellFedSec: v.fed, invigoratedSec: v.invig, restedSec: v.rest, hotSec: v.hot,
       shrineKind: v.buffKind, shrineSec: v.buffSec, poisonSec: v.poison, poisonLocked: v.poisonLocked,
       stuckText: v.trapped, burnSec: v.burn, god: v.god,
     });
-    const warming = v.warmProg > 0 && v.warmProg < 1 && v.rest <= 0;
     this.warmingBar.hidden = !warming;
     if (warming) {
       this.warmingFill.style.width = `${Math.round(v.warmProg * 100)}%`;

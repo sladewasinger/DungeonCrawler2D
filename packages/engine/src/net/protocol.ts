@@ -120,7 +120,7 @@ export const ClientChestTransferSchema = z.object({
 export const ClientChestTakeAllSchema = z.object({ t: z.literal("chestTakeAll"), chestId: z.string().min(1).max(64), seq: SeqSchema });
 export const ClientDebugSpawnSchema = z.object({ t: z.literal("debugSpawn"), kind: z.enum(ENTITY_KINDS), count: z.number().int().min(1).max(10).optional(), seq: SeqSchema });
 export const ClientAdminSchema = z.object({
-  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "giveGold", "clearWebs", "teleport", "floor"]),
+  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "giveGold", "clearWebs", "teleport", "floor", "resetWorld"]),
   enabled: z.boolean().optional(), itemId: z.string().min(1).max(48).optional(),
   count: z.number().int().min(1).max(100_000).optional(), token: z.string().min(1).max(256).optional(),
   x: z.number().finite().min(-1_000_000).max(1_000_000).optional(),

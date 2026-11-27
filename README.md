@@ -8,9 +8,9 @@ The long-term signature architecture keeps a flexible, composable effects system
 
 ## Austin's F-Bomb Counter
 
-**82**
+**86**
 
-<!-- f-bomb-count: 82 -->
+<!-- f-bomb-count: 86 -->
 
 Estimated from the project conversation history and incremented whenever Austin
 uses “fuck” or a clear derivative.
@@ -56,7 +56,11 @@ npm run verify:phase      # Full 4-layer release gate across all checks
 npm run ai:gate           # Alias for verify:phase emitting .verify-reports/ai-feedback.json
 npm run sprite:bake       # Re-bake Blender creature sheets -> lossless WebP & sprite-manifest.json
 npm run player:bake       # Re-bake Blender 3D Hero layers, sockets, and bow overlay -> player-rig.json
-npm run city:bake         # Re-bake Blender 3D Havenhold architecture & props -> assets/city/*.webp
+npm run city:bake         # Re-bake Blender 3D Havenhold architecture, kits & recipes -> assets/city/kit/**/*.webp
+npm run city:sheets       # Compose all 8 Gate G2 kit & building contact sheets -> artifacts/town-gates/G2/
+npm run town:overview     # Render Havenhold town layout overview.png and street-graph.png -> artifacts/town-gates/G1/
+npm run qa:headed         # Local-only Headed Chrome live playthrough & GPU FPS / pixel-diff capture suite
+npm run qa:art-audit      # Local-only anti-programmer-art audit across baked assets & captured viewpoints
 node tools/smoke-production.mjs http://localhost:5173 # Smoke-test HTML + /ws protocol against a running server
 ```
 

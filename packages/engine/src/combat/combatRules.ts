@@ -5,7 +5,8 @@ import type { EntityKind } from "./aiSensing.js";
 export { GORE_STYLES, GORE_SUBSTANCES };
 export type { GoreStyle, GoreSubstance };
 
-export const SANCTUARY_CITY_HALF_SIZE = 128;
+/** Half-extent of the Havenhold town box (`x, y ∈ [-64, 63]`); the whole box is a no-combat sanctuary. */
+export const SANCTUARY_CITY_HALF_SIZE = 64;
 
 export const COMBAT_TUNING = {
   sanctuary: { centerX: 0.5, centerY: 0.5, radiusTiles: SANCTUARY_CITY_HALF_SIZE },

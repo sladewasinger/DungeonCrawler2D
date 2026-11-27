@@ -184,7 +184,7 @@ export function generateFloorChunk(opts: {
 }): WorldChunk {
   const { worldSeed, cx, cy } = opts;
   const floorNumber = opts.floorNumber ?? 1;
-  if (isHavenholdCityChunk(cx, cy)) return generateCityChunk(worldSeed, cx, cy);
+  if (floorNumber === 1 && isHavenholdCityChunk(cx, cy)) return generateCityChunk(worldSeed, cx, cy);
   const size = CHUNK_SIZE * CHUNK_SIZE;
   const ground = new Uint8Array(size);
   const elevation = new Uint8Array(size);

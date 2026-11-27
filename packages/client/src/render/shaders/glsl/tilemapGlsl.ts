@@ -29,20 +29,28 @@ uniform float uTileStride;
 uniform float uLayerMode;
 
 vec4 fringeColor(int code) {
-  if (code == 1) return vec4(227.0, 201.0, 146.0, 132.0) / 255.0;
-  if (code == 2) return vec4(176.0, 134.0, 92.0, 132.0) / 255.0;
-  if (code == 3) return vec4(109.0, 170.0, 75.0, 122.0) / 255.0;
-  if (code == 4) return vec4(92.0, 153.0, 72.0, 122.0) / 255.0;
-  if (code == 5) return vec4(140.0, 148.0, 62.0, 122.0) / 255.0;
-  if (code == 6) return vec4(55.0, 104.0, 80.0, 122.0) / 255.0;
-  if (code == 7) return vec4(58.0, 46.0, 84.0, 122.0) / 255.0;
+  if (code == 1) return vec4(227.0, 201.0, 146.0, 148.0) / 255.0;
+  if (code == 2) return vec4(176.0, 134.0, 92.0, 142.0) / 255.0;
+  if (code == 3) return vec4(109.0, 170.0, 75.0, 148.0) / 255.0;
+  if (code == 4) return vec4(92.0, 153.0, 72.0, 148.0) / 255.0;
+  if (code == 5) return vec4(140.0, 148.0, 62.0, 140.0) / 255.0;
+  if (code == 6) return vec4(55.0, 104.0, 80.0, 140.0) / 255.0;
+  if (code == 7) return vec4(58.0, 46.0, 84.0, 140.0) / 255.0;
+  if (code == 8) return vec4(106.0, 74.0, 50.0, 152.0) / 255.0;
+  if (code == 9) return vec4(207.0, 198.0, 166.0, 146.0) / 255.0;
+  if (code == 10) return vec4(143.0, 110.0, 77.0, 142.0) / 255.0;
+  if (code == 11) return vec4(166.0, 164.0, 155.0, 140.0) / 255.0;
+  if (code == 12) return vec4(122.0, 128.0, 138.0, 128.0) / 255.0;
+  if (code == 13) return vec4(104.0, 110.0, 120.0, 128.0) / 255.0;
+  if (code == 14) return vec4(194.0, 184.0, 162.0, 136.0) / 255.0;
+  if (code == 15) return vec4(156.0, 88.0, 68.0, 128.0) / 255.0;
   return vec4(0.0);
 }
 
 int fringeReach(int coord) {
   int wave = ((coord / 3) + (coord / 5)) & 1;
   int broad = (coord / 7) & 1;
-  return 2 + wave + broad;
+  return 3 + wave + broad;
 }
 
 int cornerBandWidth(int row) {
@@ -109,23 +117,49 @@ void main(void) {
     int wKind = packed.r == 1 ? 1 : 0;
     float alpha = packed.r == 1 ? 0.86 : 1.0;
     vec3 wRgb = sampleTile(wKind, variant, cell, px, inner, stride);
+    int landMask = packed.b & 15;
+    if ((landMask & 1) != 0 && px.y < 5) {
+      vec3 quayCap = ((px.x + cell.x * 3) % 8 == 0) ? vec3(0.24, 0.25, 0.28) : vec3(0.46, 0.45, 0.41);
+      if (px.y < 2) wRgb = quayCap;
+      else if (px.y < 4) wRgb = mix(vec3(0.14, 0.24, 0.20), wRgb, 0.35);
+      else wRgb = mix(wRgb, vec3(0.76, 0.92, 0.98), 0.48);
+    }
+    if ((landMask & 2) != 0 && px.x < 3) wRgb = mix(vec3(0.22, 0.25, 0.24), wRgb, px.x == 0 ? 0.20 : 0.62);
+    if ((landMask & 8) != 0 && px.x >= inner - 3) wRgb = mix(vec3(0.22, 0.25, 0.24), wRgb, px.x == inner - 1 ? 0.20 : 0.62);
+    if ((landMask & 4) != 0 && px.y >= inner - 3) wRgb = mix(vec3(0.32, 0.33, 0.31), wRgb, px.y == inner - 1 ? 0.22 : 0.68);
     finalColor = vec4(wRgb * alpha, alpha);
     return;
   }
 
   vec3 rgb = sampleTile(packed.r, variant, cell, px, inner, stride);
-  int northFringe = packed.b & 7;
-  int westFringe = (packed.b >> 3) & 7;
-  int nReach = fringeReach(px.x);
-  int wReach = fringeReach(px.y);
+  int northFringe = packed.b & 15;
+  int westFringe = (packed.b >> 4) & 15;
+  int southFringe = packed.a & 15;
+  int eastFringe = (packed.a >> 4) & 15;
+  int nReach = fringeReach(px.x + (cell.x & 3));
+  int wReach = fringeReach(px.y + (cell.y & 3));
+  int sReach = fringeReach(px.x + ((cell.x + 2) & 3));
+  int eReach = fringeReach(px.y + ((cell.y + 2) & 3));
   if (northFringe > 0 && px.y <= nReach) {
     vec4 fc = fringeColor(northFringe);
-    float fade = px.y == nReach ? ((px.x & 1) == 0 ? 0.5 : 0.0) : 1.0;
+    float fade = px.y == nReach ? ((px.x & 1) == 0 ? 0.55 : 0.0) : 1.0;
     rgb = mix(rgb, fc.rgb, fc.a * fade);
   }
   if (westFringe > 0 && px.x <= wReach) {
     vec4 fc = fringeColor(westFringe);
-    float fade = px.x == wReach ? ((px.y & 1) == 0 ? 0.5 : 0.0) : 1.0;
+    float fade = px.x == wReach ? ((px.y & 1) == 0 ? 0.55 : 0.0) : 1.0;
+    rgb = mix(rgb, fc.rgb, fc.a * fade);
+  }
+  if (southFringe > 0 && (inner - 1 - px.y) <= sReach) {
+    vec4 fc = fringeColor(southFringe);
+    int d = inner - 1 - px.y;
+    float fade = d == sReach ? ((px.x & 1) == 0 ? 0.55 : 0.0) : 1.0;
+    rgb = mix(rgb, fc.rgb, fc.a * fade);
+  }
+  if (eastFringe > 0 && (inner - 1 - px.x) <= eReach) {
+    vec4 fc = fringeColor(eastFringe);
+    int d = inner - 1 - px.x;
+    float fade = d == eReach ? ((px.y & 1) == 0 ? 0.55 : 0.0) : 1.0;
     rgb = mix(rgb, fc.rgb, fc.a * fade);
   }
   int aoMask = (packed.g >> 2) & 15;

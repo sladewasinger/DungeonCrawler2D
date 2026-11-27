@@ -115,9 +115,11 @@ describe("Phase 7 weapon archetypes, recipes, armor-crush, burn DoT, shield-poke
     expect(backHit).toBeDefined();
     expect(backHit?.value).toBeGreaterThanOrEqual(33);
 
-    const ripP = makeArmedPlayer({ id: "rp", x: 9.2, y: -1.5, heldItem: "sword" });
+    const spar = cw.dummies.find((d) => d.id === "dummy-spar");
+    expect(spar).toBeDefined();
+    if (!spar) return;
+    const ripP = makeArmedPlayer({ id: "rp", x: spar.x - 1.3, y: spar.y, heldItem: "sword" });
     const rMap = new Map([[ripP.id, ripP]]);
-    const spar = cw.dummies.find((d) => d.id === "dummy-spar")!;
     spar.telegraphTimer = 0.05;
     cw.stepPlayerAction({ player: ripP, players: rMap, dt: 0.05, input: { moveX: 0, moveY: 0, attackQueued: false, bowDrawing: false, bowReleaseQueued: false, blockHeld: true, dodgeQueued: false } });
     cw.stepWorld({ players: rMap, dt: 0.05, dayPhase: 0.5, timeSec: 0 });

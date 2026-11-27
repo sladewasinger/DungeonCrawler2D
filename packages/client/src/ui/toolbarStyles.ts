@@ -19,15 +19,25 @@ const TOOLBAR_CSS = `
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 14px;
   background: rgba(12, 18, 26, 0.78);
   border: 1px solid rgba(148, 163, 184, 0.25);
   backdrop-filter: blur(8px);
   color: #f1f5f9;
   font-size: 13px;
 }
+.ow-top-left-hero { display: inline-flex; align-items: center; gap: 8px; }
+.ow-prog-slot { display: inline-flex; align-items: center; }
+.ow-bag-hero-btn {
+  width: 54px; height: 54px; padding: 4px; flex-direction: column; justify-content: center; gap: 1px;
+  border-radius: 12px; border: 2px solid rgba(251, 191, 36, 0.48);
+  background: linear-gradient(180deg, rgba(120, 53, 15, 0.65), rgba(30, 41, 59, 0.92));
+  color: #fde68a;
+}
+.ow-bag-hero-btn:hover { border-color: #fbbf24; }
+.ow-bag-hero-lbl { font-size: 9px; font-weight: 900; letter-spacing: 0.06em; line-height: 1; }
 .ow-pill {
   display: inline-flex;
   align-items: center;
@@ -121,11 +131,22 @@ const TOOLBAR_CSS = `
   backdrop-filter: blur(8px);
 }
 .ow-zoom-btn {
-  min-width: 30px;
+  min-width: 34px; min-height: 34px;
   justify-content: center;
-  padding: 5px 8px;
-  font-size: 15px;
+  padding: 5px 9px;
+  font-size: 16px; font-weight: 900;
   line-height: 1;
+}
+.ow-zoom-btn[data-locked="true"] { opacity: 0.42; cursor: not-allowed; }
+.ow-zoom-pct {
+  min-width: 40px; text-align: center; font-size: 12px; font-weight: 800;
+  color: #fde68a; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center;
+}
+@media (max-width: 640px) {
+  .ow-bag-hero-btn { width: 46px; height: 46px; }
+  .ow-zoom-controls { padding: 3px; gap: 3px; }
+  .ow-zoom-btn { min-width: 30px; min-height: 30px; padding: 4px 7px; font-size: 14px; }
+  .ow-zoom-pct { min-width: 34px; font-size: 11px; }
 }
 .ow-audio-popover {
   position: fixed;

@@ -3,6 +3,7 @@ import {
   computeReforgeCost, computeUpgradeCost, isItemReforgeableOrUpgradeable, resolveItemInstance,
 } from "@dc2d/content";
 import type { InventorySnapshot, SlotItem } from "@dc2d/engine";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
 
@@ -52,8 +53,10 @@ export class BlacksmithModal {
   private readonly goldEl: HTMLSpanElement;
   private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  private page = 0;
   private noticeTimer: number | null = null;
   private lastFp = "";
+  private lastOpts: { readonly gold: number; readonly inv: InventorySnapshot } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: BlacksmithModalActions) {
     this.el = domNode("section", "ow-modal ow-hub-modal ow-blacksmith-modal");
@@ -82,22 +85,22 @@ export class BlacksmithModal {
   sync(opts: { readonly open: boolean; readonly gold: number; readonly inv: InventorySnapshot }): void {
     this.el.hidden = !opts.open;
     if (!opts.open) return;
+    this.lastOpts = { gold: opts.gold, inv: opts.inv };
     this.goldEl.textContent = `${opts.gold} Gold`;
-    const fp = `${opts.gold}|${opts.inv.slots.map((s) => (s ? `${s.itemId}:${s.prefixId ?? ""}:${s.upgradeLevel ?? 0}:${s.count}` : "-")).join(",")}`;
+    const fp = `${this.page}|${opts.gold}|${opts.inv.slots.map((s) => (s ? `${s.itemId}:${s.prefixId ?? ""}:${s.upgradeLevel ?? 0}:${s.count}` : "-")).join(",")}`;
     if (fp === this.lastFp) return;
     this.lastFp = fp;
 
-    const rows: HTMLElement[] = [];
+    const gear: { readonly slotIndex: number; readonly item: SlotItem }[] = [];
     opts.inv.slots.forEach((item, idx) => {
-      if (item && isItemReforgeableOrUpgradeable(item.itemId)) {
-        rows.push(buildGearRow({ slotIndex: idx, item, onReforge: this.actions.onReforge, onUpgrade: this.actions.onUpgrade }));
-      }
+      if (item && isItemReforgeableOrUpgradeable(item.itemId)) gear.push({ slotIndex: idx, item });
     });
-    if (rows.length === 0) {
-      const empty = domNode("div", "ow-hub-sub");
-      empty.textContent = "Unequip or carry a weapon, tool, or armor piece in your bag to reforge or upgrade.";
-      rows.push(empty);
-    }
-    this.bodyEl.replaceChildren(...rows);
+    this.page = renderPagedSection({
+      container: this.bodyEl, items: gear, page: this.page,
+      pageSize: isCompactPaginationViewport() ? 4 : 6,
+      emptyText: "Unequip or carry a weapon, tool, or armor piece in your bag to reforge or upgrade.",
+      renderItem: ({ slotIndex, item }) => buildGearRow({ slotIndex, item, onReforge: this.actions.onReforge, onUpgrade: this.actions.onUpgrade }),
+      onPageChange: (next) => { this.page = next; this.lastFp = ""; if (this.lastOpts) this.sync({ open: true, ...this.lastOpts }); },
+    });
   }
 }

@@ -136,7 +136,9 @@ function readAdminState(client: WorldClient): Record<string, unknown> {
   if (!me) return base;
   return {
     ...base, x: me.x, y: me.y, hp: me.hp, maxHp: me.maxHp, stamina: me.stamina,
-    zoneId: snap.zoneId, cityNpcCount: snap.cityNpcs.length, ownsCottage: snap.cityProgress.ownsCottage,
+    zoneId: snap.zoneId, cityNpcCount: snap.cityNpcs.length,
+    cityNpcs: snap.cityNpcs.map((n) => ({ id: n.id, zoneId: n.zoneId, x: n.x, y: n.y })),
+    ownsCottage: snap.cityProgress.ownsCottage,
     discoveredSecrets: snap.cityProgress.discoveredSecrets.length, godMode: Boolean(me.godMode),
   };
 }

@@ -1,6 +1,7 @@
 /** Player City Cottage Deed Purchase, Entry, and Interior Furniture Decorator Modal [REQ-P9-34]. */
 import { COTTAGE_DEED_COST, COTTAGE_FURNITURE_CATALOG, getCottageFurnitureDef } from "@dc2d/content";
 import type { PlacedFurnitureRecord } from "@dc2d/engine";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 
 const CLS_ROW = "ow-hub-row";
@@ -22,8 +23,16 @@ export class HousingModal {
   private readonly goldEl: HTMLSpanElement;
   private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  private readonly cottageTabBtn: HTMLButtonElement;
+  private readonly catalogTabBtn: HTMLButtonElement;
+  private tab: "cottage" | "catalog" = "cottage";
+  private page = 0;
   private noticeTimer: number | null = null;
   private lastFp = "";
+  private lastOpts: {
+    readonly gold: number; readonly ownsCottage: boolean;
+    readonly inCottage: boolean; readonly furniture: readonly PlacedFurnitureRecord[];
+  } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: HousingModalActions) {
     this.el = domNode("section", "ow-modal ow-hub-modal ow-housing-modal");
@@ -36,9 +45,13 @@ export class HousingModal {
     close.addEventListener("click", () => this.actions.onClose());
     right.append(this.goldEl, close);
     head.append(title, right);
+    const tabs = domNode("div", "ow-hub-tabs");
+    this.cottageTabBtn = this.makeTabBtn("My Cottage", "cottage");
+    this.catalogTabBtn = this.makeTabBtn("Furnish Catalog", "catalog");
+    tabs.append(this.cottageTabBtn, this.catalogTabBtn);
     this.noticeEl = domNode("div", "ow-hub-notice"); this.noticeEl.hidden = true;
     this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, this.noticeEl, this.bodyEl);
+    this.el.append(head, tabs, this.noticeEl, this.bodyEl);
     host.append(this.el);
   }
 
@@ -48,22 +61,49 @@ export class HousingModal {
     this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
   }
 
+  private makeTabBtn(label: string, target: "cottage" | "catalog"): HTMLButtonElement {
+    const b = domNode("button", "ow-pill ow-hub-tab");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      this.tab = target;
+      this.page = 0;
+      this.lastFp = "";
+      if (this.lastOpts) this.sync({ open: true, ...this.lastOpts });
+    });
+    return b;
+  }
+
+  private collectRows(opts: {
+    readonly ownsCottage: boolean; readonly inCottage: boolean; readonly furniture: readonly PlacedFurnitureRecord[];
+  }): HTMLElement[] {
+    if (this.tab !== "cottage" && opts.ownsCottage) {
+      return COTTAGE_FURNITURE_CATALOG.map((def, idx) => this.makeCatalogRow(def, idx));
+    }
+    const placed = opts.ownsCottage ? opts.furniture.map((f) => this.makePlacedRow(f)) : [];
+    return [this.makeDeedRow(opts), ...placed];
+  }
+
   sync(opts: {
     readonly open: boolean; readonly gold: number; readonly ownsCottage: boolean;
     readonly inCottage: boolean; readonly furniture: readonly PlacedFurnitureRecord[];
   }): void {
     this.el.hidden = !opts.open;
     if (!opts.open) return;
+    this.lastOpts = opts;
     this.goldEl.textContent = `${opts.gold} Gold`;
-    const fp = `${opts.gold}:${opts.ownsCottage ? 1 : 0}:${opts.inCottage ? 1 : 0}:${opts.furniture.map((f) => f.instanceId).join(",")}`;
+    this.cottageTabBtn.dataset.active = String(this.tab === "cottage");
+    this.catalogTabBtn.dataset.active = String(this.tab === "catalog");
+    this.catalogTabBtn.hidden = !opts.ownsCottage;
+    const fp = `${this.tab}:${this.page}:${opts.gold}:${opts.ownsCottage ? 1 : 0}:${opts.inCottage ? 1 : 0}:${opts.furniture.map((f) => f.instanceId).join(",")}`;
     if (fp === this.lastFp) return;
     this.lastFp = fp;
-    const rows: HTMLElement[] = [this.makeDeedRow(opts)];
-    if (opts.ownsCottage) {
-      for (const f of opts.furniture) rows.push(this.makePlacedRow(f));
-      COTTAGE_FURNITURE_CATALOG.forEach((def, idx) => rows.push(this.makeCatalogRow(def, idx)));
-    }
-    this.bodyEl.replaceChildren(...rows);
+    this.page = renderPagedSection({
+      container: this.bodyEl, items: this.collectRows(opts), page: this.page,
+      pageSize: isCompactPaginationViewport() ? 4 : 6,
+      renderItem: (row) => row,
+      onPageChange: (next) => { this.page = next; this.lastFp = ""; if (this.lastOpts) this.sync({ open: true, ...this.lastOpts }); },
+    });
   }
 
   private makeDeedRow(opts: { readonly ownsCottage: boolean; readonly inCottage: boolean }): HTMLElement {

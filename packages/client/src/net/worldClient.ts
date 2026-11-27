@@ -68,6 +68,7 @@ export class WorldClient {
   private readonly timers: Record<TimerSlotKey, number | null> = { connect: null, reconnect: null, probe: null };
   private sendState: InputSendState = INITIAL_INPUT_SEND_STATE;
   private readonly offlineOnly: boolean;
+  private pendingServerReset = false;
   private readonly offline = new OfflineWorldController();
   private readonly hub: ClientHubState = createClientHubState(1337);
   private hubActionsCache: HubActionClient | null = null;
@@ -96,13 +97,14 @@ export class WorldClient {
   }
   resetOfflineWorld(): void {
     const res = this.offline.reset(this.cache.worldSeed, this.localPlayer);
-    this.cache = res.cache;
-    this.localPlayer = res.player;
-    this.chests = [];
-    this.groundLoot = [];
-    this.queuedEvents = [];
-    resetClientHubState(this.hub, this.cache.worldSeed);
-    this.updateInventory(res.inventory);
+    this.cache = res.cache; this.localPlayer = res.player;
+    this.chests = []; this.groundLoot = []; this.queuedEvents = [];
+    resetClientHubState(this.hub, this.cache.worldSeed); this.updateInventory(res.inventory);
+  }
+  resetLocalWorld(): void {
+    this.resetOfflineWorld();
+    if (this.mode === "server") { this.pendingServerReset = false; this.send({ t: "admin", action: "resetWorld", seq: this.nextSeq() }); return; }
+    this.pendingServerReset = true;
   }
   connect(): void {
     if (this.ws || this.mode === "connecting") return;
@@ -169,32 +171,25 @@ export class WorldClient {
     const w = applyWelcomeState({ msg, localPlayer: this.localPlayer, saveToken: writeStoredAuthToken });
     this.localPlayerId = w.playerId; this.localPlayer = w.localPlayer; this.gates = w.gates; this.cache = w.cache;
     this.dayPhase = w.dayPhase; this.dayPaused = w.dayPaused; resetClientHubState(this.hub, msg.worldSeed); this.send({ t: "ping", t0: performance.now() });
+    if (this.pendingServerReset) { this.pendingServerReset = false; this.send({ t: "admin", action: "resetWorld", seq: this.nextSeq() }); }
   }
   localPose(): { readonly x: number; readonly y: number; readonly elevation: number } { return this.localPlayer; }
   stepInput(input: StepInputFrame): void {
     const state: StepLoopMutable = { player: this.localPlayer, attackFlashTimer: this.attackFlashTimer, bubbleTimer: this.localBubbleTimer, pingTimerSec: this.pingTimerSec, seq: this.seq, sendState: this.sendState, bowDrawing: this.localBowDrawing };
     const next = runStepWorldClientFrame({ state, mode: this.mode, offlineOnly: this.offlineOnly, cache: this.cache, dayPhase: this.dayPhase, inventory: this.inventory, swing: this.swing, smoother: this.remoteSmoother, queuedEvents: this.queuedEvents, send: (m) => this.send(m), input, offline: this.offline, offlineSlice: () => this.offlineSlice() });
-    this.localPlayer = next.player; this.inventory = next.inventory;
-    this.attackFlashTimer = state.attackFlashTimer; this.localBubbleTimer = state.bubbleTimer;
-    this.pingTimerSec = state.pingTimerSec; this.seq = state.seq; this.sendState = state.sendState; this.localBowDrawing = state.bowDrawing;
+    this.localPlayer = next.player; this.inventory = next.inventory; this.attackFlashTimer = state.attackFlashTimer;
+    this.localBubbleTimer = state.bubbleTimer; this.pingTimerSec = state.pingTimerSec;
+    this.seq = state.seq; this.sendState = state.sendState; this.localBowDrawing = state.bowDrawing;
   }
-
   setCharacter(req: { readonly name: string; readonly appearance: CharacterAppearance }): void {
     const out = dispatchCharacterAppearance({ req, localPlayer: this.localPlayer, seq: this.nextSeq(), send: (m) => this.send(m) });
-    this.localPlayer = out.player;
-    if (out.gate) this.gates.appearance = out.gate;
+    this.localPlayer = out.player; if (out.gate) this.gates.appearance = out.gate;
   }
-
   toggleTorch(): void { this.localPlayer = { ...this.localPlayer, torchLit: !this.localPlayer.torchLit }; const seq = this.nextSeq(); this.gates.torch = { pendingSeq: seq, atMs: performance.now() }; this.send({ t: "toggleTorch", seq }); }
-  respawn(): void {
-    const seq = this.nextSeq();
-    if (this.mode === "server") { this.send({ t: "respawn", seq }); return; }
-    this.localPlayer = this.offline.respawn(this.localPlayer);
-  }
+  respawn(): void { const seq = this.nextSeq(); if (this.mode === "server") this.send({ t: "respawn", seq }); else this.localPlayer = this.offline.respawn(this.localPlayer); }
   setDayPhase(dayPhase: number, paused?: boolean): void {
     this.dayPhase = wrapDayPhase(dayPhase); if (paused !== undefined) this.dayPaused = paused;
-    const seq = this.nextSeq(); this.gates.day = { pendingSeq: seq, atMs: performance.now() };
-    this.send({ t: "setDayPhase", dayPhase: this.dayPhase, ...(paused !== undefined ? { paused } : {}), seq });
+    const seq = this.nextSeq(); this.gates.day = { pendingSeq: seq, atMs: performance.now() }; this.send({ t: "setDayPhase", dayPhase: this.dayPhase, ...(paused !== undefined ? { paused } : {}), seq });
   }
   selectHotbar(slot: number): void { this.updateInventory(applySelectHotbar(this.inventory, slot)); this.send({ t: "selectHotbar", slot, seq: this.armInvSeq() }); }
   moveSlot(move: { readonly from: number; readonly to: number }): void { this.updateInventory(applyMoveSlot(this.inventory, move)); this.send({ t: "moveSlot", from: move.from, to: move.to, seq: this.armInvSeq() }); }

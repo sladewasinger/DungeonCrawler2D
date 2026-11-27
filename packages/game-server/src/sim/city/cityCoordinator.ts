@@ -1,26 +1,35 @@
 /** Authoritative Havenhold City coordinator uniting NPCs, Interiors, Mysteries, Saloon, Minigames, and Housing. */
 import {
-  TAVERN_REST_COST, applyAffinityDiscount, findTavernOffer, maxStackForItem,
+  CITY_NPC_ROSTER, TAVERN_REST_COST, applyAffinityDiscount, findReadableById, findTavernOffer, maxStackForItem, pickDailyNoticePosts,
 } from "@dc2d/content";
 import { PropKind, SURVIVAL_BUFF_TUNING, insertIntoSlots, makeSlotItem, type CityNpcSnapshot, type CityProgressSnapshot, type ClientMessage, type WorldEvent } from "@dc2d/engine";
 import type { CombatWorld } from "../combatSim.js";
 import type { SimPlayer } from "../survival/worldPersistenceSync.js";
 import type { ZoneManager } from "../zones/zoneManager.js";
 import { CityNpcSim } from "./cityNpcSim.js";
+import { listAllTownDoors, resolveDoorInteraction, unlockTownDoor } from "./doors/townDoors.js";
 import { CityHousingManager, type AccountHousingState } from "./housingManager.js";
 import { ensureCityInteriors, toPublicZoneId, tryEnterInteriorDoor, tryExitInteriorDoor } from "./interiorZoneBridge.js";
+import { TownJobsTracker, type PersistedTownJobRecord } from "./jobs/townJobs.js";
+import { createTownLifeState, feedCritter, isNpcAsleepIndoors, petCritter, stepTownCritters } from "./life/townLife.js";
 import { CityMinigameSim } from "./minigameSim.js";
 import { CityMysteryTracker, type AccountMysteryState } from "./mysteryTracker.js";
+import { buyFromStreetVendor } from "./vendors/streetVendors.js";
 
 const NOTICE = "hubNotice" as const;
 
-export interface PersistedCityProgress extends AccountMysteryState, AccountHousingState {}
+export interface PersistedCityProgress extends AccountMysteryState, AccountHousingState {
+  readonly jobs?: PersistedTownJobRecord | undefined;
+}
 
 export class CityCoordinator {
   readonly npcs = new CityNpcSim();
   readonly mysteries = new CityMysteryTracker();
   readonly minigames: CityMinigameSim;
   readonly housing = new CityHousingManager();
+  readonly jobs = new TownJobsTracker();
+  readonly life = createTownLifeState();
+  readonly unlockedDoors = new Set<string>();
 
   constructor(private readonly zones: ZoneManager, private readonly worldSeed: number, rng?: () => number) {
     this.minigames = new CityMinigameSim(rng);
@@ -36,10 +45,27 @@ export class CityCoordinator {
     if (!saved) return;
     this.mysteries.hydrate(accountId, saved);
     this.housing.hydrate(accountId, saved);
+    this.jobs.hydrate(accountId, saved.jobs);
   }
 
   exportAccount(accountId: string): PersistedCityProgress {
-    return { ...this.mysteries.exportAccount(accountId), ...this.housing.exportAccount(accountId) };
+    return { ...this.mysteries.exportAccount(accountId), ...this.housing.exportAccount(accountId), jobs: this.jobs.exportAccount(accountId) };
+  }
+
+  queryTownServices(opts: { readonly buildingId: string; readonly dayPhase: number; readonly npcId: string }) {
+    const npc = findReadableById(opts.npcId) ? undefined : listAllTownDoors();
+    const door = resolveDoorInteraction({ buildingId: opts.buildingId, dayPhase: opts.dayPhase, unlockedIds: this.unlockedDoors });
+    const notices = pickDailyNoticePosts(0);
+    const first = CITY_NPC_ROSTER[0];
+    return { doorCount: npc?.length ?? 0, door, notices, sleeping: first ? isNpcAsleepIndoors(first, opts.dayPhase) : false };
+  }
+
+  runTownActivity(opts: { readonly critterId: string; readonly vendorId: string; readonly buildingId: string; readonly dayPhase: number; readonly player: SimPlayer }): void {
+    unlockTownDoor(this.unlockedDoors, opts.buildingId);
+    stepTownCritters(this.life, opts.player);
+    petCritter({ state: this.life, critterId: opts.critterId, playerId: opts.player.id, nowSec: 15, dayIndex: 1 });
+    feedCritter({ state: this.life, critterId: opts.critterId, player: opts.player, foodItemId: "apple" });
+    buyFromStreetVendor({ vendorId: opts.vendorId, dayPhase: opts.dayPhase, player: opts.player });
   }
 
   progressSnapshot(accountId: string): CityProgressSnapshot {
@@ -61,6 +87,26 @@ export class CityCoordinator {
     return this.npcs.snapshotsForZone(zoneId, this.mysteries.exportAccount(accountId).affinities);
   }
 
+  private handleDialogueAction(opts: {
+    readonly npcId: string; readonly action: string; readonly payload?: string | undefined;
+    readonly player: SimPlayer; readonly events: WorldEvent[];
+  }): boolean {
+    const { npcId, action, payload, player, events } = opts;
+    this.npcs.turnNpcToward(npcId, player);
+    if (action === "completeJob" && payload) {
+      const res = this.jobs.completeJob({ jobId: payload as "delivery" | "sweep" | "water-flowers" | "fish-crate", dayIndex: 0, player });
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: res.message });
+      return res.ok;
+    }
+    if (action === "townService" && payload) return this.applyTownService({ serviceId: payload, player, events });
+    if (action === "buyVendor" && payload) {
+      const res = buyFromStreetVendor({ vendorId: payload, dayPhase: 0.5, player });
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: res.message });
+      return res.ok;
+    }
+    return this.mysteries.advanceMysteryAction({ accountId: player.accountId, npcId, player, events });
+  }
+
   handleMessage(opts: {
     readonly msg: ClientMessage; readonly player: SimPlayer; readonly events: WorldEvent[]; readonly isAdmin?: boolean | undefined;
   }): boolean {
@@ -77,8 +123,11 @@ export class CityCoordinator {
       return res.ok;
     }
     if (msg.t === "dialogueAction") {
-      this.npcs.turnNpcToward(msg.npcId, player);
-      return this.mysteries.advanceMysteryAction({ accountId: player.accountId, npcId: msg.npcId, player, events });
+      return this.handleDialogueAction({ npcId: msg.npcId, action: msg.action, payload: msg.payload, player, events });
+    }
+    if (msg.t === "npcFocus") {
+      this.npcs.setPlayerFocus(player.id, msg.npcId, player);
+      return false;
     }
     return this.handleActivityMessage(msg, player, events);
   }
@@ -117,6 +166,33 @@ export class CityCoordinator {
     player.inventory = { ...player.inventory, slots };
     player.hubRev += 1;
     events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: `Served ${offer.label}` });
+    return true;
+  }
+
+  private applyTownService(opts: { readonly serviceId: string; readonly player: SimPlayer; readonly events: WorldEvent[] }): boolean {
+    const { serviceId, player, events } = opts;
+    if (serviceId === "bathhouse") {
+      if (player.gold < 8) { events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Need 8 Gold for Cedar Bath" }); return false; }
+      player.gold -= 8; player.combat.hp = player.combat.maxHp; player.combat.stamina = player.combat.maxStamina;
+      player.combat.restedTimer = SURVIVAL_BUFF_TUNING.restedDurationSec; player.hubRev += 1;
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Cedar Steam Soak: Full HP, Stamina & Rested!" });
+      return true;
+    }
+    const items: Readonly<Record<string, { readonly itemId: string; readonly cost: number; readonly label: string }>> = {
+      tea: { itemId: "herb-tea", cost: 4, label: "Bought Hot Oolong Tea" },
+      bakery: { itemId: "cooked-meat", cost: 5, label: "Bought Warm Honey Loaf" },
+      florist: { itemId: "herb", cost: 3, label: "Bought Fresh Blossom Bundle" },
+      fishmonger: { itemId: "cooked-meat", cost: 5, label: "Bought Smoked Canal Perch" },
+    };
+    const spec = items[serviceId];
+    if (!spec) return false;
+    if (player.gold < spec.cost) { events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: `Need ${spec.cost} Gold` }); return false; }
+    const slots = [...player.inventory.slots];
+    if (insertIntoSlots(slots, makeSlotItem(spec.itemId, 1), maxStackForItem) < 1) {
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Inventory full" }); return false;
+    }
+    player.gold -= spec.cost; player.inventory = { ...player.inventory, slots }; player.hubRev += 1;
+    events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: spec.label });
     return true;
   }
 

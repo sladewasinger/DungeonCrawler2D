@@ -1,7 +1,7 @@
 /** Player combat state, timer decay, consumables, respawn, and incoming-hit delegation. */
 import {
-  COMBAT_TUNING, MAX_PLAYER_HP, MAX_PLAYER_STAMINA, SANCTUARY_CENTER, STAMINA_REGEN_PER_SEC, SURVIVAL_BUFF_TUNING,
-  type PlayerInventoryState, type PlayerProgressionSnapshot, type WorldEvent,
+  COMBAT_TUNING, MAX_PLAYER_HP, MAX_PLAYER_STAMINA, STAMINA_REGEN_PER_SEC, SURVIVAL_BUFF_TUNING,
+  getHavenholdSpawn, type PlayerInventoryState, type PlayerProgressionSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { resolveBlockMode } from "@dc2d/content";
 import { resolvePlayerGear, useConsumableByItemId } from "./combat/gearEffects.js";
@@ -53,6 +53,7 @@ export interface PlayerCombatState {
   hotTimer: number;
   hearthWarmSec: number;
   exhaustDelayTimer: number;
+  exhaustDelayApplied: boolean;
   buffKind: "swiftness" | "vigor" | "shadow" | null;
   buffTimer: number;
   godMode: boolean;
@@ -94,7 +95,7 @@ export function createCombatState(): PlayerCombatState {
     poisonTimer: 0, poisonTickAcc: 0, poisonLocked: false, webSlowTimer: 0,
     webStick: 0, webStuckSec: 0, cocoonProgress: 0, cocoonHp: 0, cocoonBurning: false, parried: false,
     hitTimer: 0, respawnTimer: 0, actionCooldown: 0, pebbleCooldown: 0,
-    wellFedTimer: 0, invigoratedTimer: 0, restedTimer: 0, hotTimer: 0, hearthWarmSec: 0, exhaustDelayTimer: 0,
+    wellFedTimer: 0, invigoratedTimer: 0, restedTimer: 0, hotTimer: 0, hearthWarmSec: 0, exhaustDelayTimer: 0, exhaustDelayApplied: false,
     buffKind: null, buffTimer: 0,
     godMode: false, pendingSwing: null, bufferedAction: null,
   };
@@ -200,16 +201,22 @@ function applyVigorBuffRegen(c: CombatPlayerRef["combat"], dt: number): void {
   }
 }
 
+function maybeArmExhaustDelay(c: CombatPlayerRef["combat"]): void {
+  if (c.stamina > 0.05 || c.exhaustDelayApplied) return;
+  const mult = c.invigoratedTimer > 0 ? SURVIVAL_BUFF_TUNING.invigoratedExhaustionDelayMult : 1;
+  c.exhaustDelayTimer = 0.6 * mult;
+  c.exhaustDelayApplied = true;
+}
+
 function stepVitalsRegen(p: CombatPlayerRef, gearStamRegen: number, dt: number): void {
   const c = p.combat;
   applyVigorBuffRegen(c, dt);
   if (c.swingTimer > 0 || c.dodgeTimer > 0) return;
-  if (c.stamina <= 0.05 && c.exhaustDelayTimer <= 0) {
-    c.exhaustDelayTimer = 0.6 * (c.invigoratedTimer > 0 ? SURVIVAL_BUFF_TUNING.invigoratedExhaustionDelayMult : 1);
-  }
+  maybeArmExhaustDelay(c);
   if (c.exhaustDelayTimer > 0) { c.exhaustDelayTimer = Math.max(0, c.exhaustDelayTimer - dt); return; }
-  if (p.inDeepWater) { stepDeepWaterStamina(p, dt); return; }
+  if (p.inDeepWater) { stepDeepWaterStamina(p, dt); if (c.stamina > 1) c.exhaustDelayApplied = false; return; }
   c.stamina = Math.min(c.maxStamina, c.stamina + computeStaminaRegenRate(p, gearStamRegen) * dt);
+  if (c.stamina > 1) c.exhaustDelayApplied = false;
 }
 
 export function stepCombatTimers(p: CombatPlayerRef, blockHeld: boolean, dt: number): void {
@@ -244,14 +251,15 @@ export function forceRespawnPlayer(target: CombatPlayerRef, events: WorldEvent[]
 }
 
 function respawnAtPoint(target: CombatPlayerRef, events: WorldEvent[], spot?: RespawnSpot | null): void {
-  const dest = spot ?? { x: SANCTUARY_CENTER.x, y: SANCTUARY_CENTER.y, elevation: 0 };
+  const spawn = getHavenholdSpawn();
+  const dest = spot ?? { x: spawn.x, y: spawn.y, elevation: spawn.elevation };
   const c = target.combat;
   target.x = dest.x; target.y = dest.y; target.elevation = dest.elevation;
   c.hp = c.maxHp; c.stamina = c.maxStamina; c.bleedTimer = 0; c.burnTimer = 0;
   c.burnTickAcc = 0; c.poisonTimer = 0; c.poisonTickAcc = 0; c.poisonLocked = false;
   c.webSlowTimer = 0; c.webStick = 0; c.webStuckSec = 0; c.cocoonProgress = 0;
   c.cocoonHp = 0; c.cocoonBurning = false; c.parried = false; c.staggerTimer = 0;
-  c.hitTimer = 0; c.respawnTimer = 0;
+  c.hitTimer = 0; c.respawnTimer = 0; c.exhaustDelayTimer = 0; c.exhaustDelayApplied = false;
   c.invulnTimer = 2.0; c.bowCharge = 0; c.blocking = false; c.heavyCharge = 0;
   c.pendingSwing = null; c.bufferedAction = null;
   events.push({ kind: "respawn", x: target.x, y: target.y, actorId: target.id });

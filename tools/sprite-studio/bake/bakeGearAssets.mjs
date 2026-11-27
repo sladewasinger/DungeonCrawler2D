@@ -50,7 +50,7 @@ function processGearFrame(fileBase) {
   const depthImg = decodePng(fs.readFileSync(path.join(RAW_DIR, `${fileBase}_depth.png`)));
   const clean = binarizeAndClean(colorImg, 4);
   const creased = applyInternalDepthCreases(clean, depthImg, 14);
-  const outlined = applyOuterSelOut(creased, 2.0);
+  const outlined = applyOuterSelOut(creased, 1.5);
   return cropTight(outlined, 2);
 }
 

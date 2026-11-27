@@ -42,15 +42,15 @@ async function verifyMerchantFlow(page: Page, project: string): Promise<void> {
   await expect(page.locator(`${HUB_SPOTS.merchant.modal} ${SEL_NOTICE}`)).toContainText("Not enough Gold");
 
   await giveGold(page, 600);
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("600g", { timeout: 5_000 });
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("600", { timeout: 5_000 });
   await page.locator(`${HUB_SPOTS.merchant.modal} button[data-offer-id='offer-arrows']`).click();
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("576g", { timeout: 5_000 });
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("576", { timeout: 5_000 });
 
   await page.locator(`${HUB_SPOTS.merchant.modal} .ow-hub-tab:has-text('Sell Bag')`).click();
   const sellBtn = page.locator(`${HUB_SPOTS.merchant.modal} button[data-sell-slot]`).last();
   await expect(sellBtn).toBeVisible();
   await sellBtn.click();
-  await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("576g", { timeout: 5_000 });
+  await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("576", { timeout: 5_000 });
   await closeHubModal(page, { modalSelector: HUB_SPOTS.merchant.modal, spot: HUB_SPOTS.merchant, project });
 }
 
@@ -121,7 +121,7 @@ test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-
     ["wood", 4], ["stone", 4], ["herb", 4], ["bandage", 4], [ITEM_COOKED_MEAT, 4], ["raw-meat", 4],
   ]);
 
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("0g");
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("0");
   await verifyMerchantFlow(page, project);
 
   await openHubStationAt(page, { ...HUB_SPOTS.bounty, project, modalSelector: HUB_SPOTS.bounty.modal });
@@ -144,7 +144,7 @@ test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-
 
   if (project === "desktop") {
     await reloadAndReenterWorld(page);
-    await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("0g", { timeout: 6_000 });
+    await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("0", { timeout: 6_000 });
     await authenticateAndGiveItems(page, []);
     await openHubStationAt(page, { ...HUB_SPOTS.stash, project, modalSelector: HUB_SPOTS.stash.modal });
     await expect(page.locator(SEL_STASH_SLOT_1)).toBeVisible({ timeout: 5_000 });
@@ -160,7 +160,7 @@ test("[REQ-P9-23][REQ-P9-26][REQ-P9-27][REQ-P9-28][REQ-P9-29][REQ-P9-30][REQ-P9-
   await enterOverworld(page, `P9City_${project}`);
   await authenticateAndGiveItems(page, [[ITEM_COOKED_MEAT, 2], ["berry", 2]]);
   await giveGold(page, 400);
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("400g", { timeout: 5_000 });
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("400", { timeout: 5_000 });
 
   await verifySaloonDialogueDiceAndSecrets(page, project);
   await verifyGarrisonArcheryAndCottageHousing(page, project);
@@ -173,7 +173,7 @@ test("[REQ-P9-16][REQ-P9-35] offline preview Gold, Stash, Housing, Codex [J] & F
   const guards = attachRuntimeGuards(page);
   await enterOfflineOverworld(page, true);
   await giveGold(page, 220);
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("220g");
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("220");
   await authenticateAndGiveItems(page, [
     ["wood", 4], ["stone", 4], ["flint", 4], ["copper-ore", 4], ["iron-ore", 4],
     ["herb", 4], ["bandage", 4], [ITEM_COOKED_MEAT, 4], ["berry", 4], ["raw-meat", 4],
@@ -192,6 +192,6 @@ test("[REQ-P9-16][REQ-P9-35] offline preview Gold, Stash, Housing, Codex [J] & F
   expect(await page.evaluate((k) => localStorage.getItem(k), SEL_STORAGE_KEY)).toContain("\"gold\":220");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("#app canvas").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("220g", { timeout: 8_000 });
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("220", { timeout: 8_000 });
   guards.assertClean();
 });

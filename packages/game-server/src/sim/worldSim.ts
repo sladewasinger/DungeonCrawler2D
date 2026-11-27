@@ -23,6 +23,7 @@ import {
   buildFullWorldSaveSnapshot, createInitialSimPlayer, hydratePlayerProfileIfFound, loadWorldPersistence,
   persistPlayerSnapshotRecord, resolveSessionAuth, type SessionAuthResult, type SimPlayer,
 } from "./survival/worldPersistenceSync.js";
+import { executeFullWorldReset } from "./survival/worldResetHelper.js";
 import { OVERWORLD_ZONE_ID, ZoneManager } from "./zones/zoneManager.js";
 
 export type { SimPlayer } from "./survival/worldPersistenceSync.js";
@@ -141,6 +142,7 @@ export class WorldSim {
   }
 
   removePlayer(playerId: string): void {
+    this.city.npcs.releasePlayerFocus(playerId);
     const p = this.playersById.get(playerId);
     if (p) {
       if (this.activeByAccountId.get(p.accountId) === p.id) this.activeByAccountId.delete(p.accountId);
@@ -209,22 +211,19 @@ export class WorldSim {
   handleAdminAction(playerId: string, req: Parameters<CombatWorld["handleAdminAction"]>[1]): void {
     const p = this.playersById.get(playerId);
     if (!p) return;
+    if (req.action === "resetWorld") { executeFullWorldReset({ sim: this, savedProfiles: this.savedProfiles, store: this.persistence, players: this.playersById.values() }); return; }
     if (req.action === "floor") { this.floor.runCommand({ host: this.floorHost(), player: p, sub: req.subAction ?? "info", rawArg: req.itemId, value: req.value }); this.persistPlayer(p); return; }
     if (this.zoneFor(playerId).combat.handleAdminAction(p, req)) this.persistPlayer(p);
   }
   handleFloorSlash(playerId: string, args: readonly string[]): string {
     const p = this.playersById.get(playerId);
     if (!p) return "Player not found.";
-    const reply = this.floor.runCommand({ host: this.floorHost(), player: p, sub: args[0] ?? "info", rawArg: args[1] });
-    this.persistPlayer(p);
-    return reply;
+    const reply = this.floor.runCommand({ host: this.floorHost(), player: p, sub: args[0] ?? "info", rawArg: args[1] }); this.persistPlayer(p); return reply;
   }
   handleFloorMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); return p ? this.floor.handleMessage({ msg, player: p, host: this.floorHost() }) : false; }
   bossHudFor(playerId: string) { const p = this.playersById.get(playerId); return p ? this.floor.boss.hudForPlayer(p, this.combat.ecology) : undefined; }
   private dispatchZoneMsg(playerId: string, res: { readonly mut: boolean; readonly ev: WorldEvent[]; readonly p: SimPlayer }): boolean {
-    for (const e of res.ev) this.zoneFor(playerId).combat.pushEvent(e);
-    if (res.mut) this.persistPlayer(res.p);
-    return res.mut;
+    for (const e of res.ev) this.zoneFor(playerId).combat.pushEvent(e); if (res.mut) this.persistPlayer(res.p); return res.mut;
   }
   handleChestAction(playerId: string, req: Parameters<CombatWorld["handleChestRequest"]>[1]): void { const p = this.playersById.get(playerId); if (p) { this.zoneFor(playerId).combat.handleChestRequest(p, req); this.persistPlayer(p); } }
   handleHubMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; return p ? this.dispatchZoneMsg(playerId, { mut: this.hubs.handleMessage({ msg, player: p, cache: this.zoneFor(playerId).cache, events: ev, getAffinity: (id) => this.city.mysteries.getAffinity(p.accountId, id) }), ev, p }) : false; }
@@ -236,15 +235,22 @@ export class WorldSim {
   inventorySnapshot(playerId: string): InventorySnapshot | undefined { const p = this.playersById.get(playerId); if (!p) return undefined; const zc = this.zoneFor(playerId).cache; return buildInventorySnapshot({ state: p.inventory, selectedHotbar: p.selectedHotbar, gold: p.gold, nearCampfire: isPlayerNearCampfire(zc, p), nearWorkbench: isPlayerNearWorkbench(zc, p), ackSeq: p.lastActionAckSeq }); }
   enqueueCommand(cmd: () => void): void { if (this.commandQueue.length < MAX_QUEUED_COMMANDS) this.commandQueue.push(cmd); }
   drainCommands(): void { if (this.commandQueue.length > 0) for (const cmd of this.commandQueue.splice(0)) cmd(); }
+  private flushCityEvents(events: readonly WorldEvent[]): void {
+    for (const e of events) {
+      const p = e.actorId ? this.playersById.get(e.actorId) : undefined;
+      (p ? this.zoneFor(p.id) : this.zones.defaultZone).combat.pushEvent(e);
+    }
+  }
+
   step(dtSeconds = 1 / TICK_RATE): void {
     this.drainCommands(); this.tick += 1; this.worldClockSec += dtSeconds;
     if (!this.dayPaused) this.dayPhase = wrapDayPhase(this.dayPhase + dtSeconds / DAY_DURATION_SECONDS);
     this.chat.step(dtSeconds);
     const cityEvents: WorldEvent[] = [];
     this.city.step({ dtSeconds, dayPhase: this.dayPhase, playerLookup: (acct) => { const id = this.activeByAccountId.get(acct); return id ? this.playersById.get(id) : undefined; }, events: cityEvents });
-    for (const e of cityEvents) { const p = e.actorId ? this.playersById.get(e.actorId) : undefined; (p ? this.zoneFor(p.id) : this.zones.defaultZone).combat.pushEvent(e); }
+    this.flushCityEvents(cityEvents);
     if (this.zones.stepActiveZones({ dtSeconds, dayPhase: this.dayPhase, worldClockSec: this.worldClockSec })) this.persistence.markDirty();
-    this.floor.step({ dtSeconds, host: this.floorHost() });
+    if (this.playersById.size > 0) this.floor.step({ dtSeconds, host: this.floorHost() });
     if (this.cache.deltaRevision() !== this.lastSavedDeltaRev) { this.lastSavedDeltaRev = this.cache.deltaRevision(); this.persistence.markDirty(); }
     this.persistence.maybeFlush(Date.now(), () => this.buildSaveSnapshot());
   }

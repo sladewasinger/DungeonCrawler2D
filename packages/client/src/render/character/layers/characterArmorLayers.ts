@@ -3,9 +3,21 @@ import { ARMOR_VISUAL_STYLES, SKIN_PALETTES, getArmorVisualStyle, type ArmorVisu
 import type { ArmorEquipment, CharacterAppearance } from "@dc2d/engine";
 import type { PixelRect } from "../../textures/pixelCanvas.js";
 import { BELT_DARK, SOLE_DARK, getCharacterMetrics, getSideLegMetrics, type CharacterMetrics, type FacingDir } from "../characterTypes.js";
+import { isNudityCensorEnabled } from "../characterSprites.js";
+
+const CENSOR_LINEN_SHIRT: ArmorVisualStyle = { base: "#e8dfd0", shade: "#c9bea9", highlight: "#f7f2e8", accent: "#a8987e" };
+const CENSOR_SLATE_LEGS: ArmorVisualStyle = { base: "#475569", shade: "#334155", highlight: "#64748b", accent: "#94a3b8" };
 
 function styleFor(id: string | null | undefined, fallback?: string): ArmorVisualStyle | undefined {
   return getArmorVisualStyle(id) ?? (id && fallback ? ARMOR_VISUAL_STYLES[fallback] : undefined);
+}
+
+function legStyleFor(id: string | null | undefined): ArmorVisualStyle | undefined {
+  return styleFor(id) ?? (isNudityCensorEnabled() ? CENSOR_SLATE_LEGS : undefined);
+}
+
+function chestStyleFor(id: string | null | undefined): ArmorVisualStyle | undefined {
+  return styleFor(id) ?? (isNudityCensorEnabled() ? CENSOR_LINEN_SHIRT : undefined);
 }
 
 function appendVerticalLowerArmor(out: PixelRect[], opts: {
@@ -15,7 +27,7 @@ function appendVerticalLowerArmor(out: PixelRect[], opts: {
   const { b, pose, torsoX, torsoW, legW, legLX, legRX } = m;
   const footTopL = 26 - pose.liftL;
   const footTopR = 26 - pose.liftR;
-  const legs = styleFor(armor.legs);
+  const legs = legStyleFor(armor.legs);
   if (legs) {
     out.push(
       [torsoX, 20 + b, torsoW, 2, legs.shade],
@@ -72,7 +84,7 @@ function appendVerticalChestArmor(out: PixelRect[], opts: {
 function appendVerticalUpperArmor(out: PixelRect[], opts: {
   readonly armor: ArmorEquipment; readonly m: CharacterMetrics; readonly north: boolean; readonly includeArms: boolean;
 }): void {
-  const chest = styleFor(opts.armor.chest);
+  const chest = chestStyleFor(opts.armor.chest);
   if (chest) appendVerticalChestArmor(out, { chest, m: opts.m, north: opts.north, includeArms: opts.includeArms });
   const head = styleFor(opts.armor.head, "leather-hood");
   if (head) appendVerticalHeadArmor(out, { head, b: opts.m.b, north: opts.north });
@@ -83,7 +95,7 @@ function appendSideLowerArmor(out: PixelRect[], armor: ArmorEquipment, m: Charac
   const legM = getSideLegMetrics(m);
   const footTopL = 26 - pose.liftL;
   const footTopR = 26 - pose.liftR;
-  const legs = styleFor(armor.legs);
+  const legs = legStyleFor(armor.legs);
   if (legs) {
     out.push(
       [legM.backLegX, 21 + b, legM.legW, Math.max(2, footTopL - (21 + b)), legs.shade],
@@ -127,7 +139,7 @@ function appendSideUpperArmor(out: PixelRect[], input: {
   const { armor, appearance, m, includeArms } = input;
   const { b, pose } = m;
   const skin = SKIN_PALETTES[appearance.skin] ?? SKIN_PALETTES.warm!;
-  const chest = styleFor(armor.chest);
+  const chest = chestStyleFor(armor.chest);
   if (chest) {
     out.push(...sideChestArmorRects(chest, m));
     if (includeArms) {

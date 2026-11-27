@@ -2,7 +2,7 @@
 import { STARTER_ARMOR, getItemDef, isBowItem } from "@dc2d/content";
 import {
   BOW_MAX_CHARGE_SEC, COMBAT_TUNING, DEFAULT_APPEARANCE, ELEVATION_DROP_TO_JUMP_Z,
-  WorldChunkCache, computeCharacterMoveMultiplier, getWeaponStepSpec, playerFootSegment,
+  WorldChunkCache, computeCharacterMoveMultiplier, getHavenholdSpawn, getWeaponStepSpec, playerFootSegment,
   resolveMovement, resolveWeaponArchetype, stepJumpArc,
   type CharacterAppearance, type PlayerSnapshot,
 } from "@dc2d/engine";
@@ -14,8 +14,9 @@ export function createDefaultPlayer(
   id: string,
   prefs?: { readonly name?: string; readonly appearance?: CharacterAppearance },
 ): PlayerSnapshot {
+  const spawn = getHavenholdSpawn();
   return {
-    id, name: prefs?.name ?? "Adventurer", x: 0.5, y: 0.5, elevation: 0,
+    id, name: prefs?.name ?? "Adventurer", x: spawn.x, y: spawn.y, elevation: spawn.elevation,
     facingX: 0, facingY: 1, aimX: 0, aimY: 1, jumpZ: 0, jumpVz: 0, moving: false, sprinting: false, torchLit: true, inWater: false, inDeepWater: false,
     lastAckSeq: 0, heldItem: null, appearance: prefs?.appearance ?? DEFAULT_APPEARANCE, armor: { ...STARTER_ARMOR },
   };

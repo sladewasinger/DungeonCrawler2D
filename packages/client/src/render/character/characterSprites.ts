@@ -22,6 +22,21 @@ const spriteCache = new Map<string, CharacterSpriteSet>();
 const spriteRefCounts = new Map<string, number>();
 const portraitCache = new Map<string, string>();
 let cacheRevision = 0;
+let nudityCensorEnabled = true;
+
+export function isNudityCensorEnabled(): boolean {
+  return nudityCensorEnabled;
+}
+
+export function setNudityCensorEnabled(enabled: boolean): void {
+  if (nudityCensorEnabled === enabled) return;
+  nudityCensorEnabled = enabled;
+  for (const set of spriteCache.values()) destroySpriteSet(set);
+  spriteCache.clear();
+  spriteRefCounts.clear();
+  portraitCache.clear();
+  cacheRevision += 1;
+}
 
 export function getCharacterCacheRevision(): number {
   return cacheRevision;
@@ -41,6 +56,7 @@ export function characterCacheKey(appearance: CharacterAppearance, armor: ArmorE
   return [
     appearance.body, appearance.skin, appearance.eyeColor, appearance.hairStyle, appearance.hairColor,
     armor.head ?? "-", armor.chest ?? "-", armor.legs ?? "-", armor.feet ?? "-",
+    nudityCensorEnabled ? "c1" : "c0",
   ].join("|");
 }
 

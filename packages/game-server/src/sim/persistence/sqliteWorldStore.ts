@@ -180,6 +180,15 @@ export class SqliteWorldStore {
     this.lastFlushMs = Date.now();
   }
 
+  clearAllTables(): void {
+    const db = this.ensureDb();
+    if (!db) return;
+    runTx(db, () => {
+      db.exec("DELETE FROM world_meta; DELETE FROM depleted_props; DELETE FROM structures; DELETE FROM bed_bindings; DELETE FROM chests; DELETE FROM lit_braziers; DELETE FROM players;");
+    });
+    this.dirty = false;
+  }
+
   maybeFlush(nowMs: number, buildSnapshot: () => PersistedWorldFile): void {
     if (!this.paths || !this.dirty || nowMs - this.lastFlushMs < 10_000) return;
     this.saveNow(buildSnapshot());

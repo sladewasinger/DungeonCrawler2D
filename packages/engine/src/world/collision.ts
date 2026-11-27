@@ -47,6 +47,9 @@ export class WorldChunkCache {
   }
 
   getFloorNumber(): number { return this.floorNumber; }
+  hasHavenholdPolygons(): boolean {
+    return this.zoneId === "overworld" && this.floorNumber === 1 && this.tileAt === WorldChunkCache.prototype.tileAt;
+  }
 
   private clearChunkCache(): void {
     this.chunks.clear();

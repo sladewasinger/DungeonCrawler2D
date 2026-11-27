@@ -1,6 +1,7 @@
 /** Dedicated crafting panel showing craftable recipes by default (optional Show Locked toggle). */
 import { RECIPE_CATALOG, getItemDef, maxStackForItem, type RecipeDef } from "@dc2d/content";
 import { canCraftRecipe, countItemInSlots, type InventorySnapshot } from "@dc2d/engine";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { ensureBuffTrayStyles } from "./buffs/buffStyles.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
 import { domNode, slotsFingerprint } from "./slotRenderer.js";
@@ -21,7 +22,9 @@ export class CraftingPanel {
   private readonly workbenchBadge: HTMLSpanElement;
   private readonly lockedToggleBtn: HTMLButtonElement;
   private showLocked = false;
+  private page = 0;
   private lastFingerprint = "";
+  private lastInv: InventorySnapshot | null = null;
 
   constructor(
     host: HTMLElement,
@@ -40,7 +43,9 @@ export class CraftingPanel {
     this.lockedToggleBtn.type = TAG_BTN;
     this.lockedToggleBtn.addEventListener("click", () => {
       this.showLocked = !this.showLocked;
+      this.page = 0;
       this.lastFingerprint = "";
+      if (this.lastInv) this.sync(this.lastInv, true);
     });
 
     this.el.append(this.buildHeader(nav));
@@ -78,8 +83,8 @@ export class CraftingPanel {
   sync(inv: InventorySnapshot, open: boolean): void {
     this.el.hidden = !open;
     if (!open) return;
-
-    const fp = `${slotsFingerprint(inv.slots, 0, inv.slots.length)}#${inv.nearCampfire}#${Boolean(inv.nearWorkbench)}#${this.showLocked}`;
+    this.lastInv = inv;
+    const fp = `${this.page}#${slotsFingerprint(inv.slots, 0, inv.slots.length)}#${inv.nearCampfire}#${Boolean(inv.nearWorkbench)}#${this.showLocked}`;
     if (fp === this.lastFingerprint) return;
     this.lastFingerprint = fp;
 
@@ -91,7 +96,7 @@ export class CraftingPanel {
   }
 
   private renderRecipes(inv: InventorySnapshot): void {
-    const rows: HTMLElement[] = [];
+    const entries: { readonly recipe: RecipeDef; readonly craftable: boolean }[] = [];
     for (const recipe of RECIPE_CATALOG) {
       const craftable = canCraftRecipe({
         slots: inv.slots,
@@ -100,15 +105,15 @@ export class CraftingPanel {
         nearWorkbench: inv.nearWorkbench ?? false,
         maxStackFor: maxStackForItem,
       });
-      if (!craftable && !this.showLocked) continue;
-      rows.push(this.buildRecipeRow(inv, recipe, craftable));
+      if (craftable || this.showLocked) entries.push({ recipe, craftable });
     }
-    if (rows.length === 0) {
-      const empty = domNode(TAG_DIV, CLS_SUB);
-      empty.textContent = "No craftable recipes with current materials.";
-      rows.push(empty);
-    }
-    this.listEl.replaceChildren(...rows);
+    this.page = renderPagedSection({
+      container: this.listEl, items: entries, page: this.page,
+      pageSize: isCompactPaginationViewport() ? 4 : 6,
+      emptyText: "No craftable recipes with current materials.",
+      renderItem: ({ recipe, craftable }) => this.buildRecipeRow(inv, recipe, craftable),
+      onPageChange: (next) => { this.page = next; this.lastFingerprint = ""; if (this.lastInv) this.sync(this.lastInv, true); },
+    });
   }
 
   private buildRecipeRow(inv: InventorySnapshot, recipe: RecipeDef, craftable: boolean): HTMLDivElement {

@@ -233,6 +233,23 @@ export function applyCrouchDisplayStyle(opts: {
   if (opts.snap.crouching && opts.snap.inCover) opts.actorGroup.alpha = opts.baseAlpha * 0.68;
 }
 
+export function applyActionPulsePose(opts: {
+  readonly actorGroup: Container;
+  readonly timeSec: number;
+  readonly relicLiftUntilSec: number;
+  readonly itemUsePose: { readonly kind: "bandage" | "eat" | "drink"; readonly progress: number } | null;
+}): void {
+  if (opts.timeSec < opts.relicLiftUntilSec) {
+    const phase = Math.sin(((opts.relicLiftUntilSec - opts.timeSec) / 1.1) * Math.PI);
+    opts.actorGroup.position.y -= 4.5 * phase;
+    return;
+  }
+  if (!opts.itemUsePose) return;
+  const wave = Math.sin(opts.itemUsePose.progress * Math.PI * 6);
+  if (opts.itemUsePose.kind === "bandage") opts.actorGroup.rotation += wave * 0.08;
+  else opts.actorGroup.position.y += Math.abs(wave) * -2.2;
+}
+
 export function solveLegacyArmRigForSnap(opts: {
   readonly snap: PlayerSnapshot; readonly active: ActivePose; readonly layout: HeldLayout; readonly visual: HeldWeaponVisual | null;
 }): ArmRigPose {

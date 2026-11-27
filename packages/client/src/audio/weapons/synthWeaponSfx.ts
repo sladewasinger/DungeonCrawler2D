@@ -113,6 +113,23 @@ export function renderHarvestSfxSamples(family: HarvestSfxFamily, broken = false
   return out;
 }
 
+function playHarvestTailSfx(ctx: AudioContext, dst: AudioNode, opts: { readonly family: HarvestSfxFamily; readonly broken: boolean }): void {
+  if (opts.family === "wood") {
+    if (!opts.broken) {
+      playNoiseBurst({ ctx, dst, duration: 0.055, freq: 1450, filterType: "bandpass", gain: 0.13, q: 2.2 });
+      return;
+    }
+    playTone({ ctx, dst, wave: "sawtooth", f0: 195, f1: 92, duration: 0.16, gain: 0.12 });
+    playSweptNoise({ ctx, dst, duration: 0.18, f0: 980, f1: 420, filterType: "bandpass", gain: 0.14, q: 1.3, attackSec: 0.01, delay: 0.16 });
+    playTone({ ctx, dst, wave: "triangle", f0: 112, f1: 38, duration: 0.22, gain: 0.24, delay: 0.32 });
+    playNoiseBurst({ ctx, dst, duration: 0.16, freq: 240, filterType: "lowpass", gain: 0.2, delay: 0.32 });
+    return;
+  }
+  if (opts.family === "forage" && opts.broken) {
+    playTone({ ctx, dst, wave: "sine", f0: 760, f1: 1140, duration: 0.11, gain: 0.12, delay: 0.04 });
+  }
+}
+
 export function synthHarvestSfx(opts: {
   readonly ctx: AudioContext; readonly dst: AudioNode; readonly family?: HarvestSfxFamily | undefined;
   readonly stone?: boolean | undefined; readonly broken: boolean; readonly clinkOnly?: boolean | undefined;
@@ -126,6 +143,7 @@ export function synthHarvestSfx(opts: {
   playTone({ ctx: opts.ctx, dst: opts.dst, wave: spec.toneWave, f0: spec.toneF0, f1: spec.toneF1, duration: spec.toneDur, gain: spec.toneGain });
   playNoiseBurst({ ctx: opts.ctx, dst: opts.dst, duration: spec.noiseDur, freq: spec.noiseFreq, filterType: spec.filterType, gain: spec.noiseGain, q: 1.8 });
   if (spec.pingF0) playTone({ ctx: opts.ctx, dst: opts.dst, wave: "sine", f0: spec.pingF0, f1: spec.pingF0 * 0.78, duration: 0.14, gain: 0.09 });
+  playHarvestTailSfx(opts.ctx, opts.dst, { family, broken: opts.broken });
 }
 
 export function synthDismantleSfx(ctx: AudioContext, dst: AudioNode): void {

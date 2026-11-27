@@ -13,18 +13,18 @@ const TITLE_CSS = `
 .ow-title-backdrop {
   position: fixed; inset: 0; z-index: 70;
   display: flex; align-items: center; justify-content: center;
-  padding: 16px; overflow-y: auto;
+  padding: 10px; overflow: hidden;
   background: radial-gradient(circle at 50% 35%, rgba(12, 18, 26, 0.45), rgba(8, 12, 18, 0.84));
   backdrop-filter: blur(4px);
 }
 .ow-title-backdrop[hidden] { display: none; }
 .ow-title-card {
-  width: min(490px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
-  padding: 20px 22px; border-radius: 16px;
+  width: min(510px, 100%); max-height: calc(100dvh - 20px); overflow: hidden;
+  padding: 16px 20px; border-radius: 16px;
   background: rgba(12, 18, 26, 0.92);
   border: 1px solid rgba(251, 191, 36, 0.38);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68);
-  color: #f8fafc; display: flex; flex-direction: column; gap: 14px;
+  color: #f8fafc; display: flex; flex-direction: column; gap: 10px;
 }
 .ow-title-header { text-align: center; }
 .ow-title-heading {
@@ -61,6 +61,13 @@ const TITLE_CSS = `
   background: rgba(14, 116, 144, 0.22);
 }
 .ow-studio-link:hover { background: rgba(14, 116, 144, 0.38); }
+@media (max-width: 640px), (max-height: 760px) {
+  .ow-title-card { padding: 12px 14px; gap: 8px; }
+  .ow-title-portrait { width: 64px; height: 64px; }
+  .ow-hero-form { gap: 6px !important; }
+  .ow-swatch { width: 22px !important; height: 22px !important; }
+  .ow-title-enter { padding: 10px 14px; }
+}
 `;
 
 export function ensureTitleStyles(): void {

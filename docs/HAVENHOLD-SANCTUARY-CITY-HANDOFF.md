@@ -1,5 +1,8 @@
 # Havenhold Fortified Sanctuary City — Exhaustive Pass 2 Spec & Desktop Handoff
 
+> [!WARNING]
+> **Superseded (2026-11-26)** for layout, art pipeline, density, portraits, and dialogue depth by [Phase 14 — Havenhold Living Town Rebuild](phases/phase-14-havenhold-living-town.md). Keep this file only as a historical record of Phase 9 Pass 2 systems. Do not build from §3–§5 of this document.
+
 > **Status**: Ready for autonomous implementation (`Milestones 9B -> 9C -> 9D -> 9E`) on Austin's desktop PC.
 > **Parent Spec**: [Phase 9 Specification](phases/phase-9-fog-of-war-and-safe-room-hubs.md) (`REQ-P9-01`..`REQ-P9-36`)
 > **Project Roadmap**: [ROADMAP.md](ROADMAP.md) | **Verification Gate**: [VERIFICATION-GATE.md](VERIFICATION-GATE.md) | **Pitfalls Ledger**: [LESSONS.md](LESSONS.md) | **Repo Rules**: [AGENTS.md](../AGENTS.md)

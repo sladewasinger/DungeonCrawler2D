@@ -51,6 +51,7 @@ export class HudRoot {
   private readonly actions: HudActions;
   private openPanel: ActiveHudPanel = "none";
   private openChestId: string | null = null;
+  private craftAnchor: { readonly x: number; readonly y: number } | null = null;
   private mapOpen = false;
   private lastState: HudSyncState | null = null;
 
@@ -63,6 +64,8 @@ export class HudRoot {
     this.hotbar = new BottomHotbar(host, this.drag, {
       onToggleTorch: actions.onToggleTorch,
       onToggleMap: () => { this.toggleMap(); actions.onMapToggled?.(); },
+      onUseHoldStart: () => { if (this.lastState) actions.onUseHoldStart?.(this.lastState.inventory.selectedHotbar); },
+      onUseHoldEnd: () => actions.onUseHoldEnd?.(),
     });
     this.vitals = new VitalsBar(host);
     this.inventoryModal = new InventoryModal(host, this.drag, { onClose: () => this.closePanels(), onOpenCrafting: () => this.togglePanel("crafting") });
@@ -97,7 +100,9 @@ export class HudRoot {
   }
 
   activePanel(): ActiveHudPanel { return this.openPanel; }
+  setUseProgress(slot: number, progress: number): void { this.hotbar.setUseProgress(slot, progress); }
   isMapOpen(): boolean { return this.mapOpen; }
+  progressionBadgeEl(): HTMLDivElement { return this.progHud.badgeEl(); }
   private dropHoveredSource(hovered: NonNullable<ReturnType<SlotDragManager["hoveredFilledSource"]>>): void {
     if (hovered.kind === "slot") this.actions.onDropItem({ source: "inv", slotIndex: hovered.index });
     else if (hovered.kind === "armor") this.actions.onDropItem({ source: "armor", armorSlot: hovered.armorSlot });
@@ -126,9 +131,19 @@ export class HudRoot {
     this.refreshFromCache();
   }
 
+  openCraftingAt(pos: { readonly x: number; readonly y: number } | null): void {
+    this.actions.onPanelOpened?.();
+    this.craftAnchor = pos;
+    this.openPanel = "crafting";
+    this.openChestId = null;
+    this.drag.clearTapSelection();
+    this.refreshFromCache();
+  }
+
   openChest(chestId: string): void {
     this.actions.onPanelOpened?.();
     this.openChestId = chestId;
+    this.craftAnchor = null;
     this.openPanel = "chest";
     this.drag.clearTapSelection();
     this.refreshFromCache();
@@ -137,6 +152,7 @@ export class HudRoot {
   private togglePanel(panel: ActiveHudPanel): void {
     this.itemCard.close();
     this.openPanel = this.openPanel === panel ? "none" : panel;
+    this.craftAnchor = null;
     if (this.openPanel !== "none") this.actions.onPanelOpened?.();
     if (this.openPanel !== "chest") this.openChestId = null;
     if (this.openPanel === "none") this.drag.clearTapSelection();
@@ -149,6 +165,7 @@ export class HudRoot {
     this.openPanel = "none";
     this.mapOpen = false;
     this.openChestId = null;
+    this.craftAnchor = null;
     this.drag.clearTapSelection();
     this.refreshFromCache();
   }
@@ -156,6 +173,7 @@ export class HudRoot {
   sync(state: HudSyncState): void {
     this.lastState = state;
     const chest = this.resolveOpenChest(state);
+    this.closeCraftIfOutOfRange(state);
     const invOpen = this.openPanel === "inventory";
     const chestOpen = this.openPanel === "chest" && Boolean(chest);
     this.drag.setState(state.inventory, { panelOpen: invOpen || chestOpen, chestSlots: chest?.slots ?? null });
@@ -194,6 +212,14 @@ export class HudRoot {
       return undefined;
     }
     return chest;
+  }
+
+  private closeCraftIfOutOfRange(state: HudSyncState): void {
+    if (this.openPanel !== "crafting" || !this.craftAnchor || !state.localPlayer) return;
+    if (Math.hypot(this.craftAnchor.x - state.localPlayer.x, this.craftAnchor.y - state.localPlayer.y) > 4.5) {
+      this.openPanel = "none";
+      this.craftAnchor = null;
+    }
   }
 
   private refreshFromCache(): void { if (this.lastState) this.sync(this.lastState); }

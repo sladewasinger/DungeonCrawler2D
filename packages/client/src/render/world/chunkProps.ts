@@ -1,11 +1,16 @@
 /** Prop mounting with elevation lift, foliage rustling, canopy fading, and animated fire helpers. */
-import { PropKind, TILE_PX, type ChunkProp, type PlayerSnapshot, type PointLightSpec, type WorldChunkCache } from "@dc2d/engine";
+import { PropKind, TILE_PX, isInGoldenBlock, type ChunkProp, type PlayerSnapshot, type PointLightSpec, type WorldChunkCache } from "@dc2d/engine";
 import { Container, Sprite, type Texture } from "pixi.js";
 import { shadowCasterForProp, type ShadowCaster } from "../shaders/castShadows.js";
 import type { TilemapLayerHandle } from "../shaders/tilemapMesh.js";
 import { getCityPropSpriteSpec } from "../textures/city/citySpriteRegistry.js";
 import { getPoiPropSpriteSpec, type PoiPropSpriteSpec } from "../textures/poiPropTextures.js";
 import { HD_PROP_SCALE, isTreeProp, resolvePropTexture, resolveTreeTextures, type PropTextureSet } from "../textures/propTextures.js";
+import { getLoadedSpriteAsset } from "../textures/spriteManifest.js";
+import type { MountedGoldenBuilding } from "./city/cityBuildingLayer.js";
+import type { ChunkDressingMount } from "./city/cityDressingLayer.js";
+import type { InteriorFurnishingsMount } from "./city/interiorFurnishingLayer.js";
+import type { InteriorShellMount } from "./city/interiorShellLayer.js";
 
 const grassBendState = new WeakMap<Sprite, number>();
 import { ELEVATION_LIFT_PX } from "./cliffStrips.js";
@@ -41,6 +46,10 @@ export interface MountedChunk {
   readonly propSprites: ReadonlyMap<string, MountedPropEntry>;
   readonly lights: readonly PointLightSpec[];
   readonly casters: readonly ShadowCaster[];
+  readonly goldenBuildings?: readonly MountedGoldenBuilding[] | undefined;
+  readonly goldenDressing?: ChunkDressingMount | undefined;
+  readonly interiorShell?: InteriorShellMount | undefined;
+  readonly interiorFurnishings?: InteriorFurnishingsMount | undefined;
 }
 
 interface MountTarget {
@@ -160,14 +169,23 @@ function mountCottageRoof(input: {
   input.target.propSprites.set(input.prop.id, { sprite: roof, kind: input.prop.kind, baseX: roof.x, baseY: roof.y, elevation: input.prop.elevation });
 }
 
+function resolveMountedPropTex(prop: ChunkProp, propsAtlas: PropTextureSet): Texture {
+  if (prop.kind === PropKind.CityFountain && isInGoldenBlock(prop.x, prop.y)) {
+    const clock = getLoadedSpriteAsset("kit/props/prop-fountain-clock-tower");
+    if (clock) return clock.texture;
+  }
+  return resolvePropTexture(prop, propsAtlas);
+}
+
 function mountStandardProp(input: {
   readonly prop: ChunkProp; readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet;
   readonly target: MountTarget; readonly cache?: WorldChunkCache | undefined;
 }): void {
   const { prop, layers, propsAtlas } = input;
-  const parent = prop.kind === PropKind.CottageRug ? layers.ground : layers.ysort;
-  const sprite = addPropSprite(parent, resolvePropTexture(prop, propsAtlas), prop);
-  if (prop.kind === PropKind.CottageRug) sprite.zIndex = -1000;
+  const isFloor = prop.kind === PropKind.CottageRug || prop.kind === PropKind.InteriorDoor;
+  const parent = isFloor ? layers.ground : layers.ysort;
+  const sprite = addPropSprite(parent, resolveMountedPropTex(prop, propsAtlas), prop);
+  if (isFloor) sprite.zIndex = -1000;
   applyMountedPropBehavior({ ...input, sprite });
 }
 

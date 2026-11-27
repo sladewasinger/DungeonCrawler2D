@@ -70,3 +70,9 @@ export function writeStoredAuthToken(token: StoredAuthToken): void {
     if (typeof window !== "undefined") window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(token));
   } catch { /* ignore storage quota errors */ }
 }
+
+export function clearStoredAuthToken(): void {
+  try {
+    if (typeof window !== "undefined") window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch { /* ignore storage quota errors */ }
+}

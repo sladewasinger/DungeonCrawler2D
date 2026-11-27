@@ -1,10 +1,13 @@
 /** Category-colored [M] Overworld Map pins, Waystone '?' beacons, and discovery counter formatting. */
+import { HAVENHOLD_LAYOUT } from "@dc2d/content";
 import { getBiomeEntry } from "@dc2d/content";
 import { drawShieldBadge } from "./fogOverlay.js";
 import {
   CITY_DISTRICTS, CITY_GATES, TOTAL_POI_TYPES, computeDangerTier, getPoiCatalogEntry, isInHavenholdCity, sampleMacroBiome,
   type DiscoveryStateSnapshot, type PoiCategory, type PoiKind, type WorldChunkCache,
 } from "@dc2d/engine";
+
+const ENTERABLE_DOORS = HAVENHOLD_LAYOUT.buildings.flatMap((b) => (b.enterable && b.doors[0] ? [{ x: b.doors[0].x + 0.5, y: b.doors[0].y + 0.5 }] : []));
 
 const CATEGORY_PIN: Readonly<Record<PoiCategory, { readonly color: string; readonly shape: "diamond" | "star" | "square" | "cross" | "dot" }>> = {
   shrine: { color: "#38bdf8", shape: "diamond" },
@@ -139,6 +142,26 @@ function drawRevealedBeacons(opts: {
   }
 }
 
+function drawDistrictPins(opts: {
+  readonly ctx: CanvasRenderingContext2D; readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
+}): void {
+  const center = opts.mapPx * 0.5;
+  opts.ctx.save();
+  opts.ctx.font = "bold 10px Georgia, serif";
+  opts.ctx.strokeStyle = "rgba(12, 10, 8, 0.9)";
+  opts.ctx.lineWidth = 3;
+  opts.ctx.fillStyle = "rgba(254, 240, 138, 0.95)";
+  opts.ctx.textAlign = "center";
+  for (const d of CITY_DISTRICTS) {
+    const px = center + (d.pinX - opts.localX) * opts.zoom;
+    const py = center + (d.pinY - opts.localY) * opts.zoom;
+    if (!inBounds(px, py, opts.mapPx)) continue;
+    opts.ctx.strokeText(d.name, px, py);
+    opts.ctx.fillText(d.name, px, py);
+  }
+  opts.ctx.restore();
+}
+
 function drawHavenholdOverlays(opts: {
   readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
   readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
@@ -150,16 +173,12 @@ function drawHavenholdOverlays(opts: {
     const py = center + (gate.y - opts.localY) * opts.zoom;
     if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#fbbf24", shape: "diamond" });
   }
-  opts.ctx.save();
-  opts.ctx.font = "bold 9px sans-serif";
-  opts.ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
-  opts.ctx.textAlign = "center";
-  for (const d of CITY_DISTRICTS) {
-    const px = center + (d.pinX - opts.localX) * opts.zoom;
-    const py = center + (d.pinY - opts.localY) * opts.zoom;
-    if (inBounds(px, py, opts.mapPx)) opts.ctx.fillText(d.name.split(" ")[0] ?? d.id, px, py);
+  for (const shop of ENTERABLE_DOORS) {
+    const px = center + (shop.x - opts.localX) * opts.zoom;
+    const py = center + (shop.y - opts.localY) * opts.zoom;
+    if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#4ade80", shape: "dot" });
   }
-  opts.ctx.restore();
+  drawDistrictPins(opts);
 }
 
 export function drawMapPins(opts: {
@@ -174,7 +193,7 @@ export function drawMapPins(opts: {
 }
 
 function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
-  if (isInHavenholdCity(x, y)) return `Havenhold Citadel · Safe · ${Math.round(Math.hypot(x, y))}m`;
+  if (isInHavenholdCity(x, y)) return `Havenhold · Safe · ${Math.round(Math.hypot(x, y))}m`;
   const biome = sampleMacroBiome(worldSeed, x, y);
   const entry = getBiomeEntry(biome);
   const tier = computeDangerTier(biome, x, y);

@@ -1,5 +1,5 @@
 /** 2-tier tight-packed, per-clip trimmed 3D Hero compositor with Sentinel recoloring & Borderlands outlines. */
-import { ACTIVE_OUTLINE_STYLE } from "@dc2d/content";
+import { outlineTexelsForScale } from "@dc2d/content";
 import type { ArmorEquipment, CharacterAppearance } from "@dc2d/engine";
 import { Rectangle, Texture, type TextureSource } from "pixi.js";
 import { createPixelCanvas } from "../textures/pixelCanvas.js";
@@ -103,7 +103,7 @@ function compositeTierCanvas(opts: {
     palettes: resolveSentinelPalettes(appearance),
     cells: plan.slots.map((s) => ({ x: s.dstX, y: s.dstY, w: s.w, h: s.h })),
   });
-  const solidRadiusPx = ACTIVE_OUTLINE_STYLE.actorSolidPx * Math.min(1.65, (1 / 3) / scale);
+  const solidRadiusPx = outlineTexelsForScale(scale);
   applyUnifiedSelOut({ data: imgData.data, width: plan.width, height: plan.height, solidRadiusPx });
   ctx.putImageData(imgData, 0, 0);
   return { canvas, source: Texture.from({ resource: canvas, scaleMode: "nearest" }).source };

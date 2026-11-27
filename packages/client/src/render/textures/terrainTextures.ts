@@ -16,7 +16,7 @@ export { TERRAIN_TEX_PX } from "./terrainTileDetails.js";
 const TERRAIN_ATLAS_PAD = 1;
 export const TERRAIN_ATLAS_STRIDE = TERRAIN_TEX_PX + TERRAIN_ATLAS_PAD * 2;
 const TERRAIN_ATLAS_COLS = 4;
-const TERRAIN_ATLAS_ROWS = 21;
+const TERRAIN_ATLAS_ROWS = 36;
 
 export interface TerrainTileAtlas {
   readonly variants: ReadonlyMap<GroundKind, readonly HTMLCanvasElement[]>;
@@ -47,6 +47,21 @@ const GROUND_PALETTES: Readonly<Record<GroundKind, TilePalette>> = {
   [GroundKind.CityPlazaStone]: { base: "#8b929d", mid: "#767d88", dark: "#565d68", highlight: "#b2bac6", accent: "#e2e8f0" },
   [GroundKind.CityWoodPlank]: { base: "#8f623d", mid: "#795131", dark: "#57371e", highlight: "#b27c4f", accent: "#d4a679" },
   [GroundKind.CityGardenGrass]: { base: "#4f9b4c", mid: "#428640", dark: "#2e652e", highlight: "#73bf64", accent: "#f6e05e" },
+  [GroundKind.HighStreetCobble]: { base: "#8d8a86", mid: "#7a7773", dark: "#57544f", highlight: "#aaa6a0", accent: "#6e8b5a" },
+  [GroundKind.LaneCobble]: { base: "#7f7c79", mid: "#6d6a67", dark: "#4e4b48", highlight: "#9b9894", accent: "#6a8a52" },
+  [GroundKind.PlazaFlagstone]: { base: "#d8ccb0", mid: "#c6b99c", dark: "#9a8c70", highlight: "#eee3cb", accent: "#c9a24a" },
+  [GroundKind.HerringboneBrick]: { base: "#b4664e", mid: "#9e5843", dark: "#763f30", highlight: "#cf8466", accent: "#e2a07e" },
+  [GroundKind.GardenGravel]: { base: "#cfc6a6", mid: "#bdb393", dark: "#968c6e", highlight: "#e4dcc0", accent: "#a3b07a" },
+  [GroundKind.PackedDirt]: { base: "#8f6e4d", mid: "#7d5f42", dark: "#5c4430", highlight: "#a8855f", accent: "#6b7a4a" },
+  [GroundKind.Boardwalk]: { base: "#9a7048", mid: "#85603c", dark: "#5e4128", highlight: "#b98a5c", accent: "#d0a674" },
+  [GroundKind.IronGrate]: { base: "#4f585e", mid: "#434b50", dark: "#2c3236", highlight: "#6e797f", accent: "#3fbf9f" },
+  [GroundKind.GardenLawn]: { base: "#5aa44a", mid: "#4c923f", dark: "#3a7532", highlight: "#78c15e", accent: "#f2d75e" },
+  [GroundKind.FlowerBed]: { base: "#6a4a32", mid: "#5a3e2a", dark: "#422c1e", highlight: "#8a6444", accent: "#e86aa8" },
+  [GroundKind.StairStone]: { base: "#c9c3b4", mid: "#b5ae9e", dark: "#8a8475", highlight: "#e2ddd0", accent: "#9aa58a" },
+  [GroundKind.Embankment]: { base: "#a6a49b", mid: "#939187", dark: "#6c6a62", highlight: "#c2c0b6", accent: "#6f8f6a" },
+  [GroundKind.BuildingRoof]: { base: "#a0503a", mid: "#8a4431", dark: "#643022", highlight: "#bf6a4e", accent: "#d88a66" },
+  [GroundKind.TownWall]: { base: "#8a8278", mid: "#776f66", dark: "#554f48", highlight: "#a69e93", accent: "#6f8a5a" },
+  [GroundKind.InteriorVoid]: { base: "#06070a", mid: "#06070a", dark: "#06070a", highlight: "#06070a" },
 };
 
 const GROUND_KINDS: readonly GroundKind[] = [
@@ -55,6 +70,10 @@ const GROUND_KINDS: readonly GroundKind[] = [
   GroundKind.AutumnGrass, GroundKind.AutumnFloor, GroundKind.BogMud, GroundKind.BogMoss,
   GroundKind.SlateRock, GroundKind.AshGround, GroundKind.RuinFlagstone, GroundKind.CursedMoss,
   GroundKind.CityCobble, GroundKind.CityPlazaStone, GroundKind.CityWoodPlank, GroundKind.CityGardenGrass,
+  GroundKind.HighStreetCobble, GroundKind.LaneCobble, GroundKind.PlazaFlagstone, GroundKind.HerringboneBrick,
+  GroundKind.GardenGravel, GroundKind.PackedDirt, GroundKind.Boardwalk, GroundKind.IronGrate,
+  GroundKind.GardenLawn, GroundKind.FlowerBed, GroundKind.StairStone, GroundKind.Embankment,
+  GroundKind.BuildingRoof, GroundKind.TownWall, GroundKind.InteriorVoid,
 ];
 
 function pickGrainColor(r: number, palette: TilePalette): string | null {
@@ -115,6 +134,7 @@ function paintTerrainTile32(kind: GroundKind, variant: number): HTMLCanvasElemen
   const palette = GROUND_PALETTES[kind];
   ctx.fillStyle = palette.base;
   ctx.fillRect(0, 0, TERRAIN_TEX_PX, TERRAIN_TEX_PX);
+  if (kind === GroundKind.InteriorVoid) return canvas;
   paintSoftTonalPatches({ ctx, kind, variant, palette });
   scatterSurfaceGrain({ ctx, kind, variant, palette });
   paintOrganicDetails({ ctx, kind, variant, palette });

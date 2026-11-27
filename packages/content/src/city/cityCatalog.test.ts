@@ -8,14 +8,16 @@ import { CITY_NPC_ROSTER } from "./npcRoster.js";
 import { TAVERN_MENU, TAVERN_REST_COST } from "./tavernCatalog.js";
 
 describe("Havenhold City declarative catalogs", () => {
-  it("[REQ-P9-25] defines >= 20 unique named 3D City NPCs with valid schedules and favorite gifts", () => {
-    expect(CITY_NPC_ROSTER.length).toBeGreaterThanOrEqual(20);
+  it("[REQ-P9-25][REQ-P14-24] defines >= 30 unique named 3D City NPCs with valid schedules and favorite gifts", () => {
+    expect(CITY_NPC_ROSTER.length).toBeGreaterThanOrEqual(30);
     const ids = new Set<string>();
     for (const npc of CITY_NPC_ROSTER) {
       expect(ids.has(npc.id)).toBe(false);
       ids.add(npc.id);
       expect(npc.dayRoute.length).toBeGreaterThan(0);
       expect(npc.nightRoute.length).toBeGreaterThan(0);
+      expect(new Set(npc.dayRoute.map((w) => w.zoneId)).size).toBe(1);
+      expect(new Set(npc.nightRoute.map((w) => w.zoneId)).size).toBe(1);
       expect(npc.voice.baseHz).toBeGreaterThan(80);
       for (const gift of npc.favoriteGifts) expect(getItemDef(gift)).toBeDefined();
     }

@@ -1,5 +1,6 @@
 /** Rotating 3-Bounty Board Modal [REQ-P9-12]. */
 import type { ActiveBountyState } from "@dc2d/engine";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 
 export interface BountyModalActions {
@@ -30,8 +31,10 @@ export class BountyModal {
   readonly el: HTMLElement;
   private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  private page = 0;
   private noticeTimer: number | null = null;
   private lastFp = "";
+  private lastBounties: readonly ActiveBountyState[] = [];
 
   constructor(host: HTMLElement, private readonly actions: BountyModalActions) {
     this.el = domNode("section", "ow-modal ow-hub-modal ow-bounty-modal");
@@ -57,19 +60,25 @@ export class BountyModal {
   sync(opts: { readonly open: boolean; readonly bounties: readonly ActiveBountyState[] }): void {
     this.el.hidden = !opts.open;
     if (!opts.open) return;
-    const fp = opts.bounties.map((b) => `${b.id}:${b.accepted}:${b.claimed}:${b.progress}`).join("|");
+    this.lastBounties = opts.bounties;
+    const fp = `${this.page}|${opts.bounties.map((b) => `${b.id}:${b.accepted}:${b.claimed}:${b.progress}`).join("|")}`;
     if (fp === this.lastFp) return;
     this.lastFp = fp;
-    const rows = opts.bounties.map((b) => {
-      const row = domNode("div", "ow-hub-row");
-      const txt = domNode("div", "ow-hub-text");
-      const title = domNode("span", "ow-hub-title"); title.textContent = `${b.title} (${b.progress}/${b.required})`;
-      const reward = b.rewardItemId ? ` + ${b.rewardCount ?? 1}× ${b.rewardItemId}` : "";
-      const sub = domNode("span", "ow-hub-sub"); sub.textContent = `${b.description} · Reward: ${b.rewardGold}g${reward}`;
-      txt.append(title, sub);
-      row.append(txt, buildBountyAction(b, this.actions));
-      return row;
+    this.page = renderPagedSection({
+      container: this.bodyEl, items: opts.bounties, page: this.page,
+      pageSize: isCompactPaginationViewport() ? 3 : 4,
+      emptyText: "No bounties posted.",
+      renderItem: (b) => {
+        const row = domNode("div", "ow-hub-row");
+        const txt = domNode("div", "ow-hub-text");
+        const title = domNode("span", "ow-hub-title"); title.textContent = `${b.title} (${b.progress}/${b.required})`;
+        const reward = b.rewardItemId ? ` + ${b.rewardCount ?? 1}× ${b.rewardItemId}` : "";
+        const sub = domNode("span", "ow-hub-sub"); sub.textContent = `${b.description} · Reward: ${b.rewardGold}g${reward}`;
+        txt.append(title, sub);
+        row.append(txt, buildBountyAction(b, this.actions));
+        return row;
+      },
+      onPageChange: (next) => { this.page = next; this.lastFp = ""; this.sync({ open: true, bounties: this.lastBounties }); },
     });
-    this.bodyEl.replaceChildren(...rows);
   }
 }

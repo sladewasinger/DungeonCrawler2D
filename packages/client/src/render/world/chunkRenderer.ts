@@ -1,29 +1,34 @@
 /** Streams visible chunk bitmaps, elevated 3/4 strips, animated lights, and Y-sorted actors. */
 import { FOREST_LIGHT_STYLE } from "@dc2d/content";
+import { type InteriorId } from "@dc2d/contracts";
 import {
-  CHUNK_SIZE, TILE_PX, WorldChunkCache, chunkKey, worldToChunkCoord,
-  type PlayerSnapshot, type PointLightSpec, type PropKind, type WorldEntitySnapshot,
+  CHUNK_SIZE, PropKind, TILE_PX, WorldChunkCache, chunkKey, isHavenholdCityChunk, worldToChunkCoord,
+  type PlayerSnapshot, type PointLightSpec, type WorldEntitySnapshot,
 } from "@dc2d/engine";
 import { Sprite } from "pixi.js";
 import { EntityRenderer } from "../combat/entitySprites.js";
 import type { ShadowCaster } from "../shaders/castShadows.js";
 import type { PropTextureSet } from "../textures/propTextures.js";
 import type { TerrainTileAtlas } from "../textures/terrainTextures.js";
+import {
+  destroyGoldenBuildings, mountChunkGoldenBuildings, setGoldenBuildingsVisible, stepGoldenBuildings,
+} from "./city/cityBuildingLayer.js";
+import {
+  collectDressingNightLights, destroyChunkGoldenDressing, mountChunkGoldenDressing,
+  setChunkGoldenDressingVisible, stepChunkGoldenDressing,
+} from "./city/cityDressingLayer.js";
+import { mountInteriorFurnishings } from "./city/interiorFurnishingLayer.js";
+import { mountInteriorShell } from "./city/interiorShellLayer.js";
 import { animateChunkPropsAndFoliage, mountChunkProp, type MountedChunk, type MountedPropEntry, type WorldLayers } from "./chunkProps.js";
 import { ELEVATION_LIFT_PX, bakeElevatedChunkRows, playerVisualElevation } from "./cliffStrips.js";
 import { PlayerView } from "./player/playerSprite.js";
+import { playerLanternSocketWorldPos } from "./sceneHelpers.js";
 import { buildChunkTilemapMeshes } from "./tileBuilder.js";
 
-export interface TileBounds {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minY: number;
-  readonly maxY: number;
-}
+export interface TileBounds { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
 
-function overlapsBounds(q: { readonly x: number; readonly y: number; readonly b: TileBounds; readonly pad: number }): boolean {
-  return q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;
-}
+const overlapsBounds = (q: { readonly x: number; readonly y: number; readonly b: TileBounds; readonly pad: number }): boolean =>
+  q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;
 
 function chunkOverlapsBounds(q: { readonly cx: number; readonly cy: number; readonly b: TileBounds; readonly pad: number }): boolean {
   const minTx = q.cx * CHUNK_SIZE;
@@ -44,6 +49,18 @@ function appendVisibleChunkCasters(chunk: MountedChunk, vb: TileBounds | undefin
   for (const c of chunk.casters) {
     if (!vb || overlapsBounds({ x: c.x, y: c.y, b: vb, pad: 3 })) casters.push(c);
   }
+}
+
+function setChunkExtrasVisible(chunk: MountedChunk, visible: boolean): void {
+  if (chunk.goldenBuildings) setGoldenBuildingsVisible(chunk.goldenBuildings, visible);
+  if (chunk.goldenDressing) setChunkGoldenDressingVisible(chunk.goldenDressing, visible);
+  if (chunk.interiorShell) chunk.interiorShell.sprite.visible = visible;
+  chunk.interiorFurnishings?.setVisible(visible);
+}
+function destroyChunkExtras(entry: MountedChunk): void {
+  if (entry.goldenBuildings) destroyGoldenBuildings(entry.goldenBuildings);
+  if (entry.goldenDressing) destroyChunkGoldenDressing(entry.goldenDressing);
+  entry.interiorShell?.destroy(); entry.interiorFurnishings?.destroy();
 }
 
 export class ChunkRenderer {
@@ -68,6 +85,8 @@ export class ChunkRenderer {
     }
     return undefined;
   }
+
+  findPlayerView(id: string): PlayerView | undefined { return this.playerViews.get(id); }
 
   clearAllChunks(): void {
     for (const entry of Array.from(this.mounted.values())) this.unmountChunk(entry);
@@ -110,6 +129,8 @@ export class ChunkRenderer {
     readonly localPlayerId?: string | undefined;
     readonly viewBounds?: TileBounds | undefined;
     readonly timeSec: number;
+    readonly dayPhase?: number | undefined;
+    readonly dt?: number | undefined;
   }): { lights: PointLightSpec[]; campfires: PointLightSpec[]; casters: ShadowCaster[] } {
     this.reconcilePlayerViews(input.cache, input.players, input.timeSec);
     const localPlayer = input.localPlayerId ? input.players.find((p) => p.id === input.localPlayerId) : input.players[0];
@@ -118,7 +139,7 @@ export class ChunkRenderer {
     const out = { lights: [] as PointLightSpec[], campfires: [] as PointLightSpec[], casters: [] as ShadowCaster[] };
     for (const player of input.players) this.appendPlayerVisuals(player, out);
     for (const entity of input.entities ?? []) this.appendEntityShadow(entity, out.casters);
-    for (const chunk of this.mounted.values()) this.appendChunkVisuals(chunk, input, out);
+    for (const chunk of this.mounted.values()) this.appendChunkVisuals(chunk, { ...input, localPlayer }, out);
     return out;
   }
 
@@ -133,8 +154,9 @@ export class ChunkRenderer {
     out.casters.push({ x: player.x, y: player.y - liftTiles, widthPx: 10, lengthPx: 16 });
     const glow = player.glowRadiusBonus ?? 0;
     if (!player.torchLit && glow <= 0) return;
+    const lanternPos = playerLanternSocketWorldPos(player);
     out.lights.push({
-      id: `player:${player.id}`, kind: "torch", x: player.x, y: player.y - 0.35 - liftTiles,
+      id: `player:${player.id}`, kind: "torch", x: lanternPos.x, y: lanternPos.y,
       color: player.torchLit ? FOREST_LIGHT_STYLE.playerTorchColor : 0xfde047,
       radiusPx: (player.torchLit ? FOREST_LIGHT_STYLE.playerTorchRadiusPx : 68) + glow,
       intensity: player.torchLit ? 1.05 : 0.88,
@@ -149,88 +171,100 @@ export class ChunkRenderer {
     for (const s of chunk.grassSprites) s.sprite.visible = visible;
     for (const s of chunk.ysortSprites) s.visible = visible;
     for (const s of chunk.canopySprites) s.sprite.visible = visible;
+    setChunkExtrasVisible(chunk, visible);
   }
 
   private appendChunkVisuals(
     chunk: MountedChunk,
-    input: { readonly players: readonly PlayerSnapshot[]; readonly viewBounds?: TileBounds | undefined; readonly timeSec: number },
+    input: {
+      readonly players: readonly PlayerSnapshot[]; readonly localPlayer?: PlayerSnapshot | undefined;
+      readonly viewBounds?: TileBounds | undefined; readonly timeSec: number;
+      readonly dayPhase?: number | undefined; readonly dt?: number | undefined;
+    },
     out: { readonly lights: PointLightSpec[]; readonly campfires: PointLightSpec[]; readonly casters: ShadowCaster[] },
   ): void {
     const vb = input.viewBounds;
     const inView = !vb || chunkOverlapsBounds({ cx: chunk.cx, cy: chunk.cy, b: vb, pad: 4 });
     this.setChunkVisible(chunk, inView);
     appendVisibleChunkLights(chunk, vb, out);
+    const dp = input.dayPhase ?? 0.25;
+    if (chunk.goldenDressing) this.stepDressingVisuals({ dressing: chunk.goldenDressing, dp, vb, timeSec: input.timeSec, lights: out.lights });
     if (!inView) return;
+    if (chunk.goldenBuildings) stepGoldenBuildings({ mounts: chunk.goldenBuildings, player: input.localPlayer, dayPhase: dp, dt: input.dt ?? 0.016, timeSec: input.timeSec });
+    chunk.interiorFurnishings?.step(input.timeSec);
     appendVisibleChunkCasters(chunk, vb, out.casters);
     animateChunkPropsAndFoliage({ chunk, players: input.players, propsAtlas: this.atlases.props, viewBounds: vb, timeSec: input.timeSec });
+  }
+
+  private stepDressingVisuals(opts: { readonly dressing: NonNullable<MountedChunk["goldenDressing"]>; readonly dp: number; readonly vb: TileBounds | undefined; readonly timeSec: number; readonly lights: PointLightSpec[] }): void {
+    stepChunkGoldenDressing(opts.dressing, opts.timeSec); collectDressingNightLights({ mount: opts.dressing, dayPhase: opts.dp, viewBounds: opts.vb, lights: opts.lights });
   }
 
   private reconcilePlayerViews(cache: WorldChunkCache, players: readonly PlayerSnapshot[], timeSec: number): void {
     const activeIds = new Set(players.map((p) => p.id));
     for (const [id, view] of this.playerViews) {
       if (activeIds.has(id)) continue;
-      view.root.removeFromParent();
-      view.dispose();
-      this.playerViews.delete(id);
+      view.root.removeFromParent(); view.dispose(); this.playerViews.delete(id);
     }
     for (const snap of players) {
       let view = this.playerViews.get(snap.id);
-      if (!view) {
-        view = new PlayerView(snap);
-        this.playerViews.set(snap.id, view);
-        this.layers.ysort.addChild(view.root);
-      }
+      if (!view) { view = new PlayerView(snap); this.playerViews.set(snap.id, view); this.layers.ysort.addChild(view.root); }
       const { visualElev, sortBoost } = playerVisualElevation({ cache, x: snap.x, y: snap.y, baseElev: snap.elevation });
       view.sync({ snap, timeSec, visualElev, sortBoost });
     }
   }
 
+  private mountStripsAndProps(cache: WorldChunkCache, loc: { readonly cx: number; readonly cy: number }, target: {
+    readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[]; readonly ysortSprites: Sprite[];
+    readonly canopySprites: { sprite: Sprite; wx: number; wy: number }[]; readonly animatedProps: { sprite: Sprite; kind: PropKind; phase: number }[];
+    readonly propSprites: Map<string, MountedPropEntry>; readonly casters: ShadowCaster[];
+  }): void {
+    for (const strip of bakeElevatedChunkRows(cache, this.atlases.terrain, loc)) {
+      const sp = new Sprite(strip.texture);
+      sp.scale.set(strip.scale); sp.position.set(strip.x, strip.y); sp.zIndex = strip.zIndex;
+      this.layers.ysort.addChild(sp); this.cliffSprites.add(sp); target.ysortSprites.push(sp);
+    }
+    const hideWall = Boolean(cache.zoneId?.startsWith("interior:"));
+    for (const prop of cache.getChunk(loc.cx, loc.cy).props) {
+      if (!hideWall || prop.kind !== PropKind.BuildingWall) mountChunkProp({ prop, layers: this.layers, propsAtlas: this.atlases.props, target, cache });
+    }
+  }
+
+  private mountTownOrInterior(cache: WorldChunkCache, loc: { readonly cx: number; readonly cy: number }) {
+    const inTown = cache.zoneId === "overworld" && cache.getFloorNumber() === 1 && isHavenholdCityChunk(loc.cx, loc.cy);
+    if (inTown) {
+      return {
+        goldenBuildings: mountChunkGoldenBuildings(loc.cx, loc.cy, this.layers),
+        goldenDressing: mountChunkGoldenDressing(loc.cx, loc.cy, this.layers),
+      };
+    }
+    const isInt = Boolean(cache.zoneId?.startsWith("interior:")) && loc.cx === 0 && loc.cy === 0;
+    if (!isInt) return {};
+    const intId = cache.zoneId as InteriorId;
+    return { interiorShell: mountInteriorShell(intId, this.layers), interiorFurnishings: mountInteriorFurnishings(intId, this.layers) };
+  }
+
   private mountChunk(cache: WorldChunkCache, loc: { readonly key: string; readonly cx: number; readonly cy: number }): void {
     const chunk = cache.getChunk(loc.cx, loc.cy);
     const baked = buildChunkTilemapMeshes(cache, this.atlases.terrain, loc);
-    const px = loc.cx * CHUNK_SIZE * TILE_PX;
-    const py = loc.cy * CHUNK_SIZE * TILE_PX;
-    baked.ground.mesh.position.set(px, py);
-    this.layers.ground.addChild(baked.ground.mesh);
-    if (baked.water) {
-      baked.water.mesh.position.set(px, py);
-      this.layers.water.addChild(baked.water.mesh);
-    }
-
-    const target = {
-      grassSprites: [] as { sprite: Sprite; wx: number; wy: number }[],
-      ysortSprites: [] as Sprite[],
-      canopySprites: [] as { sprite: Sprite; wx: number; wy: number }[],
-      animatedProps: [] as { sprite: Sprite; kind: PropKind; phase: number }[],
-      propSprites: new Map<string, MountedPropEntry>(),
-      casters: [] as ShadowCaster[],
-    };
-    for (const strip of bakeElevatedChunkRows(cache, this.atlases.terrain, loc)) {
-      const sp = new Sprite(strip.texture);
-      sp.scale.set(strip.scale);
-      sp.position.set(strip.x, strip.y);
-      sp.zIndex = strip.zIndex;
-      this.layers.ysort.addChild(sp);
-      this.cliffSprites.add(sp);
-      target.ysortSprites.push(sp);
-    }
-    for (const prop of chunk.props) mountChunkProp({ prop, layers: this.layers, propsAtlas: this.atlases.props, target, cache });
-    this.mounted.set(loc.key, {
-      key: loc.key, cx: loc.cx, cy: loc.cy, revision: cache.chunkRevision(loc.cx, loc.cy),
-      ground: baked.ground, water: baked.water, ...target, lights: chunk.lights,
-    });
+    const px = loc.cx * CHUNK_SIZE * TILE_PX; const py = loc.cy * CHUNK_SIZE * TILE_PX;
+    baked.ground.mesh.zIndex = -1000;
+    baked.ground.mesh.position.set(px, py); this.layers.ground.addChild(baked.ground.mesh);
+    if (baked.water) { baked.water.mesh.position.set(px, py); this.layers.water.addChild(baked.water.mesh); }
+    const target = { grassSprites: [] as { sprite: Sprite; wx: number; wy: number }[], ysortSprites: [] as Sprite[], canopySprites: [] as { sprite: Sprite; wx: number; wy: number }[], animatedProps: [] as { sprite: Sprite; kind: PropKind; phase: number }[], propSprites: new Map<string, MountedPropEntry>(), casters: [] as ShadowCaster[] };
+    this.mountStripsAndProps(cache, loc, target);
+    this.mounted.set(loc.key, { key: loc.key, cx: loc.cx, cy: loc.cy, revision: cache.chunkRevision(loc.cx, loc.cy), ground: baked.ground, water: baked.water, ...target, lights: chunk.lights, ...this.mountTownOrInterior(cache, loc) });
   }
 
   private unmountChunk(entry: MountedChunk): void {
-    entry.ground.dispose();
-    entry.water?.dispose();
+    entry.ground.dispose(); entry.water?.dispose();
     for (const s of entry.grassSprites) s.sprite.destroy();
     for (const s of entry.ysortSprites) {
       const isCliff = this.cliffSprites.delete(s);
       s.destroy(isCliff ? { texture: true, textureSource: true } : undefined);
     }
     for (const s of entry.canopySprites) s.sprite.destroy();
-    this.chunkVisible.delete(entry.key);
-    this.mounted.delete(entry.key);
+    destroyChunkExtras(entry);
+    this.chunkVisible.delete(entry.key); this.mounted.delete(entry.key);
   }
 }

@@ -218,7 +218,7 @@ function applyOfflineAdminPreview(player: PlayerSnapshot, req: AdminSendRequest)
 }
 
 export interface AdminSendRequest {
-  readonly action: "auth" | "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor";
+  readonly action: "auth" | "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor" | "resetWorld";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;

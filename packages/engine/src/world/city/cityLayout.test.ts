@@ -1,62 +1,70 @@
-/** Unit tests for Havenhold 256x256 city layout, roads, walls, gates, and districts. */
+/** Unit tests for the 128x128 Havenhold town layout, gates, districts, and greybox chunks. */
+import { cityAnchor } from "@dc2d/content";
 import { GroundKind, PropKind } from "@dc2d/contracts";
 import { describe, expect, it } from "vitest";
 import { generateChunk } from "../chunkGenerator.js";
 import { WorldChunkCache, resolveMovement } from "../collision.js";
-import { worldTileIndex } from "../types.js";
-import { CITY_DISTRICTS, CITY_GATES, CITY_HERO_DOORS, isInHavenholdCity } from "./cityLayout.js";
+import { CITY_DISTRICTS, CITY_GATES, CITY_HERO_DOORS, getHavenholdSpawn, isInHavenholdCity } from "./cityLayout.js";
 
-describe("Havenhold 256x256 fortified city worldgen", () => {
-  it("[REQ-P9-17] paints bespoke City ground kinds across Havenhold chunks", () => {
-    const c0 = generateChunk(1337, 0, 0);
-    const grounds = new Set(c0.ground);
-    expect(grounds.has(GroundKind.CityPlazaStone)).toBe(true);
-    expect(grounds.has(GroundKind.CityCobble)).toBe(true);
-    const cGarden = generateChunk(1337, -1, 0);
-    expect(new Set(cGarden.ground).has(GroundKind.CityGardenGrass)).toBe(true);
-    const cWest = generateChunk(1337, -3, -2);
-    expect(new Set(cWest.ground).has(GroundKind.CityWoodPlank)).toBe(true);
+describe("Havenhold 128x128 town worldgen", () => {
+  it("[REQ-P14-07] paints authored town ground kinds across Havenhold chunks", () => {
+    const cCenter = generateChunk(1337, -1, -1);
+    const grounds = new Set(cCenter.ground);
+    expect(grounds.has(GroundKind.PlazaFlagstone)).toBe(true);
+    expect(grounds.has(GroundKind.HighStreetCobble)).toBe(true);
+    expect(grounds.has(GroundKind.BuildingRoof)).toBe(true);
+    const cNorth = generateChunk(1337, -1, -2);
+    expect(new Set(cNorth.ground).has(GroundKind.GardenLawn)).toBe(true);
   });
 
-  it("[REQ-P9-18] defines 8 districts, clear spawn, dais stairs, and Botanical Herb Garden", () => {
-    expect(CITY_DISTRICTS).toHaveLength(8);
-    expect(isInHavenholdCity(128, 128)).toBe(true);
-    expect(isInHavenholdCity(129, 0)).toBe(false);
-    const c0 = generateChunk(1337, 0, 0);
-    expect(c0.ground[worldTileIndex(0, 0)]).toBe(GroundKind.CityPlazaStone);
-    expect(c0.props.filter((p) => p.blocksMovement && Math.hypot(p.x, p.y) < 2)).toHaveLength(0);
-    const cGarden = generateChunk(1337, -1, 0);
-    const forage = cGarden.props.filter((p) => p.kind === PropKind.Wildflower || p.kind === PropKind.Bush);
-    expect(forage.length).toBeGreaterThanOrEqual(7);
-  });
-
-  it("[REQ-P9-19] encloses perimeter with impassable CityWall and 4 Cardinal Gate apertures", () => {
-    expect(CITY_GATES).toHaveLength(4);
+  it("[REQ-P14-06][REQ-P14-39] defines 7 districts, clear spawn, and authored town outline", () => {
+    const uniqueDistricts = new Set(CITY_DISTRICTS.map((d) => d.name.includes("Gate") ? "gate-quarters" : d.id));
+    expect(uniqueDistricts.size).toBe(7);
+    const spawn = getHavenholdSpawn();
+    expect(isInHavenholdCity(spawn.x, spawn.y)).toBe(true);
+    expect(isInHavenholdCity(70, 0)).toBe(false);
     const cache = new WorldChunkCache(1337);
-    const northWall = cache.propsNear(20.5, -127.5).filter((p) => p.kind === PropKind.CityWall);
-    expect(northWall.length).toBeGreaterThan(0);
-    let y = -126.2;
-    for (let i = 0; i < 12; i++) {
-      y = resolveMovement({ cache, x: 20.5, y, dx: 0, dy: -0.25, radius: 0.17, elevation: 0 }).y;
-    }
-    expect(y).toBeGreaterThan(-127.1);
-    let gateY = -125.5;
-    for (let i = 0; i < 20; i++) {
-      gateY = resolveMovement({ cache, x: 0.5, y: gateY, dx: 0, dy: -0.25, radius: 0.17, elevation: 0 }).y;
-    }
-    expect(gateY).toBeLessThan(-129.0);
+    const blockers = cache.propsNear(spawn.x, spawn.y).filter((p) => p.blocksMovement && Math.hypot(p.x - spawn.x, p.y - spawn.y) < 2);
+    expect(blockers).toHaveLength(0);
   });
 
-  it("[REQ-P9-22][REQ-P9-24] stamps 6 hero shop doors, cutaway cottages, and plaza decor", () => {
+  it("[REQ-P14-04] exposes 3 gate roads exiting into elevation-0 wilderness and re-entering smoothly", () => {
+    expect(CITY_GATES).toHaveLength(3);
+    const cache = new WorldChunkCache(1337);
+    const paths: readonly { readonly x: number; readonly startY: number; readonly dx: number; readonly dy: number; readonly exitCheck: (x: number, y: number) => boolean }[] = [
+      { x: cityAnchor("gateBridge")[0], startY: cityAnchor("gateBridge")[1] - 2, dx: 0, dy: 0.25, exitCheck: (_x, y) => y > 64 },
+      { x: cityAnchor("gateGarrison")[0], startY: -56, dx: 0, dy: -0.25, exitCheck: (_x, y) => y < -64 },
+      { x: -57, startY: cityAnchor("gateMill")[1], dx: -0.25, dy: 0, exitCheck: (x) => x < -64 },
+    ];
+    for (const p of paths) {
+      let x = p.x;
+      let y = p.startY;
+      let elev = cache.tileAt(Math.floor(x), Math.floor(y)).elevation;
+      for (let i = 0; i < 45; i++) {
+        const res = resolveMovement({ cache, x, y, dx: p.dx, dy: p.dy, radius: 0.17, elevation: elev });
+        x = res.x; y = res.y; elev = res.elevation;
+      }
+      expect(p.exitCheck(x, y)).toBe(true);
+      expect(elev).toBe(0);
+      for (let i = 0; i < 45; i++) {
+        const res = resolveMovement({ cache, x, y, dx: -p.dx, dy: -p.dy, radius: 0.17, elevation: elev });
+        x = res.x; y = res.y; elev = res.elevation;
+      }
+      expect(isInHavenholdCity(x, y)).toBe(true);
+      expect(Math.hypot(x - p.x, y - p.startY)).toBeLessThan(1.5);
+    }
+  });
+
+  it("[REQ-P14-15] stamps 6 hero shop doors and the Lantern Market clock fountain", () => {
     expect(CITY_HERO_DOORS).toHaveLength(6);
     const cache = new WorldChunkCache(1337);
     for (const door of CITY_HERO_DOORS) {
-      const near = cache.propsNear(door.doorX, door.doorY);
-      expect(near.some((p) => p.kind === PropKind.InteriorDoor)).toBe(true);
+      expect(cache.propsNear(door.doorX, door.doorY).some((p) => p.kind === PropKind.InteriorDoor)).toBe(true);
+      const ret = cache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY));
+      expect([GroundKind.BuildingRoof, GroundKind.TownWall, GroundKind.DeepWater]).not.toContain(ret.ground);
+      expect(ret.elevation).toBeLessThanOrEqual(2);
     }
-    const plazaProps = cache.propsNear(0.5, -6.5);
-    expect(plazaProps.some((p) => p.kind === PropKind.CityFountain)).toBe(true);
-    const westProps = cache.propsNear(-90, -50);
-    expect(westProps.some((p) => p.kind === PropKind.CottageRoof)).toBe(true);
+    const [fx, fy] = cityAnchor("clockFountain");
+    expect(cache.propsNear(fx, fy).some((p) => p.kind === PropKind.CityFountain)).toBe(true);
   });
 });

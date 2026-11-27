@@ -177,10 +177,19 @@ const ITEM_MAP = new Map<string, ItemDef>(ITEM_CATALOG.map((item) => [item.id, i
 
 export function getItemDef(itemId: string): ItemDef | undefined { return ITEM_MAP.get(itemId); }
 export function maxStackForItem(itemId: string): number { return ITEM_MAP.get(itemId)?.maxStack ?? 64; }
+/** Only weapons, weapon-archetype tools, and consumables may auto-populate hotbar slots 1..9. */
+export function isHotbarAutoEligible(itemId: string): boolean {
+  const def = ITEM_MAP.get(itemId);
+  if (!def) return true;
+  if (def.category === CAT_WEAPON || def.category === CAT_CONSUMABLE) return true;
+  return Boolean(def.weaponArchetype);
+}
 export function isMeleeItem(itemId: string | null | undefined): boolean {
   if (!itemId) return true;
-  const arch = ITEM_MAP.get(itemId)?.weaponArchetype;
-  return Boolean(arch && arch !== "bow");
+  const def = ITEM_MAP.get(itemId);
+  if (!def) return false;
+  if (def.weaponArchetype) return def.weaponArchetype !== "bow";
+  return def.category === CAT_MATERIAL && itemId !== "stone";
 }
 export function isBowItem(itemId: string | null | undefined): boolean {
   return Boolean(itemId && ITEM_MAP.get(itemId)?.weaponArchetype === "bow");

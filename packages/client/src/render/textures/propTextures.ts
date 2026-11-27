@@ -39,7 +39,9 @@ export interface PropTextureSet extends CampPropTextures, BiomePropTextures, Bio
 }
 
 function pickPoiOrHdFallback(assetKey: string, pngFn: () => Texture, hdFn: () => Texture): Texture {
-  return getLoadedSpriteAsset(assetKey) ? pngFn() : hdFn();
+  const asset = getLoadedSpriteAsset(assetKey);
+  if (asset && Math.abs(asset.scale - HD_PROP_SCALE) <= 0.05) return pngFn();
+  return hdFn();
 }
 
 export function createPropTextureSet(): PropTextureSet {

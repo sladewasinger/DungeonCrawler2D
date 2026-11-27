@@ -1,0 +1,6472 @@
+{
+  "version": 1,
+  "name": "Havenhold",
+  "bounds": {
+    "minX": -64,
+    "minY": -64,
+    "maxX": 63,
+    "maxY": 63
+  },
+  "outline": [
+    [
+      -60,
+      -57
+    ],
+    [
+      -44,
+      -57
+    ],
+    [
+      -40,
+      -59
+    ],
+    [
+      -24,
+      -59
+    ],
+    [
+      -20,
+      -57
+    ],
+    [
+      -4,
+      -57
+    ],
+    [
+      0,
+      -59
+    ],
+    [
+      16,
+      -59
+    ],
+    [
+      20,
+      -57
+    ],
+    [
+      36,
+      -57
+    ],
+    [
+      36,
+      -64
+    ],
+    [
+      51,
+      -64
+    ],
+    [
+      51,
+      -57
+    ],
+    [
+      53,
+      -57
+    ],
+    [
+      53,
+      -64
+    ],
+    [
+      58,
+      -64
+    ],
+    [
+      57,
+      -48
+    ],
+    [
+      56,
+      -30
+    ],
+    [
+      55,
+      -12
+    ],
+    [
+      53,
+      4
+    ],
+    [
+      48,
+      18
+    ],
+    [
+      40,
+      30
+    ],
+    [
+      28,
+      39
+    ],
+    [
+      14,
+      45
+    ],
+    [
+      0,
+      48
+    ],
+    [
+      -9,
+      48
+    ],
+    [
+      -9,
+      64
+    ],
+    [
+      -15,
+      64
+    ],
+    [
+      -15,
+      49
+    ],
+    [
+      -32,
+      48
+    ],
+    [
+      -46,
+      46
+    ],
+    [
+      -58,
+      45
+    ],
+    [
+      -64,
+      45
+    ],
+    [
+      -64,
+      41
+    ],
+    [
+      -60,
+      40
+    ],
+    [
+      -60,
+      24
+    ],
+    [
+      -62,
+      20
+    ],
+    [
+      -62,
+      6
+    ],
+    [
+      -60,
+      2
+    ],
+    [
+      -60,
+      -5
+    ],
+    [
+      -64,
+      -5
+    ],
+    [
+      -64,
+      -10
+    ],
+    [
+      -60,
+      -10
+    ],
+    [
+      -60,
+      -14
+    ],
+    [
+      -62,
+      -18
+    ],
+    [
+      -62,
+      -34
+    ],
+    [
+      -60,
+      -38
+    ]
+  ],
+  "regions": [
+    {
+      "id": "lower-ward-ground",
+      "elevation": 0,
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          -64,
+          -64
+        ],
+        [
+          63,
+          -64
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          -64,
+          64
+        ]
+      ]
+    },
+    {
+      "id": "middle-town-terrace",
+      "elevation": 1,
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          -64,
+          -31
+        ],
+        [
+          63,
+          -31
+        ],
+        [
+          63,
+          15
+        ],
+        [
+          -64,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "mill-gate-road",
+      "elevation": 1,
+      "surface": "high-street-cobble",
+      "polygon": [
+        [
+          -64,
+          -10
+        ],
+        [
+          -60,
+          -10
+        ],
+        [
+          -60,
+          -5
+        ],
+        [
+          -64,
+          -5
+        ]
+      ]
+    },
+    {
+      "id": "upper-terrace",
+      "elevation": 2,
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          -64,
+          -64
+        ],
+        [
+          63,
+          -64
+        ],
+        [
+          63,
+          -31
+        ],
+        [
+          -64,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "garrison-gate-notch",
+      "elevation": 2,
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          36,
+          -64
+        ],
+        [
+          51,
+          -64
+        ],
+        [
+          51,
+          -57
+        ],
+        [
+          36,
+          -57
+        ]
+      ]
+    },
+    {
+      "id": "garrison-gate-descent-low",
+      "elevation": 0,
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          42,
+          -64
+        ],
+        [
+          46,
+          -64
+        ],
+        [
+          46,
+          -61
+        ],
+        [
+          42,
+          -61
+        ]
+      ]
+    },
+    {
+      "id": "garrison-gate-descent-mid",
+      "elevation": 1,
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          42,
+          -61
+        ],
+        [
+          46,
+          -61
+        ],
+        [
+          46,
+          -59
+        ],
+        [
+          42,
+          -59
+        ]
+      ]
+    },
+    {
+      "id": "mill-gate-descent",
+      "elevation": 0,
+      "surface": "high-street-cobble",
+      "polygon": [
+        [
+          -64,
+          -10
+        ],
+        [
+          -62,
+          -10
+        ],
+        [
+          -62,
+          -5
+        ],
+        [
+          -64,
+          -5
+        ]
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "district-lantern-market",
+      "kind": "district",
+      "district": "lantern-market",
+      "name": "Lantern Market",
+      "polygon": [
+        [
+          -22,
+          -21
+        ],
+        [
+          11,
+          -21
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          -22,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-anvil-row",
+      "kind": "district",
+      "district": "anvil-row",
+      "name": "Anvil Row",
+      "polygon": [
+        [
+          -60,
+          -21
+        ],
+        [
+          -22,
+          -21
+        ],
+        [
+          -22,
+          15
+        ],
+        [
+          -60,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-canalside",
+      "kind": "district",
+      "district": "canalside",
+      "name": "Canalside",
+      "polygon": [
+        [
+          11,
+          -21
+        ],
+        [
+          56,
+          -21
+        ],
+        [
+          56,
+          15
+        ],
+        [
+          11,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-civic-heights",
+      "kind": "district",
+      "district": "civic-heights",
+      "name": "Civic Heights",
+      "polygon": [
+        [
+          -24,
+          -57
+        ],
+        [
+          30,
+          -57
+        ],
+        [
+          30,
+          -31
+        ],
+        [
+          -24,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-hearthstone-row",
+      "kind": "district",
+      "district": "hearthstone-row",
+      "name": "Hearthstone Row",
+      "polygon": [
+        [
+          -60,
+          -57
+        ],
+        [
+          -24,
+          -57
+        ],
+        [
+          -24,
+          -31
+        ],
+        [
+          -60,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-the-sump",
+      "kind": "district",
+      "district": "the-sump",
+      "name": "The Sump",
+      "polygon": [
+        [
+          -60,
+          15
+        ],
+        [
+          56,
+          15
+        ],
+        [
+          56,
+          53
+        ],
+        [
+          -60,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "district-garrison-gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "name": "Garrison Gate",
+      "polygon": [
+        [
+          30,
+          -64
+        ],
+        [
+          56,
+          -64
+        ],
+        [
+          56,
+          -31
+        ],
+        [
+          30,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-mill-gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "name": "Mill Gate",
+      "polygon": [
+        [
+          -64,
+          -14
+        ],
+        [
+          -52,
+          -14
+        ],
+        [
+          -52,
+          12
+        ],
+        [
+          -64,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "district-bridge-gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "name": "Bridge Gate",
+      "polygon": [
+        [
+          -20,
+          38
+        ],
+        [
+          -6,
+          38
+        ],
+        [
+          -6,
+          64
+        ],
+        [
+          -20,
+          64
+        ]
+      ]
+    },
+    {
+      "id": "plaza-lantern",
+      "kind": "plaza",
+      "district": "lantern-market",
+      "name": "Lantern Market Plaza",
+      "surface": "plaza-flagstone",
+      "polygon": [
+        [
+          -10,
+          -7
+        ],
+        [
+          2,
+          -7
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          -10,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "plaza-civic",
+      "kind": "plaza",
+      "district": "civic-heights",
+      "name": "Civic Square",
+      "surface": "plaza-flagstone",
+      "polygon": [
+        [
+          -7,
+          -45
+        ],
+        [
+          3,
+          -45
+        ],
+        [
+          3,
+          -37
+        ],
+        [
+          -7,
+          -37
+        ]
+      ]
+    },
+    {
+      "id": "overlook-bell-tower",
+      "kind": "overlook",
+      "district": "civic-heights",
+      "name": "Bell Tower Overlook",
+      "surface": "plaza-flagstone",
+      "polygon": [
+        [
+          3,
+          -36
+        ],
+        [
+          13,
+          -36
+        ],
+        [
+          13,
+          -31
+        ],
+        [
+          3,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "quay-canal-north",
+      "kind": "quay",
+      "name": "North Canal Towpath",
+      "surface": "embankment",
+      "polygon": [
+        [
+          -53,
+          -30
+        ],
+        [
+          55,
+          -30
+        ],
+        [
+          55,
+          -28
+        ],
+        [
+          -53,
+          -28
+        ]
+      ]
+    },
+    {
+      "id": "quay-canal-south",
+      "kind": "quay",
+      "name": "Canal Promenade",
+      "surface": "embankment",
+      "polygon": [
+        [
+          -53,
+          -24
+        ],
+        [
+          52,
+          -24
+        ],
+        [
+          52,
+          -22
+        ],
+        [
+          -53,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "quay-harbor-north",
+      "kind": "quay",
+      "district": "canalside",
+      "name": "Flagon Terrace Quay",
+      "surface": "boardwalk",
+      "polygon": [
+        [
+          24,
+          -10
+        ],
+        [
+          42,
+          -10
+        ],
+        [
+          42,
+          -8
+        ],
+        [
+          24,
+          -8
+        ]
+      ]
+    },
+    {
+      "id": "quay-harbor-south",
+      "kind": "quay",
+      "district": "canalside",
+      "name": "Harbor South Quay",
+      "surface": "boardwalk",
+      "polygon": [
+        [
+          24,
+          6
+        ],
+        [
+          42,
+          6
+        ],
+        [
+          42,
+          8
+        ],
+        [
+          24,
+          8
+        ]
+      ]
+    },
+    {
+      "id": "docks-boat-landing",
+      "kind": "docks",
+      "district": "canalside",
+      "name": "Boat Landing",
+      "surface": "boardwalk",
+      "polygon": [
+        [
+          40,
+          -8
+        ],
+        [
+          44,
+          -8
+        ],
+        [
+          44,
+          -2
+        ],
+        [
+          40,
+          -2
+        ]
+      ]
+    },
+    {
+      "id": "docks-sump",
+      "kind": "docks",
+      "district": "the-sump",
+      "name": "Sump Docks",
+      "surface": "boardwalk",
+      "polygon": [
+        [
+          -6,
+          38
+        ],
+        [
+          22,
+          38
+        ],
+        [
+          22,
+          41
+        ],
+        [
+          -6,
+          41
+        ]
+      ]
+    },
+    {
+      "id": "yard-sparring",
+      "kind": "yard",
+      "district": "gate-quarters",
+      "name": "Sparring Yard",
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          30,
+          -50
+        ],
+        [
+          39,
+          -50
+        ],
+        [
+          39,
+          -44
+        ],
+        [
+          30,
+          -44
+        ]
+      ]
+    },
+    {
+      "id": "yard-archery",
+      "kind": "yard",
+      "district": "gate-quarters",
+      "name": "Archery Yard",
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          46,
+          -55
+        ],
+        [
+          53,
+          -55
+        ],
+        [
+          53,
+          -45
+        ],
+        [
+          46,
+          -45
+        ]
+      ]
+    },
+    {
+      "id": "yard-anvil",
+      "kind": "yard",
+      "district": "anvil-row",
+      "name": "Anvil Row Smithing Yard",
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          -33,
+          10
+        ],
+        [
+          -27,
+          10
+        ],
+        [
+          -27,
+          15
+        ],
+        [
+          -33,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "yard-dye",
+      "kind": "yard",
+      "district": "anvil-row",
+      "name": "Dye Vat Yard",
+      "surface": "packed-dirt",
+      "polygon": [
+        [
+          -43,
+          10
+        ],
+        [
+          -37,
+          10
+        ],
+        [
+          -37,
+          15
+        ],
+        [
+          -43,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "garden-terraced",
+      "kind": "garden",
+      "district": "civic-heights",
+      "name": "Terraced Botanical Gardens",
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          20,
+          -56
+        ],
+        [
+          30,
+          -56
+        ],
+        [
+          30,
+          -43
+        ],
+        [
+          20,
+          -43
+        ]
+      ]
+    },
+    {
+      "id": "garden-bed-upper",
+      "kind": "garden",
+      "district": "civic-heights",
+      "name": "Upper Terrace Bed",
+      "surface": "flower-bed",
+      "polygon": [
+        [
+          21,
+          -49
+        ],
+        [
+          29,
+          -49
+        ],
+        [
+          29,
+          -47
+        ],
+        [
+          21,
+          -47
+        ]
+      ]
+    },
+    {
+      "id": "garden-bed-middle",
+      "kind": "garden",
+      "district": "civic-heights",
+      "name": "Middle Terrace Bed",
+      "surface": "flower-bed",
+      "polygon": [
+        [
+          21,
+          -46
+        ],
+        [
+          29,
+          -46
+        ],
+        [
+          29,
+          -44
+        ],
+        [
+          21,
+          -44
+        ]
+      ]
+    },
+    {
+      "id": "garden-bed-lower",
+      "kind": "garden",
+      "district": "civic-heights",
+      "name": "Overlook Bed",
+      "surface": "flower-bed",
+      "polygon": [
+        [
+          20,
+          -35
+        ],
+        [
+          28,
+          -35
+        ],
+        [
+          28,
+          -33
+        ],
+        [
+          20,
+          -33
+        ]
+      ]
+    },
+    {
+      "id": "courtyard-tea",
+      "kind": "courtyard",
+      "district": "lantern-market",
+      "name": "Tea House Courtyard",
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          14,
+          8
+        ],
+        [
+          18,
+          8
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          14,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "courtyard-hearth-west",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "name": "Lamplighter's Court",
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          -59,
+          -38
+        ],
+        [
+          -55,
+          -38
+        ],
+        [
+          -55,
+          -32
+        ],
+        [
+          -59,
+          -32
+        ]
+      ]
+    },
+    {
+      "id": "courtyard-hearth-mid",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "name": "Well Court",
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          -43,
+          -36
+        ],
+        [
+          -37,
+          -36
+        ],
+        [
+          -37,
+          -32
+        ],
+        [
+          -43,
+          -32
+        ]
+      ]
+    },
+    {
+      "id": "courtyard-hearth-east",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "name": "Wisteria Court",
+      "surface": "garden-lawn",
+      "polygon": [
+        [
+          -35,
+          -36
+        ],
+        [
+          -28,
+          -36
+        ],
+        [
+          -28,
+          -32
+        ],
+        [
+          -35,
+          -32
+        ]
+      ]
+    },
+    {
+      "id": "stall-row-market",
+      "kind": "stall-row",
+      "district": "lantern-market",
+      "name": "Market Stall Street",
+      "surface": "herringbone-brick",
+      "polygon": [
+        [
+          -5,
+          -22
+        ],
+        [
+          0,
+          -22
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          -5,
+          -8
+        ]
+      ]
+    },
+    {
+      "id": "stall-row-east",
+      "kind": "stall-row",
+      "district": "lantern-market",
+      "name": "East Stall Street",
+      "surface": "herringbone-brick",
+      "polygon": [
+        [
+          4,
+          -22
+        ],
+        [
+          12,
+          -22
+        ],
+        [
+          12,
+          -7
+        ],
+        [
+          4,
+          -7
+        ]
+      ]
+    }
+  ],
+  "streets": [
+    {
+      "id": "heights-lane-west",
+      "name": "Heights Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -56,
+          -48
+        ],
+        [
+          -46,
+          -43
+        ],
+        [
+          -36,
+          -47
+        ],
+        [
+          -26,
+          -43
+        ],
+        [
+          -18,
+          -46
+        ],
+        [
+          -9,
+          -43
+        ]
+      ]
+    },
+    {
+      "id": "heights-lane-east",
+      "name": "Heights Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          5,
+          -37.5
+        ],
+        [
+          13,
+          -40
+        ],
+        [
+          21,
+          -37
+        ],
+        [
+          30,
+          -41
+        ],
+        [
+          38,
+          -38
+        ],
+        [
+          42.5,
+          -41
+        ]
+      ]
+    },
+    {
+      "id": "garrison-road",
+      "name": "Garrison Road",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          44,
+          -64
+        ],
+        [
+          44,
+          -57
+        ],
+        [
+          41.5,
+          -50
+        ],
+        [
+          43.5,
+          -42
+        ],
+        [
+          47,
+          -36
+        ]
+      ]
+    },
+    {
+      "id": "ramp-garrison-gate",
+      "name": "Garrison Gate Ramp",
+      "kind": "ramp",
+      "width": 4,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          44,
+          -63.5
+        ],
+        [
+          44,
+          -58.5
+        ]
+      ]
+    },
+    {
+      "id": "ramp-garrison",
+      "kind": "ramp",
+      "width": 4,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          47,
+          -36
+        ],
+        [
+          47,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-garrison",
+      "name": "Iron Bridge",
+      "kind": "bridge",
+      "width": 4,
+      "surface": "iron-grate",
+      "points": [
+        [
+          47,
+          -29.5
+        ],
+        [
+          47,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "stair-hearthstone",
+      "kind": "stair",
+      "width": 3,
+      "surface": "stair-stone",
+      "points": [
+        [
+          -45.5,
+          -35
+        ],
+        [
+          -45.5,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-hearthstone",
+      "name": "Hearth Bridge",
+      "kind": "bridge",
+      "width": 3,
+      "surface": "embankment",
+      "points": [
+        [
+          -45.5,
+          -29.5
+        ],
+        [
+          -45.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "stair-civic-west",
+      "kind": "stair",
+      "width": 3,
+      "surface": "stair-stone",
+      "points": [
+        [
+          -11.5,
+          -35
+        ],
+        [
+          -11.5,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-civic-west",
+      "name": "Scholar's Bridge",
+      "kind": "bridge",
+      "width": 3,
+      "surface": "embankment",
+      "points": [
+        [
+          -11.5,
+          -29.5
+        ],
+        [
+          -11.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "grand-stair-civic",
+      "name": "Grand Civic Stair",
+      "kind": "stair",
+      "width": 4,
+      "surface": "stair-stone",
+      "points": [
+        [
+          -1.5,
+          -36
+        ],
+        [
+          -1.5,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-grand-arch",
+      "name": "Grand Arch Bridge",
+      "kind": "bridge",
+      "width": 4,
+      "surface": "embankment",
+      "points": [
+        [
+          -1.5,
+          -29.5
+        ],
+        [
+          -1.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "funicular-heights",
+      "name": "Heights Funicular",
+      "kind": "funicular",
+      "width": 3,
+      "surface": "iron-grate",
+      "points": [
+        [
+          15.5,
+          -37
+        ],
+        [
+          15.5,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-footbridge",
+      "name": "Willow Footbridge",
+      "kind": "bridge",
+      "width": 3,
+      "surface": "boardwalk",
+      "points": [
+        [
+          17.5,
+          -29.5
+        ],
+        [
+          17.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "stair-gardens",
+      "kind": "stair",
+      "width": 3,
+      "surface": "stair-stone",
+      "points": [
+        [
+          30.5,
+          -35
+        ],
+        [
+          30.5,
+          -29.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-gardens",
+      "name": "Garden Bridge",
+      "kind": "bridge",
+      "width": 3,
+      "surface": "embankment",
+      "points": [
+        [
+          30.5,
+          -29.5
+        ],
+        [
+          30.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "alley-ridge-west",
+      "kind": "alley",
+      "width": 2,
+      "surface": "lane-cobble",
+      "deadEnd": true,
+      "points": [
+        [
+          -55,
+          -48.5
+        ],
+        [
+          -55,
+          -56
+        ]
+      ]
+    },
+    {
+      "id": "alley-ridge-mid",
+      "kind": "alley",
+      "width": 2,
+      "surface": "lane-cobble",
+      "deadEnd": true,
+      "underArch": true,
+      "points": [
+        [
+          -31,
+          -46
+        ],
+        [
+          -31,
+          -56
+        ]
+      ]
+    },
+    {
+      "id": "high-street-west",
+      "name": "High Street",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          -64,
+          -7.5
+        ],
+        [
+          -52,
+          -7.5
+        ],
+        [
+          -42,
+          -3
+        ],
+        [
+          -31,
+          -4.5
+        ],
+        [
+          -21,
+          -1
+        ],
+        [
+          -11,
+          -1.5
+        ]
+      ]
+    },
+    {
+      "id": "ramp-mill-gate",
+      "name": "Mill Gate Ramp",
+      "kind": "ramp",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          -64,
+          -7.5
+        ],
+        [
+          -60.5,
+          -7.5
+        ]
+      ]
+    },
+    {
+      "id": "bridge-mill",
+      "name": "Mill Bridge",
+      "kind": "bridge",
+      "width": 4,
+      "surface": "embankment",
+      "points": [
+        [
+          -58,
+          -7.5
+        ],
+        [
+          -52,
+          -7.5
+        ]
+      ]
+    },
+    {
+      "id": "high-street-east",
+      "name": "High Street",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          2,
+          0.5
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          18,
+          -1
+        ],
+        [
+          25,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "high-street-south",
+      "name": "High Street",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          -4,
+          5
+        ],
+        [
+          -5.5,
+          11
+        ]
+      ]
+    },
+    {
+      "id": "grand-stair-sump",
+      "name": "Sump Steps",
+      "kind": "stair",
+      "width": 4,
+      "surface": "stair-stone",
+      "points": [
+        [
+          -5.5,
+          11
+        ],
+        [
+          -5.5,
+          18
+        ]
+      ]
+    },
+    {
+      "id": "high-street-sump",
+      "name": "High Street",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          -5.5,
+          18
+        ],
+        [
+          -8.5,
+          26
+        ],
+        [
+          -6.5,
+          33
+        ],
+        [
+          -11.5,
+          41
+        ]
+      ]
+    },
+    {
+      "id": "bridge-gate-crossing",
+      "name": "Bridge Gate Crossing",
+      "kind": "bridge",
+      "width": 4,
+      "surface": "embankment",
+      "points": [
+        [
+          -11.5,
+          41
+        ],
+        [
+          -11.5,
+          55
+        ]
+      ]
+    },
+    {
+      "id": "bridge-gate-road",
+      "name": "Southern Road",
+      "kind": "high-street",
+      "width": 4,
+      "surface": "high-street-cobble",
+      "points": [
+        [
+          -11.5,
+          55
+        ],
+        [
+          -11.5,
+          64
+        ]
+      ]
+    },
+    {
+      "id": "market-stall-street",
+      "name": "Market Stall Street",
+      "kind": "lane",
+      "width": 3,
+      "surface": "herringbone-brick",
+      "points": [
+        [
+          -4,
+          -8
+        ],
+        [
+          -1,
+          -14
+        ],
+        [
+          -4,
+          -19
+        ],
+        [
+          -1,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "market-east-street",
+      "name": "East Stall Street",
+      "kind": "lane",
+      "width": 3,
+      "surface": "herringbone-brick",
+      "points": [
+        [
+          3,
+          -5
+        ],
+        [
+          10,
+          -10
+        ],
+        [
+          9,
+          -16
+        ],
+        [
+          11.5,
+          -22
+        ]
+      ]
+    },
+    {
+      "id": "anvil-lane-north",
+      "name": "Anvil Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -38,
+          -22
+        ],
+        [
+          -36,
+          -15
+        ],
+        [
+          -39,
+          -9
+        ],
+        [
+          -36,
+          -3.5
+        ]
+      ]
+    },
+    {
+      "id": "anvil-lane-south",
+      "name": "Anvil Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -36,
+          -3.5
+        ],
+        [
+          -34,
+          3
+        ],
+        [
+          -35,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "cart-ramp-sump",
+      "name": "Cart Ramp",
+      "kind": "ramp",
+      "width": 4,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -21,
+          8
+        ],
+        [
+          -21,
+          19
+        ]
+      ]
+    },
+    {
+      "id": "stair-anvil",
+      "kind": "stair",
+      "width": 3,
+      "surface": "stair-stone",
+      "points": [
+        [
+          -45.5,
+          12
+        ],
+        [
+          -45.5,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "stair-canalside",
+      "kind": "stair",
+      "width": 3,
+      "surface": "stair-stone",
+      "points": [
+        [
+          20.5,
+          12
+        ],
+        [
+          20.5,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "alley-market-west",
+      "kind": "alley",
+      "width": 2,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -7,
+          -22
+        ],
+        [
+          -7,
+          -10
+        ]
+      ]
+    },
+    {
+      "id": "alley-flagon-west",
+      "kind": "alley",
+      "width": 2,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          21,
+          -21
+        ],
+        [
+          21,
+          -12
+        ],
+        [
+          24,
+          -9
+        ]
+      ]
+    },
+    {
+      "id": "alley-flagon-east",
+      "kind": "alley",
+      "width": 2,
+      "surface": "lane-cobble",
+      "underArch": true,
+      "points": [
+        [
+          39,
+          -21
+        ],
+        [
+          39,
+          -12
+        ]
+      ]
+    },
+    {
+      "id": "alley-clockworks",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "deadEnd": true,
+      "points": [
+        [
+          -24,
+          1
+        ],
+        [
+          -24,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "sump-lane-west",
+      "name": "Sump Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -52,
+          23
+        ],
+        [
+          -42,
+          27
+        ],
+        [
+          -32,
+          23
+        ],
+        [
+          -22,
+          28
+        ],
+        [
+          -12,
+          25
+        ]
+      ]
+    },
+    {
+      "id": "sump-lane-east",
+      "name": "Sump Lane",
+      "kind": "lane",
+      "width": 3,
+      "surface": "lane-cobble",
+      "points": [
+        [
+          -12,
+          25
+        ],
+        [
+          -2,
+          28
+        ],
+        [
+          8,
+          25
+        ],
+        [
+          18,
+          27
+        ],
+        [
+          28,
+          26
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-tannery",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "deadEnd": true,
+      "points": [
+        [
+          -44,
+          27
+        ],
+        [
+          -44,
+          38
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-rivet",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "underArch": true,
+      "points": [
+        [
+          -33,
+          24
+        ],
+        [
+          -33,
+          38
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-grate",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "deadEnd": true,
+      "points": [
+        [
+          -22,
+          28
+        ],
+        [
+          -22,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-moth",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "points": [
+        [
+          5,
+          27
+        ],
+        [
+          5,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-chem",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "points": [
+        [
+          16,
+          27
+        ],
+        [
+          16,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "alley-sump-den",
+      "kind": "alley",
+      "width": 2,
+      "surface": "packed-dirt",
+      "deadEnd": true,
+      "points": [
+        [
+          26,
+          27
+        ],
+        [
+          26,
+          35
+        ]
+      ]
+    },
+    {
+      "id": "pier-sump-west",
+      "kind": "pier",
+      "width": 2,
+      "surface": "boardwalk",
+      "points": [
+        [
+          3,
+          40
+        ],
+        [
+          3,
+          47
+        ]
+      ]
+    },
+    {
+      "id": "pier-sump-east",
+      "kind": "pier",
+      "width": 2,
+      "surface": "boardwalk",
+      "points": [
+        [
+          13,
+          40
+        ],
+        [
+          13,
+          45
+        ]
+      ]
+    },
+    {
+      "id": "pier-south-baywalk-w",
+      "name": "South Baywalk West",
+      "kind": "pier",
+      "width": 2.8,
+      "surface": "boardwalk",
+      "points": [
+        [
+          -57,
+          45
+        ],
+        [
+          -49,
+          45
+        ],
+        [
+          -39,
+          43.5
+        ],
+        [
+          -28,
+          44
+        ],
+        [
+          -17,
+          46
+        ],
+        [
+          -13,
+          46
+        ]
+      ]
+    },
+    {
+      "id": "pier-south-baywalk-e",
+      "name": "South Baywalk East",
+      "kind": "pier",
+      "width": 2.8,
+      "surface": "boardwalk",
+      "points": [
+        [
+          -9,
+          46
+        ],
+        [
+          -5,
+          45.5
+        ],
+        [
+          2,
+          44
+        ],
+        [
+          14,
+          42
+        ],
+        [
+          21,
+          38
+        ],
+        [
+          27,
+          38
+        ],
+        [
+          33,
+          35.5
+        ],
+        [
+          38,
+          30
+        ]
+      ]
+    }
+  ],
+  "water": [
+    {
+      "id": "river-havenwater",
+      "kind": "river",
+      "width": 8,
+      "elevation": 0,
+      "points": [
+        [
+          58,
+          -66
+        ],
+        [
+          57,
+          -48
+        ],
+        [
+          56,
+          -30
+        ],
+        [
+          55,
+          -12
+        ],
+        [
+          53,
+          4
+        ],
+        [
+          48,
+          18
+        ],
+        [
+          40,
+          30
+        ],
+        [
+          28,
+          39
+        ],
+        [
+          14,
+          45
+        ],
+        [
+          0,
+          48
+        ],
+        [
+          -16,
+          49
+        ],
+        [
+          -32,
+          48
+        ],
+        [
+          -46,
+          46
+        ],
+        [
+          -58,
+          45
+        ],
+        [
+          -66,
+          45
+        ]
+      ]
+    },
+    {
+      "id": "canal-north",
+      "kind": "canal",
+      "width": 4,
+      "points": [
+        [
+          55,
+          -26
+        ],
+        [
+          -55,
+          -26
+        ]
+      ]
+    },
+    {
+      "id": "canal-west",
+      "kind": "canal",
+      "width": 4,
+      "points": [
+        [
+          -55,
+          -26
+        ],
+        [
+          -55,
+          46
+        ]
+      ]
+    },
+    {
+      "id": "harbor-basin",
+      "kind": "basin",
+      "polygon": [
+        [
+          26,
+          -8
+        ],
+        [
+          40,
+          -8
+        ],
+        [
+          40,
+          6
+        ],
+        [
+          26,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "harbor-channel",
+      "kind": "canal",
+      "width": 4,
+      "points": [
+        [
+          40,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "west-wall-north",
+      "width": 1,
+      "points": [
+        [
+          -59.5,
+          -56.5
+        ],
+        [
+          -59.5,
+          -11
+        ]
+      ]
+    },
+    {
+      "id": "west-wall-south",
+      "width": 1,
+      "points": [
+        [
+          -59.5,
+          -4
+        ],
+        [
+          -59.5,
+          39.5
+        ]
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "ridge-cottage",
+      "name": "Ridge Cottage",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#b4553a",
+      "enterable": false,
+      "polygon": [
+        [
+          -59,
+          -57
+        ],
+        [
+          -56,
+          -57
+        ],
+        [
+          -56,
+          -50
+        ],
+        [
+          -59,
+          -50
+        ]
+      ],
+      "doors": [
+        {
+          "x": -58,
+          "y": -50,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "greta-estate-office",
+      "name": "Greta's Estate Office",
+      "district": "hearthstone-row",
+      "use": "home",
+      "floors": 2,
+      "roofColor": "#3f5f7a",
+      "enterable": true,
+      "residentNpc": "npc-greta",
+      "polygon": [
+        [
+          -54,
+          -57
+        ],
+        [
+          -47,
+          -57
+        ],
+        [
+          -47,
+          -49
+        ],
+        [
+          -50,
+          -48
+        ],
+        [
+          -54,
+          -48
+        ]
+      ],
+      "doors": [
+        {
+          "x": -52,
+          "y": -48,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "finn-cottage",
+      "name": "Old Finn's Cottage",
+      "district": "hearthstone-row",
+      "use": "home",
+      "floors": 1,
+      "roofColor": "#8a6a3c",
+      "enterable": true,
+      "residentNpc": "npc-finn",
+      "polygon": [
+        [
+          -46,
+          -57
+        ],
+        [
+          -39,
+          -57
+        ],
+        [
+          -39,
+          -49
+        ],
+        [
+          -42,
+          -48
+        ],
+        [
+          -46,
+          -49
+        ]
+      ],
+      "doors": [
+        {
+          "x": -42,
+          "y": -48,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "marcus-mason-house",
+      "name": "Marcus's Mason House",
+      "district": "hearthstone-row",
+      "use": "home",
+      "floors": 2,
+      "roofColor": "#6b6f78",
+      "enterable": true,
+      "residentNpc": "npc-marcus",
+      "polygon": [
+        [
+          -38,
+          -59
+        ],
+        [
+          -32,
+          -59
+        ],
+        [
+          -32,
+          -50
+        ],
+        [
+          -34,
+          -49
+        ],
+        [
+          -38,
+          -49
+        ]
+      ],
+      "doors": [
+        {
+          "x": -36,
+          "y": -49,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "rosehip-house",
+      "name": "Rosehip House",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#a8443c",
+      "enterable": false,
+      "polygon": [
+        [
+          -30,
+          -59
+        ],
+        [
+          -24,
+          -59
+        ],
+        [
+          -24,
+          -47
+        ],
+        [
+          -27,
+          -46
+        ],
+        [
+          -30,
+          -47
+        ]
+      ],
+      "doors": [
+        {
+          "x": -28,
+          "y": -46,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "lantern-quill-library",
+      "name": "Lantern & Quill Library",
+      "district": "civic-heights",
+      "use": "shop",
+      "floors": 3,
+      "roofColor": "#4a7d6a",
+      "enterable": true,
+      "residentNpc": "npc-vesper",
+      "polygon": [
+        [
+          -23,
+          -57
+        ],
+        [
+          -11,
+          -57
+        ],
+        [
+          -11,
+          -48
+        ],
+        [
+          -16,
+          -48
+        ],
+        [
+          -16,
+          -50
+        ],
+        [
+          -23,
+          -50
+        ]
+      ],
+      "doors": [
+        {
+          "x": -14,
+          "y": -48,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "guild-hall",
+      "name": "Guild Hall & Vault",
+      "district": "civic-heights",
+      "use": "service",
+      "floors": 3,
+      "roofColor": "#3d6f8f",
+      "enterable": true,
+      "residentNpc": "guide-thorne",
+      "polygon": [
+        [
+          -10,
+          -57
+        ],
+        [
+          6,
+          -57
+        ],
+        [
+          6,
+          -48
+        ],
+        [
+          4,
+          -46
+        ],
+        [
+          -8,
+          -46
+        ],
+        [
+          -10,
+          -48
+        ]
+      ],
+      "doors": [
+        {
+          "x": -2,
+          "y": -46,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:guild"
+        }
+      ]
+    },
+    {
+      "id": "magistrate-court",
+      "name": "Magistrate's Court",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 3,
+      "roofColor": "#4f8f7a",
+      "enterable": false,
+      "polygon": [
+        [
+          8,
+          -57
+        ],
+        [
+          21,
+          -57
+        ],
+        [
+          21,
+          -49
+        ],
+        [
+          17,
+          -47
+        ],
+        [
+          8,
+          -47
+        ]
+      ],
+      "doors": [
+        {
+          "x": 13,
+          "y": -47,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "old-observatory",
+      "name": "Old Observatory",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 2,
+      "roofColor": "#5a9a86",
+      "enterable": false,
+      "polygon": [
+        [
+          23,
+          -57
+        ],
+        [
+          28,
+          -57
+        ],
+        [
+          29,
+          -55
+        ],
+        [
+          29,
+          -52
+        ],
+        [
+          27,
+          -51
+        ],
+        [
+          23,
+          -51
+        ],
+        [
+          22,
+          -53
+        ],
+        [
+          22,
+          -55
+        ]
+      ],
+      "doors": [
+        {
+          "x": 25,
+          "y": -51,
+          "facing": "south",
+          "lock": "quest-locked"
+        }
+      ]
+    },
+    {
+      "id": "brassgate-villa",
+      "name": "Brassgate Villa",
+      "district": "civic-heights",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#c27a3e",
+      "enterable": false,
+      "polygon": [
+        [
+          14,
+          -46
+        ],
+        [
+          21,
+          -46
+        ],
+        [
+          21,
+          -42
+        ],
+        [
+          18,
+          -41
+        ],
+        [
+          14,
+          -41
+        ]
+      ],
+      "doors": [
+        {
+          "x": 16,
+          "y": -41,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "greenleaf-apothecary",
+      "name": "Greenleaf Apothecary",
+      "district": "civic-heights",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#5c8f3e",
+      "enterable": true,
+      "residentNpc": "npc-elara",
+      "polygon": [
+        [
+          6,
+          -47
+        ],
+        [
+          12,
+          -47
+        ],
+        [
+          12,
+          -41
+        ],
+        [
+          6,
+          -41
+        ]
+      ],
+      "doors": [
+        {
+          "x": 8,
+          "y": -41,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "steamcopper-bathhouse",
+      "name": "Steamcopper Bathhouse",
+      "district": "civic-heights",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#4b8c8c",
+      "enterable": true,
+      "residentNpc": "npc-halden",
+      "polygon": [
+        [
+          -26,
+          -42
+        ],
+        [
+          -15,
+          -42
+        ],
+        [
+          -14,
+          -39
+        ],
+        [
+          -14,
+          -32
+        ],
+        [
+          -26,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -21,
+          "y": -32,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "helena-lamplighter-loft",
+      "name": "Helena's Lamplighter Loft",
+      "district": "hearthstone-row",
+      "use": "home",
+      "floors": 2,
+      "roofColor": "#9a5a2e",
+      "enterable": true,
+      "residentNpc": "npc-helena",
+      "polygon": [
+        [
+          -59,
+          -46
+        ],
+        [
+          -55,
+          -46
+        ],
+        [
+          -55,
+          -44
+        ],
+        [
+          -54,
+          -44
+        ],
+        [
+          -54,
+          -38
+        ],
+        [
+          -59,
+          -38
+        ]
+      ],
+      "doors": [
+        {
+          "x": -57,
+          "y": -38,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "ivy-row-house",
+      "name": "Ivy Row House",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#7a4a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          -42
+        ],
+        [
+          -47,
+          -42
+        ],
+        [
+          -47,
+          -35
+        ],
+        [
+          -51,
+          -35
+        ],
+        [
+          -51,
+          -32
+        ],
+        [
+          -53,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -52,
+          "y": -32,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "player-cottage",
+      "name": "Your Havenhold Cottage",
+      "district": "hearthstone-row",
+      "use": "home",
+      "floors": 1,
+      "roofColor": "#c96a3b",
+      "enterable": true,
+      "polygon": [
+        [
+          -43,
+          -42
+        ],
+        [
+          -36,
+          -42
+        ],
+        [
+          -36,
+          -36
+        ],
+        [
+          -43,
+          -36
+        ]
+      ],
+      "doors": [
+        {
+          "x": -41,
+          "y": -36,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:player-cottage"
+        }
+      ]
+    },
+    {
+      "id": "wisteria-house",
+      "name": "Wisteria House",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a5a9a",
+      "enterable": false,
+      "polygon": [
+        [
+          -36,
+          -42
+        ],
+        [
+          -27,
+          -42
+        ],
+        [
+          -27,
+          -37
+        ],
+        [
+          -36,
+          -37
+        ]
+      ],
+      "doors": [
+        {
+          "x": -32,
+          "y": -37,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "havenhold-bell-tower",
+      "name": "Havenhold Bell Tower",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 3,
+      "roofColor": "#8a8f98",
+      "enterable": false,
+      "polygon": [
+        [
+          8,
+          -37
+        ],
+        [
+          12,
+          -37
+        ],
+        [
+          12,
+          -32
+        ],
+        [
+          8,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 9,
+          "y": -32,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "garrison-barracks",
+      "name": "Garrison Barracks",
+      "district": "gate-quarters",
+      "use": "service",
+      "floors": 2,
+      "roofColor": "#5a5f6a",
+      "enterable": true,
+      "residentNpc": "npc-captain-aldric",
+      "polygon": [
+        [
+          30,
+          -57
+        ],
+        [
+          40,
+          -57
+        ],
+        [
+          40,
+          -53
+        ],
+        [
+          37,
+          -53
+        ],
+        [
+          37,
+          -50
+        ],
+        [
+          30,
+          -50
+        ]
+      ],
+      "doors": [
+        {
+          "x": 33,
+          "y": -50,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "garrison-gatehouse-west",
+      "name": "Garrison Gatehouse (West Tower)",
+      "district": "gate-quarters",
+      "use": "gatehouse",
+      "floors": 3,
+      "roofColor": "#6f737c",
+      "enterable": false,
+      "polygon": [
+        [
+          37,
+          -63
+        ],
+        [
+          42,
+          -63
+        ],
+        [
+          42,
+          -57
+        ],
+        [
+          37,
+          -57
+        ]
+      ],
+      "doors": [
+        {
+          "x": 40,
+          "y": -57,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "garrison-gatehouse-east",
+      "name": "Garrison Gatehouse (East Tower)",
+      "district": "gate-quarters",
+      "use": "gatehouse",
+      "floors": 3,
+      "roofColor": "#6f737c",
+      "enterable": false,
+      "polygon": [
+        [
+          46,
+          -63
+        ],
+        [
+          51,
+          -63
+        ],
+        [
+          51,
+          -57
+        ],
+        [
+          46,
+          -57
+        ]
+      ],
+      "doors": [
+        {
+          "x": 48,
+          "y": -57,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "garrison-armory",
+      "name": "Garrison Armory",
+      "district": "gate-quarters",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#55606e",
+      "enterable": false,
+      "polygon": [
+        [
+          32,
+          -37
+        ],
+        [
+          41,
+          -37
+        ],
+        [
+          41,
+          -32
+        ],
+        [
+          40,
+          -32
+        ],
+        [
+          32,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 36,
+          "y": -32,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "iron-anvil",
+      "name": "The Iron Anvil",
+      "district": "anvil-row",
+      "use": "service",
+      "floors": 2,
+      "roofColor": "#4a4f58",
+      "enterable": true,
+      "residentNpc": "smith-bramwell",
+      "polygon": [
+        [
+          -53,
+          -22
+        ],
+        [
+          -42,
+          -22
+        ],
+        [
+          -42,
+          -13
+        ],
+        [
+          -44,
+          -11
+        ],
+        [
+          -53,
+          -11
+        ]
+      ],
+      "doors": [
+        {
+          "x": -47,
+          "y": -11,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:blacksmith"
+        }
+      ]
+    },
+    {
+      "id": "artisans-workshop",
+      "name": "The Artisan's Workshop",
+      "district": "anvil-row",
+      "use": "service",
+      "floors": 2,
+      "roofColor": "#8a5a32",
+      "enterable": true,
+      "residentNpc": "artisan-clara",
+      "polygon": [
+        [
+          -35,
+          -22
+        ],
+        [
+          -24,
+          -22
+        ],
+        [
+          -24,
+          -12
+        ],
+        [
+          -30,
+          -12
+        ],
+        [
+          -30,
+          -14
+        ],
+        [
+          -35,
+          -14
+        ]
+      ],
+      "doors": [
+        {
+          "x": -27,
+          "y": -12,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:artisan"
+        }
+      ]
+    },
+    {
+      "id": "bertram-water-mill",
+      "name": "Bertram's Water Mill",
+      "district": "gate-quarters",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#9a6a3a",
+      "enterable": false,
+      "residentNpc": "npc-bertram",
+      "polygon": [
+        [
+          -53,
+          -5
+        ],
+        [
+          -46,
+          -5
+        ],
+        [
+          -46,
+          4
+        ],
+        [
+          -53,
+          4
+        ]
+      ],
+      "doors": [
+        {
+          "x": -50,
+          "y": 4,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "mill-granary",
+      "name": "Mill Granary",
+      "district": "gate-quarters",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#b08a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          5
+        ],
+        [
+          -47,
+          5
+        ],
+        [
+          -47,
+          14
+        ],
+        [
+          -50,
+          14
+        ],
+        [
+          -50,
+          11
+        ],
+        [
+          -53,
+          11
+        ]
+      ],
+      "doors": [
+        {
+          "x": -50,
+          "y": 14,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "ottoline-tailor-dyer",
+      "name": "Ottoline's Tailor & Dyer",
+      "district": "anvil-row",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#8a3a6a",
+      "enterable": true,
+      "residentNpc": "npc-ottoline",
+      "polygon": [
+        [
+          -43,
+          -1
+        ],
+        [
+          -37,
+          -1
+        ],
+        [
+          -37,
+          7
+        ],
+        [
+          -40,
+          7
+        ],
+        [
+          -40,
+          9
+        ],
+        [
+          -43,
+          9
+        ]
+      ],
+      "doors": [
+        {
+          "x": -41,
+          "y": 9,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "brassfeather-clockworks",
+      "name": "Brassfeather Clockworks",
+      "district": "anvil-row",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#b5893a",
+      "enterable": true,
+      "residentNpc": "npc-ilsa",
+      "polygon": [
+        [
+          -33,
+          -1
+        ],
+        [
+          -26,
+          -1
+        ],
+        [
+          -26,
+          7
+        ],
+        [
+          -28,
+          9
+        ],
+        [
+          -33,
+          9
+        ]
+      ],
+      "doors": [
+        {
+          "x": -30,
+          "y": 9,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "gilded-scale",
+      "name": "The Gilded Scale",
+      "district": "lantern-market",
+      "use": "service",
+      "floors": 3,
+      "roofColor": "#a83c3c",
+      "enterable": true,
+      "residentNpc": "merchant-valeria",
+      "polygon": [
+        [
+          -19,
+          -22
+        ],
+        [
+          -8,
+          -22
+        ],
+        [
+          -8,
+          -12
+        ],
+        [
+          -11,
+          -10
+        ],
+        [
+          -19,
+          -10
+        ]
+      ],
+      "doors": [
+        {
+          "x": -13,
+          "y": -10,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:merchant"
+        }
+      ]
+    },
+    {
+      "id": "sera-bakery",
+      "name": "Sera's Bakery",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#c98a4a",
+      "enterable": true,
+      "residentNpc": "npc-sera",
+      "polygon": [
+        [
+          -24,
+          -9
+        ],
+        [
+          -13,
+          -9
+        ],
+        [
+          -13,
+          -4
+        ],
+        [
+          -18,
+          -4
+        ],
+        [
+          -18,
+          -5
+        ],
+        [
+          -24,
+          -5
+        ]
+      ],
+      "doors": [
+        {
+          "x": -17,
+          "y": -4,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "posy-florist",
+      "name": "Posy's Florist & Seeds",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 1,
+      "roofColor": "#d47a9a",
+      "enterable": true,
+      "residentNpc": "npc-posy",
+      "polygon": [
+        [
+          -22,
+          1
+        ],
+        [
+          -13,
+          1
+        ],
+        [
+          -13,
+          7
+        ],
+        [
+          -16,
+          9
+        ],
+        [
+          -22,
+          9
+        ]
+      ],
+      "doors": [
+        {
+          "x": -18,
+          "y": 9,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "wren-tea-house",
+      "name": "Auntie Wren's Tea House",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#3f7a5a",
+      "enterable": true,
+      "residentNpc": "npc-wren",
+      "polygon": [
+        [
+          5,
+          6
+        ],
+        [
+          13,
+          6
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          5,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 8,
+          "y": 14,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "clockhand-flats",
+      "name": "Clockhand Flats",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 3,
+      "roofColor": "#8a4a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          1,
+          -22
+        ],
+        [
+          8,
+          -22
+        ],
+        [
+          8,
+          -12
+        ],
+        [
+          5,
+          -9
+        ],
+        [
+          1,
+          -9
+        ]
+      ],
+      "doors": [
+        {
+          "x": 3,
+          "y": -9,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "thimble-house",
+      "name": "Thimble House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#a85a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -12,
+          5
+        ],
+        [
+          -8,
+          5
+        ],
+        [
+          -8,
+          9
+        ],
+        [
+          -9,
+          10
+        ],
+        [
+          -12,
+          10
+        ]
+      ],
+      "doors": [
+        {
+          "x": -11,
+          "y": 10,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "copperleaf-house",
+      "name": "Copperleaf House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#4f8a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          -2,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          -2,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 0,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "rusty-flagon",
+      "name": "The Rusty Flagon",
+      "district": "canalside",
+      "use": "service",
+      "floors": 3,
+      "roofColor": "#9a3f2a",
+      "enterable": true,
+      "residentNpc": "barkeep-barnaby",
+      "polygon": [
+        [
+          26,
+          -22
+        ],
+        [
+          38,
+          -22
+        ],
+        [
+          38,
+          -13
+        ],
+        [
+          35,
+          -11
+        ],
+        [
+          26,
+          -11
+        ]
+      ],
+      "doors": [
+        {
+          "x": 31,
+          "y": -11,
+          "facing": "south",
+          "lock": "open",
+          "interiorId": "interior:tavern"
+        }
+      ]
+    },
+    {
+      "id": "harrow-fishmonger",
+      "name": "Harrow's Fishmonger",
+      "district": "canalside",
+      "use": "shop",
+      "floors": 1,
+      "roofColor": "#4a6a8a",
+      "enterable": true,
+      "residentNpc": "npc-gill",
+      "polygon": [
+        [
+          28,
+          8
+        ],
+        [
+          35,
+          8
+        ],
+        [
+          35,
+          14
+        ],
+        [
+          28,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 31,
+          "y": 14,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "canal-boathouse",
+      "name": "Canal Boathouse",
+      "district": "canalside",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#7a5a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          41,
+          3
+        ],
+        [
+          44,
+          3
+        ],
+        [
+          44,
+          7
+        ],
+        [
+          41,
+          7
+        ]
+      ],
+      "doors": [
+        {
+          "x": 42,
+          "y": 7,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "lock-keeper-hut",
+      "name": "Lock-Keeper's Hut",
+      "district": "canalside",
+      "use": "civic",
+      "floors": 1,
+      "roofColor": "#6a7a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          46,
+          -10
+        ],
+        [
+          49,
+          -10
+        ],
+        [
+          49,
+          -3
+        ],
+        [
+          46,
+          -3
+        ]
+      ],
+      "doors": [
+        {
+          "x": 48,
+          "y": -3,
+          "facing": "south",
+          "lock": "quest-locked"
+        }
+      ]
+    },
+    {
+      "id": "lantern-quay-house",
+      "name": "Lantern Quay House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#b0603a",
+      "enterable": false,
+      "polygon": [
+        [
+          13,
+          -22
+        ],
+        [
+          20,
+          -22
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          19,
+          -13
+        ],
+        [
+          13,
+          -13
+        ]
+      ],
+      "doors": [
+        {
+          "x": 16,
+          "y": -13,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "tidewater-house",
+      "name": "Tidewater House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a7a9a",
+      "enterable": false,
+      "polygon": [
+        [
+          22,
+          8
+        ],
+        [
+          27,
+          8
+        ],
+        [
+          27,
+          14
+        ],
+        [
+          22,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 24,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "heron-house",
+      "name": "Heron House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#8a5a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          40,
+          -22
+        ],
+        [
+          46,
+          -22
+        ],
+        [
+          46,
+          -13
+        ],
+        [
+          43,
+          -11
+        ],
+        [
+          40,
+          -11
+        ]
+      ],
+      "doors": [
+        {
+          "x": 41,
+          "y": -11,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "mill-gate-north-tower",
+      "name": "Mill Gate (North Tower)",
+      "district": "gate-quarters",
+      "use": "gatehouse",
+      "floors": 3,
+      "roofColor": "#6f737c",
+      "enterable": false,
+      "polygon": [
+        [
+          -60,
+          -14
+        ],
+        [
+          -57,
+          -14
+        ],
+        [
+          -57,
+          -11
+        ],
+        [
+          -60,
+          -11
+        ]
+      ],
+      "doors": [
+        {
+          "x": -59,
+          "y": -11,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "mill-gate-south-tower",
+      "name": "Mill Gate (South Tower)",
+      "district": "gate-quarters",
+      "use": "gatehouse",
+      "floors": 3,
+      "roofColor": "#6f737c",
+      "enterable": false,
+      "polygon": [
+        [
+          -60,
+          -5
+        ],
+        [
+          -58,
+          -5
+        ],
+        [
+          -58,
+          -2
+        ],
+        [
+          -60,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "x": -59,
+          "y": -2,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "sump-row-house",
+      "name": "Sump Row House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a5a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          15
+        ],
+        [
+          -47,
+          15
+        ],
+        [
+          -47,
+          23
+        ],
+        [
+          -53,
+          23
+        ]
+      ],
+      "doors": [
+        {
+          "x": -50,
+          "y": 23,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "rivet-house",
+      "name": "Rivet House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a5a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          -44,
+          15
+        ],
+        [
+          -34,
+          15
+        ],
+        [
+          -34,
+          21
+        ],
+        [
+          -39,
+          23
+        ],
+        [
+          -44,
+          23
+        ]
+      ],
+      "doors": [
+        {
+          "x": -41,
+          "y": 23,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "pip-family-home",
+      "name": "Pip's Family Home",
+      "district": "the-sump",
+      "use": "home",
+      "floors": 2,
+      "roofColor": "#7a6a4a",
+      "enterable": true,
+      "residentNpc": "npc-pip",
+      "polygon": [
+        [
+          -33,
+          15
+        ],
+        [
+          -24,
+          15
+        ],
+        [
+          -24,
+          23
+        ],
+        [
+          -30,
+          23
+        ],
+        [
+          -30,
+          21
+        ],
+        [
+          -33,
+          21
+        ]
+      ],
+      "doors": [
+        {
+          "x": -29,
+          "y": 23,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "kettle-house",
+      "name": "Kettle House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a6a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -19,
+          15
+        ],
+        [
+          -13,
+          15
+        ],
+        [
+          -13,
+          23
+        ],
+        [
+          -14,
+          24
+        ],
+        [
+          -19,
+          24
+        ]
+      ],
+      "doors": [
+        {
+          "x": -16,
+          "y": 24,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "gutter-house",
+      "name": "Gutter House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a5050",
+      "enterable": false,
+      "polygon": [
+        [
+          -3,
+          15
+        ],
+        [
+          3,
+          15
+        ],
+        [
+          3,
+          24
+        ],
+        [
+          2,
+          25
+        ],
+        [
+          -3,
+          25
+        ]
+      ],
+      "doors": [
+        {
+          "x": 1,
+          "y": 25,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "vane-pawn-curios",
+      "name": "Vane's Pawn & Curios",
+      "district": "the-sump",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#3a5a4a",
+      "enterable": true,
+      "residentNpc": "npc-silas",
+      "polygon": [
+        [
+          8,
+          15
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          18,
+          22
+        ],
+        [
+          14,
+          25
+        ],
+        [
+          8,
+          25
+        ]
+      ],
+      "doors": [
+        {
+          "x": 11,
+          "y": 25,
+          "facing": "south",
+          "lock": "open"
+        }
+      ]
+    },
+    {
+      "id": "tinpipe-house",
+      "name": "Tinpipe House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a6050",
+      "enterable": false,
+      "polygon": [
+        [
+          23,
+          15
+        ],
+        [
+          30,
+          15
+        ],
+        [
+          30,
+          24
+        ],
+        [
+          26,
+          24
+        ],
+        [
+          26,
+          22
+        ],
+        [
+          23,
+          22
+        ]
+      ],
+      "doors": [
+        {
+          "x": 27,
+          "y": 24,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "bolt-house",
+      "name": "Bolt House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#4a5a60",
+      "enterable": false,
+      "polygon": [
+        [
+          31,
+          15
+        ],
+        [
+          41,
+          15
+        ],
+        [
+          41,
+          21
+        ],
+        [
+          31,
+          21
+        ]
+      ],
+      "doors": [
+        {
+          "x": 35,
+          "y": 21,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "condemned-tenement",
+      "name": "Condemned Tenement",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 3,
+      "roofColor": "#4a4040",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          26
+        ],
+        [
+          -46,
+          26
+        ],
+        [
+          -46,
+          34
+        ],
+        [
+          -53,
+          34
+        ]
+      ],
+      "doors": [
+        {
+          "x": -50,
+          "y": 34,
+          "facing": "south",
+          "lock": "condemned"
+        }
+      ]
+    },
+    {
+      "id": "damp-flophouse",
+      "name": "The Damp Flophouse",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a4a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          -42,
+          27
+        ],
+        [
+          -34,
+          27
+        ],
+        [
+          -34,
+          38
+        ],
+        [
+          -37,
+          42
+        ],
+        [
+          -42,
+          42
+        ]
+      ],
+      "doors": [
+        {
+          "x": -39,
+          "y": 42,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "collapsed-cooperage",
+      "name": "Collapsed Cooperage",
+      "district": "the-sump",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#4a3a30",
+      "enterable": false,
+      "polygon": [
+        [
+          -32,
+          27
+        ],
+        [
+          -24,
+          27
+        ],
+        [
+          -24,
+          42
+        ],
+        [
+          -27,
+          42
+        ],
+        [
+          -27,
+          39
+        ],
+        [
+          -32,
+          39
+        ]
+      ],
+      "doors": [
+        {
+          "x": -27,
+          "y": 42,
+          "facing": "south",
+          "lock": "condemned"
+        }
+      ]
+    },
+    {
+      "id": "lantern-soot-house",
+      "name": "Lantern-Soot House",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#50504a",
+      "enterable": false,
+      "polygon": [
+        [
+          -20,
+          28
+        ],
+        [
+          -15,
+          28
+        ],
+        [
+          -15,
+          38
+        ],
+        [
+          -20,
+          38
+        ]
+      ],
+      "doors": [
+        {
+          "x": -18,
+          "y": 38,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "moth-lodging",
+      "name": "Moth Lodging",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a5040",
+      "enterable": false,
+      "polygon": [
+        [
+          -5,
+          29
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          4,
+          36
+        ],
+        [
+          2,
+          37
+        ],
+        [
+          -5,
+          37
+        ]
+      ],
+      "doors": [
+        {
+          "x": -1,
+          "y": 37,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "verdigris-chem-works",
+      "name": "Verdigris Chem-Works",
+      "district": "the-sump",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#3a6a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          7,
+          28
+        ],
+        [
+          15,
+          28
+        ],
+        [
+          15,
+          36
+        ],
+        [
+          10,
+          37
+        ],
+        [
+          7,
+          37
+        ]
+      ],
+      "doors": [
+        {
+          "x": 10,
+          "y": 37,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "smugglers-den",
+      "name": "Smugglers' Den",
+      "district": "the-sump",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#40403a",
+      "enterable": false,
+      "polygon": [
+        [
+          17,
+          28
+        ],
+        [
+          24,
+          28
+        ],
+        [
+          24,
+          35
+        ],
+        [
+          23,
+          36
+        ],
+        [
+          17,
+          36
+        ]
+      ],
+      "doors": [
+        {
+          "x": 20,
+          "y": 36,
+          "facing": "south",
+          "lock": "quest-locked"
+        }
+      ]
+    },
+    {
+      "id": "bridge-gate-toll-house",
+      "name": "Bridge Gate Toll House",
+      "district": "gate-quarters",
+      "use": "gatehouse",
+      "floors": 2,
+      "roofColor": "#6f737c",
+      "enterable": false,
+      "polygon": [
+        [
+          -20,
+          39
+        ],
+        [
+          -14,
+          39
+        ],
+        [
+          -14,
+          43
+        ],
+        [
+          -20,
+          43
+        ]
+      ],
+      "doors": [
+        {
+          "x": -18,
+          "y": 43,
+          "facing": "south",
+          "lock": "renovation"
+        }
+      ]
+    },
+    {
+      "id": "garrison-stables",
+      "name": "Garrison Stables",
+      "district": "gate-quarters",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#7a5a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          42,
+          -36
+        ],
+        [
+          46,
+          -36
+        ],
+        [
+          46,
+          -32
+        ],
+        [
+          42,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 43,
+          "y": -32,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "quayside-house",
+      "name": "Quayside House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#b06a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          12,
+          -12
+        ],
+        [
+          18,
+          -12
+        ],
+        [
+          18,
+          -7
+        ],
+        [
+          15,
+          -6
+        ],
+        [
+          12,
+          -6
+        ]
+      ],
+      "doors": [
+        {
+          "x": 13,
+          "y": -6,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "quay-chandlery",
+      "name": "Quay Chandlery",
+      "district": "canalside",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#6a8a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          19,
+          -8
+        ],
+        [
+          25,
+          -8
+        ],
+        [
+          25,
+          -3
+        ],
+        [
+          19,
+          -3
+        ]
+      ],
+      "doors": [
+        {
+          "x": 21,
+          "y": -3,
+          "facing": "south",
+          "lock": "renovation"
+        }
+      ]
+    },
+    {
+      "id": "flagon-barrel-store",
+      "name": "Flagon Barrel Store",
+      "district": "canalside",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#7a4a2a",
+      "enterable": false,
+      "polygon": [
+        [
+          22,
+          -22
+        ],
+        [
+          26,
+          -22
+        ],
+        [
+          26,
+          -11
+        ],
+        [
+          22,
+          -11
+        ]
+      ],
+      "doors": [
+        {
+          "x": 24,
+          "y": -11,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "net-mender-house",
+      "name": "Net-Mender's House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a7a8a",
+      "enterable": false,
+      "polygon": [
+        [
+          19,
+          1
+        ],
+        [
+          25,
+          1
+        ],
+        [
+          25,
+          7
+        ],
+        [
+          19,
+          7
+        ]
+      ],
+      "doors": [
+        {
+          "x": 21,
+          "y": 7,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "eel-trap-shed",
+      "name": "Eel-Trap Shed",
+      "district": "canalside",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#6a6a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          42,
+          9
+        ],
+        [
+          45,
+          9
+        ],
+        [
+          45,
+          14
+        ],
+        [
+          42,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 43,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "cobbler-house",
+      "name": "Cobbler's House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#9a6a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -20,
+          10
+        ],
+        [
+          -13,
+          10
+        ],
+        [
+          -13,
+          14
+        ],
+        [
+          -20,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": -17,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "glassblower-loft",
+      "name": "Glassblower's Loft",
+      "district": "anvil-row",
+      "use": "residence",
+      "floors": 3,
+      "roofColor": "#4a8a9a",
+      "enterable": false,
+      "polygon": [
+        [
+          -24,
+          -22
+        ],
+        [
+          -20,
+          -22
+        ],
+        [
+          -20,
+          -12
+        ],
+        [
+          -24,
+          -12
+        ]
+      ],
+      "doors": [
+        {
+          "x": -22,
+          "y": -12,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "patch-shack",
+      "name": "Patch Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#6a5a50",
+      "enterable": false,
+      "polygon": [
+        [
+          4,
+          15
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          7,
+          25
+        ],
+        [
+          4,
+          25
+        ]
+      ],
+      "doors": [
+        {
+          "x": 5,
+          "y": 25,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "gearbox-shack",
+      "name": "Gearbox Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#5a5a50",
+      "enterable": false,
+      "polygon": [
+        [
+          -12,
+          15
+        ],
+        [
+          -8,
+          15
+        ],
+        [
+          -8,
+          23
+        ],
+        [
+          -12,
+          23
+        ]
+      ],
+      "doors": [
+        {
+          "x": -10,
+          "y": 23,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "rope-walk-shack",
+      "name": "Rope-Walk Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#6a5040",
+      "enterable": false,
+      "polygon": [
+        [
+          29,
+          27
+        ],
+        [
+          34,
+          27
+        ],
+        [
+          34,
+          29
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          29,
+          32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 29,
+          "y": 32,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "bonepicker-shack",
+      "name": "Bonepicker's Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#5a4a40",
+      "enterable": false,
+      "polygon": [
+        [
+          -15,
+          28
+        ],
+        [
+          -11,
+          28
+        ],
+        [
+          -11,
+          37
+        ],
+        [
+          -15,
+          37
+        ]
+      ],
+      "doors": [
+        {
+          "x": -14,
+          "y": 37,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "anvil-coal-shed",
+      "name": "Anvil Coal Shed",
+      "district": "anvil-row",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#3a3a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          -42,
+          -22
+        ],
+        [
+          -39,
+          -22
+        ],
+        [
+          -39,
+          -14
+        ],
+        [
+          -42,
+          -14
+        ]
+      ],
+      "doors": [
+        {
+          "x": -41,
+          "y": -14,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "ferryman-house",
+      "name": "Ferryman's House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#4a6a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          47,
+          -22
+        ],
+        [
+          50,
+          -22
+        ],
+        [
+          50,
+          -12
+        ],
+        [
+          49,
+          -12
+        ],
+        [
+          49,
+          -14
+        ],
+        [
+          47,
+          -14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 49,
+          "y": -12,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "scriveners-annex",
+      "name": "Scrivener's Annex",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 2,
+      "roofColor": "#5a7a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -13,
+          -42
+        ],
+        [
+          -7,
+          -42
+        ],
+        [
+          -7,
+          -36
+        ],
+        [
+          -10,
+          -36
+        ],
+        [
+          -10,
+          -32
+        ],
+        [
+          -13,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -11,
+          "y": -32,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "sump-boiler-house",
+      "name": "Sump Boiler House",
+      "district": "the-sump",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#4a5050",
+      "enterable": false,
+      "polygon": [
+        [
+          31,
+          23
+        ],
+        [
+          37,
+          23
+        ],
+        [
+          37,
+          26
+        ],
+        [
+          31,
+          26
+        ]
+      ],
+      "doors": [
+        {
+          "x": 34,
+          "y": 26,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "canal-smokehouse",
+      "name": "Canal Smokehouse",
+      "district": "canalside",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#6a4a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          36,
+          8
+        ],
+        [
+          41,
+          8
+        ],
+        [
+          41,
+          14
+        ],
+        [
+          36,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 38,
+          "y": 14,
+          "facing": "south",
+          "lock": "closed-hours"
+        }
+      ]
+    },
+    {
+      "id": "sundial-haberdashery",
+      "name": "Sundial Haberdashery",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 2,
+      "roofColor": "#b87a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          3,
+          -7
+        ],
+        [
+          9,
+          -7
+        ],
+        [
+          9,
+          -2
+        ],
+        [
+          5,
+          -1
+        ],
+        [
+          3,
+          -1
+        ]
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": -1,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "amberglass-loft",
+      "name": "Amberglass Loft",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 3,
+      "roofColor": "#c49a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          11,
+          -4
+        ],
+        [
+          16,
+          -4
+        ],
+        [
+          16,
+          -1
+        ],
+        [
+          10,
+          -1
+        ],
+        [
+          10,
+          -3
+        ]
+      ],
+      "doors": [
+        {
+          "x": 13,
+          "y": -1,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "spice-factor-house",
+      "name": "Spice Factor's House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#9a4a3a",
+      "enterable": false,
+      "polygon": [
+        [
+          13,
+          2
+        ],
+        [
+          18,
+          2
+        ],
+        [
+          18,
+          7
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          13,
+          5
+        ]
+      ],
+      "doors": [
+        {
+          "x": 15,
+          "y": 7,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "tin-lantern-shop",
+      "name": "Tin Lantern Stallhouse",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 1,
+      "roofColor": "#6a7a8a",
+      "enterable": false,
+      "polygon": [
+        [
+          -12,
+          -9
+        ],
+        [
+          -5,
+          -9
+        ],
+        [
+          -5,
+          -7
+        ],
+        [
+          -12,
+          -7
+        ]
+      ],
+      "doors": [
+        {
+          "x": -11,
+          "y": -7,
+          "facing": "south",
+          "lock": "closed-hours"
+        }
+      ]
+    },
+    {
+      "id": "ribbon-alley-house",
+      "name": "Ribbon Alley House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#8a5a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -3,
+          -22
+        ],
+        [
+          0,
+          -22
+        ],
+        [
+          0,
+          -16
+        ],
+        [
+          -3,
+          -16
+        ]
+      ],
+      "doors": [
+        {
+          "x": -1,
+          "y": -16,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "thread-corner-house",
+      "name": "Thread Corner House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#7a6a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          8,
+          -13
+        ],
+        [
+          12,
+          -13
+        ],
+        [
+          12,
+          -8
+        ],
+        [
+          8,
+          -8
+        ]
+      ],
+      "doors": [
+        {
+          "x": 10,
+          "y": -8,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "basketweaver-shed",
+      "name": "Basketweaver's Shed",
+      "district": "lantern-market",
+      "use": "shop",
+      "floors": 1,
+      "roofColor": "#a88a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          -10,
+          11
+        ],
+        [
+          -7,
+          11
+        ],
+        [
+          -7,
+          14
+        ],
+        [
+          -10,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": -9,
+          "y": 14,
+          "facing": "south",
+          "lock": "closed-hours"
+        }
+      ]
+    },
+    {
+      "id": "hearthside-bakehouse-store",
+      "name": "Flour & Yeast Store",
+      "district": "lantern-market",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#b89a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -26,
+          -9
+        ],
+        [
+          -24,
+          -9
+        ],
+        [
+          -24,
+          -3
+        ],
+        [
+          -26,
+          -3
+        ]
+      ],
+      "doors": [
+        {
+          "x": -25,
+          "y": -3,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "buttonmaker-house",
+      "name": "Buttonmaker's House",
+      "district": "lantern-market",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#9a5a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          -25,
+          4
+        ],
+        [
+          -22,
+          4
+        ],
+        [
+          -22,
+          9
+        ],
+        [
+          -25,
+          9
+        ]
+      ],
+      "doors": [
+        {
+          "x": -24,
+          "y": 9,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "bellows-chandlery",
+      "name": "Bellows & Tongs House",
+      "district": "anvil-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#5a4a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          -10
+        ],
+        [
+          -48,
+          -10
+        ],
+        [
+          -48,
+          -7
+        ],
+        [
+          -53,
+          -7
+        ]
+      ],
+      "doors": [
+        {
+          "x": -50,
+          "y": -7,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "anvil-foreman-house",
+      "name": "Anvil Foreman's House",
+      "district": "anvil-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a5a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -46,
+          -10
+        ],
+        [
+          -40,
+          -10
+        ],
+        [
+          -40,
+          -8
+        ],
+        [
+          -46,
+          -8
+        ]
+      ],
+      "doors": [
+        {
+          "x": -44,
+          "y": -8,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "copperwire-works",
+      "name": "Copperwire Works",
+      "district": "anvil-row",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#8a6a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -36,
+          -12
+        ],
+        [
+          -28,
+          -12
+        ],
+        [
+          -28,
+          -8
+        ],
+        [
+          -31,
+          -7
+        ],
+        [
+          -36,
+          -7
+        ]
+      ],
+      "doors": [
+        {
+          "x": -32,
+          "y": -7,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "tinkers-row-house",
+      "name": "Tinkers' Row House",
+      "district": "anvil-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a5a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          -44,
+          10
+        ],
+        [
+          -37,
+          10
+        ],
+        [
+          -37,
+          14
+        ],
+        [
+          -42,
+          14
+        ],
+        [
+          -42,
+          12
+        ],
+        [
+          -44,
+          12
+        ]
+      ],
+      "doors": [
+        {
+          "x": -42,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "dyers-vat-house",
+      "name": "Dyers' Drying Loft",
+      "district": "anvil-row",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#7a3a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          -46,
+          4
+        ],
+        [
+          -44,
+          4
+        ],
+        [
+          -44,
+          10
+        ],
+        [
+          -46,
+          10
+        ]
+      ],
+      "doors": [
+        {
+          "x": -46,
+          "y": 10,
+          "facing": "south",
+          "lock": "closed-hours"
+        }
+      ]
+    },
+    {
+      "id": "harbor-rigging-loft",
+      "name": "Harbor Rigging Loft",
+      "district": "canalside",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#5a6a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          41,
+          -10
+        ],
+        [
+          45,
+          -10
+        ],
+        [
+          45,
+          -5
+        ],
+        [
+          43,
+          -4
+        ],
+        [
+          41,
+          -4
+        ]
+      ],
+      "doors": [
+        {
+          "x": 43,
+          "y": -4,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "riverwatch-customs",
+      "name": "Riverwatch Customs",
+      "district": "canalside",
+      "use": "civic",
+      "floors": 2,
+      "roofColor": "#4a5a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          45,
+          3
+        ],
+        [
+          47,
+          3
+        ],
+        [
+          47,
+          7
+        ],
+        [
+          45,
+          7
+        ]
+      ],
+      "doors": [
+        {
+          "x": 45,
+          "y": 7,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "canalside-tea-annex",
+      "name": "Lotus Lane House",
+      "district": "canalside",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#4a7a6a",
+      "enterable": false,
+      "polygon": [
+        [
+          19,
+          9
+        ],
+        [
+          22,
+          9
+        ],
+        [
+          22,
+          14
+        ],
+        [
+          19,
+          14
+        ]
+      ],
+      "doors": [
+        {
+          "x": 20,
+          "y": 14,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "hearth-south-one",
+      "name": "Cobblehearth Row West",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#a85a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -59,
+          -36
+        ],
+        [
+          -54,
+          -36
+        ],
+        [
+          -54,
+          -32
+        ],
+        [
+          -59,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -57,
+          "y": -32,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "hearth-south-two",
+      "name": "Lanternwell House",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#7a6a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          -43,
+          -35
+        ],
+        [
+          -36,
+          -35
+        ],
+        [
+          -36,
+          -32
+        ],
+        [
+          -43,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -40,
+          "y": -32,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "hearth-south-three",
+      "name": "Wisteria Walk House",
+      "district": "hearthstone-row",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#6a4a8a",
+      "enterable": false,
+      "polygon": [
+        [
+          -36,
+          -35
+        ],
+        [
+          -27,
+          -35
+        ],
+        [
+          -27,
+          -32
+        ],
+        [
+          -36,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": -32,
+          "y": -32,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "civic-overlook-hall",
+      "name": "Civic Overlook Hall",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 2,
+      "roofColor": "#5a7a8a",
+      "enterable": false,
+      "polygon": [
+        [
+          2,
+          -36
+        ],
+        [
+          7,
+          -36
+        ],
+        [
+          7,
+          -32
+        ],
+        [
+          2,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 4,
+          "y": -32,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "herbarium-conservatory",
+      "name": "Herbarium Conservatory",
+      "district": "civic-heights",
+      "use": "civic",
+      "floors": 1,
+      "roofColor": "#5a9a7a",
+      "enterable": false,
+      "polygon": [
+        [
+          13,
+          -36
+        ],
+        [
+          15,
+          -36
+        ],
+        [
+          15,
+          -32
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 13,
+          "y": -32,
+          "facing": "south",
+          "lock": "closed-hours"
+        }
+      ]
+    },
+    {
+      "id": "gardeners-toolhouse",
+      "name": "Gardeners' Toolhouse",
+      "district": "civic-heights",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#7a8a5a",
+      "enterable": false,
+      "polygon": [
+        [
+          17,
+          -36
+        ],
+        [
+          28,
+          -36
+        ],
+        [
+          28,
+          -32
+        ],
+        [
+          17,
+          -32
+        ]
+      ],
+      "doors": [
+        {
+          "x": 22,
+          "y": -32,
+          "facing": "south",
+          "lock": "key-locked"
+        }
+      ]
+    },
+    {
+      "id": "garrison-mess-hall",
+      "name": "Garrison Mess Hall",
+      "district": "gate-quarters",
+      "use": "service",
+      "floors": 2,
+      "roofColor": "#6a5a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          30,
+          -44
+        ],
+        [
+          39,
+          -44
+        ],
+        [
+          39,
+          -39
+        ],
+        [
+          38,
+          -38
+        ],
+        [
+          30,
+          -38
+        ]
+      ],
+      "doors": [
+        {
+          "x": 34,
+          "y": -38,
+          "facing": "south",
+          "lock": "members-only"
+        }
+      ]
+    },
+    {
+      "id": "garrison-fletcher",
+      "name": "Garrison Fletcher",
+      "district": "gate-quarters",
+      "use": "utility",
+      "floors": 1,
+      "roofColor": "#7a6a4a",
+      "enterable": false,
+      "polygon": [
+        [
+          48,
+          -45
+        ],
+        [
+          52,
+          -45
+        ],
+        [
+          52,
+          -37
+        ],
+        [
+          48,
+          -37
+        ]
+      ],
+      "doors": [
+        {
+          "x": 49,
+          "y": -37,
+          "facing": "south",
+          "lock": "renovation"
+        }
+      ]
+    },
+    {
+      "id": "sump-west-bunk",
+      "name": "Canal-Under Bunkhouse",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 2,
+      "roofColor": "#4a4038",
+      "enterable": false,
+      "polygon": [
+        [
+          -53,
+          36
+        ],
+        [
+          -44,
+          36
+        ],
+        [
+          -44,
+          40
+        ],
+        [
+          -53,
+          40
+        ]
+      ],
+      "doors": [
+        {
+          "x": -51,
+          "y": 40,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "sump-tallow-vat",
+      "name": "Tallow-Vat House",
+      "district": "the-sump",
+      "use": "utility",
+      "floors": 2,
+      "roofColor": "#4a3a30",
+      "enterable": false,
+      "polygon": [
+        [
+          -46,
+          15
+        ],
+        [
+          -44,
+          15
+        ],
+        [
+          -44,
+          21
+        ],
+        [
+          -46,
+          21
+        ]
+      ],
+      "doors": [
+        {
+          "x": -45,
+          "y": 21,
+          "facing": "south",
+          "lock": "condemned"
+        }
+      ]
+    },
+    {
+      "id": "sump-bridge-shack",
+      "name": "Toll-Arch Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#5a4a40",
+      "enterable": false,
+      "polygon": [
+        [
+          -8,
+          39
+        ],
+        [
+          -4,
+          39
+        ],
+        [
+          -4,
+          43
+        ],
+        [
+          -8,
+          43
+        ]
+      ],
+      "doors": [
+        {
+          "x": -7,
+          "y": 43,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    },
+    {
+      "id": "sump-harbor-shack",
+      "name": "Bilge-Water Shack",
+      "district": "the-sump",
+      "use": "residence",
+      "floors": 1,
+      "roofColor": "#3a4a48",
+      "enterable": false,
+      "polygon": [
+        [
+          25,
+          28
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          28,
+          34
+        ],
+        [
+          25,
+          34
+        ]
+      ],
+      "doors": [
+        {
+          "x": 26,
+          "y": 34,
+          "facing": "south",
+          "lock": "private-residence"
+        }
+      ]
+    }
+  ],
+  "anchors": {
+    "spawn": [
+      0.5,
+      0.5
+    ],
+    "hearth": [
+      2.2,
+      2
+    ],
+    "clockFountain": [
+      -4.5,
+      -1.5
+    ],
+    "civicStatue": [
+      -2,
+      -41
+    ],
+    "bountyBoardOutdoor": [
+      -8.5,
+      3.5
+    ],
+    "publicWorkbench": [
+      -30,
+      12.5
+    ],
+    "sparringYard": [
+      35,
+      -46.5
+    ],
+    "archeryLine": [
+      47,
+      -50
+    ],
+    "archeryTarget1": [
+      51.5,
+      -53
+    ],
+    "archeryTarget2": [
+      51.5,
+      -50
+    ],
+    "archeryTarget3": [
+      51.5,
+      -47
+    ],
+    "waterWheel": [
+      -54.5,
+      -0.5
+    ],
+    "lockWest": [
+      -55,
+      15
+    ],
+    "lockHarbor": [
+      50,
+      0
+    ],
+    "lockNorth": [
+      50,
+      -26
+    ],
+    "funicularTop": [
+      15.5,
+      -36.5
+    ],
+    "funicularBottom": [
+      15.5,
+      -30.5
+    ],
+    "bellTower": [
+      9.5,
+      -34.5
+    ],
+    "sewerGrate": [
+      -22,
+      39.5
+    ],
+    "gateGarrison": [
+      44,
+      -63
+    ],
+    "gateMill": [
+      -63,
+      -7.5
+    ],
+    "gateBridge": [
+      -11.5,
+      63
+    ],
+    "view.marketPlaza": [
+      -4,
+      -1
+    ],
+    "view.stallStreet": [
+      -2,
+      -15
+    ],
+    "view.anvilRow": [
+      -38,
+      -12
+    ],
+    "view.canalTerrace": [
+      32,
+      -10
+    ],
+    "view.civicFront": [
+      -2,
+      -42
+    ],
+    "view.gardens": [
+      25,
+      -45
+    ],
+    "view.hearthLane": [
+      -42,
+      -45
+    ],
+    "view.sumpAlley": [
+      -33,
+      30
+    ],
+    "view.sumpDocks": [
+      6,
+      39
+    ],
+    "view.millGate": [
+      -56,
+      -7.5
+    ],
+    "view.bridgeGate": [
+      -11.5,
+      46
+    ],
+    "view.garrisonYard": [
+      37,
+      -47
+    ]
+  }
+}

@@ -1,13 +1,14 @@
 /** Stateful offline preview coordinator handling saves, placement/dismantle, chests, beds, and buff steps. */
 import { maxStackForItem } from "@dc2d/content";
 import {
-  PropKind, WorldChunkCache, insertIntoSlots, SANCTUARY_CENTER,
+  PropKind, WorldChunkCache, getHavenholdElevationAt, getHavenholdSpawn, insertIntoSlots,
   type InventorySnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { createStarterInventorySnapshot } from "../clientInventory.js";
 import type { ClientHubState } from "../hubClientBridge.js";
 import { OfflineWorldSaver, clearOfflineWorldState, loadOfflineWorldState } from "../offlinePersistence.js";
 import { stepOfflineCity } from "./offlineCity.js";
+import { tryOfflineBowArcheryShot } from "./offlineTownServices.js";
 import { stepOfflineFog } from "./offlineHubs.js";
 import { stepOfflineFloorState } from "./offlineProgression.js";
 import {
@@ -44,18 +45,26 @@ export class OfflineWorldController {
     }));
   }
 
-  step(slice: OfflineStateSlice, dt: number): { readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot } {
+  step(
+    slice: OfflineStateSlice,
+    dt: number,
+    opts?: { readonly bowRelease?: boolean | undefined; readonly aim?: { readonly x: number; readonly y: number } | undefined },
+  ): { readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot } {
     let player = stepOfflineSurvival(slice.cache, slice.player, dt);
+    let inv = slice.inventory;
+    if (opts?.bowRelease) {
+      inv = tryOfflineBowArcheryShot({ cache: slice.cache, hub: slice.hub, player, inventory: inv, aim: opts.aim, events: slice.events });
+    }
     if (slice.hub) {
       stepOfflineFog({ hub: slice.hub, player, dayPhase: slice.dayPhase });
-      stepOfflineCity(slice.hub, dt, slice.dayPhase);
+      inv = stepOfflineCity({ hub: slice.hub, dtSeconds: dt, dayPhase: slice.dayPhase, inv }) ?? inv;
       player = stepOfflineFloorState({ state: slice.hub.floor, player, entities: [], cache: slice.cache, dt, events: slice.events });
     }
     const nearCampfire = isNearOfflinePropKind(slice.cache, player, PropKind.Campfire);
     const nearWorkbench = isNearOfflinePropKind(slice.cache, player, PropKind.Workbench);
-    const inventory = nearCampfire !== slice.inventory.nearCampfire || nearWorkbench !== slice.inventory.nearWorkbench
-      ? { ...slice.inventory, nearCampfire, nearWorkbench }
-      : slice.inventory;
+    const inventory = nearCampfire !== inv.nearCampfire || nearWorkbench !== inv.nearWorkbench
+      ? { ...inv, nearCampfire, nearWorkbench }
+      : inv;
     this.saver.markDirty();
     this.saver.maybeFlush(Date.now(), () => buildOfflineWorldSnapshot({
       cache: slice.cache, dayPhase: slice.dayPhase, runtime: this.runtime,
@@ -107,7 +116,11 @@ export class OfflineWorldController {
 
   respawn(player: PlayerSnapshot): PlayerSnapshot {
     const bed = player.respawnBedPos;
-    return { ...player, x: bed?.x ?? SANCTUARY_CENTER.x, y: bed?.y ?? SANCTUARY_CENTER.y, elevation: 0, hp: player.maxHp ?? 100, stamina: player.maxStamina ?? 100 };
+    const spawn = getHavenholdSpawn();
+    const x = bed?.x ?? spawn.x;
+    const y = bed?.y ?? spawn.y;
+    const elevation = bed ? getHavenholdElevationAt(x, y) : spawn.elevation;
+    return { ...player, x, y, elevation, hp: player.maxHp ?? 100, stamina: player.maxStamina ?? 100 };
   }
 
   reset(seed: number, currentPlayer: PlayerSnapshot): { readonly cache: WorldChunkCache; readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot } {

@@ -166,7 +166,7 @@ export function runStepWorldClientFrame(opts: {
     state: opts.state, isServer, offlinePlayable: opts.offlineOnly, cache: opts.cache, dayPhase: opts.dayPhase,
     inventory: opts.inventory, swing: opts.swing, smoother: opts.smoother, queuedEvents: opts.queuedEvents, send: opts.send,
   }, opts.input);
-  if (!isServer) return opts.offline.step(opts.offlineSlice(), opts.input.dt);
+  if (!isServer) return opts.offline.step(opts.offlineSlice(), opts.input.dt, { bowRelease: opts.input.bowRelease, aim: opts.input.aim });
   return { player: opts.state.player, inventory: opts.inventory };
 }
 

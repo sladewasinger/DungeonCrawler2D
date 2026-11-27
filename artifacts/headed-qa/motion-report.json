@@ -1,0 +1,19 @@
+{
+  "fps": {
+    "medianFps": 144.9,
+    "p5Fps": 140.8,
+    "samples": 216
+  },
+  "motionResults": [
+    {
+      "id": "V01-noon",
+      "changedPixels": 434039,
+      "pct": 47.1
+    },
+    {
+      "id": "V04-noon",
+      "changedPixels": 387081,
+      "pct": 42
+    }
+  ]
+}

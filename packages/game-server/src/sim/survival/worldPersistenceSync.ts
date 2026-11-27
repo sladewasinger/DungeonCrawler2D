@@ -1,6 +1,6 @@
 /** Hydration and persistence export coordinator linking WorldSim, Harvester, Structures, and LootManager. */
 import {
-  DEFAULT_APPEARANCE, createDefaultProgression, createFogState, decodeFogMask, sanitizeCharacterAppearance,
+  DEFAULT_APPEARANCE, createDefaultProgression, createFogState, decodeFogMask, getHavenholdSpawn, sanitizeCharacterAppearance,
   type CharacterAppearance, type FogChunkDelta, type FogState, type PlayerInventoryState, type PlayerProgressionSnapshot,
 } from "@dc2d/engine";
 import { issuePlayerCredentials, verifyResumeToken } from "../../net/playerAuth.js";
@@ -31,10 +31,11 @@ export function createInitialSimPlayer(opts: {
   readonly name: string; readonly appearance?: CharacterAppearance | undefined; readonly activeCount: number;
 }): SimPlayer {
   const offset = ((opts.activeCount % 4) - 1.5) * 0.6;
+  const spawn = getHavenholdSpawn();
   return {
     id: opts.id, accountId: opts.accountId, ...(opts.tokenHash ? { tokenHash: opts.tokenHash } : {}),
     name: opts.name, appearance: sanitizeCharacterAppearance(opts.appearance ?? DEFAULT_APPEARANCE),
-    x: 0.5 + offset, y: 0.5, elevation: 0, facingX: 0, facingY: 1, aimX: 0, aimY: 1, hasExplicitAim: false,
+    x: spawn.x + offset, y: spawn.y, elevation: spawn.elevation, facingX: 0, facingY: 1, aimX: 0, aimY: 1, hasExplicitAim: false,
     jumpZ: 0, jumpVz: 0, jumpQueued: false, moveX: 0, moveY: 0, moving: false, sprinting: false, crouching: false,
     stealthVis: 0.7, inCover: false, noiseRadius: 0.5, visibility: 0.7, sprintNoiseAcc: 0, attackFlashTimer: 0,
     torchLit: true, inWater: false, inDeepWater: false, lastAckSeq: 0, lastActionAckSeq: 0,

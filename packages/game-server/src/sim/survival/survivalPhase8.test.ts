@@ -35,7 +35,8 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     expect(sim.inventorySnapshot(id)?.nearWorkbench).toBe(false);
     expect(sim.craftRecipe(id, "craft-storage-chest")).toBe(false);
     expect(countItemInSlots(sim.inventorySnapshot(id)!.slots, "wood")).toBe(14);
-    sim.getPlayer(id)!.x = 132; sim.getPlayer(id)!.y = 0.5;
+    const pl = sim.getPlayer(id)!;
+    pl.x = 132; pl.y = 0.5; pl.elevation = sim.cache.tileAt(132, 0).elevation;
     const seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 136 });
     expect(sim.craftRecipe(id, "craft-workbench")).toBe(true);
     const spot = findClearSpot(sim, id, "workbench");
@@ -54,7 +55,7 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     const tree = chunk.props.find((pr) => pr.kind === PropKind.OakTree);
     expect(tree).toBeDefined();
     if (tree) {
-      p.x = tree.x - 1.1; p.y = tree.y;
+      p.x = tree.x - 1.1; p.y = tree.y; p.elevation = tree.elevation;
       sim.queueInput(id, { seq: 1, moveX: 0, moveY: 0, aimX: 1, aimY: 0, attack: true });
       for (let i = 0; i < 8; i++) sim.step();
       const hitEv = sim.drainCombatEvents().find((e) => e.kind === "harvestHit");
@@ -70,15 +71,33 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
     expect(oreHit).toBe(true);
     expect(sim.drainCombatEvents().some((e) => e.reason === "Requires Pickaxe!")).toBe(true);
 
-    const bushChunk = sim.cache.getChunk(-1, 0);
-    const bush = bushChunk.props.find((pr) => pr.kind === PropKind.Bush);
+    const bush = [4, 5, 6, 7]
+      .flatMap((cx) => [-1, 0, 1].flatMap((cy) => sim.cache.getChunk(cx, cy).props))
+      .find((pr) => pr.kind === PropKind.Bush);
     expect(bush).toBeDefined();
     if (bush) {
-      p.x = bush.x; p.y = bush.y + 0.9;
+      p.x = bush.x; p.y = bush.y + 0.9; p.elevation = bush.elevation;
       sim.queueInput(id, { seq: 10, moveX: 0, moveY: 0, interact: true });
       sim.step();
       const after = sim.cache.getChunk(worldToChunkCoord(Math.floor(bush.x)), worldToChunkCoord(Math.floor(bush.y)));
       expect(after.props.find((pr) => pr.id === bush.id)?.depleted).toBe(true);
+      expect(sim.combatSnapshots().groundLoot.some((g) => g.itemId === "berry")).toBe(false);
+      expect(p.inventory.slots.some((s) => s?.itemId === "berry" && s.count > 0)).toBe(true);
+    }
+  });
+
+  it("spawns world berry drops only when breaking a bush with an attack", () => {
+    const sim = new WorldSim(1337);
+    const id = sim.addPlayer("Breaker");
+    const p = sim.getPlayer(id)!;
+    const bush2 = [4, 5, 6, 7]
+      .flatMap((cx) => [-1, 0, 1].flatMap((cy) => sim.cache.getChunk(cx, cy).props))
+      .find((pr) => pr.kind === PropKind.Bush);
+    expect(bush2).toBeDefined();
+    if (bush2) {
+      p.x = bush2.x; p.y = bush2.y + 0.9; p.elevation = bush2.elevation;
+      sim.queueInput(id, { seq: 11, moveX: 0, moveY: -1, aimX: 0, aimY: -1, attack: true });
+      for (let i = 0; i < 6; i++) sim.step();
       expect(sim.combatSnapshots().groundLoot.some((g) => g.itemId === "berry")).toBe(true);
     }
   });
@@ -86,7 +105,8 @@ describe("Phase 8 Pass 2 authoritative survival systems", () => {
   it("[REQ-P8-10][REQ-P8-11][REQ-P8-12] supports chest dismantle guards, refunds, and palisade defense", () => {
     const sim = new WorldSim(1337);
     const id = sim.addPlayer("Mason");
-    sim.getPlayer(id)!.x = 132; sim.getPlayer(id)!.y = 0.5;
+    const pl = sim.getPlayer(id)!;
+    pl.x = 132; pl.y = 0.5; pl.elevation = sim.cache.tileAt(132, 0).elevation;
     walkAlongX({ sim, id, startSeq: 1, moveX: 1, targetX: 136 });
     const chestSpot = findClearSpot(sim, id, "wood-chest");
     sim.grantPlayerItems(id, [{ slot: 10, itemId: "storage-chest", count: 1 }, { slot: 11, itemId: "stone", count: 2 }]);

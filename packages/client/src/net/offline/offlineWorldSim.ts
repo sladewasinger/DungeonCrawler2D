@@ -1,8 +1,8 @@
 /** Pure offline world parity helpers for crafting proximity, structure placement/dismantle, beds, and buffs. */
 import { RECIPE_CATALOG, getItemDef, maxStackForItem } from "@dc2d/content";
 import {
-  PALISADE_MAX_HP, PropKind, SURVIVAL_BUFF_TUNING, WorldChunkCache,
-  applyWellFedDuration, canPlaceStructure, computeSurvivalRegen, consumeItemFromSlots, insertIntoSlots,
+  PALISADE_MAX_HP, PropKind, STAMINA_REGEN_PER_SEC, SURVIVAL_BUFF_TUNING, WorldChunkCache,
+  applyWellFedDuration, canPlaceStructure, computeSurvivalRegen, consumeItemFromSlots, getHavenholdSpawn, insertIntoSlots,
   type InventorySnapshot, type PlacedStructureRecord, type PlayerSnapshot, type WorldChestSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { createStarterInventorySnapshot } from "../clientInventory.js";
@@ -163,7 +163,7 @@ export function stepOfflineSurvival(cache: WorldChunkCache, player: PlayerSnapsh
   const regen = computeSurvivalRegen({ wellFedTimer: fed, restedTimer: hearth.restedTimer, invigoratedTimer: invig, hotTimer: hot, hitTimer: player.hitTimer ?? 0 });
   const maxHp = 100 + regen.maxHpBonus;
   const hp = Math.min(maxHp, (player.hp ?? 100) + regen.hpPerSec * dt);
-  const stam = Math.min(player.maxStamina ?? 100, (player.stamina ?? 100) + regen.staminaBonusPerSec * dt);
+  const stam = Math.min(player.maxStamina ?? 100, (player.stamina ?? 100) + (STAMINA_REGEN_PER_SEC + regen.staminaBonusPerSec) * dt);
   return { ...player, hp, maxHp, stamina: stam, wellFedTimer: fed, invigoratedTimer: invig, hotTimer: hot, ...hearth };
 }
 
@@ -202,10 +202,11 @@ export function bindOfflineBed(opts: {
 export function resetOfflineDefaults(player: PlayerSnapshot): {
   readonly inventory: InventorySnapshot; readonly player: PlayerSnapshot;
 } {
+  const spawn = getHavenholdSpawn();
   return {
     inventory: createStarterInventorySnapshot(),
     player: {
-      ...player, x: 0.5, y: 0.5, elevation: 0, hp: 100, maxHp: 100, stamina: 100, maxStamina: 100,
+      ...player, x: spawn.x, y: spawn.y, elevation: spawn.elevation, hp: 100, maxHp: 100, stamina: 100, maxStamina: 100,
       wellFedTimer: 0, invigoratedTimer: 0, restedTimer: 0, hotTimer: 0, hearthWarmProgress: 0, hasBedRespawn: false,
     },
   };

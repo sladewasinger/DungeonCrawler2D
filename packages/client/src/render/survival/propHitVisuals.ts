@@ -23,6 +23,10 @@ interface ActivePropFx {
 interface TippingTreeFx {
   readonly root: Container;
   readonly targetRot: number;
+  readonly wx: number;
+  readonly wy: number;
+  readonly elev: number;
+  landed: boolean;
   age: number;
   readonly ttl: number;
 }
@@ -66,6 +70,7 @@ export class PropHitVisuals {
   private readonly tippingTrees: TippingTreeFx[] = [];
   private readonly hints: FloatingHint[] = [];
   private nextSlowHintAtMs = 0;
+  onTreeLand?: ((opts: { readonly x: number; readonly y: number; readonly elev: number }) => void) | undefined;
 
   constructor(private readonly container: Container) {}
 
@@ -149,7 +154,7 @@ export class PropHitVisuals {
       root.addChild(crown);
     }
     this.container.addChild(root);
-    this.tippingTrees.push({ root, targetRot: (opts.dirX >= 0 ? 1 : -1) * 1.35, age: 0, ttl: TREE_TIP_TTL });
+    this.tippingTrees.push({ root, targetRot: (opts.dirX >= 0 ? 1 : -1) * 1.35, wx: opts.wx + (opts.dirX >= 0 ? 0.9 : -0.9), wy: opts.wy, elev: opts.elev, landed: false, age: 0, ttl: TREE_TIP_TTL });
   }
 
   private spawnHint(opts: { readonly x: number; readonly y: number; readonly elev: number; readonly text: string; readonly color: number }): void {
@@ -206,6 +211,7 @@ export class PropHitVisuals {
       t.age += dt;
       if (t.age >= t.ttl) { t.root.destroy({ children: true }); this.tippingTrees.splice(i, 1); continue; }
       const p = t.age / t.ttl;
+      if (!t.landed && p >= 0.88) { t.landed = true; this.onTreeLand?.({ x: t.wx, y: t.wy, elev: t.elev }); }
       t.root.rotation = t.targetRot * p * p;
       t.root.alpha = p > 0.65 ? Math.max(0, (1 - p) / 0.35) : 1;
     }

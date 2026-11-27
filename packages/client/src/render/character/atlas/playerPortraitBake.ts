@@ -1,9 +1,10 @@
 /** Equipment layer stack resolver & 3D character portrait extractor/baker. */
-import { ACTIVE_OUTLINE_STYLE, getItemDef } from "@dc2d/content";
+import { getItemDef, outlineTexelsForScale } from "@dc2d/content";
 import type { ArmorEquipment, CharacterAppearance } from "@dc2d/engine";
 import { createPixelCanvas } from "../../textures/pixelCanvas.js";
 import { getPlayerLayerImage, getPlayerPortraitLayer, getPlayerRigMeta, resolvePortraitCell, type PlayerRigMeta } from "../playerAssets.js";
 import { applyRecolorPass, applyUnifiedSelOut, resolveSentinelPalettes } from "../playerRecolor.js";
+import { isNudityCensorEnabled } from "../characterSprites.js";
 import { drawRecoloredCell, type StyledLayerEntry } from "./armorLayerRecolor.js";
 
 const BODY_FEMALE = "female";
@@ -61,11 +62,27 @@ function pushEquipmentLayers(opts: {
   return hidesHair;
 }
 
+function pushCensorDefaults(opts: {
+  readonly armor: ArmorEquipment; readonly gTag: string; readonly includeArms: boolean; readonly list: OrderedLayer[];
+}): void {
+  if (!isNudityCensorEnabled()) return;
+  if (!opts.armor.legs) {
+    opts.list.push({ id: `armor-legs-leather-leggings-${opts.gTag}`, zOrder: 20, recolorPrimary: "#475569", recolorTrim: "#334155" });
+  }
+  if (!opts.armor.chest) {
+    opts.list.push({ id: `armor-chest-leather-tunic-${opts.gTag}`, zOrder: 30, recolorPrimary: "#e8dfd0", recolorTrim: "#b5a68e" });
+    if (opts.includeArms) {
+      opts.list.push({ id: `armor-chest-sleeves-${opts.gTag}`, zOrder: 35, recolorPrimary: "#e8dfd0", recolorTrim: "#b5a68e" });
+    }
+  }
+}
+
 export function resolveStyledLayerStack(appearance: CharacterAppearance, armor: ArmorEquipment, includeArms = true): StyledLayerEntry[] {
   const gTag = appearance.body === BODY_FEMALE ? BODY_FEMALE : "male";
   const list: OrderedLayer[] = [{ id: `body-${gTag}`, zOrder: 0 }];
   if (includeArms) list.push({ id: `body-${gTag}-arms`, zOrder: 5 });
   const hidesHair = pushEquipmentLayers({ armor, gTag, includeArms, list });
+  pushCensorDefaults({ armor, gTag, includeArms, list });
   if (!hidesHair && appearance.hairStyle !== "bald") list.push({ id: `hair-${appearance.hairStyle}`, zOrder: 45 });
   list.sort((a, b) => a.zOrder - b.zOrder);
   return list.map(({ id, recolorPrimary, recolorTrim }) => ({
@@ -126,7 +143,7 @@ export function build3dCharacterPortraitUrl(
   applyRecolorPass({
     data: imgData.data, width: fw, height: fh, palettes: resolveSentinelPalettes(appearance), cellW: fw, cellH: fh,
   });
-  const solidRadiusPx = ACTIVE_OUTLINE_STYLE.actorSolidPx * Math.min(1.65, (1 / 3) / meta.scale);
+  const solidRadiusPx = outlineTexelsForScale(meta.scale);
   applyUnifiedSelOut({ data: imgData.data, width: fw, height: fh, solidRadiusPx });
   portraitCellScratch.ctx.putImageData(imgData, 0, 0);
   const crop = computePortraitCropRect(meta);

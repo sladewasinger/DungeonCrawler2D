@@ -1,89 +1,191 @@
-/** Deterministic 32x32 chunk generator for the 256x256 fortified Havenhold Sanctuary City. */
-import { GroundKind } from "@dc2d/contracts";
+/** Deterministic chunk generator for the 128x128 Havenhold town box: authored layout tiles, greybox building blocks, wilderness fill. */
+import {
+  HAVENHOLD_LAYOUT, TOWN_SURFACES, WILDERNESS_SURFACE, cityAnchor, getHavenholdRaster, rasterIndexOf,
+  type TownRaster, type TownSurface,
+} from "@dc2d/content";
+import { GroundKind, PropKind } from "@dc2d/contracts";
 import { hashUnit2d } from "../../math/noise.js";
+import { chooseBiomeTileProp } from "../biomes/biomeProps.js";
 import { sampleWorldTile } from "../biomeSampler.js";
 import { CHUNK_SIZE, worldTileIndex, type ChunkProp, type PointLightSpec, type WorldChunk } from "../types.js";
-import { stampCityBuildingsAndProps } from "./cityBuildings.js";
-import {
-  CITY_CUTAWAY_COTTAGES, isInHavenholdCity, isOnCityRoad,
-} from "./cityLayout.js";
-import { stampCityWallsAndGates, type ChunkBox } from "./cityWallsAndGates.js";
+import { buildingHasDiagonalEdge, isTileFullyInsideBuilding } from "./buildingPolygonCollision.js";
+import { CITY_HERO_DOORS, TOWN_BOX_HALF_SIZE } from "./cityLayout.js";
 
-function inElevatedDais(wx: number, wy: number): boolean {
-  return wx >= -13 && wx <= -7 && wy >= -13 && wy <= -7;
+/** G1 greybox: buildings and walls render as raised blocks this many levels above their terrace. */
+const GREYBOX_STRUCTURE_LIFT = 2;
+const LANTERN_COLOR = 0xffc168;
+const CAMPFIRE_COLOR = 0xff9a3c;
+
+const SURFACE_GROUND: Readonly<Record<TownSurface, GroundKind>> = {
+  "high-street-cobble": GroundKind.HighStreetCobble, "lane-cobble": GroundKind.LaneCobble,
+  "plaza-flagstone": GroundKind.PlazaFlagstone, "herringbone-brick": GroundKind.HerringboneBrick,
+  "garden-gravel": GroundKind.GardenGravel, "packed-dirt": GroundKind.PackedDirt,
+  boardwalk: GroundKind.Boardwalk, "iron-grate": GroundKind.IronGrate,
+  "garden-lawn": GroundKind.GardenLawn, "flower-bed": GroundKind.FlowerBed,
+  "stair-stone": GroundKind.StairStone, embankment: GroundKind.Embankment,
+  "river-water": GroundKind.DeepWater, "canal-water": GroundKind.DeepWater,
+  building: GroundKind.BuildingRoof, "town-wall": GroundKind.TownWall,
+};
+
+interface ChunkGrids {
+  readonly ground: Uint8Array;
+  readonly elevation: Uint8Array;
+  readonly stairs: Uint8Array;
+  readonly variant: Uint8Array;
+  readonly props: ChunkProp[];
 }
 
-function isDaisStair(wx: number, wy: number): boolean {
-  return wx >= -10 && wx <= -9 && wy === -7;
-}
-
-function isInsideCutawayCottage(wx: number, wy: number): boolean {
-  return CITY_CUTAWAY_COTTAGES.some((c) => wx >= c.x0 && wx < c.x0 + c.w && wy >= c.y0 && wy < c.y0 + c.h);
-}
-
-function inRect(wx: number, wy: number, b: { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }): boolean {
-  return wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1;
-}
-
-function isCityGardenTile(wx: number, wy: number): boolean {
-  if (inRect(wx, wy, { x0: -14, x1: -4, y0: 5, y1: 13 })) return true;
-  if (isOnCityRoad(wx, wy)) return false;
-  return inRect(wx, wy, { x0: -58, x1: 58, y0: -120, y1: -68 }) || inRect(wx, wy, { x0: 68, x1: 120, y0: 68, y1: 120 });
-}
-
-function sampleInsideCityGround(wx: number, wy: number): GroundKind {
-  if (isInsideCutawayCottage(wx, wy)) return GroundKind.CityWoodPlank;
-  if (isCityGardenTile(wx, wy)) return GroundKind.CityGardenGrass;
-  if (Math.abs(wx) <= 18 && Math.abs(wy) <= 18) return GroundKind.CityPlazaStone;
-  return isOnCityRoad(wx, wy) ? GroundKind.CityCobble : GroundKind.CityPlazaStone;
-}
-
-function sampleCityTile(worldSeed: number, wx: number, wy: number): {
-  readonly ground: GroundKind;
-  readonly elevation: number;
-  readonly stairs: boolean;
-  readonly variant: number;
-} {
-  if (!isInHavenholdCity(wx, wy)) {
-    const wild = sampleWorldTile(worldSeed, wx, wy);
-    return { ground: wild.ground, elevation: wild.elevation, stairs: wild.stairs, variant: wild.variant };
-  }
-  const variant = Math.floor(hashUnit2d(701, wx, wy) * 4);
-  if (inElevatedDais(wx, wy)) {
-    const stairs = isDaisStair(wx, wy);
-    return { ground: GroundKind.CityPlazaStone, elevation: stairs ? 0 : 1, stairs, variant };
-  }
-  return { ground: sampleInsideCityGround(wx, wy), elevation: 0, stairs: false, variant };
+interface TileCtx {
+  readonly worldSeed: number;
+  readonly wx: number;
+  readonly wy: number;
+  readonly idx: number;
 }
 
 export function isHavenholdCityChunk(cx: number, cy: number): boolean {
-  return cx >= -4 && cx <= 4 && cy >= -4 && cy <= 4;
+  const lo = -TOWN_BOX_HALF_SIZE / CHUNK_SIZE;
+  return cx >= lo && cx < -lo && cy >= lo && cy < -lo;
+}
+
+const ROOF_FADE_SHOP_IDS = new Set(["sera-bakery", "greenleaf-apothecary", "posy-florist"]);
+const ROOF_FADE_WALK_BOXES: readonly { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }[] = [
+  { x0: -23, x1: -14, y0: -8, y1: -5 },
+  { x0: -18, x1: -16, y0: -5, y1: -4 },
+  { x0: 7, x1: 11, y0: -46, y1: -42 },
+  { x0: 7, x1: 9, y0: -42, y1: -41 },
+  { x0: -21, x1: -15, y0: 2, y1: 7 },
+  { x0: -19, x1: -17, y0: 7, y1: 8 },
+];
+
+function isRoofFadeShopFloor(r: TownRaster, ri: number, t: TileCtx): boolean {
+  const bi = r.building[ri] ?? -1;
+  const bid = bi >= 0 ? (HAVENHOLD_LAYOUT.buildings[bi]?.id ?? "") : "";
+  if (!ROOF_FADE_SHOP_IDS.has(bid)) return false;
+  return ROOF_FADE_WALK_BOXES.some((b) => t.wx >= b.x0 && t.wx <= b.x1 && t.wy >= b.y0 && t.wy <= b.y1);
+}
+
+const structureElevOffset = (surface: TownSurface): number =>
+  surface === "building" || surface === "town-wall" ? GREYBOX_STRUCTURE_LIFT : 0;
+
+function isPartialDiagonalBuildingTile(r: TownRaster, ri: number, t: TileCtx): boolean {
+  const bi = r.building[ri] ?? -1;
+  const b = bi >= 0 ? HAVENHOLD_LAYOUT.buildings[bi] : undefined;
+  return Boolean(b && buildingHasDiagonalEdge(b.id) && !isTileFullyInsideBuilding(t.wx, t.wy, b.polygon));
+}
+
+function tryWriteSpecialCityTile(opts: {
+  readonly g: ChunkGrids; readonly r: TownRaster; readonly ri: number;
+  readonly surface: TownSurface; readonly t: TileCtx; readonly variant: number;
+}): boolean {
+  if (opts.surface !== "building") return false;
+  const flatGround = isRoofFadeShopFloor(opts.r, opts.ri, opts.t)
+    ? GroundKind.CityWoodPlank
+    : (isPartialDiagonalBuildingTile(opts.r, opts.ri, opts.t) ? GroundKind.LaneCobble : null);
+  if (flatGround === null) return false;
+  opts.g.ground[opts.t.idx] = flatGround;
+  opts.g.elevation[opts.t.idx] = opts.r.elevation[opts.ri] ?? 0;
+  opts.g.stairs[opts.t.idx] = 0;
+  opts.g.variant[opts.t.idx] = opts.variant;
+  return true;
+}
+
+function writeTownTile(g: ChunkGrids, r: TownRaster, t: TileCtx): void {
+  const ri = rasterIndexOf(r, t.wx, t.wy);
+  const surface = TOWN_SURFACES[r.surface[ri] ?? 0] ?? "packed-dirt";
+  const variant = Math.floor(hashUnit2d(701, t.wx, t.wy) * 4);
+  if (tryWriteSpecialCityTile({ g, r, ri, surface, t, variant })) return;
+  g.ground[t.idx] = SURFACE_GROUND[surface];
+  g.elevation[t.idx] = (r.elevation[ri] ?? 0) + structureElevOffset(surface);
+  g.stairs[t.idx] = r.stairs[ri] ?? 0;
+  g.variant[t.idx] = variant;
+}
+
+function writeWildTile(g: ChunkGrids, t: TileCtx): void {
+  const sample = sampleWorldTile(t.worldSeed, t.wx, t.wy);
+  g.ground[t.idx] = sample.ground;
+  g.elevation[t.idx] = sample.elevation;
+  g.stairs[t.idx] = sample.stairs ? 1 : 0;
+  g.variant[t.idx] = sample.variant;
+  if (sample.stairs || sample.ground === GroundKind.DeepWater || sample.ground === GroundKind.ShallowWater) return;
+  const roll = hashUnit2d(t.worldSeed + 887, t.wx, t.wy);
+  const choice = chooseBiomeTileProp({ biome: sample.biome, ground: sample.ground, density: sample.forestDensity, roll, distOrigin: Math.hypot(t.wx, t.wy) });
+  if (!choice) return;
+  g.props.push({
+    id: `${choice.kind}:${t.wx * 10 + 5},${t.wy * 10 + 5}`, kind: choice.kind, x: t.wx + 0.5, y: t.wy + 0.5,
+    variant: Math.floor(roll * 3), elevation: sample.elevation, radius: choice.radius, blocksMovement: choice.blocks,
+  });
+}
+
+interface ChunkBox { readonly minX: number; readonly minY: number; readonly maxX: number; readonly maxY: number }
+
+const inBox = (b: ChunkBox, x: number, y: number): boolean => x >= b.minX && x < b.maxX && y >= b.minY && y < b.maxY;
+
+function elevationAt(r: TownRaster, x: number, y: number): number {
+  return r.elevation[rasterIndexOf(r, x, y)] ?? 0;
+}
+
+function addTownProp(out: { readonly props: ChunkProp[]; readonly r: TownRaster }, p: { readonly kind: PropKind; readonly x: number; readonly y: number; readonly radius: number }): void {
+  out.props.push({
+    id: `${p.kind}:${Math.round(p.x * 10)},${Math.round(p.y * 10)}`, kind: p.kind, x: p.x, y: p.y,
+    variant: 0, elevation: elevationAt(out.r, p.x, p.y), radius: p.radius, blocksMovement: p.radius > 0,
+  });
+}
+
+function stampDoorLights(box: ChunkBox, lights: PointLightSpec[]): void {
+  for (const b of HAVENHOLD_LAYOUT.buildings) {
+    if (!b.enterable) continue;
+    for (const d of b.doors) {
+      if (!inBox(box, d.x + 0.5, d.y + 0.5)) continue;
+      lights.push({ id: `door:${b.id}`, kind: "torch", x: d.x + 0.5, y: d.y + 0.5, color: LANTERN_COLOR, radiusPx: 150, intensity: 0.9 });
+    }
+  }
+}
+
+function stampServiceProps(box: ChunkBox, out: { readonly props: ChunkProp[]; readonly r: TownRaster }): void {
+  const services: readonly [PropKind, string, number, number][] = [
+    [PropKind.CityFountain, "clockFountain", 0, 0.92],
+    [PropKind.BountyBoard, "bountyBoardOutdoor", 0, 0.34],
+    [PropKind.StashChest, "bountyBoardOutdoor", 2, 0.24],
+    [PropKind.Workbench, "publicWorkbench", 0, 0.3],
+    [PropKind.ArcheryTarget, "archeryTarget1", 0, 0.38],
+    [PropKind.ArcheryTarget, "archeryTarget2", 0, 0.38],
+    [PropKind.ArcheryTarget, "archeryTarget3", 0, 0.38],
+  ];
+  for (const [kind, anchor, dx, radius] of services) {
+    const [ax, ay] = cityAnchor(anchor);
+    if (inBox(box, ax + dx, ay)) addTownProp(out, { kind, x: ax + dx, y: ay, radius });
+  }
+  for (const door of CITY_HERO_DOORS) {
+    if (inBox(box, door.propX, door.propY)) addTownProp(out, { kind: PropKind.InteriorDoor, x: door.propX, y: door.propY, radius: 0 });
+  }
+}
+
+function stampTownProps(box: ChunkBox, out: { readonly props: ChunkProp[]; readonly lights: PointLightSpec[]; readonly r: TownRaster }): void {
+  const [hx, hy] = cityAnchor("hearth");
+  if (inBox(box, hx, hy)) {
+    addTownProp(out, { kind: PropKind.Campfire, x: hx, y: hy, radius: 0.78 });
+    out.lights.push({ id: "spawn-campfire", kind: "campfire", x: hx, y: hy, color: CAMPFIRE_COLOR, radiusPx: 230, intensity: 1.25 });
+  }
+  stampServiceProps(box, out);
+  stampDoorLights(box, out.lights);
 }
 
 export function generateCityChunk(worldSeed: number, cx: number, cy: number): WorldChunk {
   const size = CHUNK_SIZE * CHUNK_SIZE;
-  const ground = new Uint8Array(size);
-  const elevation = new Uint8Array(size);
-  const stairs = new Uint8Array(size);
-  const variant = new Uint8Array(size);
+  const g: ChunkGrids = {
+    ground: new Uint8Array(size), elevation: new Uint8Array(size), stairs: new Uint8Array(size), variant: new Uint8Array(size), props: [],
+  };
+  const r = getHavenholdRaster();
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {
-    const wy = cy * CHUNK_SIZE + ly;
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
-      const idx = worldTileIndex(lx, ly);
-      const t = sampleCityTile(worldSeed, cx * CHUNK_SIZE + lx, wy);
-      ground[idx] = t.ground;
-      elevation[idx] = t.elevation;
-      stairs[idx] = t.stairs ? 1 : 0;
-      variant[idx] = t.variant;
+      const t: TileCtx = { worldSeed, wx: cx * CHUNK_SIZE + lx, wy: cy * CHUNK_SIZE + ly, idx: worldTileIndex(lx, ly) };
+      const isTown = (r.surface[rasterIndexOf(r, t.wx, t.wy)] ?? WILDERNESS_SURFACE) !== WILDERNESS_SURFACE;
+      if (isTown) writeTownTile(g, r, t);
+      else writeWildTile(g, t);
     }
   }
-  const box: ChunkBox = {
-    minX: cx * CHUNK_SIZE, maxX: cx * CHUNK_SIZE + CHUNK_SIZE - 0.01,
-    minY: cy * CHUNK_SIZE, maxY: cy * CHUNK_SIZE + CHUNK_SIZE - 0.01,
-  };
-  const props: ChunkProp[] = [];
+  const box: ChunkBox = { minX: cx * CHUNK_SIZE, minY: cy * CHUNK_SIZE, maxX: (cx + 1) * CHUNK_SIZE, maxY: (cy + 1) * CHUNK_SIZE };
   const lights: PointLightSpec[] = [];
-  stampCityWallsAndGates({ box, props, lights });
-  stampCityBuildingsAndProps({ box, props, lights });
-  return { cx, cy, ground, elevation, stairs, variant, props, lights, pois: [] };
+  stampTownProps(box, { props: g.props, lights, r });
+  return { cx, cy, ground: g.ground, elevation: g.elevation, stairs: g.stairs, variant: g.variant, props: g.props, lights, pois: [] };
 }

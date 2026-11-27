@@ -26,6 +26,7 @@ export function buildSceneCameraRig(opts: {
 }): SceneCameraRig {
   const [groundCam, waterCam, shadowCam, goreCam, grassCam, ysortCam, canopyCam, emissiveCam] =
     Array.from({ length: 8 }, () => new Container());
+  groundCam!.sortableChildren = true;
   ysortCam!.sortableChildren = true;
   const cameras = [groundCam!, waterCam!, shadowCam!, goreCam!, grassCam!, ysortCam!, canopyCam!, emissiveCam!];
   const [waterHost, grassHost, canopyHost] = [new Container(), new Container(), new Container()];
@@ -70,7 +71,7 @@ export function stepCameraFollow(opts: {
   shakeMag *= Math.exp(-16 * opts.dt);
   if (shakeMag < 0.08) shakeMag = 0;
   const focus = opts.dialogueFocus && opts.local
-    ? { x: (opts.local.x + opts.dialogueFocus.x) * 0.5, y: (opts.local.y + opts.dialogueFocus.y) * 0.5, elevation: opts.local.elevation }
+    ? { x: (opts.local.x + opts.dialogueFocus.x) * 0.5, y: (opts.local.y + opts.dialogueFocus.y) * 0.5 + 0.95, elevation: opts.local.elevation }
     : opts.local;
   if (focus) {
     const follow = Math.min(1, opts.dt * opts.followLerpRate);
@@ -78,6 +79,24 @@ export function stepCameraFollow(opts: {
     camY += (focus.y - focus.elevation * 0.625 - camY) * follow;
   }
   return { camX, camY, shakeMag, shakeTime };
+}
+
+export interface ViewportProjectionInput {
+  readonly screenW: number; readonly screenH: number;
+  readonly rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+  readonly camX: number; readonly camY: number; readonly zoom: number;
+}
+
+export function projectScreenToWorldTile(opts: ViewportProjectionInput, client: { readonly x: number; readonly y: number }) {
+  const sx = ((client.x - opts.rect.left) * opts.screenW) / Math.max(1, opts.rect.width);
+  const sy = ((client.y - opts.rect.top) * opts.screenH) / Math.max(1, opts.rect.height);
+  return { x: ((sx - opts.screenW * 0.5) / opts.zoom + opts.camX * TILE_PX) / TILE_PX, y: ((sy - opts.screenH * 0.5) / opts.zoom + opts.camY * TILE_PX) / TILE_PX };
+}
+
+export function projectWorldTileToScreen(opts: ViewportProjectionInput, world: { readonly wx: number; readonly wy: number; readonly elevPx: number }) {
+  const sx = (world.wx * TILE_PX - opts.camX * TILE_PX) * opts.zoom + opts.screenW * 0.5;
+  const sy = (world.wy * TILE_PX - world.elevPx - opts.camY * TILE_PX) * opts.zoom + opts.screenH * 0.5;
+  return { x: opts.rect.left + (sx * opts.rect.width) / Math.max(1, opts.screenW), y: opts.rect.top + (sy * opts.rect.height) / Math.max(1, opts.screenH) };
 }
 
 export function syncWorldCameraContainers(opts: {

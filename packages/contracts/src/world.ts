@@ -25,6 +25,21 @@ export const GroundKind = {
   CityPlazaStone: 18,
   CityWoodPlank: 19,
   CityGardenGrass: 20,
+  HighStreetCobble: 21,
+  LaneCobble: 22,
+  PlazaFlagstone: 23,
+  HerringboneBrick: 24,
+  GardenGravel: 25,
+  PackedDirt: 26,
+  Boardwalk: 27,
+  IronGrate: 28,
+  GardenLawn: 29,
+  FlowerBed: 30,
+  StairStone: 31,
+  Embankment: 32,
+  BuildingRoof: 33,
+  TownWall: 34,
+  InteriorVoid: 35,
 } as const;
 
 export type GroundKind = (typeof GroundKind)[keyof typeof GroundKind];
@@ -51,6 +66,21 @@ export const GROUND_KIND_VALUES = [
   GroundKind.CityPlazaStone,
   GroundKind.CityWoodPlank,
   GroundKind.CityGardenGrass,
+  GroundKind.HighStreetCobble,
+  GroundKind.LaneCobble,
+  GroundKind.PlazaFlagstone,
+  GroundKind.HerringboneBrick,
+  GroundKind.GardenGravel,
+  GroundKind.PackedDirt,
+  GroundKind.Boardwalk,
+  GroundKind.IronGrate,
+  GroundKind.GardenLawn,
+  GroundKind.FlowerBed,
+  GroundKind.StairStone,
+  GroundKind.Embankment,
+  GroundKind.BuildingRoof,
+  GroundKind.TownWall,
+  GroundKind.InteriorVoid,
 ] as const;
 
 export const PropKind = {

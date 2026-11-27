@@ -2,13 +2,20 @@
 
 export interface InputCallbacks {
   readonly onToggleTorch: () => void;
+  readonly onUseHeldItem?: () => void;
+  readonly onUseHeldStart?: () => boolean;
+  readonly onUseHeldEnd?: () => void;
+  readonly onToggleSettings?: () => void;
+  readonly onKidCtrlForage?: () => boolean;
   readonly onZoom: (factor: number) => void;
   readonly onSelectHotbar: (slot: number) => void;
   readonly onToggleInventory: () => void;
   readonly onToggleCharacter: () => void;
   readonly onToggleMap?: () => void;
   readonly onToggleCodex?: () => void;
+  readonly onToggleDiscoveryIndex?: () => void;
   readonly onInteract?: () => void;
+  readonly onTryHoverInteract?: () => boolean;
   readonly onDismantle?: () => void;
   readonly onRotateGhost?: () => void;
   readonly onPlaceGhost?: () => boolean;
@@ -38,7 +45,7 @@ const GUARDED_BROWSER_COMBOS = new Set([
 const GUARDED_ALWAYS_COMBOS = new Set(["KeyS", "KeyO", "KeyP"]);
 
 const UI_OVERLAY_SELECTOR =
-  ".ow-hud, .ow-hotbar, .ow-modal, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui";
+  ".ow-hud, .ow-hotbar, .ow-use-held-btn, .ow-modal, .ow-readable-backdrop, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui, .ow-chest-prompt";
 
 const HOTBAR_DIGIT_MAP: Readonly<Record<string, number>> = {
   Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4,
@@ -76,17 +83,23 @@ export function computeTouchStickVector(opts: {
 
 export function applyPriorityKeyboardAction(opts: {
   readonly e: KeyboardEvent; readonly callbacks: InputCallbacks; readonly onJump: () => void; readonly onDodge: () => void;
+  readonly kidMode?: boolean | undefined; readonly onKidAction?: () => void;
 }): boolean {
-  const { e, callbacks, onJump, onDodge } = opts;
+  const { e, callbacks, onJump, onDodge, kidMode, onKidAction } = opts;
   const hotbarIdx = HOTBAR_DIGIT_MAP[e.code];
   if (hotbarIdx !== undefined) { callbacks.onSelectHotbar(hotbarIdx); return true; }
+  const handleCtrl = () => { if (kidMode && onKidAction) onKidAction(); else onDodge(); };
+  const handleMeta = () => { if (kidMode && onKidAction) onKidAction(); };
   const special: Readonly<Record<string, () => void>> = {
     Tab: () => { e.preventDefault(); callbacks.onToggleInventory(); },
-    Enter: () => { e.preventDefault(); callbacks.onOpenChat?.(); },
-    NumpadEnter: () => { e.preventDefault(); callbacks.onOpenChat?.(); },
+    Slash: () => { e.preventDefault(); callbacks.onOpenChat?.(); },
+    Enter: () => { e.preventDefault(); callbacks.onInteract?.(); },
+    NumpadEnter: () => { e.preventDefault(); callbacks.onInteract?.(); },
     Space: () => { e.preventDefault(); onJump(); },
-    ControlLeft: onDodge,
-    ControlRight: onDodge,
+    ControlLeft: handleCtrl,
+    ControlRight: handleCtrl,
+    MetaLeft: handleMeta,
+    MetaRight: handleMeta,
   };
   const fn = special[e.code];
   if (!fn) return false;
@@ -109,9 +122,11 @@ export function applyControllerKeyboardAction(opts: {
     Backspace: () => { callbacks.onDropItem?.(); },
     KeyX: opts.onThrowPebble,
     KeyH: callbacks.onToggleCharacter,
-    KeyF: callbacks.onToggleTorch,
+    KeyT: callbacks.onToggleTorch,
+    KeyF: () => { if (callbacks.onUseHeldStart) callbacks.onUseHeldStart(); else callbacks.onUseHeldItem?.(); },
     KeyM: () => { callbacks.onToggleMap?.(); },
     KeyJ: () => { callbacks.onToggleCodex?.(); },
+    KeyK: () => { callbacks.onToggleDiscoveryIndex?.(); },
     Escape: callbacks.onClosePanels,
   };
   actions[code]?.();

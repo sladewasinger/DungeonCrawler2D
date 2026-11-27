@@ -10,17 +10,9 @@ import {
 const OVERWORLD_ZONE_ID = "overworld";
 import type { AudioEngine } from "../audio/audioEngine.js";
 import type { HubModalController, HubUiCallbacks } from "../ui/hubs/hubModalController.js";
-import {
-  applyOfflineCityMessage, createDefaultCityProgress, createInitialOfflineCityNpcs,
-} from "./offline/offlineCity.js";
-import {
-  applyOfflineBlacksmithOp, applyOfflineGiveGold, applyOfflineMerchantBuy, applyOfflineMerchantSell,
-  applyOfflineObjectiveAction, applyOfflineStashMove,
-} from "./offline/offlineHubs.js";
-import {
-  applyOfflineFloorAdmin, applyOfflineFloorMessage, createInitialClientFloorState, syncServerFloorSnapshot,
-  type ClientFloorProgressState,
-} from "./offline/offlineProgression.js";
+import { applyOfflineCityMessage, createDefaultCityProgress, createInitialOfflineCityNpcs } from "./offline/offlineCity.js";
+import { applyOfflineBlacksmithOp, applyOfflineGiveGold, applyOfflineMerchantBuy, applyOfflineMerchantSell, applyOfflineObjectiveAction, applyOfflineStashMove } from "./offline/offlineHubs.js";
+import { applyOfflineFloorAdmin, applyOfflineFloorMessage, createInitialClientFloorState, syncServerFloorSnapshot, type ClientFloorProgressState } from "./offline/offlineProgression.js";
 import type { OfflineWorldController, OfflineStateSlice } from "./offline/offlineWorldController.js";
 import type { AdminSendRequest, WorldViewState } from "./worldClientHelpers.js";
 
@@ -49,6 +41,7 @@ export interface HubActionClient {
   enterDoor(interiorId: InteriorId): boolean;
   exitInterior(): boolean;
   dialogueAction(npcId: string, action: string, payload?: string): boolean;
+  setNpcFocus(npcId: string | null): void;
   tavernBuy(offerId: string, count?: number): boolean;
   tavernRest(): boolean;
   giftNpc(npcId: string, slotIndex: number): boolean;
@@ -193,6 +186,7 @@ export function createHubActionClient(deps: HubActionBridgeDeps): HubActionClien
     enterDoor: (interiorId) => dispatchCityCall(deps, { t: "enterDoor", interiorId }),
     exitInterior: () => dispatchCityCall(deps, { t: "exitInterior" }),
     dialogueAction: (npcId, action, payload) => dispatchCityCall(deps, { t: "dialogueAction", npcId, action, ...(payload ? { payload } : {}) }),
+    setNpcFocus: (npcId) => { dispatchCityCall(deps, { t: "npcFocus", npcId }); },
     tavernBuy: (offerId, count = 1) => dispatchCityCall(deps, { t: "tavernBuy", offerId, count }),
     tavernRest: () => dispatchCityCall(deps, { t: "tavernRest" }),
     giftNpc: (npcId, slotIndex) => dispatchCityCall(deps, { t: "giftNpc", npcId, slotIndex }),
@@ -235,10 +229,14 @@ export function syncHubOverlayFrame(opts: {
   readonly events: readonly WorldEvent[];
   readonly nowMs?: number | undefined;
 }): void {
+  const local = opts.view.players.find((p) => p.id === opts.view.localPlayerId);
   opts.hubs.sync({
     inv: opts.view.inventory, gold: opts.view.gold, worldSeed: opts.view.cache.worldSeed,
     stash: opts.view.stash, bounties: opts.view.bounties, quests: opts.view.quests,
-    zoneId: opts.view.zoneId, cityProgress: opts.view.cityProgress, nowMs: opts.nowMs ?? performance.now(),
+    zoneId: opts.view.zoneId, cityProgress: opts.view.cityProgress,
+    playerPos: local ? { x: local.x, y: local.y } : undefined,
+    localPlayer: local, entities: opts.view.entities, events: opts.events,
+    cityNpcs: opts.view.cityNpcs, nowMs: opts.nowMs ?? performance.now(),
   });
   if (!opts.hubs.isOpen()) return;
   for (const ev of opts.events) {

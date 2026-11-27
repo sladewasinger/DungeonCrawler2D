@@ -10,12 +10,16 @@ import { createGroundLootView, syncGroundLootView, type LootView } from "./lootV
 
 const PROMPT_CSS = `
 .ow-chest-prompt {
-  position: fixed; left: 50%; transform: translateX(-50%);
+  position: fixed; left: 50%; top: auto; transform: translateX(-50%);
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--ow-slot-size, 44px) + 64px);
-  z-index: 41; padding: 6px 14px; border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92); color: #fde047;
-  border: 1px solid rgba(250, 204, 21, 0.55); font-size: 12px; font-weight: 800;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); cursor: pointer; touch-action: manipulation;
+  z-index: 41; padding: 7px 15px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94); color: #fde047;
+  border: 2px solid rgba(250, 204, 21, 0.72); font-size: 13px; font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.ow-chest-prompt.ow-world-anchored::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid rgba(250, 204, 21, 0.75);
 }
 .ow-chest-prompt[hidden] { display: none; }
 `;
@@ -90,14 +94,17 @@ function pruneChestViews(views: Map<string, ChestView>, items: readonly { readon
 
 export class WorldPickupsRenderer {
   readonly container = new Container();
+  readonly targetHighlight = new Graphics();
   private readonly chestViews = new Map<string, ChestView>();
   private readonly lootViews = new Map<string, LootView>();
   private readonly promptBtn: HTMLButtonElement;
   private nearLootId: string | undefined;
+  private hoveringPrompt = false;
   private hdWoodChests: { readonly closed: Texture; readonly open: Texture } | undefined;
 
   constructor(host: HTMLElement, onInteract: (lootId?: string) => void) {
     this.container.sortableChildren = true;
+    this.targetHighlight.visible = false;
     this.ensurePromptStyle();
     this.promptBtn = document.createElement("button");
     this.promptBtn.type = "button";
@@ -109,6 +116,8 @@ export class WorldPickupsRenderer {
     host.append(this.promptBtn);
   }
 
+  hasActivePrompt(): boolean { return !this.promptBtn.hidden; }
+  isHoveringInteractable(): boolean { return this.hoveringPrompt; }
   setHdWoodChests(tex: { readonly closed: Texture; readonly open: Texture }): void { this.hdWoodChests = tex; }
 
   private ensurePromptStyle(): void {
@@ -126,21 +135,67 @@ export class WorldPickupsRenderer {
     readonly cache?: WorldChunkCache | undefined;
     readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined;
     readonly cityProgress?: CityProgressSnapshot | undefined;
+    readonly projectWorld?: ((wx: number, wy: number, elev?: number) => { readonly x: number; readonly y: number }) | undefined;
+    readonly cursorWorld?: { readonly x: number; readonly y: number } | undefined;
+    readonly suppressPrompt?: boolean | undefined;
     readonly timeSec: number;
   }): void {
     const nearChest = this.syncChests(opts.chests, opts.local);
     const nearLoot = this.syncGroundLoot(opts.groundLoot, opts.local, opts.timeSec);
     this.nearLootId = nearChest ? undefined : nearLoot?.id;
-    const prompt = resolveWorldInteractPrompt({
+    const prompt = opts.suppressPrompt ? null : resolveWorldInteractPrompt({
       nearestChest: nearChest, nearestLoot: nearLoot, local: opts.local, cache: opts.cache,
-      cityNpcs: opts.cityNpcs, cityProgress: opts.cityProgress, touch: isTouchInputActive(),
+      cityNpcs: opts.cityNpcs, cityProgress: opts.cityProgress, touch: isTouchInputActive(), timeSec: opts.timeSec,
     });
+    this.hoveringPrompt = Boolean(
+      prompt?.worldPos && opts.cursorWorld
+      && Math.hypot(opts.cursorWorld.x - prompt.worldPos.x, opts.cursorWorld.y - (prompt.worldPos.y - 0.35)) <= 1.25,
+    );
+    this.syncPromptOverlay(prompt, opts.projectWorld, opts.timeSec);
+  }
+
+  private syncPromptOverlay(
+    prompt: ReturnType<typeof resolveWorldInteractPrompt>,
+    projectWorld: ((wx: number, wy: number, elev?: number) => { readonly x: number; readonly y: number }) | undefined,
+    timeSec: number,
+  ): void {
     this.promptBtn.hidden = !prompt;
+    this.targetHighlight.visible = Boolean(prompt?.worldPos);
     if (!prompt) { this.promptBtn.textContent = ""; delete this.promptBtn.dataset.kind; return; }
     this.promptBtn.dataset.kind = prompt.kind;
     this.promptBtn.textContent = prompt.label;
-    this.promptBtn.style.borderColor = prompt.locked ? "rgba(249, 115, 22, 0.75)" : "rgba(250, 204, 21, 0.55)";
+    this.promptBtn.style.borderColor = prompt.locked ? "rgba(249, 115, 22, 0.85)" : "rgba(250, 204, 21, 0.72)";
     this.promptBtn.style.color = prompt.locked ? "#fdba74" : "#fde047";
+    if (!prompt.worldPos) { this.resetPromptFallbackPos(); return; }
+    this.drawTargetRing(prompt.worldPos, prompt.locked, timeSec);
+    if (!projectWorld) { this.resetPromptFallbackPos(); return; }
+    const pt = projectWorld(prompt.worldPos.x, prompt.worldPos.y, prompt.worldPos.elevation ?? 0);
+    const left = Math.max(88, Math.min(window.innerWidth - 88, pt.x));
+    const top = Math.max(46, Math.min(window.innerHeight - 104, pt.y - 44));
+    this.promptBtn.classList.add("ow-world-anchored");
+    this.promptBtn.style.left = `${Math.round(left)}px`;
+    this.promptBtn.style.top = `${Math.round(top)}px`;
+    this.promptBtn.style.bottom = "auto";
+    this.promptBtn.style.transform = "translate(-50%, -100%)";
+  }
+
+  private resetPromptFallbackPos(): void {
+    this.promptBtn.classList.remove("ow-world-anchored");
+    this.promptBtn.style.left = "50%";
+    this.promptBtn.style.top = "auto";
+    this.promptBtn.style.bottom = "";
+    this.promptBtn.style.transform = "translateX(-50%)";
+  }
+
+  private drawTargetRing(pos: { readonly x: number; readonly y: number; readonly elevation?: number | undefined }, locked: boolean, timeSec: number): void {
+    const elev = pos.elevation ?? 0;
+    const pulse = 1 + Math.sin(timeSec * 6.5) * 0.08;
+    this.targetHighlight.position.set(pos.x * TILE_PX, pos.y * TILE_PX - elev * ELEVATION_LIFT_PX);
+    this.targetHighlight.clear();
+    const color = locked ? 0xf97316 : 0xfde047;
+    this.targetHighlight.ellipse(0, 1, 8.5 * pulse, 4.0 * pulse)
+      .fill({ color, alpha: 0.12 })
+      .stroke({ color, width: 1.25, alpha: 0.85 });
   }
 
   private syncChests(chests: readonly WorldChestSnapshot[], local: PlayerSnapshot | undefined): WorldChestSnapshot | undefined {

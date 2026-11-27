@@ -8,12 +8,7 @@ import { OUTER_SAFE_ROOM_PROPS, SPAWN_HUB_FIXTURES } from "./safeRoomLayout.js";
 
 describe("[REQ-P9-04] Floor 1 Sanctuary Hub & outer Safe Room fixtures", () => {
   it("stamps Sanctuary City plaza stations, Hero Doors, and outer Safe Room kit inside sanctuary", () => {
-    const chunks = [
-      generateChunk(1337, 0, 0),
-      generateChunk(1337, -1, 0),
-      generateChunk(1337, 0, -1),
-      generateChunk(1337, -1, -1),
-    ];
+    const chunks = [-2, -1, 0, 1].flatMap((cy) => [-2, -1, 0, 1].map((cx) => generateChunk(1337, cx, cy)));
     const allProps = chunks.flatMap((c) => c.props);
     const required = [
       PropKind.Campfire,

@@ -68,7 +68,9 @@ function findClearSpotAround(sim: WorldSim, playerId: string, kind: StructureKin
       const ang = (a * Math.PI) / 8;
       const x = Math.round((p.x + Math.cos(ang) * r) * 10) / 10;
       const y = Math.round((p.y + Math.sin(ang) * r) * 10) / 10;
-      if (canPlaceStructure({ cache: sim.cache, x, y, playerX: p.x, playerY: p.y, playerElev: p.elevation, kind })) return { x, y };
+      const okKind = canPlaceStructure({ cache: sim.cache, x, y, playerX: p.x, playerY: p.y, playerElev: p.elevation, kind });
+      const okTorch = kind !== "bed" || canPlaceStructure({ cache: sim.cache, x, y, playerX: p.x, playerY: p.y, playerElev: p.elevation, kind: "torch" });
+      if (okKind && okTorch) return { x, y };
     }
   }
   throw new Error(`No clear placement spot around (${p.x}, ${p.y})`);
@@ -77,7 +79,7 @@ function findClearSpotAround(sim: WorldSim, playerId: string, kind: StructureKin
 function verifyRestedBuffNearCampfire(): void {
   const sim = new WorldSim(1337);
   const id = sim.addPlayer("Camper");
-  sim.queueInput(id, { seq: 1, moveX: 1, moveY: -0.75 });
+  sim.queueInput(id, { seq: 1, moveX: 1, moveY: 0.75 });
   for (let i = 0; i < 8; i++) sim.step();
   const chargeTicks = Math.ceil(SURVIVAL_BUFF_TUNING.restedChargeSec * 20) + 10;
   for (let i = 0; i < chargeTicks; i++) {
@@ -95,7 +97,7 @@ function buildAndTestBedRespawn(sim: WorldSim, id: string): number {
   expect(sim.craftRecipe(id, "craft-camp-bed")).toBe(false);
   expect(sim.craftRecipe(id, "craft-workbench")).toBe(true);
   const pl = sim.getPlayer(id)!;
-  pl.x = 132; pl.y = 0.5;
+  pl.x = 132; pl.y = 0.5; pl.elevation = sim.cache.tileAt(132, 0).elevation;
   let seq = walkAlongX({ sim, id, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
   const wbSpot = findClearSpotAround(sim, id, "workbench");
   expect(sim.placeStructure(id, { itemId: "workbench", x: wbSpot.x, y: wbSpot.y })).toBe(true);
@@ -128,7 +130,7 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
     const tree = findClosestTree(sim, 165, 12);
     expect(tree).toBeDefined();
     if (!tree) return;
-    pl.x = tree.x - 1.2; pl.y = tree.y;
+    pl.x = tree.x - 1.2; pl.y = tree.y; pl.elevation = tree.elevation;
     approachAndChopTree(sim, id, tree);
     const events = sim.drainCombatEvents();
     expect(events.some((e) => e.kind === "harvestHit")).toBe(true);
@@ -149,12 +151,13 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
       let seq = buildAndTestBedRespawn(sim, id);
 
       const plBack = sim.getPlayer(id)!;
-      plBack.x = 2.2; plBack.y = 0.5;
+      plBack.x = 2.2; plBack.y = 0.5; plBack.elevation = sim.cache.tileAt(2, 0).elevation;
       sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 0.5, aimX: 0, aimY: 1 });
       for (let i = 0; i < 6; i++) sim.step();
       expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(true);
-      sim.selectHotbar(id, findSlot(sim, id, "cooked-meat"));
-      sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 0, attack: true });
+      const meatSlot = findSlot(sim, id, "cooked-meat");
+      sim.selectHotbar(id, meatSlot);
+      sim.useItem(id, meatSlot);
       sim.step();
       expect(sim.snapshots().find((p) => p.id === id)?.wellFedTimer).toBeGreaterThan(100);
       verifyRestedBuffNearCampfire();
@@ -217,8 +220,9 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
       expect(dropOk).toBe(false);
       expect(sealedChest.slots[0]?.itemId).toBe("ancient-core");
 
-      sim.getPlayer(ownerId)!.x = 132; sim.getPlayer(ownerId)!.y = 0.5;
-      sim.getPlayer(guestId)!.x = 132; sim.getPlayer(guestId)!.y = 0.5;
+      const wildElev = sim.cache.tileAt(132, 0).elevation;
+      const o = sim.getPlayer(ownerId)!; o.x = 132; o.y = 0.5; o.elevation = wildElev;
+      const g = sim.getPlayer(guestId)!; g.x = 132; g.y = 0.5; g.elevation = wildElev;
       walkAlongX({ sim, id: ownerId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
       walkAlongX({ sim, id: guestId, startSeq: 1, moveX: 1, maxSteps: 90, stopWhen: (x) => x >= 136 });
       const spot = findClearSpotAround(sim, ownerId, "bed");

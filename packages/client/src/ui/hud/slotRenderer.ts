@@ -26,6 +26,8 @@ export interface HudActions {
   readonly onPanelOpened?: () => void;
   readonly onDropItem: (req: DropItemRequest) => void;
   readonly onUseItem?: (slotIndex: number) => void;
+  readonly onUseHoldStart?: (slotIndex?: number) => void;
+  readonly onUseHoldEnd?: () => void;
   readonly onInspectItem?: (source: DragSource, anchorRect?: DOMRect) => void;
   readonly onHoverItem?: (source: DragSource | null, anchorRect?: DOMRect) => void;
   readonly onDismissInspect?: () => void;

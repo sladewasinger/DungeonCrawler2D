@@ -1,7 +1,7 @@
 /** Deterministic infinite biome, terrain, elevation, and river sampling. */
 import { clamp, fbm2d, hashUnit2d, ridgeNoise2d } from "../math/noise.js";
 import { sampleMacroBiome } from "./biomes/macroBiome.js";
-import { isInGateExitApron } from "./city/cityLayout.js";
+import { classifyTownEdgeTile } from "./city/layout/townEdgeContracts.js";
 import { GroundKind, type BiomeKind } from "./types.js";
 
 const BIOME_VERDANT: BiomeKind = "verdant-forest";
@@ -113,15 +113,15 @@ function sampleDryGround(input: {
 }
 
 function gateApronSample(seed: number, wx: number, wy: number): TileSample | null {
-  if (!isInGateExitApron(wx, wy)) return null;
-  const onCardinalRoad = Math.abs(wx) <= 3 || Math.abs(wy) <= 3;
-  const macroBiome = sampleMacroBiome(seed, wx, wy);
+  const edge = classifyTownEdgeTile(wx, wy);
+  if (!edge) return null;
+  const groundByEdge = { river: GroundKind.DeepWater, road: GroundKind.DirtPath, shoulder: GroundKind.MeadowGrass } as const;
   return {
-    ground: onCardinalRoad ? GroundKind.DirtPath : GroundKind.MeadowGrass,
+    ground: groundByEdge[edge],
     elevation: 0,
     stairs: false,
-    biome: macroBiome,
-    forestDensity: onCardinalRoad ? 0.04 : 0.18,
+    biome: sampleMacroBiome(seed, wx, wy),
+    forestDensity: edge === "shoulder" ? 0.18 : 0.04,
     variant: hashVariant(wx, wy),
   };
 }

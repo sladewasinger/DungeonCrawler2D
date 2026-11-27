@@ -1,6 +1,12 @@
 /** Continuous substepped sliding collision and obstacle pushout solver. */
-import { forEachFootTile, resolveDestElevation } from "./jumpPhysics.js";
+import { resolveDestElevation } from "./jumpPhysics.js";
 import { closestObstacleCorePoint, type BlockingObstacle } from "./propFootprints.js";
+import { maxBuildingPolygonOverlap, pushOutOfBuildingPolygons } from "./city/buildingPolygonCollision.js";
+import { clampInteriorPosition } from "./city/interiorLayouts.js";
+import {
+  canStandAt, computeCornerSlideCandidate, pushOutOfBlockingTiles, slideAxis,
+  type Point2D, type StandCheckBase,
+} from "./tileWallSlide.js";
 import { GroundKind } from "./types.js";
 import type { WorldChunkCache } from "./collision.js";
 
@@ -15,28 +21,15 @@ export interface MovementResult {
   readonly speedMultiplier: number; readonly inWater: boolean; readonly inDeepWater: boolean;
 }
 
-interface StandCheck {
-  readonly cache: WorldChunkCache; readonly x: number; readonly y: number; readonly radius: number;
-  readonly footSegX?: number | undefined; readonly footSegY?: number | undefined;
-  readonly fromElevation: number; readonly onStairs: boolean; readonly airborne: boolean; readonly canClimbUp: boolean;
-}
-interface Point2D { readonly x: number; readonly y: number; }
 interface SubstepContext {
   readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[];
-  readonly checkBase: Omit<StandCheck, "x" | "y">; readonly prevOverlap: number;
+  readonly checkBase: StandCheckBase; readonly prevOverlap: number;
 }
 const MAX_SUBSTEP_TILES = 0.08;
 const PUSHOUT_ITERATIONS = 4;
 const OVERLAP_EPS = 0.015;
 
-function canStandAt(check: StandCheck): boolean {
-  return forEachFootTile(check, (tx, ty) => {
-    const tile = check.cache.tileAt(tx, ty);
-    if (check.airborne) return tile.elevation <= check.fromElevation + (check.canClimbUp ? 1 : 0);
-    const bridged = tile.stairs || check.onStairs;
-    return bridged ? Math.abs(tile.elevation - check.fromElevation) <= 1 : tile.elevation === check.fromElevation;
-  });
-}
+const movedBetween = (a: Point2D, b: Point2D): boolean => Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6;
 
 function fallbackNormal(ref: Point2D, obs: BlockingObstacle): Point2D {
   const rx = ref.x - obs.x; const ry = ref.y - obs.y;
@@ -70,18 +63,19 @@ function resolveSingleObstacle(pos: { x: number; y: number }, ref: Point2D, opts
   return true;
 }
 
-function pushOutOfObstacles(input: { readonly pos: Point2D; readonly ref: Point2D; readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[] }): Point2D {
-  const out = { x: input.pos.x, y: input.pos.y };
+function pushOutOfObstacles(input: { readonly zoneId: string; readonly enabled: boolean; readonly pos: Point2D; readonly ref: Point2D; readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[] }): Point2D {
+  let out = { x: input.pos.x, y: input.pos.y };
   for (let pass = 0; pass < PUSHOUT_ITERATIONS; pass++) {
     let moved = false;
     for (const obs of input.obstacles) moved = resolveSingleObstacle(out, input.ref, { radius: input.radius, segX: input.segX, segY: input.segY, obs }) || moved;
     if (!moved) break;
   }
+  out = pushOutOfBuildingPolygons(out, { zoneId: input.zoneId, enabled: input.enabled, radius: input.radius, segX: input.segX, segY: input.segY });
   return out;
 }
 
-function maxObstacleOverlap(pos: Point2D, opts: { readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[] }): number {
-  let worst = 0;
+function maxObstacleOverlap(pos: Point2D, opts: { readonly zoneId: string; readonly enabled: boolean; readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[] }): number {
+  let worst = maxBuildingPolygonOverlap(pos, opts);
   for (const obs of opts.obstacles) {
     const core = closestObstacleCorePoint(obs, { x: pos.x, y: pos.y, segX: opts.segX, segY: opts.segY });
     const overlap = opts.radius + obs.radius - Math.hypot(pos.x - core.x, pos.y - core.y);
@@ -91,22 +85,39 @@ function maxObstacleOverlap(pos: Point2D, opts: { readonly radius: number; reado
 }
 
 function acceptCandidate(cand: Point2D, cur: Point2D, ctx: SubstepContext): Point2D | null {
-  const pushed = pushOutOfObstacles({ pos: cand, ref: cur, radius: ctx.radius, segX: ctx.segX, segY: ctx.segY, obstacles: ctx.obstacles });
-  if (!canStandAt({ ...ctx.checkBase, x: pushed.x, y: pushed.y })) return null;
-  const nextOverlap = maxObstacleOverlap(pushed, ctx);
+  const polyOn = ctx.checkBase.cache.hasHavenholdPolygons?.() ?? false;
+  const pushed = pushOutOfObstacles({ zoneId: ctx.checkBase.cache.zoneId, enabled: polyOn, pos: cand, ref: cur, radius: ctx.radius, segX: ctx.segX, segY: ctx.segY, obstacles: ctx.obstacles });
+  if (!canStandAt(ctx.checkBase, pushed)) return null;
+  const nextOverlap = maxObstacleOverlap(pushed, { ...ctx, zoneId: ctx.checkBase.cache.zoneId, enabled: polyOn });
   return nextOverlap <= OVERLAP_EPS || nextOverlap < ctx.prevOverlap - 1e-4 ? pushed : null;
 }
 
-function advanceSubstep(cur: Point2D, delta: Point2D, ctx: Omit<SubstepContext, "prevOverlap">): Point2D {
-  const sctx: SubstepContext = { ...ctx, prevOverlap: maxObstacleOverlap(cur, ctx) };
-  const nx = canStandAt({ ...ctx.checkBase, x: cur.x + delta.x, y: cur.y }) ? cur.x + delta.x : cur.x;
-  const ny = canStandAt({ ...ctx.checkBase, x: nx, y: cur.y + delta.y }) ? cur.y + delta.y : cur.y;
-  for (const cand of [{ x: nx, y: ny }, { x: cur.x + delta.x, y: cur.y }, { x: cur.x, y: cur.y + delta.y }]) {
-    if (!canStandAt({ ...ctx.checkBase, ...cand })) continue;
-    const ok = acceptCandidate(cand, cur, sctx);
-    if (ok) return ok;
+function pickLinearCandidate(cur: Point2D, delta: Point2D, sctx: SubstepContext): Point2D | null {
+  const isStatic = !movedBetween(delta, { x: 0, y: 0 });
+  const cands = [
+    { x: cur.x + delta.x, y: cur.y + delta.y },
+    slideAxis(cur, delta, sctx.checkBase),
+    { x: cur.x + delta.x, y: cur.y },
+    { x: cur.x, y: cur.y + delta.y },
+  ];
+  for (const cand of cands) {
+    const ok = (isStatic || movedBetween(cand, cur)) && canStandAt(sctx.checkBase, cand) ? acceptCandidate(cand, cur, sctx) : null;
+    if (ok && (isStatic || movedBetween(ok, cur))) return ok;
   }
-  return cur;
+  return null;
+}
+
+function tryCornerCandidate(cur: Point2D, delta: Point2D, sctx: SubstepContext): Point2D | null {
+  const corner = computeCornerSlideCandidate(cur, delta, sctx.checkBase);
+  if (!corner || !canStandAt(sctx.checkBase, corner)) return null;
+  const ok = acceptCandidate(corner, cur, sctx);
+  return ok && movedBetween(ok, cur) ? ok : null;
+}
+
+function advanceSubstep(cur: Point2D, delta: Point2D, ctx: Omit<SubstepContext, "prevOverlap">): Point2D {
+  const polyOn = ctx.checkBase.cache.hasHavenholdPolygons?.() ?? false;
+  const sctx: SubstepContext = { ...ctx, prevOverlap: maxObstacleOverlap(cur, { ...ctx, zoneId: ctx.checkBase.cache.zoneId, enabled: polyOn }) };
+  return pickLinearCandidate(cur, delta, sctx) ?? tryCornerCandidate(cur, delta, sctx) ?? cur;
 }
 
 function filterNearObstacles(opts: { readonly cache: WorldChunkCache; readonly x: number; readonly y: number; readonly range: number; readonly elevation: number; readonly onStairs: boolean }): readonly BlockingObstacle[] {
@@ -121,19 +132,27 @@ function computeDestWaterState(tile: { readonly ground: GroundKind }) {
   return { inWater, inDeepWater, speedMultiplier: inDeepWater ? 0.56 : (inWater ? 0.78 : 1) };
 }
 
+function tryInitialDepen(cur: Point2D, checkBase: StandCheckBase, obsOpts: { readonly zoneId: string; readonly enabled: boolean; readonly radius: number; readonly segX: number; readonly segY: number; readonly obstacles: readonly BlockingObstacle[] }): Point2D {
+  const depen = pushOutOfBlockingTiles(cur, checkBase);
+  if (!movedBetween(depen, cur)) return cur;
+  return maxObstacleOverlap(depen, obsOpts) <= maxObstacleOverlap(cur, obsOpts) + OVERLAP_EPS ? depen : cur;
+}
+
 export function resolveMovement(query: MovementQuery): MovementResult {
   const { cache, dx, dy, radius, elevation } = query;
   const segX = query.footSegX ?? query.footHalfX ?? 0;
   const segY = query.footSegY ?? 0;
   const airborne = Boolean(query.airborne);
   const onStairs = cache.tileAt(Math.floor(query.x), Math.floor(query.y)).stairs;
-  const checkBase = { cache, radius, footSegX: segX, footSegY: segY, fromElevation: elevation, onStairs, airborne, canClimbUp: (query.jumpZ ?? 0) >= 0.42 };
+  const checkBase: StandCheckBase = { cache, radius, footSegX: segX, footSegY: segY, fromElevation: elevation, onStairs, airborne, canClimbUp: (query.jumpZ ?? 0) >= 0.42 };
   const range = Math.hypot(dx, dy) + radius + Math.max(Math.abs(segX), Math.abs(segY)) + 3.5;
   const obstacles = filterNearObstacles({ cache, x: query.x, y: query.y, range, elevation, onStairs });
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / MAX_SUBSTEP_TILES));
   const delta = { x: dx / steps, y: dy / steps };
-  let cur: Point2D = { x: query.x, y: query.y };
+  const obsOpts = { zoneId: cache.zoneId, enabled: Boolean(cache.hasHavenholdPolygons?.()), radius, segX, segY, obstacles };
+  let cur = tryInitialDepen({ x: query.x, y: query.y }, checkBase, obsOpts);
   for (let i = 0; i < steps; i++) cur = advanceSubstep(cur, delta, { radius, segX, segY, obstacles, checkBase });
+  cur = clampInteriorPosition(cache.zoneId, cur, radius);
   const destTile = cache.tileAt(Math.floor(cur.x), Math.floor(cur.y));
   const { nextElevation, elevationDrop } = resolveDestElevation((tx, ty) => cache.tileAt(tx, ty).elevation, { x: cur.x, y: cur.y, radius, footSegX: segX, footSegY: segY, elevation, airborne, stairs: destTile.stairs });
   return { x: cur.x, y: cur.y, elevation: nextElevation, elevationDrop, ...computeDestWaterState(destTile) };

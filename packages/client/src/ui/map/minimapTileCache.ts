@@ -25,6 +25,20 @@ const GROUND_RGB: Readonly<Record<number, readonly [number, number, number]>> = 
   [GroundKind.CityPlazaStone]: [139, 146, 157],
   [GroundKind.CityWoodPlank]: [143, 98, 61],
   [GroundKind.CityGardenGrass]: [79, 155, 76],
+  [GroundKind.HighStreetCobble]: [141, 138, 134],
+  [GroundKind.LaneCobble]: [127, 124, 121],
+  [GroundKind.PlazaFlagstone]: [216, 204, 176],
+  [GroundKind.HerringboneBrick]: [180, 102, 78],
+  [GroundKind.GardenGravel]: [207, 198, 166],
+  [GroundKind.PackedDirt]: [143, 110, 77],
+  [GroundKind.Boardwalk]: [154, 112, 72],
+  [GroundKind.IronGrate]: [79, 88, 94],
+  [GroundKind.GardenLawn]: [90, 164, 74],
+  [GroundKind.FlowerBed]: [196, 92, 150],
+  [GroundKind.StairStone]: [201, 195, 180],
+  [GroundKind.Embankment]: [166, 164, 155],
+  [GroundKind.BuildingRoof]: [160, 80, 58],
+  [GroundKind.TownWall]: [138, 130, 120],
 };
 
 function renderChunkBitmap(cache: WorldChunkCache, cx: number, cy: number): HTMLCanvasElement {

@@ -1,22 +1,19 @@
-/** Living 3D animated Havenhold City NPC renderer reusing PlayerView rigs & ambient bubbles [REQ-P9-25]. */
+/** Living 3D animated Havenhold City NPC renderer reusing PlayerView rigs & role-varied outfits [REQ-P9-25]. */
 import { getCityNpcDef } from "@dc2d/content";
 import { DEFAULT_APPEARANCE, type CityNpcSnapshot, type PlayerSnapshot, type WorldChunkCache } from "@dc2d/engine";
 import type { Container } from "pixi.js";
+import { armorForNpcPortrait } from "../../../ui/dialogue/dialoguePortrait.js";
 import { playerVisualElevation } from "../cliffStrips.js";
 import { PlayerView } from "../player/playerSprite.js";
 
-function armorForNpcRole(role: string): PlayerSnapshot["armor"] {
-  const isGuard = role === "guard";
-  return { head: null, chest: isGuard ? "iron-cuirass" : "leather-tunic", legs: null, feet: "leather-boots", offhand: isGuard ? "wooden-shield" : null };
-}
-
-function toNpcPlayerSnapshot(npc: CityNpcSnapshot): PlayerSnapshot {
+function toNpcPlayerSnapshot(npc: CityNpcSnapshot, baseElev: number): PlayerSnapshot {
   const def = getCityNpcDef(npc.id);
   return {
     id: `npc-view:${npc.id}`, name: def?.name ?? npc.id,
     appearance: def?.appearance ?? npc.appearance ?? DEFAULT_APPEARANCE,
-    x: npc.x, y: npc.y, elevation: 0, facingX: npc.facingX, facingY: npc.facingY,
-    moving: npc.moving, sprinting: false, torchLit: false, inWater: false, lastAckSeq: 0, armor: armorForNpcRole(npc.role),
+    x: npc.x, y: npc.y, elevation: baseElev, facingX: npc.facingX, facingY: npc.facingY,
+    moving: npc.moving, sprinting: false, torchLit: false, inWater: false, lastAckSeq: 0,
+    armor: armorForNpcPortrait(npc.role, npc.id),
     ...(npc.ambientLine ? { chatBubble: npc.ambientLine } : {}),
   };
 }
@@ -52,14 +49,15 @@ export class CityNpcRenderer {
       this.views.delete(id);
     }
     for (const npc of visible) {
-      const snap = toNpcPlayerSnapshot(npc);
+      const baseElev = opts.cache.tileAt(Math.floor(npc.x), Math.floor(npc.y)).elevation;
+      const snap = toNpcPlayerSnapshot(npc, baseElev);
       let view = this.views.get(npc.id);
       if (!view) {
-        view = new PlayerView(snap);
+        view = new PlayerView(snap, { showNameLabel: false });
         this.views.set(npc.id, view);
         opts.ysortLayer.addChild(view.root);
       }
-      const { visualElev, sortBoost } = playerVisualElevation({ cache: opts.cache, x: snap.x, y: snap.y, baseElev: 0 });
+      const { visualElev, sortBoost } = playerVisualElevation({ cache: opts.cache, x: snap.x, y: snap.y, baseElev });
       view.sync({ snap, timeSec: opts.timeSec, visualElev, sortBoost });
     }
   }

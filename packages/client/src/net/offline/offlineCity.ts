@@ -4,17 +4,20 @@ import {
   applyAffinityDiscount, findTavernOffer, getCityNpcDef, getCitySecretDef, maxStackForItem,
 } from "@dc2d/content";
 import {
-  WorldChunkCache, evaluateArcheryReward, getHeroDoorById, getInteriorSpec, insertIntoSlots,
-  makeSlotItem, removeFromSlot,
+  WorldChunkCache, evaluateArcheryReward, getHeroDoorById, getInteriorSpec,
+  insertIntoSlots, makeSlotItem, removeFromSlot,
   type CityNpcSnapshot, type CityProgressSnapshot, type ClientMessage, type InteriorId,
   type InventorySnapshot, type PlayerSnapshot, type WorldEvent,
 } from "@dc2d/engine";
+import { setOfflineNpcFocus, stepOfflineNpcRoster, turnOfflineNpcToward } from "./offlineCityNpcState.js";
+export { turnOfflineNpcToward };
 import type { ClientHubState } from "../hubClientBridge.js";
 import {
   COTTAGE_ZONE_ID, ERR_NOT_ENOUGH_GOLD, handleOfflineHousingMessage, handleOfflineMinigameMessage,
-  pushCityNotice, type OfflineActivityResult,
+  pushCityNotice, reclaimOfflineLoanedBow, type OfflineActivityResult,
 } from "./offlineCityActivities.js";
 import { consumeGold } from "./offlineHubs.js";
+import { applyOfflineTownJob, applyOfflineTownService } from "./offlineTownServices.js";
 
 const OVERWORLD_ZONE_ID = "overworld";
 
@@ -108,7 +111,8 @@ function handleOfflineDoor(opts: {
   const door = getHeroDoorById(hub.zoneId as InteriorId);
   hub.zoneId = OVERWORLD_ZONE_ID;
   const nextCache = new WorldChunkCache(cache.worldSeed, { zoneId: OVERWORLD_ZONE_ID });
-  const nextPlayer: PlayerSnapshot = { ...player, x: door.returnX, y: door.returnY, elevation: 0 };
+  const returnElev = nextCache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY)).elevation;
+  const nextPlayer: PlayerSnapshot = { ...player, x: door.returnX, y: door.returnY, elevation: returnElev };
   pushCityNotice({ events, player: nextPlayer, label: `Returned to ${door.name}` });
   return { ok: true, player: nextPlayer, inventory, nextCache };
 }
@@ -180,8 +184,16 @@ export function applyOfflineCityMessage(opts: {
     exitInterior: () => handleOfflineDoor({ ...opts, msg: msg as Extract<ClientMessage, { t: "enterDoor" | "exitInterior" }> }),
     dialogueAction: () => {
       const m = msg as Extract<ClientMessage, { t: "dialogueAction" }>;
+      turnOfflineNpcToward(opts.hub, m.npcId, opts.player);
+      if (m.action === "completeJob" && m.payload) return applyOfflineTownJob({ ...opts, jobId: m.payload });
+      if (m.action === "townService" && m.payload) return applyOfflineTownService({ ...opts, serviceId: m.payload });
       const res = advanceOfflineMysteries({ hub: opts.hub, npcId: m.npcId, player: opts.player, inventory: opts.inventory, events: opts.events });
       return { ok: res.changed, player: opts.player, inventory: res.inventory };
+    },
+    npcFocus: () => {
+      const m = msg as Extract<ClientMessage, { t: "npcFocus" }>;
+      setOfflineNpcFocus(opts.hub, m.npcId, opts.player);
+      return { ok: false, player: opts.player, inventory: opts.inventory };
     },
     tavernBuy: () => { const m = msg as Extract<ClientMessage, { t: "tavernBuy" }>; return handleOfflineTavernBuy({ ...opts, offerId: m.offerId, count: m.count }); },
     tavernRest: () => handleOfflineTavernRest(opts),
@@ -190,35 +202,39 @@ export function applyOfflineCityMessage(opts: {
     buyCottage: () => handleOfflineHousingMessage({ ...opts, msg: msg as Extract<ClientMessage, { t: "buyCottage" }> }),
     placeCottageDecor: () => handleOfflineHousingMessage({ ...opts, msg: msg as Extract<ClientMessage, { t: "placeCottageDecor" }> }),
     removeCottageDecor: () => handleOfflineHousingMessage({ ...opts, msg: msg as Extract<ClientMessage, { t: "removeCottageDecor" }> }),
-    minigameAction: () => ({ ok: handleOfflineMinigameMessage({ ...opts, msg: msg as Extract<ClientMessage, { t: "minigameAction" }> }), player: opts.player, inventory: opts.inventory }),
+    minigameAction: () => handleOfflineMinigameMessage({ ...opts, msg: msg as Extract<ClientMessage, { t: "minigameAction" }> }),
   };
   return dispatch[msg.t]?.() ?? null;
 }
 
-function stepOfflineNpcRoster(hub: ClientHubState, night: boolean): void {
-  const tick = Math.floor(Date.now() / 6000);
-  hub.cityNpcs = CITY_NPC_ROSTER.map((def, i) => {
-    const pt = (night ? def.nightRoute : def.dayRoute)[0]!;
-    return {
-      id: def.id, name: def.name, title: def.title, role: def.role,
-      x: pt.x, y: pt.y, facingX: 0, facingY: 1, moving: false, zoneId: pt.zoneId,
-      appearance: def.appearance, ambientLine: def.ambientLines[(tick + i) % def.ambientLines.length],
-      voiceId: def.id, affinity: hub.cityProgress.affinities[def.id] ?? 0,
-    };
-  });
+function finishActiveArena(opts: {
+  readonly hub: ClientHubState; readonly kind: string; readonly hits: number; readonly inv?: InventorySnapshot | undefined;
+}): InventorySnapshot | undefined {
+  let nextInv = opts.inv;
+  if (opts.kind === "archery") {
+    opts.hub.gold += evaluateArcheryReward(opts.hits).gold;
+    if (opts.inv) nextInv = reclaimOfflineLoanedBow(opts.hub, opts.inv);
+  }
+  const { activeMinigame: _, ...rest } = opts.hub.cityProgress;
+  opts.hub.cityProgress = rest;
+  return nextInv;
 }
 
-function stepActiveArenaTimer(hub: ClientHubState, dtSeconds: number): void {
+function stepActiveArenaTimer(hub: ClientHubState, dtSeconds: number, inv?: InventorySnapshot): InventorySnapshot | undefined {
   const mg = hub.cityProgress.activeMinigame;
-  if (!mg?.active || mg.kind === "dice") return;
+  if (!mg?.active || mg.kind === "dice") return inv;
   const rem = Math.max(0, (mg.remainingSec ?? 0) - dtSeconds);
-  if (rem > 0) { hub.cityProgress = { ...hub.cityProgress, activeMinigame: { ...mg, remainingSec: rem } }; return; }
-  if (mg.kind === "archery") hub.gold += evaluateArcheryReward(mg.hits ?? 0).gold;
-  const { activeMinigame: _, ...rest } = hub.cityProgress;
-  hub.cityProgress = rest;
+  if (rem > 0) {
+    hub.cityProgress = { ...hub.cityProgress, activeMinigame: { ...mg, remainingSec: rem } };
+    return inv;
+  }
+  return finishActiveArena({ hub, kind: mg.kind, hits: mg.hits ?? 0, inv });
 }
 
-export function stepOfflineCity(hub: ClientHubState, dtSeconds: number, dayPhase: number): void {
-  stepOfflineNpcRoster(hub, dayPhase < 0.22 || dayPhase >= 0.78);
-  stepActiveArenaTimer(hub, dtSeconds);
+export function stepOfflineCity(opts: {
+  readonly hub: ClientHubState; readonly dtSeconds: number; readonly dayPhase: number;
+  readonly inv?: InventorySnapshot | undefined;
+}): InventorySnapshot | undefined {
+  stepOfflineNpcRoster(opts.hub, opts.dtSeconds, opts.dayPhase);
+  return stepActiveArenaTimer(opts.hub, opts.dtSeconds, opts.inv);
 }

@@ -219,21 +219,21 @@ export {
   PALISADE_MAX_HP, STRUCTURE_KINDS, STRUCTURE_SPECS, canPlaceStructure,
   structureToChunkProp, structureToPointLight, validateStructurePlacement,
 } from "./survival/campBuilding.js";
-export type {
-  PlacedStructureRecord, StructureKind, StructurePlacementReason, StructurePlacementValidation, StructureSpec,
-} from "./survival/campBuilding.js";
+export type { PlacedStructureRecord, StructureKind, StructurePlacementReason, StructurePlacementValidation, StructureSpec } from "./survival/campBuilding.js";
 export { SURVIVAL_BUFF_TUNING, applyWellFedDuration, computeSurvivalRegen } from "./survival/survivalBuffs.js";
 export { WorldDeltaOverlay } from "./survival/worldDeltas.js";
 export type { DepletedPropDelta, WorldDeltaSnapshot } from "./survival/worldDeltas.js";
-export {
-  ClientDismantleStructureSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema,
-  DepletedPropSchema, PlacedStructureSchema, WorldDeltaSnapshotSchema,
-} from "./net/worldDeltaSchemas.js";
+export { ClientDismantleStructureSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema, DepletedPropSchema, PlacedStructureSchema, WorldDeltaSnapshotSchema } from "./net/worldDeltaSchemas.js";
 export * from "./world/fog/fogOfWar.js";
 export * from "./world/pois/safeRoomLayout.js";
 export * from "./world/city/cityLayout.js";
 export * from "./world/city/cityGenerator.js";
 export * from "./world/city/interiorLayouts.js";
+export * from "./world/city/navigation/townNavigation.js";
+export * from "./world/city/navigation/npcRouteSim.js";
+export * from "./world/city/dressing/goldenBlock.js";
+export * from "./world/city/dressing/townDressingTypes.js";
+export * from "./world/city/dressing/townDressing.js";
 export * from "./city/minigames.js";
 export * from "./inventory/stashOps.js";
 export * from "./inventory/upgradeOps.js";

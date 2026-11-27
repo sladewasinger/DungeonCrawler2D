@@ -29,6 +29,9 @@ Concise, durable technical gotchas discovered in this repository. Keep architect
 - **Never swallow server `interactQueued` when client `onInteract` also handles local UI**: Client-side interact hooks must return whether a modal/pickup consumed `[E]` and forward unhandled `[E]` presses to the server simulation for Shrines, Waystones, Braziers, Lore Signs, and Beds.
 - **Cache Overworld Map POI scans & throttle redraws**: Scanning multi-chunk POI lists and blitting canvas terrain every `120Hz` frame tanks frame rate; memoize POI windows and redraw on tile change or throttled intervals.
 
+- **Always pair interactions with Sight + Sound (+ Optional Notice)**: Every player interaction must emit multi-sensory feedback: an unmistakable audio cue AND an immediate visual animation/particle reaction (plus a prominent readable banner when state/discovery matters). `[E]` foraging delivers directly into inventory with a floating item arc; knocking doors plays 3 knocks + outward sound-wave arcs; relic finds play a fanfare + overhead light pillar & banner.
+- **Keep outline width locked to `0.50 world px` (`TARGET_OUTLINE_WORLD_PX`)**: Every actor, tree, bush, flower, barrel, furniture piece, and prop must match the player's visual outline width (`outlineTexelsForScale(scale)` — `1.5px` at `scale = 1/3`, `2.5px` at `scale = 0.2`). Never stretch outlined sprites with `scaleMult > 1.25` without re-generating their borders.
+
 ## Tooling & CI Workflows
 
 - **Pass `gh pr create` / `gh pr edit` descriptions via `--body-file` on Windows PowerShell**: Double-quoted `--body "..."` strings interpret PowerShell backtick escapes (e.g., `` `v `` becomes `\u000B` vertical tab in PR descriptions) and mangle markdown backticks; write UTF-8 markdown to a file and pass `--body-file`.

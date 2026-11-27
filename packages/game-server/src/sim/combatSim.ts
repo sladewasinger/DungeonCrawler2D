@@ -7,7 +7,7 @@ import {
 } from "@dc2d/engine";
 import {
   forceRespawnPlayer, resolveDummyStrikeOnPlayer,
-  stepCombatTimers, stepPlayerBurnTimer, stepPlayerPoisonTimer, stepPlayerRespawn, tryHealConsumable,
+  stepCombatTimers, stepPlayerBurnTimer, stepPlayerPoisonTimer, stepPlayerRespawn,
   type CombatPlayerRef, type RespawnSpot,
 } from "./combatActions.js";
 import { applyAdminAction, type AdminActionRequest } from "./combat/adminActions.js";
@@ -197,8 +197,9 @@ export class CombatWorld {
   private tryItemAction(p: CombatPlayerRef, heldId: string | null, playerName: string): boolean {
     if (!heldId) return false;
     if (heldId === "stone") return this.throwPebble(p, true);
-    if (getItemDef(heldId)?.placeStructure) return this.placeStructure({ player: p, playerName, itemId: heldId, x: p.x + p.aimX * 1.5, y: p.y + p.aimY * 1.5 });
-    return tryHealConsumable(p, heldId, this.events);
+    const def = getItemDef(heldId);
+    if (def?.placeStructure) return this.placeStructure({ player: p, playerName, itemId: heldId, x: p.x + p.aimX * 1.5, y: p.y + p.aimY * 1.5 });
+    return Boolean(def && def.category === "consumable" && !def.weaponArchetype);
   }
 
   private throwPebble(p: CombatPlayerRef, consumeStone: boolean): boolean {

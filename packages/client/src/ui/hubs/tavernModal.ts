@@ -1,5 +1,6 @@
 /** The Rusty Flagon Saloon bar menu, Hearth Rest, Frontier Rumors, and Tavern Dice launcher [REQ-P9-28][REQ-P9-29]. */
 import { FRONTIER_RUMORS, TAVERN_MENU, TAVERN_REST_COST, applyAffinityDiscount } from "@dc2d/content";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
 
@@ -19,8 +20,10 @@ export class TavernModal {
   private readonly goldEl: HTMLSpanElement;
   private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  private page = 0;
   private noticeTimer: number | null = null;
   private lastFp = "";
+  private lastState: { readonly gold: number; readonly barnabyAffinity: number } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: TavernModalActions) {
     this.el = domNode("section", "ow-modal ow-hub-modal ow-tavern-modal");
@@ -48,13 +51,19 @@ export class TavernModal {
   sync(opts: { readonly open: boolean; readonly gold: number; readonly barnabyAffinity: number }): void {
     this.el.hidden = !opts.open;
     if (!opts.open) return;
+    this.lastState = { gold: opts.gold, barnabyAffinity: opts.barnabyAffinity };
     this.goldEl.textContent = `${opts.gold} Gold`;
-    const fp = `${opts.gold}:${opts.barnabyAffinity}`;
+    const fp = `${this.page}:${opts.gold}:${opts.barnabyAffinity}`;
     if (fp === this.lastFp) return;
     this.lastFp = fp;
     const rows: HTMLElement[] = [this.makeServicesRow(), this.makeRumorRow()];
     for (const offer of TAVERN_MENU) rows.push(this.makeOfferRow(offer, opts.barnabyAffinity));
-    this.bodyEl.replaceChildren(...rows);
+    this.page = renderPagedSection({
+      container: this.bodyEl, items: rows, page: this.page,
+      pageSize: isCompactPaginationViewport() ? 4 : 6,
+      renderItem: (el) => el,
+      onPageChange: (next) => { this.page = next; this.lastFp = ""; if (this.lastState) this.sync({ open: true, ...this.lastState }); },
+    });
   }
 
   private makeServicesRow(): HTMLElement {

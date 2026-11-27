@@ -39,9 +39,9 @@ function stepCombat(opts: {
 describe("3-phase melee timeline, dodge-cancel, input buffer, and heavy charge", () => {
   it("delays melee damage until windupEnd active window and lets early windup dodge-cancel abort cleanly", () => {
     const cw = new CombatWorld(new FlatCache(1337));
-    const p = makeFighter({ id: "p1", x: 8.2, y: 0.5, heldItem: "iron-greatsword" });
-    const map = new Map([[p.id, p]]);
     const dummy = cw.dummies.find((d) => d.id === "dummy-straw")!;
+    const p = makeFighter({ id: "p1", x: dummy.x - 1.3, y: dummy.y, heldItem: "iron-greatsword" });
+    const map = new Map([[p.id, p]]);
     const hpStart = dummy.hp;
 
     stepCombat({ cw, p, map, steps: 1, attack: true });
@@ -53,7 +53,7 @@ describe("3-phase melee timeline, dodge-cancel, input buffer, and heavy charge",
     stepCombat({ cw, p, map, steps: 10 });
     expect(dummy.hp).toBe(hpStart);
 
-    p.x = 8.2; p.combat.dodgeCooldown = 0; p.combat.dodgeTimer = 0; p.combat.stamina = 100;
+    p.x = dummy.x - 1.3; p.combat.dodgeCooldown = 0; p.combat.dodgeTimer = 0; p.combat.stamina = 100;
     stepCombat({ cw, p, map, steps: 1, attack: true });
     expect(dummy.hp).toBe(hpStart);
     stepCombat({ cw, p, map, steps: 6 });
@@ -62,7 +62,8 @@ describe("3-phase melee timeline, dodge-cancel, input buffer, and heavy charge",
 
   it("buffers an attack pressed late in recovery and triggers the next combo step automatically", () => {
     const cw = new CombatWorld(new FlatCache(1337));
-    const p = makeFighter({ id: "p1", x: 8.2, y: 0.5 });
+    const dummy = cw.dummies.find((d) => d.id === "dummy-straw")!;
+    const p = makeFighter({ id: "p1", x: dummy.x - 1.3, y: dummy.y });
     const map = new Map([[p.id, p]]);
 
     stepCombat({ cw, p, map, steps: 3, attack: true });

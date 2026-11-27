@@ -1,5 +1,5 @@
 /** Coordinates DCC Floor Collapse Clock, Floor Boss fights, Stairwell Keystones/Descent, XP/Perks, and /floor commands. */
-import type { ClientMessage, FloorClockSnapshot, WorldChunkCache, WorldEvent } from "@dc2d/engine";
+import { DEFAULT_FLOOR_DURATION_SEC, type ClientMessage, type FloorClockSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
 import { FloorBossCoordinator } from "../bosses/floorBossAi.js";
 import type { CombatWorld } from "../combatSim.js";
 import type { SimPlayer } from "../survival/worldPersistenceSync.js";
@@ -142,10 +142,19 @@ export class FloorCoordinator {
     });
   }
 
-  hydrateWorldDeltas(file: { readonly floorNumber?: number | undefined; readonly collapseRemainingSec?: number | undefined; readonly stairwellUnlocked?: boolean | undefined; readonly litBraziers?: readonly string[] | undefined }, cache: WorldChunkCache): void {
-    if (file.floorNumber && file.floorNumber > 1) {
-      this.timer.hydrateFromWorld({ floorNumber: file.floorNumber, remainingSec: file.collapseRemainingSec ?? 1440, worldSeed: cache.worldSeed, cache });
+  private hydrateFloorTimer(file: { readonly floorNumber?: number | undefined; readonly collapseRemainingSec?: number | undefined }, cache: WorldChunkCache): void {
+    const floorNum = file.floorNumber ?? 1;
+    if (floorNum > 1) {
+      this.timer.hydrateFromWorld({ floorNumber: floorNum, remainingSec: file.collapseRemainingSec ?? DEFAULT_FLOOR_DURATION_SEC, worldSeed: cache.worldSeed, cache });
+      return;
     }
+    if (file.collapseRemainingSec === undefined) return;
+    if (file.collapseRemainingSec <= 0) this.timer.resetForFloor({ floorNumber: 1, worldSeed: cache.worldSeed, cache });
+    else this.timer.hydrateFromWorld({ floorNumber: 1, remainingSec: file.collapseRemainingSec, worldSeed: cache.worldSeed, cache });
+  }
+
+  hydrateWorldDeltas(file: { readonly floorNumber?: number | undefined; readonly collapseRemainingSec?: number | undefined; readonly stairwellUnlocked?: boolean | undefined; readonly litBraziers?: readonly string[] | undefined }, cache: WorldChunkCache): void {
+    this.hydrateFloorTimer(file, cache);
     if (file.litBraziers?.length || file.stairwellUnlocked) this.syncFloorDeltas(file, cache);
   }
 

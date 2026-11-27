@@ -1,10 +1,10 @@
-/** Server-authoritative Saloon Tavern Dice, Garrison Archery Challenge, and Sparring Bouts. */
-import { maxStackForItem } from "@dc2d/content";
+/** Server-authoritative Saloon Tavern Dice, Garrison Archery Challenge (with loaned range bow), and Sparring Bouts. */
+import { isBowItem, maxStackForItem } from "@dc2d/content";
 import {
   ARCHERY_DURATION_SEC, ARCHERY_ENTRY_COST, SPARRING_DURATION_SEC, SPARRING_ENTRY_COST,
-  TAVERN_DICE_WAGERS, evaluateArcheryReward, evaluateSparringReward,
-  rerollTavernDice, resolveTavernDice, startTavernDice,
-  insertIntoSlots, makeSlotItem, type MinigameStateSnapshot, type TavernDiceState, type WorldEvent,
+  TAVERN_DICE_WAGERS, countItemInSlots, evaluateArcheryReward, evaluateSparringReward,
+  insertIntoSlots, makeSlotItem, removeFromSlot, rerollTavernDice, resolveTavernDice, startTavernDice,
+  type MinigameStateSnapshot, type TavernDiceState, type WorldEvent,
 } from "@dc2d/engine";
 import type { SimPlayer } from "../survival/worldPersistenceSync.js";
 
@@ -12,6 +12,7 @@ const NOTICE_KIND = "hubNotice" as const;
 const KIND_DICE = "dice" as const;
 const KIND_ARCHERY = "archery" as const;
 const KIND_SPARRING = "sparring" as const;
+const MIN_RANGE_ARROWS = 15;
 
 interface ActiveAccountGame {
   kind: "dice" | "archery" | "sparring";
@@ -19,11 +20,38 @@ interface ActiveAccountGame {
   remainingSec: number;
   hits: number;
   wager: number;
+  loanedBowSlot?: number | undefined;
 }
 
 const DEFAULT_RNG = (): number => Math.random();
-
 const MSG_LOW_GOLD = "Not enough Gold";
+
+function equipRangeBowAndArrows(player: SimPlayer): { readonly ok: boolean; readonly loanedSlot?: number | undefined; readonly loaned: boolean } {
+  const slots = player.inventory.slots.map((s) => (s ? { ...s } : null));
+  let bowIdx = slots.findIndex((s) => isBowItem(s?.itemId ?? null));
+  let loanedSlot: number | undefined;
+  if (bowIdx < 0) {
+    const emptyIdx = slots.findIndex((s) => s === null);
+    if (emptyIdx < 0) return { ok: false, loaned: false };
+    slots[emptyIdx] = makeSlotItem("bow", 1);
+    bowIdx = emptyIdx;
+    loanedSlot = emptyIdx;
+  }
+  const haveArrows = countItemInSlots(slots, "arrow");
+  if (haveArrows < MIN_RANGE_ARROWS) {
+    insertIntoSlots(slots, makeSlotItem("arrow", MIN_RANGE_ARROWS - haveArrows), maxStackForItem);
+  }
+  player.inventory = { ...player.inventory, slots };
+  if (bowIdx >= 0 && bowIdx < 9) player.selectedHotbar = bowIdx;
+  return { ok: true, loanedSlot, loaned: loanedSlot !== undefined };
+}
+
+function reclaimLoanedBow(player: SimPlayer, slotIdx: number | undefined): void {
+  if (slotIdx === undefined) return;
+  const slots = player.inventory.slots.map((s) => (s ? { ...s } : null));
+  if (slots[slotIdx]?.itemId === "bow") removeFromSlot(slots, slotIdx, 1);
+  player.inventory = { ...player.inventory, slots };
+}
 
 export class CityMinigameSim {
   private readonly active = new Map<string, ActiveAccountGame>();
@@ -74,13 +102,10 @@ export class CityMinigameSim {
   }
 
   handleAction(opts: {
-    readonly accountId: string;
-    readonly game: "dice" | "archery" | "sparring";
+    readonly accountId: string; readonly game: "dice" | "archery" | "sparring";
     readonly op: "start" | "reroll" | "doubleDown" | "stand" | "cancel";
-    readonly wager?: number | undefined;
-    readonly value?: number | undefined;
-    readonly player: SimPlayer;
-    readonly events: WorldEvent[];
+    readonly wager?: number | undefined; readonly value?: number | undefined;
+    readonly player: SimPlayer; readonly events: WorldEvent[];
   }): boolean {
     const { game, op } = opts;
     if (op === "cancel") return this.handleCancel(opts);
@@ -151,10 +176,20 @@ export class CityMinigameSim {
       opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Need 10 Gold to enter" });
       return false;
     }
+    const gear = equipRangeBowAndArrows(opts.player);
+    if (!gear.ok) {
+      opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Free 1 inventory slot for Rowan's range bow!" });
+      return false;
+    }
     opts.player.gold -= ARCHERY_ENTRY_COST;
-    this.active.set(opts.accountId, { kind: KIND_ARCHERY, remainingSec: ARCHERY_DURATION_SEC, hits: 0, wager: ARCHERY_ENTRY_COST });
+    this.active.set(opts.accountId, {
+      kind: KIND_ARCHERY, remainingSec: ARCHERY_DURATION_SEC, hits: 0, wager: ARCHERY_ENTRY_COST, loanedBowSlot: gear.loanedSlot,
+    });
     opts.player.hubRev += 1;
-    opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Archery Challenge Started (30s)!" });
+    const note = gear.loaned
+      ? "Range Bow & Arrows loaned! Shoot the 3 east targets (30s)!"
+      : "Archery Started! Shoot the 3 bullseye targets east of the line (30s)!";
+    opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: note });
     return true;
   }
 
@@ -163,6 +198,7 @@ export class CityMinigameSim {
     if (!g || g.kind !== KIND_ARCHERY) return false;
     const reward = evaluateArcheryReward(g.hits);
     this.active.delete(accountId);
+    reclaimLoanedBow(player, g.loanedBowSlot);
     player.gold += reward.gold;
     if (reward.arrows > 0) {
       const slots = [...player.inventory.slots];
@@ -182,7 +218,7 @@ export class CityMinigameSim {
     opts.player.gold -= SPARRING_ENTRY_COST;
     this.active.set(opts.accountId, { kind: KIND_SPARRING, remainingSec: SPARRING_DURATION_SEC, hits: 0, wager: SPARRING_ENTRY_COST });
     opts.player.hubRev += 1;
-    opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Sparring Bout Started (30s)!" });
+    opts.events.push({ kind: NOTICE_KIND, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Sparring Bout! Defeat the armored Sparring Dummy (30s)!" });
     return true;
   }
 }

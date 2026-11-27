@@ -133,6 +133,8 @@ async function loadManifestEntry(
   registry.set(id, { ...entry, id, texture });
 }
 
+const MANIFEST_CONCURRENCY = 24;
+
 async function fetchAndLoadManifest(includePlayer: boolean): Promise<void> {
   if (typeof fetch !== "function") return;
   try {
@@ -144,9 +146,10 @@ async function fetchAndLoadManifest(includePlayer: boolean): Promise<void> {
     let done = 0;
     emitManifestProgress(0, total);
     const bump = (): void => emitManifestProgress(++done, total);
-    const jobs = entries.map(([id, entry]) => loadManifestEntry(id, entry, bump));
-    if (includePlayer) jobs.push(preloadPlayerAssets().then(bump));
-    await Promise.all(jobs);
+    for (let i = 0; i < entries.length; i += MANIFEST_CONCURRENCY) {
+      await Promise.all(entries.slice(i, i + MANIFEST_CONCURRENCY).map(([id, entry]) => loadManifestEntry(id, entry, bump)));
+    }
+    if (includePlayer) await preloadPlayerAssets().then(bump);
     loadedOnce = registry.size > 0;
   } catch (err) {
     console.warn("Sprite manifest preload skipped:", err);

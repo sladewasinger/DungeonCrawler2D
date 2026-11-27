@@ -17,7 +17,7 @@ function makeTempDb(): { readonly dir: string; readonly dbPath: string } {
 }
 
 describe("Havenhold City authoritative server simulation", () => {
-  it("[REQ-P9-19][REQ-P9-23] isolates Pocket Interiors via ZoneManager and enforces gate/sanctuary boundaries", () => {
+  it("[REQ-P9-19][REQ-P9-23][REQ-P14-04][REQ-P14-17] isolates Pocket Interiors via ZoneManager and enforces gate/sanctuary boundaries", () => {
     const sim = new WorldSim(1337);
     const p1 = sim.addPlayer("Alice", undefined, { accountId: "acct-1" });
     const p2 = sim.addPlayer("Bob", undefined, { accountId: "acct-2" });
@@ -36,13 +36,13 @@ describe("Havenhold City authoritative server simulation", () => {
 
     const spec = sim.zones.getZone(TAVERN_ID)!.cache;
     expect(spec.zoneId).toBe(TAVERN_ID);
-    alice.y = 16.0;
+    alice.y = 10.2;
     expect(sim.handleCityMessage(p1, { t: "exitInterior" })).toBe(true);
     expect(sim.zones.zoneIdForPlayer(p1)).toBe("overworld");
     expect(alice.x).toBeCloseTo(tavernDoor.returnX, 1);
   });
 
-  it("[REQ-P9-25] steps 22 living NPCs across day/night schedules and turns speakers on dialogue", () => {
+  it("[REQ-P9-25][REQ-P14-27] steps 30 living NPCs across day/night schedules and turns speakers on dialogue", () => {
     const sim = new WorldSim(1337);
     const p1 = sim.addPlayer("Hero", undefined, { accountId: "acct-npc" });
     sim.setDayPhase(0.55, true);
@@ -61,8 +61,9 @@ describe("Havenhold City authoritative server simulation", () => {
     sim.handleCityMessage(p1, { t: "dialogueAction", npcId: "npc-pip", action: "talk" });
   });
 
-  it("[REQ-P9-28][REQ-P9-29][REQ-P9-30] serves Saloon meals/rest, Tavern Dice, and Garrison Arena games", () => {
+  it("[REQ-P9-28][REQ-P9-29][REQ-P9-30][REQ-P14-19] serves Saloon meals/rest, Tavern Dice, Garrison Arena games, and readables", () => {
     const sim = new WorldSim(1337);
+    expect(sim.city.queryTownServices({ buildingId: "gilded-scale", dayPhase: 0.5, npcId: "sign-plaza-fork" }).notices.length).toBeGreaterThanOrEqual(4);
     const p1 = sim.addPlayer("Gamer", undefined, { accountId: "acct-game" });
     const player = sim.getPlayer(p1)!;
     player.gold = 200;
@@ -94,7 +95,7 @@ describe("Havenhold City authoritative server simulation", () => {
     expect(player.gold).toBe(goldBeforeSpar + 35);
   });
 
-  it("[REQ-P9-31][REQ-P9-32][REQ-P9-33][REQ-P9-34] persists Mysteries, Affinity discounts, 12 Secrets, and Player Cottage", () => {
+  it("[REQ-P9-31][REQ-P9-32][REQ-P9-33][REQ-P9-34][REQ-P14-23][REQ-P14-39] persists Mysteries, Affinity discounts, 12 Secrets, and Player Cottage", () => {
     const { dir, dbPath } = makeTempDb();
     try {
       const simA = new WorldSim(1337, { persistencePath: dbPath });
@@ -110,8 +111,9 @@ describe("Havenhold City authoritative server simulation", () => {
       const valBefore = simA.city.mysteries.getAffinity(PERSIST_ACCT, "merchant-valeria");
       expect(valBefore).toBe(0);
       simA.city.mysteries.addAffinity(PERSIST_ACCT, "merchant-valeria", 60);
-      player.x = 18.5;
-      player.y = 14.5;
+      const merchantDoor = CITY_HERO_DOORS.find((d) => d.interiorId === "interior:merchant")!;
+      player.x = merchantDoor.doorX;
+      player.y = merchantDoor.doorY;
       expect(simA.handleCityMessage(p1, { t: "enterDoor", interiorId: "interior:merchant" })).toBe(true);
       const preBuyGold = player.gold;
       expect(simA.handleHubMessage(p1, { t: "merchantBuy", offerId: "offer-torch", count: 1 })).toBe(true);

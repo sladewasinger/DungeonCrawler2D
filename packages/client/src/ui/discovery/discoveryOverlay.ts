@@ -16,8 +16,9 @@ const TIER_SUBS: Readonly<Record<number, string>> = {
   5: "6,000+ Tiles Out · Deep Frontier Legendaries",
 };
 const BIOME_DEBOUNCE_MS = 6000;
-const BANNER_VISIBLE_MS = 3200;
-const TOAST_VISIBLE_MS = 3800;
+const BANNER_VISIBLE_MS = 3800;
+const TOAST_VISIBLE_MS = 5500;
+const CLS_RELIC = "ow-discovery-relic";
 
 export class DiscoveryOverlay {
   private readonly bannerEl: HTMLDivElement;
@@ -86,15 +87,25 @@ export class DiscoveryOverlay {
   }
 
   private showEventToast(ev: WorldEvent, nowMs: number, onChime?: () => void): void {
+    this.toastEl.classList.remove(CLS_RELIC);
     const prefix = ev.kind === "poiDiscover" ? "✦ Discovered: " : "";
+    const journalHint = ev.kind === "poiDiscover" || ev.kind === "loreRead" ? " · Open Journal [J]" : "";
     this.toastTitle.textContent = `${prefix}${ev.label ?? "Landmark"}`;
-    this.toastSub.textContent = ev.subtitle ?? "";
+    this.toastSub.textContent = `${ev.subtitle ?? ""}${journalHint}`;
     this.toastUntilMs = nowMs + TOAST_VISIBLE_MS;
     onChime?.();
   }
 
-  showNotice(title: string, subtitle: string, durationMs = 3000): void {
+  showNotice(title: string, subtitle: string, durationMs = 5500): void {
+    this.toastEl.classList.remove(CLS_RELIC);
     this.toastTitle.textContent = title;
+    this.toastSub.textContent = subtitle;
+    this.toastUntilMs = performance.now() + durationMs;
+  }
+
+  showRelicReveal(title: string, subtitle: string, durationMs = 5500): void {
+    this.toastEl.classList.add(CLS_RELIC);
+    this.toastTitle.textContent = `✦ ${title} ✦`;
     this.toastSub.textContent = subtitle;
     this.toastUntilMs = performance.now() + durationMs;
   }

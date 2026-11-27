@@ -49,68 +49,63 @@ function stepRepeatedly(opts: {
   return { x, y };
 }
 
+function makeDaisCache(): WorldChunkCache {
+  return new (class extends WorldChunkCache {
+    override tileAt(wx: number, wy: number) {
+      const tx = Math.floor(wx); const ty = Math.floor(wy);
+      if (tx < -13 || tx > -7 || ty < -13 || ty > -7) return { ground: GroundKind.Grass, elevation: 0, stairs: false };
+      const stairs = tx >= -10 && tx <= -9 && ty === -7;
+      return { ground: GroundKind.MossStone, elevation: stairs ? 0 : 1, stairs };
+    }
+    override propsNear() { return []; }
+  })(1337);
+}
+
 describe("collision", () => {
   it("slides around deep water and cliff ledges while allowing stair traversal", () => {
     const cache = new WorldChunkCache(1337);
-    const open = resolveMovement({ cache, x: 0.5, y: 0.5, dx: 0.25, dy: 0, radius: 0.28, elevation: 0 });
+    const spawnElev = cache.tileAt(0, 0).elevation;
+    const open = resolveMovement({ cache, x: 0.5, y: 0.5, dx: 0.25, dy: 0, radius: 0.28, elevation: spawnElev });
     expect(open.x).toBeGreaterThan(0.5);
-    expect(open.elevation).toBe(0);
+    expect(open.elevation).toBe(spawnElev);
+    const daisCache = makeDaisCache();
+    const step = (q: { readonly x: number; readonly y: number; readonly dy: number; readonly r?: number; readonly elev?: number; readonly air?: boolean; readonly jumpZ?: number }) =>
+      resolveMovement({ cache: daisCache, x: q.x, y: q.y, dx: 0, dy: q.dy, radius: q.r ?? 0.28, elevation: q.elev ?? 0, airborne: q.air, jumpZ: q.jumpZ });
 
-    // Highland wall at (-8, -8) is elevation 1; stepping into it from south without stairs stops.
-    const blockedWall = resolveMovement({ cache, x: -7.5, y: -6.5, dx: 0, dy: -0.6, radius: 0.25, elevation: 0 });
-    expect(blockedWall.y).toBe(-6.5);
+    expect(step({ x: -7.5, y: -6.5, dy: -0.6, r: 0.25 }).y).toBe(-6.5);
+    expect(step({ x: -9.5, y: -5.5, dy: -0.9, r: 0.25 }).y).toBeCloseTo(-6.4, 4);
+    expect(step({ x: -9.5, y: -6.5, dy: -0.9, r: 0.25 }).elevation).toBe(1);
 
-    // Stepping onto stairs at (-9.5, -5.5) -> (-9.5, -6.5) -> (-9.5, -7.5) succeeds.
-    const onStairs = resolveMovement({ cache, x: -9.5, y: -5.5, dx: 0, dy: -0.9, radius: 0.25, elevation: 0 });
-    expect(onStairs.y).toBeCloseTo(-6.4, 4);
-    const climber = resolveMovement({ cache, x: -9.5, y: -6.5, dx: 0, dy: -0.9, radius: 0.25, elevation: 0 });
-    expect(climber.elevation).toBe(1);
-
-    // Approaching south cliff edge (wy = -7 at y = -6.0) stops cleanly at footDepth (0.14).
-    const atSouthBase = resolveMovement({ cache, x: -7.5, y: -5.8, dx: 0, dy: -0.5, radius: 0.28, elevation: 0 });
+    const atSouthBase = step({ x: -7.5, y: -5.8, dy: -0.5 });
     expect(atSouthBase.y).toBeGreaterThanOrEqual(-5.87);
     expect(atSouthBase.elevation).toBe(0);
+    expect(step({ x: -7.5, y: -13.2, dy: 0.04 }).y).toBeCloseTo(-13.16, 3);
 
-    // Approaching north cliff back edge (wy = -13 at y = -13.0) allows standing close behind the rim.
-    const atNorthBack = resolveMovement({ cache, x: -7.5, y: -13.2, dx: 0, dy: 0.04, radius: 0.28, elevation: 0 });
-    expect(atNorthBack.y).toBeCloseTo(-13.16, 3);
-
-    // Walking grounded south off the raised cliff edge stays blocked.
-    const groundedEdge = resolveMovement({ cache, x: -7.5, y: -6.5, dx: 0, dy: 0.9, radius: 0.28, elevation: 1 });
+    const groundedEdge = step({ x: -7.5, y: -6.5, dy: 0.9, elev: 1 });
     expect(groundedEdge.elevation).toBe(1);
     expect(groundedEdge.elevationDrop).toBe(0);
     expect(groundedEdge.y).toBeLessThanOrEqual(-6.13);
 
-    // Airborne jumping south off the raised cliff clears the rim and drops to elevation 0.
-    const jumpedOff = resolveMovement({ cache, x: -7.5, y: -6.5, dx: 0, dy: 0.9, radius: 0.28, elevation: 1, airborne: true });
+    const jumpedOff = step({ x: -7.5, y: -6.5, dy: 0.9, elev: 1, air: true });
     expect(jumpedOff.y).toBeCloseTo(-5.6, 3);
     expect(jumpedOff.elevation).toBe(0);
     expect(jumpedOff.elevationDrop).toBe(1);
 
-    // Low jump height cannot clear a 1-tile cliff wall, while peak jump clears +1 elevation smoothly.
-    const blockedLowJump = resolveMovement({
-      cache, x: -7.5, y: -5.8, dx: 0, dy: -0.5, radius: 0.28, elevation: 0, airborne: true, jumpZ: 0.15,
-    });
+    const blockedLowJump = step({ x: -7.5, y: -5.8, dy: -0.5, air: true, jumpZ: 0.15 });
     expect(blockedLowJump.y).toBeGreaterThanOrEqual(-5.87);
     expect(blockedLowJump.elevation).toBe(0);
 
-    const jumpedUp = resolveMovement({
-      cache, x: -7.5, y: -6.15, dx: 0, dy: -0.6, radius: 0.28, elevation: 0, airborne: true, jumpZ: 0.62,
-    });
+    const jumpedUp = step({ x: -7.5, y: -6.15, dy: -0.6, air: true, jumpZ: 0.62 });
     expect(jumpedUp.y).toBeCloseTo(-6.75, 3);
     expect(jumpedUp.elevation).toBe(1);
     expect(jumpedUp.elevationDrop).toBe(-1);
 
     // Jumping against a 2-tile elevation wall stays blocked even at apex height.
-    class TallCliffCache extends WorldChunkCache {
-      override tileAt(_wx: number, wy: number) {
-        return { ground: GroundKind.Grass, elevation: Math.floor(wy) <= -8 ? 2 : 0, stairs: false };
-      }
+    const tallCache = new (class extends WorldChunkCache {
+      override tileAt(_wx: number, wy: number) { return { ground: GroundKind.Grass, elevation: Math.floor(wy) <= -8 ? 2 : 0, stairs: false }; }
       override propsNear() { return []; }
-    }
-    const blockedHigh = resolveMovement({
-      cache: new TallCliffCache(1337), x: -7.5, y: -6.85, dx: 0, dy: -0.5, radius: 0.28, elevation: 0, airborne: true, jumpZ: 0.65,
-    });
+    })(1337);
+    const blockedHigh = resolveMovement({ cache: tallCache, x: -7.5, y: -6.85, dx: 0, dy: -0.5, radius: 0.28, elevation: 0, airborne: true, jumpZ: 0.65 });
     expect(blockedHigh.elevation).toBe(0);
     expect(blockedHigh.y).toBeGreaterThanOrEqual(-6.87);
   });

@@ -30,7 +30,7 @@ describe("Phase 8 engine survival rules and chunk deltas", () => {
     const cache = new FlatCampCache(1337);
     expect(canPlaceStructure({ cache, x: 4, y: 0, playerX: 2.5, playerY: 0, playerElev: 0, kind: "campfire" })).toBe(false);
     expect(canPlaceStructure({ cache, x: 156.5, y: 0, playerX: 155, playerY: 0, playerElev: 0, kind: "campfire" })).toBe(true);
-    expect(canPlaceStructure({ cache, x: 129.0, y: 0, playerX: 127.5, playerY: 0, playerElev: 0, kind: "campfire" })).toBe(false);
+    expect(canPlaceStructure({ cache, x: 65.0, y: 0, playerX: 63.5, playerY: 0, playerElev: 0, kind: "campfire" })).toBe(false);
     expect(canPlaceStructure({ cache, x: 12.5, y: 0, playerX: 12.5, playerY: 0, playerElev: 0, kind: "bed" })).toBe(false);
 
     const rev0 = cache.chunkRevision(0, 0);

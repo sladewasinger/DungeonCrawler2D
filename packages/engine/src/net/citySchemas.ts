@@ -105,6 +105,7 @@ export const ClientPlaceCottageDecorSchema = z.object({
   y: z.number().min(2).max(10),
 });
 export const ClientRemoveCottageDecorSchema = z.object({ t: z.literal("removeCottageDecor"), instanceId: IdStr });
+export const ClientNpcFocusSchema = z.object({ t: z.literal("npcFocus"), npcId: IdStr.nullable() });
 
 export const CITY_CLIENT_MESSAGE_SCHEMAS = [
   ClientEnterDoorSchema,
@@ -118,4 +119,5 @@ export const CITY_CLIENT_MESSAGE_SCHEMAS = [
   ClientBuyCottageSchema,
   ClientPlaceCottageDecorSchema,
   ClientRemoveCottageDecorSchema,
+  ClientNpcFocusSchema,
 ] as const;

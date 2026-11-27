@@ -1,4 +1,5 @@
 /** True 36-slot (9 hotbar + 27 backpack) inventory model enforcing maxStack=1 gear and optional prefixes. */
+import { isHotbarAutoEligible } from "@dc2d/content";
 import type { ArmorSlotKey } from "@dc2d/contracts";
 
 export type { ArmorSlotKey };
@@ -99,9 +100,10 @@ function fillEmptySlots(input: {
   readonly upgradeLevel?: number | undefined;
   readonly maxStack: number;
   readonly remaining: number;
+  readonly startSlot: number;
 }): number {
   let rem = input.remaining;
-  for (let i = 0; i < input.slots.length && rem > 0; i++) {
+  for (let i = input.startSlot; i < input.slots.length && rem > 0; i++) {
     if (input.slots[i] !== null) continue;
     const add = Math.min(rem, input.maxStack);
     input.slots[i] = makeSlotItem(input.itemId, add, { prefixId: input.prefixId, upgradeLevel: input.upgradeLevel });
@@ -110,16 +112,24 @@ function fillEmptySlots(input: {
   return rem;
 }
 
-/** Inserts item quantity across slots; maxStack=1 items always take 1 slot each. */
+/** Inserts item quantity across slots; non-weapon/non-usable items never auto-populate empty player hotbar slots 0..8. */
 export function insertIntoSlots(
   slots: InventorySlot[],
-  item: { readonly itemId: string; readonly count: number; readonly prefixId?: string | undefined; readonly upgradeLevel?: number | undefined },
+  item: {
+    readonly itemId: string;
+    readonly count: number;
+    readonly prefixId?: string | undefined;
+    readonly upgradeLevel?: number | undefined;
+    readonly allowHotbar?: boolean | undefined;
+  },
   maxStackFor: StackLimitLookup,
 ): number {
   const maxStack = Math.max(1, maxStackFor(item.itemId));
+  const allowHotbar = item.allowHotbar ?? isHotbarAutoEligible(item.itemId);
+  const startSlot = !allowHotbar && slots.length === TOTAL_INVENTORY_SLOTS ? HOTBAR_SLOT_COUNT : 0;
   let remaining = Math.max(0, Math.floor(item.count));
   remaining = fillExistingStacks({ slots, itemId: item.itemId, prefixId: item.prefixId, upgradeLevel: item.upgradeLevel, maxStack, remaining });
-  remaining = fillEmptySlots({ slots, itemId: item.itemId, prefixId: item.prefixId, upgradeLevel: item.upgradeLevel, maxStack, remaining });
+  remaining = fillEmptySlots({ slots, itemId: item.itemId, prefixId: item.prefixId, upgradeLevel: item.upgradeLevel, maxStack, remaining, startSlot });
   return item.count - remaining;
 }
 

@@ -8,12 +8,13 @@ function ensureStyles(): void {
   const s = document.createElement("style");
   s.id = CSS_ID;
   s.textContent = `
-    .ow-prog-badge { position: fixed; left: max(10px, env(safe-area-inset-left)); top: 54px; z-index: 41; display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 10px; background: rgba(15,23,42,.86); border: 1px solid rgba(148,163,184,.32); color: #f8fafc; font: 700 11px/1.1 system-ui,sans-serif; }
-    .ow-xp-track { width: 64px; height: 6px; border-radius: 999px; background: rgba(30,41,59,.95); overflow: hidden; }
+    .ow-prog-badge { display: flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 10px; background: rgba(12,18,26,.86); border: 1px solid rgba(148,163,184,.32); color: #f8fafc; font: 700 12px/1.1 system-ui,sans-serif; pointer-events: auto; backdrop-filter: blur(8px); }
+    .ow-prog-badge.ow-prog-floating { position: fixed; left: max(76px, calc(env(safe-area-inset-left) + 70px)); top: max(12px, env(safe-area-inset-top)); z-index: 41; }
+    .ow-xp-track { width: 72px; height: 7px; border-radius: 999px; background: rgba(30,41,59,.95); overflow: hidden; }
     .ow-xp-fill { height: 100%; background: linear-gradient(90deg,#38bdf8,#818cf8); transition: width 120ms ease; }
-    .ow-perk-ready-btn { cursor: pointer; padding: 3px 8px; border-radius: 999px; border: 1px solid #fbbf24; background: rgba(120,53,15,.92); color: #fef08a; font: 800 10px/1.1 system-ui,sans-serif; animation: owPerkGlow 1.1s ease-in-out infinite; }
+    .ow-perk-ready-btn { cursor: pointer; padding: 4px 9px; border-radius: 999px; border: 1px solid #fbbf24; background: rgba(120,53,15,.92); color: #fef08a; font: 800 10px/1.1 system-ui,sans-serif; animation: owPerkGlow 1.1s ease-in-out infinite; }
     @keyframes owPerkGlow { 0%,100% { box-shadow: 0 0 6px rgba(251,191,36,.4); } 50% { box-shadow: 0 0 14px rgba(251,191,36,.85); } }
-    @media (max-width: 520px) { .ow-xp-track { width: 42px; } }
+    @media (max-width: 520px) { .ow-xp-track { width: 46px; } }
   `;
   document.head.append(s);
 }
@@ -27,7 +28,7 @@ export class ProgressionBadge {
   constructor(host: HTMLElement, onOpenPerkDraft: () => void) {
     ensureStyles();
     this.el = document.createElement("div");
-    this.el.className = "ow-prog-badge";
+    this.el.className = "ow-prog-badge ow-prog-floating";
     this.el.dataset.testid = "progression-badge";
     this.el.hidden = true;
     this.lvEl = document.createElement("span");

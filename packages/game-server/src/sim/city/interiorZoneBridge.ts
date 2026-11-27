@@ -76,7 +76,9 @@ export function tryExitInteriorDoor(opts: {
     return { ok: false, message: "Move closer to the exit door" };
   }
   const door = getHeroDoorById(interiorId);
-  zones.transferPlayer({ player, targetZoneId: OVERWORLD_ZONE_ID, spawnPos: { x: door.returnX, y: door.returnY, elevation: 0 } });
+  const owZone = zones.getZone(OVERWORLD_ZONE_ID);
+  const returnElev = owZone ? owZone.cache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY)).elevation : 0;
+  zones.transferPlayer({ player, targetZoneId: OVERWORLD_ZONE_ID, spawnPos: { x: door.returnX, y: door.returnY, elevation: returnElev } });
   player.hubRev += 1;
   return { ok: true, message: `Returned to ${door.name}` };
 }

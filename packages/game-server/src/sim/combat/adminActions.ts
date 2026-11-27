@@ -5,7 +5,7 @@ import type { CombatPlayerRef } from "../combatActions.js";
 import type { WorldWebNetwork } from "../webs/webNetwork.js";
 
 export interface AdminActionRequest {
-  readonly action: "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor";
+  readonly action: "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor" | "resetWorld";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;

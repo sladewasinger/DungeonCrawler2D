@@ -2,7 +2,7 @@
 import { TILE_PX, hashUnit2d, type BiomeKind, type DayNightState, type PointLightSpec } from "@dc2d/engine";
 import { Container, Sprite, type Texture } from "pixi.js";
 import {
-  applyParticleStyle, createRingTexture, createSmokePuffTexture, createSoftDotTexture, type ParticleKind,
+  applyParticleStyle, createPixelSquareTexture, createRingTexture, createSmokePuffTexture, createSoftDotTexture, type ParticleKind,
 } from "./particleTextures.js";
 
 interface ParticleSlot {
@@ -38,12 +38,12 @@ export interface ParticleStepInput {
 export class AmbientParticleLayer {
   readonly container = new Container();
   private readonly slots: ParticleSlot[] = [];
-  private readonly textures: { readonly glow: Texture; readonly ripple: Texture; readonly smoke: Texture };
+  private readonly textures: { readonly glow: Texture; readonly ripple: Texture; readonly spark: Texture; readonly smoke: Texture };
   private seedCounter = 1;
   private rippleTimer = 0;
 
   constructor() {
-    this.textures = { glow: createSoftDotTexture(), ripple: createRingTexture(), smoke: createSmokePuffTexture() };
+    this.textures = { glow: createSoftDotTexture(), ripple: createRingTexture(), spark: createPixelSquareTexture(), smoke: createSmokePuffTexture() };
   }
 
   spawnSmokePoof(opts: { readonly x: number; readonly y: number; readonly durationSec?: number | undefined }): void {
@@ -123,8 +123,12 @@ export class AmbientParticleLayer {
     let used = 0;
     const fire = this.pickRandomLight(input.campfires, 0.38);
     if (fire) { this.emitEmberAt(fire.x, fire.y - 0.2); used += 1; }
-    const torch = this.pickRandomLight(input.torches, 0.65);
-    if (torch) { this.emitTorchFlame(torch.x, torch.y - 0.85); used += 1; }
+    const torch = this.pickRandomLight(input.torches, 0.72);
+    if (torch) {
+      if (torch.id.startsWith("player:")) this.emitLanternPixelSpark(torch.x, torch.y);
+      else this.emitTorchFlame(torch.x, torch.y - 0.55);
+      used += 1;
+    }
     return used;
   }
 
@@ -132,9 +136,16 @@ export class AmbientParticleLayer {
     this.spawnAt("ember", { x: x + (this.rand() - 0.5) * 0.36, y, vx: (this.rand() - 0.5) * 0.4, vy: -1.1 - this.rand() * 0.6, life: 1.25 });
   }
 
+  private emitLanternPixelSpark(x: number, y: number): void {
+    this.spawnAt("spark", {
+      x: x + (this.rand() - 0.5) * 0.14, y: y - 0.04,
+      vx: (this.rand() - 0.5) * 0.28, vy: -0.75 - this.rand() * 0.45, life: 0.42 + this.rand() * 0.22,
+    });
+  }
+
   private emitTorchFlame(x: number, y: number): void {
     this.spawnAt("flame", { x: x + (this.rand() - 0.5) * 0.14, y, vx: (this.rand() - 0.5) * 0.22, vy: -0.9 - this.rand() * 0.45, life: 0.36 + this.rand() * 0.18 });
-    if (this.rand() < 0.3) this.emitEmberAt(x, y);
+    if (this.rand() < 0.3) this.emitLanternPixelSpark(x, y);
   }
 
   private spawnAmbientFloaters(input: ParticleStepInput, count: number): void {
@@ -189,21 +200,30 @@ export class AmbientParticleLayer {
     this.stepStandardSlot(slot, input, progress);
   }
 
+  private stepFlameOrSpark(slot: ParticleSlot, progress: number): boolean {
+    if (slot.kind === "flame") {
+      slot.sprite.scale.set(0.36 * (1 - progress * 0.45), 0.54 * (1 - progress * 0.35));
+      slot.sprite.alpha = (1 - progress) * 0.88;
+      return true;
+    }
+    if (slot.kind === "spark") {
+      const sz = progress > 0.6 ? 0.55 : 0.85;
+      slot.sprite.scale.set(sz, sz);
+      slot.sprite.alpha = progress > 0.72 ? (1 - progress) / 0.28 : 0.95;
+      return true;
+    }
+    return false;
+  }
+
   private stepStandardSlot(slot: ParticleSlot, input: ParticleStepInput, progress: number): void {
     const sway = slot.kind === "leaf" || slot.kind === "firefly" ? Math.sin(input.timeSec * 3.1 + slot.phase) * 0.35 : 0;
     slot.x += (slot.vx + sway) * input.dt; slot.y += slot.vy * input.dt;
     slot.sprite.position.set(slot.x * TILE_PX, slot.y * TILE_PX);
     if (slot.kind === "ripple") {
       const s = 0.4 + progress * 1.4;
-      slot.sprite.scale.set(s, s * 0.65);
-      slot.sprite.alpha = (1 - progress) * 0.65;
-      return;
+      slot.sprite.scale.set(s, s * 0.65); slot.sprite.alpha = (1 - progress) * 0.65; return;
     }
-    if (slot.kind === "flame") {
-      slot.sprite.scale.set(0.36 * (1 - progress * 0.45), 0.54 * (1 - progress * 0.35));
-      slot.sprite.alpha = (1 - progress) * 0.88;
-      return;
-    }
+    if (this.stepFlameOrSpark(slot, progress)) return;
     const pulse = slot.kind === "firefly" ? 0.55 + 0.45 * Math.sin(input.timeSec * 6 + slot.phase) : 1;
     const baseAlpha = slot.kind === "firefly" ? Math.max(0.25, input.dayNight.fireflyStrength) : 0.78;
     slot.sprite.alpha = Math.sin(progress * Math.PI) * pulse * baseAlpha;

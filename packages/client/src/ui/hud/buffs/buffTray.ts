@@ -18,13 +18,14 @@ export interface BuffEntry {
 interface CachedBadge {
   readonly btn: HTMLButtonElement;
   readonly circle: SVGCircleElement;
+  readonly nameEl: HTMLSpanElement;
   readonly secEl: HTMLSpanElement;
   detail: string;
   lastKey: string;
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const RING_CIRC = 2 * Math.PI * 11;
+const RING_CIRC = 2 * Math.PI * 10;
 
 export interface BuffSourceData {
   readonly wellFedSec: number;
@@ -70,25 +71,27 @@ function buildBuffEntries(v: BuffSourceData): readonly BuffEntry[] {
 function makeCountdownRing(): { readonly svg: SVGSVGElement; readonly circle: SVGCircleElement } {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "ow-buff-ring");
-  svg.setAttribute("viewBox", "0 0 28 28");
+  svg.setAttribute("viewBox", "0 0 26 26");
   const circle = document.createElementNS(SVG_NS, "circle");
-  circle.setAttribute("cx", "14"); circle.setAttribute("cy", "14"); circle.setAttribute("r", "11");
-  circle.setAttribute("fill", "none"); circle.setAttribute("stroke-width", "2.2");
+  circle.setAttribute("cx", "13"); circle.setAttribute("cy", "13"); circle.setAttribute("r", "10");
+  circle.setAttribute("fill", "none"); circle.setAttribute("stroke-width", "2.4");
   circle.setAttribute("stroke-dasharray", RING_CIRC.toFixed(1));
   svg.appendChild(circle);
   return { svg, circle };
 }
 
 function updateBadgeView(badge: CachedBadge, entry: BuffEntry): void {
-  const key = `${entry.sec}|${entry.color}|${entry.detail}`;
+  const key = `${entry.label}|${entry.sec}|${entry.color}|${entry.detail}`;
   if (key === badge.lastKey) return;
   badge.lastKey = key;
   badge.detail = entry.detail;
   badge.btn.setAttribute("aria-label", entry.detail);
   badge.btn.title = entry.detail;
+  badge.btn.style.borderColor = entry.color;
   const ratio = entry.sticky ? 1 : entry.sec / Math.max(1, entry.maxSec);
   badge.circle.setAttribute("stroke", entry.color);
   badge.circle.setAttribute("stroke-dashoffset", (RING_CIRC * (1 - Math.max(0, Math.min(1, ratio)))).toFixed(1));
+  badge.nameEl.textContent = entry.label;
   badge.secEl.textContent = entry.sec > 0 ? `${entry.sec}s` : "";
 }
 
@@ -105,7 +108,7 @@ export class BuffTray {
     this.el.hidden = true;
     this.tooltip = domNode("div", "ow-buff-tooltip");
     this.tooltip.hidden = true;
-    host.append(this.tooltip);
+    host.append(this.el, this.tooltip);
   }
 
   sync(v: BuffSourceData): void {
@@ -146,12 +149,17 @@ export class BuffTray {
     const btn = domNode("button", "ow-buff-badge");
     btn.type = "button";
     btn.dataset.buff = id;
+    const iconWrap = domNode("span", "ow-buff-icon-wrap");
     const svg = parseStaticSvg(BUFF_SVG_ICONS[id]);
     svg.setAttribute("class", "ow-buff-svg");
     const ring = makeCountdownRing();
+    iconWrap.append(ring.svg, svg);
+    const meta = domNode("span", "ow-buff-meta");
+    const nameEl = domNode("span", "ow-buff-name");
     const secEl = domNode("span", "ow-buff-sec");
-    btn.append(ring.svg, svg, secEl);
-    const badge: CachedBadge = { btn, circle: ring.circle, secEl, detail: "", lastKey: "" };
+    meta.append(nameEl, secEl);
+    btn.append(iconWrap, meta);
+    const badge: CachedBadge = { btn, circle: ring.circle, nameEl, secEl, detail: "", lastKey: "" };
     this.bindBadgeEvents(badge, id);
     return badge;
   }

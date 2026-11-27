@@ -1,8 +1,10 @@
 /** Renders lifted 3/4 cliff plateau rows, vertical cliff strata, rim bevels, and sloped staircases at 32px/tile. */
-import { CHUNK_SIZE, TILE_PX, worldTileIndex, type WorldChunkCache } from "@dc2d/engine";
+import { CHUNK_SIZE, GroundKind, TILE_PX, getHavenholdElevationAt, worldTileIndex, type WorldChunkCache } from "@dc2d/engine";
 import { Texture } from "pixi.js";
 import { canvasToNearestTexture, createPixelCanvas } from "../textures/pixelCanvas.js";
 import { TERRAIN_TEX_PX, type TerrainTileAtlas } from "../textures/terrainTextures.js";
+import { isGoldenSuppressedTile, paintGoldenBuildingPad, paintGreyboxSouthWall, paintGreyboxTopCell } from "./cityGreybox.js";
+import { detectStairAscentDir, paintStairCell } from "./stairPainter.js";
 
 export const ELEVATION_LIFT_PX = 10;
 const LIFT_TEX_PX = ELEVATION_LIFT_PX * 2;
@@ -17,29 +19,6 @@ export interface ElevatedRowStrip {
 }
 
 const RIM_DARK = "#1b202a";
-
-function paintStairCell(ctx: CanvasRenderingContext2D, px: number): void {
-  const height = TERRAIN_TEX_PX + LIFT_TEX_PX;
-  ctx.fillStyle = "#6b717c";
-  ctx.fillRect(px, 0, TERRAIN_TEX_PX, height);
-  for (let i = 0; i < 6; i++) {
-    const sy = 2 + i * 8;
-    ctx.fillStyle = "#b4bcc8";
-    ctx.fillRect(px + 2, sy, TERRAIN_TEX_PX - 4, 1);
-    ctx.fillStyle = "#8c94a0";
-    ctx.fillRect(px + 2, sy + 1, TERRAIN_TEX_PX - 4, 4);
-    ctx.fillStyle = "#525864";
-    ctx.fillRect(px + 2, sy + 5, TERRAIN_TEX_PX - 4, 2);
-    ctx.fillStyle = "#242832";
-    ctx.fillRect(px + 2, sy + 7, TERRAIN_TEX_PX - 4, 1);
-  }
-  ctx.fillStyle = "#4f843a";
-  ctx.fillRect(px + 1, 5, 2, 4);
-  ctx.fillRect(px + TERRAIN_TEX_PX - 3, 21, 2, 4);
-  ctx.fillStyle = RIM_DARK;
-  ctx.fillRect(px, 0, 2, height);
-  ctx.fillRect(px + TERRAIN_TEX_PX - 2, 0, 2, height);
-}
 
 function paintDropOffBevels(input: {
   readonly ctx: CanvasRenderingContext2D;
@@ -88,6 +67,24 @@ function paintCliffOverhangRim(ctx: CanvasRenderingContext2D, px: number, wx: nu
   }
 }
 
+function paintCliffAshlarDetail(opts: { readonly ctx: CanvasRenderingContext2D; readonly px: number; readonly wx: number; readonly wy: number }): void {
+  const { ctx, px, wx, wy } = opts;
+  for (let col = 0; col < 3; col++) {
+    const cx = px + 3 + col * 10 + ((wx + col) % 2);
+    ctx.fillStyle = "#9fa59f";
+    ctx.fillRect(cx, TERRAIN_TEX_PX + 4, 6, 1);
+    ctx.fillStyle = "#2f3440";
+    ctx.fillRect(cx + 5, TERRAIN_TEX_PX + 3, 2, 7);
+    ctx.fillRect(cx - 1, TERRAIN_TEX_PX + 11, 2, 6);
+    if ((wx + wy + col) % 3 === 0) {
+      ctx.fillStyle = "#3e7832";
+      ctx.fillRect(cx + 1, TERRAIN_TEX_PX + 3, 3, 7);
+      ctx.fillStyle = "#65a846";
+      ctx.fillRect(cx + 2, TERRAIN_TEX_PX + 5, 2, 4);
+    }
+  }
+}
+
 function paintSouthCliffWall(input: {
   readonly ctx: CanvasRenderingContext2D;
   readonly cache: WorldChunkCache;
@@ -109,14 +106,7 @@ function paintSouthCliffWall(input: {
   ctx.fillStyle = RIM_DARK;
   ctx.fillRect(px, TERRAIN_TEX_PX + LIFT_TEX_PX - 2, TERRAIN_TEX_PX, 2);
 
-  for (let col = 0; col < 3; col++) {
-    const cx = px + 3 + col * 10 + ((wx + col) % 2);
-    ctx.fillStyle = "#8c939e";
-    ctx.fillRect(cx, TERRAIN_TEX_PX + 4, 6, 1);
-    ctx.fillStyle = "#2f3440";
-    ctx.fillRect(cx + 5, TERRAIN_TEX_PX + 3, 2, 7);
-    ctx.fillRect(cx - 1, TERRAIN_TEX_PX + 11, 2, 6);
-  }
+  paintCliffAshlarDetail({ ctx, px, wx, wy });
   paintCliffOverhangRim(ctx, px, wx);
   ctx.fillStyle = RIM_DARK;
   if (cache.tileAt(wx - 1, wy).elevation < elev) ctx.fillRect(px, TERRAIN_TEX_PX, 2, LIFT_TEX_PX);
@@ -136,15 +126,42 @@ interface RowCellCtx {
   readonly isStair: boolean;
 }
 
+function paintTileSurface(opts: {
+  readonly ctx: RowCellCtx; readonly px: number; readonly ground: GroundKind; readonly isGreybox: boolean;
+}): void {
+  const { ctx, px, ground, isGreybox } = opts;
+  if (isGreybox) {
+    paintGreyboxTopCell({ ctx: ctx.canvasData.ctx, px, wx: ctx.wx, wy: ctx.wy, ground });
+    return;
+  }
+  const v = ctx.variant[worldTileIndex(ctx.lx, ctx.ly)] ?? 0;
+  const img = ctx.atlas.variants.get(ground)?.[v % 4];
+  if (img) ctx.canvasData.ctx.drawImage(img, px, 0);
+}
+
 function paintRowCell(ctx: RowCellCtx): void {
   const px = ctx.lx * TERRAIN_TEX_PX;
-  if (ctx.isStair) { paintStairCell(ctx.canvasData.ctx, px); return; }
+  if (ctx.isStair) {
+    paintStairCell(ctx.canvasData.ctx, px, detectStairAscentDir({ cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, baseElev: ctx.elev - 1 }));
+    return;
+  }
   const tile = ctx.cache.tileAt(ctx.wx, ctx.wy);
-  const v = ctx.variant[worldTileIndex(ctx.lx, ctx.ly)] ?? 0;
-  const img = ctx.atlas.variants.get(tile.ground)?.[v % 4];
-  if (img) ctx.canvasData.ctx.drawImage(img, px, 0);
+  if (isGoldenSuppressedTile(ctx.wx, ctx.wy, tile.ground)) { paintGoldenBuildingPad(ctx.canvasData.ctx, px); return; }
+  const isGreybox = tile.ground === GroundKind.BuildingRoof || tile.ground === GroundKind.TownWall;
+  paintTileSurface({ ctx, px, ground: tile.ground, isGreybox });
   paintDropOffBevels({ ctx: ctx.canvasData.ctx, cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, px, elev: ctx.elev });
-  paintSouthCliffWall({ ctx: ctx.canvasData.ctx, cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, px, elev: ctx.elev });
+  if (isGreybox) paintGreyboxSouthWall({ ctx: ctx.canvasData.ctx, cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, px, elev: ctx.elev, ground: tile.ground });
+  else paintSouthCliffWall({ ctx: ctx.canvasData.ctx, cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, px, elev: ctx.elev });
+}
+
+function tileVisualElevCap(opts: {
+  readonly tile: { readonly elevation: number; readonly ground: GroundKind; readonly stairs: boolean };
+  readonly wx: number; readonly wy: number; readonly elev: number;
+}): boolean {
+  if (opts.tile.stairs && opts.elev === opts.tile.elevation + 1) return true;
+  if (opts.tile.elevation < opts.elev) return false;
+  if (isGoldenSuppressedTile(opts.wx, opts.wy, opts.tile.ground)) return opts.elev <= getHavenholdElevationAt(opts.wx, opts.wy);
+  return true;
 }
 
 function bakeSingleElevationRow(input: {
@@ -157,8 +174,8 @@ function bakeSingleElevationRow(input: {
   for (let lx = 0; lx < CHUNK_SIZE; lx++) {
     const wx = input.cx * CHUNK_SIZE + lx;
     const tile = input.cache.tileAt(wx, wy);
-    const isStair = input.elev === 1 && tile.stairs;
-    if (!isStair && tile.elevation < input.elev) continue;
+    const isStair = tile.stairs && input.elev === tile.elevation + 1;
+    if (!tileVisualElevCap({ tile, wx, wy, elev: input.elev })) continue;
     canvasData ??= createPixelCanvas(stripArtW, TERRAIN_TEX_PX + LIFT_TEX_PX, { willReadFrequently: false });
     paintRowCell({ canvasData, cache: input.cache, atlas: input.atlas, variant: input.variant, wx, wy, lx, ly: input.ly, elev: input.elev, isStair });
   }
@@ -175,10 +192,16 @@ function bakeSingleElevationRow(input: {
 export function playerVisualElevation(input: {
   readonly cache: WorldChunkCache; readonly x: number; readonly y: number; readonly baseElev: number;
 }): { readonly visualElev: number; readonly sortBoost: number } {
-  const tile = input.cache.tileAt(Math.floor(input.x), Math.floor(input.y));
+  const tx = Math.floor(input.x); const ty = Math.floor(input.y);
+  const tile = input.cache.tileAt(tx, ty);
   if (!tile.stairs) return { visualElev: input.baseElev, sortBoost: input.baseElev * 2 };
-  const fracY = input.y - Math.floor(input.y);
-  return { visualElev: Math.max(0, Math.min(1, 1 - fracY)), sortBoost: 2 };
+  const dir = detectStairAscentDir({ cache: input.cache, wx: tx, wy: ty, baseElev: tile.elevation });
+  const fx = input.x - tx; const fy = input.y - ty;
+  let frac = 1 - fy;
+  if (dir === "south") frac = fy;
+  else if (dir === "east") frac = fx;
+  else if (dir === "west") frac = 1 - fx;
+  return { visualElev: tile.elevation + Math.max(0, Math.min(1, frac)), sortBoost: (tile.elevation + 1) * 2 };
 }
 
 export function bakeElevatedChunkRows(
@@ -187,9 +210,14 @@ export function bakeElevatedChunkRows(
   coords: { readonly cx: number; readonly cy: number },
 ): readonly ElevatedRowStrip[] {
   const chunk = cache.getChunk(coords.cx, coords.cy);
+  let maxElev = 2;
+  for (let i = 0; i < chunk.elevation.length; i++) {
+    const e = chunk.elevation[i] ?? 0;
+    if (e > maxElev) maxElev = Math.min(4, e);
+  }
   const strips: ElevatedRowStrip[] = [];
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {
-    for (const elev of [1, 2]) {
+    for (let elev = 1; elev <= maxElev; elev++) {
       const row = bakeSingleElevationRow({ cache, atlas, variant: chunk.variant, cx: coords.cx, cy: coords.cy, ly, elev });
       if (row) strips.push(row);
     }

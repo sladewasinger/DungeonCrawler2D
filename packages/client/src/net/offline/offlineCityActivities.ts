@@ -1,9 +1,9 @@
 /** Offline Cottage Housing and Tavern/Arena Minigame parity handlers for Havenhold City. */
-import { COTTAGE_DEED_COST, getCottageFurnitureDef } from "@dc2d/content";
+import { COTTAGE_DEED_COST, getCottageFurnitureDef, isBowItem, maxStackForItem } from "@dc2d/content";
 import {
   ARCHERY_DURATION_SEC, ARCHERY_ENTRY_COST, SPARRING_DURATION_SEC, SPARRING_ENTRY_COST,
-  TAVERN_DICE_WAGERS, WorldChunkCache, evaluateArcheryReward,
-  rerollTavernDice, resolveTavernDice, startTavernDice,
+  TAVERN_DICE_WAGERS, WorldChunkCache, countItemInSlots, evaluateArcheryReward,
+  insertIntoSlots, makeSlotItem, removeFromSlot, rerollTavernDice, resolveTavernDice, startTavernDice,
   type ClientMessage, type InventorySnapshot, type PlayerSnapshot, type TavernDiceState, type WorldEvent,
 } from "@dc2d/engine";
 import type { ClientHubState } from "../hubClientBridge.js";
@@ -143,31 +143,78 @@ function stepOfflineDice(opts: {
   return resolveOfflineDiceRound({ ...opts, cur });
 }
 
+const loanedBowSlotByHub = new WeakMap<ClientHubState, number>();
+
+function equipOfflineRangeBow(hub: ClientHubState, inventory: InventorySnapshot): { readonly ok: boolean; readonly inventory: InventorySnapshot; readonly loaned: boolean } {
+  const slots = inventory.slots.map((s) => (s ? { ...s } : null));
+  let bowIdx = slots.findIndex((s) => isBowItem(s?.itemId ?? null));
+  let loaned = false;
+  if (bowIdx < 0) {
+    const emptyIdx = slots.findIndex((s) => s === null);
+    if (emptyIdx < 0) return { ok: false, inventory, loaned: false };
+    slots[emptyIdx] = makeSlotItem("bow", 1);
+    bowIdx = emptyIdx;
+    loaned = true;
+    loanedBowSlotByHub.set(hub, emptyIdx);
+  }
+  const haveArrows = countItemInSlots(slots, "arrow");
+  if (haveArrows < 15) insertIntoSlots(slots, makeSlotItem("arrow", 15 - haveArrows), maxStackForItem);
+  const selectedHotbar = bowIdx >= 0 && bowIdx < 9 ? bowIdx : inventory.selectedHotbar;
+  return { ok: true, inventory: { ...inventory, slots, selectedHotbar }, loaned };
+}
+
+export function reclaimOfflineLoanedBow(hub: ClientHubState, inventory: InventorySnapshot): InventorySnapshot {
+  const slotIdx = loanedBowSlotByHub.get(hub);
+  if (slotIdx === undefined) return inventory;
+  loanedBowSlotByHub.delete(hub);
+  const slots = inventory.slots.map((s) => (s ? { ...s } : null));
+  if (slots[slotIdx]?.itemId === "bow") removeFromSlot(slots, slotIdx, 1);
+  return { ...inventory, slots };
+}
+
 function startOfflineArenaGame(opts: {
   readonly game: "archery" | "sparring";
-  readonly hub: ClientHubState; readonly player: PlayerSnapshot; readonly events: WorldEvent[];
-}): boolean {
+  readonly hub: ClientHubState; readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot; readonly events: WorldEvent[];
+}): OfflineActivityResult {
   const isArchery = opts.game === "archery";
   const cost = isArchery ? ARCHERY_ENTRY_COST : SPARRING_ENTRY_COST;
   const dur = isArchery ? ARCHERY_DURATION_SEC : SPARRING_DURATION_SEC;
-  if (!consumeGold(opts.hub, cost)) { pushCityNotice({ events: opts.events, player: opts.player, label: ERR_NOT_ENOUGH_GOLD }); return false; }
+  if (opts.hub.gold < cost) { pushCityNotice({ events: opts.events, player: opts.player, label: ERR_NOT_ENOUGH_GOLD }); return { ok: false, player: opts.player, inventory: opts.inventory }; }
+  let nextInv = opts.inventory;
+  let loaned = false;
+  if (isArchery) {
+    const gear = equipOfflineRangeBow(opts.hub, opts.inventory);
+    if (!gear.ok) { pushCityNotice({ events: opts.events, player: opts.player, label: "Free 1 inventory slot for Rowan's range bow!" }); return { ok: false, player: opts.player, inventory: opts.inventory }; }
+    nextInv = gear.inventory;
+    loaned = gear.loaned;
+  }
+  consumeGold(opts.hub, cost);
   opts.hub.cityProgress = { ...opts.hub.cityProgress, activeMinigame: { kind: opts.game, active: true, remainingSec: dur, hits: 0, wager: cost } };
-  pushCityNotice({ events: opts.events, player: opts.player, label: isArchery ? "Archery Challenge Started!" : "Sparring Bout Started!" });
-  return true;
+  const label = isArchery
+    ? (loaned ? "Range Bow & Arrows loaned! Shoot the 3 east targets (30s)!" : "Archery Started! Shoot the 3 bullseye targets east of the line (30s)!")
+    : "Sparring Bout! Defeat the armored Sparring Dummy (30s)!";
+  pushCityNotice({ events: opts.events, player: opts.player, label });
+  return { ok: true, player: opts.player, inventory: nextInv };
 }
 
 export function handleOfflineMinigameMessage(opts: {
   readonly msg: Extract<ClientMessage, { t: "minigameAction" }>;
-  readonly hub: ClientHubState; readonly player: PlayerSnapshot; readonly events: WorldEvent[];
-}): boolean {
-  const { msg, hub, player, events } = opts;
+  readonly hub: ClientHubState; readonly player: PlayerSnapshot; readonly inventory: InventorySnapshot; readonly events: WorldEvent[];
+}): OfflineActivityResult {
+  const { msg, hub, player, inventory, events } = opts;
   if (msg.op === "cancel") {
     const active = hub.cityProgress.activeMinigame;
-    if (active?.kind === "archery") hub.gold += evaluateArcheryReward(active.hits ?? 0).gold;
+    let nextInv = inventory;
+    if (active?.kind === "archery") {
+      const reward = evaluateArcheryReward(active.hits ?? 0);
+      hub.gold += reward.gold;
+      nextInv = reclaimOfflineLoanedBow(hub, inventory);
+      pushCityNotice({ events, player, label: `Archery: ${active.hits ?? 0} hits (+${reward.gold}g)` });
+    }
     const { activeMinigame: _, ...rest } = hub.cityProgress;
     hub.cityProgress = rest;
-    return true;
+    return { ok: true, player, inventory: nextInv };
   }
-  if (msg.game === "dice") return stepOfflineDice(opts);
-  return startOfflineArenaGame({ game: msg.game, hub, player, events });
+  if (msg.game === "dice") return { ok: stepOfflineDice(opts), player, inventory };
+  return startOfflineArenaGame({ game: msg.game, hub, player, inventory, events });
 }
