@@ -30,11 +30,11 @@ export function pickOtherNpcGossip(npc: CityNpcDef): string {
   );
   let seed = 0;
   for (let i = 0; i < npc.id.length; i++) seed = (seed * 31 + npc.id.charCodeAt(i)) >>> 0;
-  return eligible[seed % eligible.length]?.line ?? "Havenhold's watch bells always seem to ring right when trade picks up.";
+  return eligible[seed % eligible.length]?.line ?? "Newbury's watch bells always seem to ring right when trade picks up.";
 }
 
 export function buildGreetingsForNpc(npc: CityNpcDef): readonly string[] {
-  const lead = npc.ambientLines[0] ?? "Welcome to Havenhold—hope the road treated you kindly.";
+  const lead = npc.ambientLines[0] ?? "Welcome to Newbury—hope the road treated you kindly.";
   const second = npc.ambientLines[1] ?? "Every terrace stays lively from sunup till the curfew bell.";
   const lines = [
     lead,

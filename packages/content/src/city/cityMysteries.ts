@@ -39,7 +39,7 @@ export const CITY_MYSTERIES: readonly CityMysteryDef[] = [
     id: "mystery-stolen-ingot",
     title: "The Missing Sun-Alloy",
     startNpcId: "smith-bramwell",
-    summary: "Recover Bramwell's stolen sunstone alloy bar from Havenhold's northern gardens.",
+    summary: "Recover Bramwell's stolen sunstone alloy bar from Newbury's northern gardens.",
     stages: [
       { stage: 1, prompt: "Ask Master Artisan Clara if she spotted sparks near the alleys.", targetNpcId: NPC_CLARA },
       { stage: 2, prompt: "Speak with Pip the Errand Runner on the Plaza.", targetNpcId: "npc-pip" },
@@ -51,12 +51,12 @@ export const CITY_MYSTERIES: readonly CityMysteryDef[] = [
   },
   {
     id: "mystery-missing-watchman",
-    title: "Silent Bell at West Gate",
+    title: "Silent Bell at Mill Gate",
     startNpcId: "guard-w",
-    summary: "Track down Corporal Doran after he missed his West Gate relief shift.",
+    summary: "Track down Corporal Doran after he missed his Mill Gate relief shift.",
     stages: [
-      { stage: 1, prompt: "Check with Commander Aldric at the East Garrison Yard.", targetNpcId: "npc-captain-aldric" },
-      { stage: 2, prompt: "Inspect the Old Well in West Cottage Row for Doran's cloak badge.", targetSecretId: "secret-well-verse" },
+      { stage: 1, prompt: "Check with Commander Aldric at the Garrison Yard.", targetNpcId: "npc-captain-aldric" },
+      { stage: 2, prompt: "Inspect the Old Well in Hearthstone Row for Doran's cloak badge.", targetSecretId: "secret-well-verse" },
       { stage: 3, prompt: "Confront Corporal Doran inside The Rusty Flagon.", targetNpcId: "npc-doran" },
     ],
     rewardGold: 100,
@@ -65,11 +65,11 @@ export const CITY_MYSTERIES: readonly CityMysteryDef[] = [
   },
   {
     id: "mystery-fountain-vault",
-    title: "The Song of Old Havenhold",
+    title: "The Song of Old Newbury",
     startNpcId: "npc-lyric",
-    summary: "Piece together the founder's verse from ancient plaques across Havenhold.",
+    summary: "Piece together the founder's verse from ancient plaques across Newbury.",
     stages: [
-      { stage: 1, prompt: "Read the Charter of Havenhold Walls on the Plaza Dais.", targetSecretId: "secret-charter-dais" },
+      { stage: 1, prompt: "Read the Charter of Newbury Walls on the Plaza Dais.", targetSecretId: "secret-charter-dais" },
       { stage: 2, prompt: "Read the First Dungeon Delver's Manifesto in the Guild Hall.", targetSecretId: "secret-guild-manifesto" },
       { stage: 3, prompt: "Recite the complete verse to Elder Thorne in the Guild Hall.", targetNpcId: "guide-thorne" },
     ],
@@ -81,9 +81,9 @@ export const CITY_MYSTERIES: readonly CityMysteryDef[] = [
     id: "mystery-cottage-deed",
     title: "Keys to Hearthstone Row",
     startNpcId: "npc-greta",
-    summary: "Survey West Cottage Row and settle a timber shipment dispute for a housing rebate.",
+    summary: "Survey Hearthstone Row and settle a timber shipment dispute for a housing rebate.",
     stages: [
-      { stage: 1, prompt: "Speak with Elara about West Cottage Row soil and herbs.", targetNpcId: "npc-elara" },
+      { stage: 1, prompt: "Speak with Elara about Hearthstone Row soil and herbs.", targetNpcId: "npc-elara" },
       { stage: 2, prompt: "Resolve the cottage timber crate order with Clara.", targetNpcId: NPC_CLARA },
       { stage: 3, prompt: "Return to Estate Broker Greta for your deed rebate.", targetNpcId: "npc-greta" },
     ],

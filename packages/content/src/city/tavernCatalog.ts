@@ -20,11 +20,11 @@ export const TAVERN_MENU: readonly TavernOfferDef[] = [
 ];
 
 export const FRONTIER_RUMORS: readonly string[] = [
-  "Caravan scouts spotted an ancient Waystone glowing beyond the East Gate.",
+  "Caravan scouts spotted an ancient Waystone glowing beyond the Garrison Gate.",
   "Bramwell swears sunstone alloys still turn up in highland ruins.",
-  "Twelve old tomes are tucked into Havenhold's alleys, gardens, and halls.",
+  "Twelve old tomes are tucked into Newbury's alleys, gardens, and halls.",
   "Win three rounds at Tavern Dice and Barnaby might pour the good reserve.",
-  "Greta's West Row cottage comes with direct access to the Guild Vault stash.",
+  "Greta's Hearthstone Row cottage comes with direct access to the Guild Hall stash.",
 ];
 
 export function findTavernOffer(offerId: string): TavernOfferDef | undefined {

@@ -169,7 +169,7 @@ export function buildControlsPanel(): HTMLDivElement {
 export function buildConfirmRespawnPanel(hooks: SettingsTabsHooks): HTMLDivElement {
   const sec = makeSection("Confirm Respawn");
   const msg = makeNode("p", "ow-censor-desc");
-  msg.textContent = "Return to the Havenhold Sanctuary Hearth? You may drop carried Frontier spoils outside town.";
+  msg.textContent = "Return to the Newbury Sanctuary Hearth? You may drop carried Frontier spoils outside town.";
   const row = makeNode("div", CLS_ACTIONS);
   const back = makePillBtn("Keep Playing", () => hooks.onNavigate("home"), CLS_TILE);
   const confirm = makePillBtn("Confirm Respawn", () => { hooks.onResume(); hooks.onRespawn(); }, `ow-settings-danger ${CLS_TILE}`);

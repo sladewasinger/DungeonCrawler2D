@@ -133,24 +133,25 @@ describe("WorldSim", () => {
       sim.queueInput(id, { seq: seq++, moveX: move[0], moveY: move[1] });
       for (let i = 0; i < maxSteps && !stop(); i++) sim.step();
     };
-    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= 18.5, 120);
-    walkUntil([0, 1], () => must(sim.snapshots()[0]).y >= 14.5, 100);
-    expect(must(sim.snapshots()[0]).elevation).toBe(1);
+    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= 4.4, 80);
+    walkUntil([0, 1], () => must(sim.snapshots()[0]).y >= 14.3, 120);
+    walkUntil([-1, 0], () => must(sim.snapshots()[0]).x <= 3.5, 40);
+    expect(must(sim.snapshots()[0]).elevation).toBe(2);
 
     walkUntil([0, 1], () => false, 20);
     const blockedAtRim = must(sim.snapshots()[0]);
-    expect(blockedAtRim.elevation).toBe(1);
+    expect(blockedAtRim.elevation).toBe(2);
 
     sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 1, jump: true });
     let droppedMidAir = false;
     for (let i = 0; i < 30; i++) {
       sim.step();
       const s = must(sim.snapshots()[0]);
-      if (s.elevation === 0 && (s.jumpZ ?? 0) > 0) droppedMidAir = true;
+      if (s.elevation === 1 && (s.jumpZ ?? 0) > 0) droppedMidAir = true;
     }
     const landed = must(sim.snapshots()[0]);
     expect(droppedMidAir).toBe(true);
-    expect(landed.elevation).toBe(0);
+    expect(landed.elevation).toBe(1);
     expect(landed.jumpZ).toBe(0);
     expect(landed.y).toBeGreaterThan(blockedAtRim.y);
   });

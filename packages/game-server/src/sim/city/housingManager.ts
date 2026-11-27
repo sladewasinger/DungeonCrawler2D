@@ -58,7 +58,7 @@ export class CityHousingManager {
     opts.player.gold -= COTTAGE_DEED_COST;
     s.ownsCottage = true;
     opts.player.hubRev += 1;
-    opts.events.push({ kind: NOTICE, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Bought Havenhold Cottage Deed!" });
+    opts.events.push({ kind: NOTICE, x: opts.player.x, y: opts.player.y, actorId: opts.player.id, label: "Bought Newbury Cottage Deed!" });
     return true;
   }
 

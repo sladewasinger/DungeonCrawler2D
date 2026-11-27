@@ -95,20 +95,19 @@ export const INTERIOR_SPECS: Readonly<Record<InteriorId, InteriorLayoutSpec>> = 
     ],
   },
   "interior:guild": {
-    id: "interior:guild", title: "Havenhold Guild Hall & Vault", width: 16, height: 12,
+    id: "interior:guild", title: "Guild Hall", width: 16, height: 12,
     floorGround: GroundKind.CityPlazaStone, spawnX: 8, spawnY: 9.8, exitX: 8, exitY: 11.5,
     props: [
       { kind: PropKind.CottageRug, x: 8.0, y: 7.2, radius: 0, blocks: false },
       { kind: PropKind.BountyBoard, x: 4.5, y: 4.5, radius: 0.34, blocks: true, light: WARM_GLOW },
-      { kind: PropKind.StashChest, x: 11.5, y: 4.5, radius: 0.24, blocks: true },
-      { kind: PropKind.StashChest, x: 13.0, y: 4.5, radius: 0.24, blocks: true },
+      { kind: PropKind.StashChest, x: 11.4, y: 4.6, radius: 0.44, blocks: true },
       { kind: PropKind.CottageBookshelf, x: 3.2, y: 3.8, radius: 0.35, blocks: true },
       { kind: PropKind.CottageBookshelf, x: 12.8, y: 3.8, radius: 0.35, blocks: true },
       { kind: PropKind.LorePedestal, x: 13.5, y: 8.5, radius: 0.30, blocks: true, light: WARM_GLOW },
     ],
   },
   "interior:player-cottage": {
-    id: "interior:player-cottage", title: "Your Havenhold Cottage", width: 12, height: 10,
+    id: "interior:player-cottage", title: "Your Cottage", width: 12, height: 10,
     floorGround: GroundKind.CityWoodPlank, spawnX: 6, spawnY: 8.2, exitX: 6, exitY: 9.5,
     props: [
       { kind: PropKind.CottageRug, x: 6.0, y: 5.8, radius: 0, blocks: false },

@@ -210,10 +210,10 @@ export function bakeElevatedChunkRows(
   coords: { readonly cx: number; readonly cy: number },
 ): readonly ElevatedRowStrip[] {
   const chunk = cache.getChunk(coords.cx, coords.cy);
-  let maxElev = 2;
+  let maxElev = 3;
   for (let i = 0; i < chunk.elevation.length; i++) {
     const e = chunk.elevation[i] ?? 0;
-    if (e > maxElev) maxElev = Math.min(4, e);
+    if (e > maxElev) maxElev = Math.min(5, e);
   }
   const strips: ElevatedRowStrip[] = [];
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {

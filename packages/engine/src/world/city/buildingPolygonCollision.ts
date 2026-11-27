@@ -13,8 +13,6 @@ interface SolidBuildingPoly {
   readonly hasDiagonalEdge: boolean;
 }
 
-const ROOF_FADE_SHOP_IDS = new Set(["sera-bakery", "greenleaf-apothecary", "posy-florist"]);
-
 function hasDiagonalSegment(poly: readonly (readonly [number, number])[]): boolean {
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i];
@@ -36,9 +34,7 @@ function indexBuildingPoly(b: LayoutBuilding): SolidBuildingPoly {
   };
 }
 
-const SOLID_BUILDINGS: readonly SolidBuildingPoly[] = HAVENHOLD_LAYOUT.buildings
-  .filter((b) => !ROOF_FADE_SHOP_IDS.has(b.id))
-  .map(indexBuildingPoly);
+const SOLID_BUILDINGS: readonly SolidBuildingPoly[] = HAVENHOLD_LAYOUT.buildings.map(indexBuildingPoly);
 
 const BUILDING_DIAG_MAP = new Map<string, SolidBuildingPoly>(
   HAVENHOLD_LAYOUT.buildings.map((b) => [b.id, indexBuildingPoly(b)]),

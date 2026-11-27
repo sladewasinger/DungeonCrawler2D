@@ -22,7 +22,7 @@ export const EXTRA_NPC_DIALOGUE_TREES: Readonly<Record<string, RawServiceDialogu
     tierLines: {
       Stranger: "Need quick coin? Run a parcel across Lantern Market for me—12 Gold flat!",
       Acquaintance: "Saw someone ducking behind the Civic Heights gardens with a wrapped bar of brass.",
-      Trusted: "Best runner partner in Havenhold. I save the prime routes for you.",
+      Trusted: "Best runner partner in Newbury. I save the prime routes for you.",
       Honored: "Half the town asks after you whenever I drop off post!",
     },
     choices: [
@@ -36,7 +36,7 @@ export const EXTRA_NPC_DIALOGUE_TREES: Readonly<Record<string, RawServiceDialogu
       Stranger: "Five Gold buys a warm loaf—or lend a hand sweeping the plaza cobbles for 8 Gold.",
       Acquaintance: "Posy traded me wild lavender this morning; makes the whole bakery sing.",
       Trusted: "I keep an extra glazed crust tucked behind the counter for you.",
-      Honored: "Havenhold's hero never walks past my oven hungry!",
+      Honored: "Newbury's hero never walks past my oven hungry!",
     },
     choices: [
       { id: "svc-bakery", label: "Buy Warm Honey Loaf (5g)", action: "townService", payload: "bakery" },
@@ -91,7 +91,7 @@ export const EXTRA_NPC_DIALOGUE_TREES: Readonly<Record<string, RawServiceDialogu
       Stranger: "Eight Gold for a cedar steam soak—full health, full stamina, and Rested warmth.",
       Acquaintance: "Half the Garrison watch stops by after shift change to thaw out their knees.",
       Trusted: "Fresh cedar boughs in the north pool just for you.",
-      Honored: "Havenhold's finest delver always gets first turn at the hot spring.",
+      Honored: "Newbury's finest delver always gets first turn at the hot spring.",
     },
     choices: [
       { id: "svc-bath", label: "Cedar Steam Soak (8g — Full HP & Rested)", action: "townService", payload: "bathhouse" },

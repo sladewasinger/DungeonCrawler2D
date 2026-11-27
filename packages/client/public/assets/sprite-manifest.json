@@ -10253,18 +10253,18 @@
     "kit/buildings/bertram-water-mill": {
       "path": "/assets/city/kit/buildings/bertram-water-mill.webp",
       "width": 364,
-      "height": 635,
+      "height": 682,
       "contentWidth": 364,
-      "contentHeight": 635,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9735
+      "anchorY": 0.9753
     },
     "kit/buildings/bolt-house": {
       "path": "/assets/city/kit/buildings/bolt-house.webp",
-      "width": 512,
+      "width": 416,
       "height": 480,
-      "contentWidth": 512,
+      "contentWidth": 416,
       "contentHeight": 480,
       "scale": 0.3333,
       "anchorX": 0.5,
@@ -10303,12 +10303,12 @@
     "kit/buildings/bridge-gate-toll-house": {
       "path": "/assets/city/kit/buildings/bridge-gate-toll-house.webp",
       "width": 316,
-      "height": 384,
+      "height": 314,
       "contentWidth": 316,
-      "contentHeight": 384,
+      "contentHeight": 314,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9562
+      "anchorY": 0.9457
     },
     "kit/buildings/buttonmaker-house": {
       "path": "/assets/city/kit/buildings/buttonmaker-house.webp",
@@ -10382,23 +10382,23 @@
     },
     "kit/buildings/collapsed-cooperage": {
       "path": "/assets/city/kit/buildings/collapsed-cooperage.webp",
-      "width": 406,
-      "height": 875,
-      "contentWidth": 406,
-      "contentHeight": 875,
+      "width": 404,
+      "height": 852,
+      "contentWidth": 404,
+      "contentHeight": 852,
       "scale": 0.3333,
-      "anchorX": 0.5,
-      "anchorY": 0.9801
+      "anchorX": 0.5025,
+      "anchorY": 0.9795
     },
     "kit/buildings/condemned-tenement": {
       "path": "/assets/city/kit/buildings/condemned-tenement.webp",
       "width": 374,
-      "height": 650,
+      "height": 698,
       "contentWidth": 374,
-      "contentHeight": 650,
+      "contentHeight": 698,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9736
+      "anchorY": 0.9754
     },
     "kit/buildings/copperleaf-house": {
       "path": "/assets/city/kit/buildings/copperleaf-house.webp",
@@ -10442,33 +10442,33 @@
     },
     "kit/buildings/eel-trap-shed": {
       "path": "/assets/city/kit/buildings/eel-trap-shed.webp",
-      "width": 168,
-      "height": 394,
-      "contentWidth": 168,
-      "contentHeight": 394,
+      "width": 121,
+      "height": 388,
+      "contentWidth": 121,
+      "contentHeight": 388,
       "scale": 0.3333,
-      "anchorX": 0.494,
-      "anchorY": 0.9554
+      "anchorX": 0.4876,
+      "anchorY": 0.9547
     },
     "kit/buildings/ferryman-house": {
       "path": "/assets/city/kit/buildings/ferryman-house.webp",
-      "width": 172,
-      "height": 690,
-      "contentWidth": 172,
-      "contentHeight": 690,
+      "width": 124,
+      "height": 687,
+      "contentWidth": 124,
+      "contentHeight": 687,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9879
+      "anchorY": 0.9884
     },
     "kit/buildings/finn-cottage": {
       "path": "/assets/city/kit/buildings/finn-cottage.webp",
       "width": 356,
-      "height": 568,
+      "height": 664,
       "contentWidth": 356,
-      "contentHeight": 568,
+      "contentHeight": 664,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9746
+      "anchorY": 0.9783
     },
     "kit/buildings/flagon-barrel-store": {
       "path": "/assets/city/kit/buildings/flagon-barrel-store.webp",
@@ -10493,12 +10493,12 @@
     "kit/buildings/garrison-armory": {
       "path": "/assets/city/kit/buildings/garrison-armory.webp",
       "width": 454,
-      "height": 378,
+      "height": 376,
       "contentWidth": 454,
-      "contentHeight": 378,
+      "contentHeight": 376,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9539
+      "anchorY": 0.9536
     },
     "kit/buildings/garrison-barracks": {
       "path": "/assets/city/kit/buildings/garrison-barracks.webp",
@@ -10512,13 +10512,13 @@
     },
     "kit/buildings/garrison-fletcher": {
       "path": "/assets/city/kit/buildings/garrison-fletcher.webp",
-      "width": 214,
+      "width": 166,
       "height": 503,
-      "contentWidth": 214,
+      "contentWidth": 166,
       "contentHeight": 503,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9654
+      "anchorY": 0.965
     },
     "kit/buildings/garrison-gatehouse-east": {
       "path": "/assets/city/kit/buildings/garrison-gatehouse-east.webp",
@@ -10622,13 +10622,13 @@
     },
     "kit/buildings/gutter-house": {
       "path": "/assets/city/kit/buildings/gutter-house.webp",
-      "width": 314,
-      "height": 683,
-      "contentWidth": 314,
-      "contentHeight": 683,
+      "width": 320,
+      "height": 720,
+      "contentWidth": 320,
+      "contentHeight": 720,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9754
+      "anchorY": 0.9767
     },
     "kit/buildings/harbor-rigging-loft": {
       "path": "/assets/city/kit/buildings/harbor-rigging-loft.webp",
@@ -10662,13 +10662,13 @@
     },
     "kit/buildings/hearth-south-one": {
       "path": "/assets/city/kit/buildings/hearth-south-one.webp",
-      "width": 272,
-      "height": 384,
-      "contentWidth": 272,
-      "contentHeight": 384,
+      "width": 224,
+      "height": 432,
+      "contentWidth": 224,
+      "contentHeight": 432,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9562
+      "anchorY": 0.9602
     },
     "kit/buildings/hearth-south-three": {
       "path": "/assets/city/kit/buildings/hearth-south-three.webp",
@@ -10702,13 +10702,13 @@
     },
     "kit/buildings/helena-lamplighter-loft": {
       "path": "/assets/city/kit/buildings/helena-lamplighter-loft.webp",
-      "width": 268,
+      "width": 220,
       "height": 576,
-      "contentWidth": 268,
+      "contentWidth": 220,
       "contentHeight": 576,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9708
+      "anchorY": 0.9702
     },
     "kit/buildings/herbarium-conservatory": {
       "path": "/assets/city/kit/buildings/herbarium-conservatory.webp",
@@ -10732,13 +10732,13 @@
     },
     "kit/buildings/iron-anvil": {
       "path": "/assets/city/kit/buildings/iron-anvil.webp",
-      "width": 560,
-      "height": 732,
-      "contentWidth": 560,
-      "contentHeight": 732,
+      "width": 509,
+      "height": 781,
+      "contentWidth": 509,
+      "contentHeight": 781,
       "scale": 0.3333,
-      "anchorX": 0.4982,
-      "anchorY": 0.977
+      "anchorX": 0.499,
+      "anchorY": 0.9785
     },
     "kit/buildings/ivy-row-house": {
       "path": "/assets/city/kit/buildings/ivy-row-house.webp",
@@ -10752,13 +10752,13 @@
     },
     "kit/buildings/kettle-house": {
       "path": "/assets/city/kit/buildings/kettle-house.webp",
-      "width": 314,
-      "height": 634,
-      "contentWidth": 314,
-      "contentHeight": 634,
+      "width": 464,
+      "height": 672,
+      "contentWidth": 464,
+      "contentHeight": 672,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9735
+      "anchorY": 0.975
     },
     "kit/buildings/lantern-quay-house": {
       "path": "/assets/city/kit/buildings/lantern-quay-house.webp",
@@ -10782,20 +10782,20 @@
     },
     "kit/buildings/lantern-soot-house": {
       "path": "/assets/city/kit/buildings/lantern-soot-house.webp",
-      "width": 268,
-      "height": 710,
-      "contentWidth": 268,
-      "contentHeight": 710,
+      "width": 364,
+      "height": 758,
+      "contentWidth": 364,
+      "contentHeight": 758,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9763
+      "anchorY": 0.9778
     },
     "kit/buildings/lock-keeper-hut": {
       "path": "/assets/city/kit/buildings/lock-keeper-hut.webp",
-      "width": 166,
-      "height": 481,
-      "contentWidth": 166,
-      "contentHeight": 481,
+      "width": 118,
+      "height": 480,
+      "contentWidth": 118,
+      "contentHeight": 480,
       "scale": 0.3333,
       "anchorX": 0.5,
       "anchorY": 0.9634
@@ -10813,22 +10813,22 @@
     "kit/buildings/marcus-mason-house": {
       "path": "/assets/city/kit/buildings/marcus-mason-house.webp",
       "width": 311,
-      "height": 683,
+      "height": 585,
       "contentWidth": 311,
-      "contentHeight": 683,
+      "contentHeight": 585,
       "scale": 0.3333,
       "anchorX": 0.5048,
-      "anchorY": 0.9754
+      "anchorY": 0.9713
     },
     "kit/buildings/mill-gate-north-tower": {
       "path": "/assets/city/kit/buildings/mill-gate-north-tower.webp",
-      "width": 178,
+      "width": 130,
       "height": 417,
-      "contentWidth": 178,
+      "contentWidth": 130,
       "contentHeight": 417,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.959
+      "anchorY": 0.9584
     },
     "kit/buildings/mill-gate-south-tower": {
       "path": "/assets/city/kit/buildings/mill-gate-south-tower.webp",
@@ -10853,12 +10853,12 @@
     "kit/buildings/moth-lodging": {
       "path": "/assets/city/kit/buildings/moth-lodging.webp",
       "width": 460,
-      "height": 585,
+      "height": 676,
       "contentWidth": 460,
-      "contentHeight": 585,
+      "contentHeight": 676,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9713
+      "anchorY": 0.9751
     },
     "kit/buildings/net-mender-house": {
       "path": "/assets/city/kit/buildings/net-mender-house.webp",
@@ -10872,13 +10872,13 @@
     },
     "kit/buildings/old-observatory": {
       "path": "/assets/city/kit/buildings/old-observatory.webp",
-      "width": 360,
-      "height": 486,
-      "contentWidth": 360,
-      "contentHeight": 486,
+      "width": 368,
+      "height": 480,
+      "contentWidth": 368,
+      "contentHeight": 480,
       "scale": 0.3333,
-      "anchorX": 0.5028,
-      "anchorY": 0.9654
+      "anchorX": 0.5,
+      "anchorY": 0.965
     },
     "kit/buildings/ottoline-tailor-dyer": {
       "path": "/assets/city/kit/buildings/ottoline-tailor-dyer.webp",
@@ -10893,12 +10893,12 @@
     "kit/buildings/patch-shack": {
       "path": "/assets/city/kit/buildings/patch-shack.webp",
       "width": 168,
-      "height": 634,
+      "height": 682,
       "contentWidth": 168,
-      "contentHeight": 634,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.494,
-      "anchorY": 0.9723
+      "anchorY": 0.9742
     },
     "kit/buildings/pip-family-home": {
       "path": "/assets/city/kit/buildings/pip-family-home.webp",
@@ -10973,12 +10973,12 @@
     "kit/buildings/riverwatch-customs": {
       "path": "/assets/city/kit/buildings/riverwatch-customs.webp",
       "width": 124,
-      "height": 408,
+      "height": 360,
       "contentWidth": 124,
-      "contentHeight": 408,
+      "contentHeight": 360,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9584
+      "anchorY": 0.9529
     },
     "kit/buildings/rivet-house": {
       "path": "/assets/city/kit/buildings/rivet-house.webp",
@@ -10992,23 +10992,23 @@
     },
     "kit/buildings/rope-walk-shack": {
       "path": "/assets/city/kit/buildings/rope-walk-shack.webp",
-      "width": 264,
-      "height": 364,
-      "contentWidth": 264,
-      "contentHeight": 364,
+      "width": 261,
+      "height": 270,
+      "contentWidth": 261,
+      "contentHeight": 270,
       "scale": 0.3333,
-      "anchorX": 0.4962,
-      "anchorY": 0.9521
+      "anchorX": 0.5019,
+      "anchorY": 0.9354
     },
     "kit/buildings/rosehip-house": {
       "path": "/assets/city/kit/buildings/rosehip-house.webp",
       "width": 311,
-      "height": 828,
+      "height": 730,
       "contentWidth": 311,
-      "contentHeight": 828,
+      "contentHeight": 730,
       "scale": 0.3333,
       "anchorX": 0.5048,
-      "anchorY": 0.9821
+      "anchorY": 0.9797
     },
     "kit/buildings/rusty-flagon": {
       "path": "/assets/city/kit/buildings/rusty-flagon.webp",
@@ -11043,12 +11043,12 @@
     "kit/buildings/smugglers-den": {
       "path": "/assets/city/kit/buildings/smugglers-den.webp",
       "width": 360,
-      "height": 513,
+      "height": 417,
       "contentWidth": 360,
-      "contentHeight": 513,
+      "contentHeight": 417,
       "scale": 0.3333,
       "anchorX": 0.4972,
-      "anchorY": 0.966
+      "anchorY": 0.9582
     },
     "kit/buildings/spice-factor-house": {
       "path": "/assets/city/kit/buildings/spice-factor-house.webp",
@@ -11083,22 +11083,22 @@
     "kit/buildings/sump-bridge-shack": {
       "path": "/assets/city/kit/buildings/sump-bridge-shack.webp",
       "width": 218,
-      "height": 311,
+      "height": 263,
       "contentWidth": 218,
-      "contentHeight": 311,
+      "contentHeight": 263,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.944
+      "anchorY": 0.9337
     },
     "kit/buildings/sump-harbor-shack": {
       "path": "/assets/city/kit/buildings/sump-harbor-shack.webp",
       "width": 168,
-      "height": 442,
+      "height": 394,
       "contentWidth": 168,
-      "contentHeight": 442,
+      "contentHeight": 394,
       "scale": 0.3333,
       "anchorX": 0.494,
-      "anchorY": 0.9602
+      "anchorY": 0.9554
     },
     "kit/buildings/sump-row-house": {
       "path": "/assets/city/kit/buildings/sump-row-house.webp",
@@ -11122,13 +11122,13 @@
     },
     "kit/buildings/sump-west-bunk": {
       "path": "/assets/city/kit/buildings/sump-west-bunk.webp",
-      "width": 460,
-      "height": 422,
-      "contentWidth": 460,
-      "contentHeight": 422,
+      "width": 412,
+      "height": 470,
+      "contentWidth": 412,
+      "contentHeight": 470,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9602
+      "anchorY": 0.9642
     },
     "kit/buildings/sundial-haberdashery": {
       "path": "/assets/city/kit/buildings/sundial-haberdashery.webp",
@@ -11192,33 +11192,33 @@
     },
     "kit/buildings/tinpipe-house": {
       "path": "/assets/city/kit/buildings/tinpipe-house.webp",
-      "width": 364,
-      "height": 638,
-      "contentWidth": 364,
-      "contentHeight": 638,
+      "width": 508,
+      "height": 729,
+      "contentWidth": 508,
+      "contentHeight": 729,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9737
+      "anchorY": 0.9769
     },
     "kit/buildings/vane-pawn-curios": {
       "path": "/assets/city/kit/buildings/vane-pawn-curios.webp",
-      "width": 509,
-      "height": 683,
-      "contentWidth": 509,
-      "contentHeight": 683,
+      "width": 556,
+      "height": 710,
+      "contentWidth": 556,
+      "contentHeight": 710,
       "scale": 0.3333,
-      "anchorX": 0.499,
-      "anchorY": 0.9754
+      "anchorX": 0.5,
+      "anchorY": 0.9763
     },
     "kit/buildings/verdigris-chem-works": {
       "path": "/assets/city/kit/buildings/verdigris-chem-works.webp",
-      "width": 410,
-      "height": 645,
-      "contentWidth": 410,
-      "contentHeight": 645,
+      "width": 460,
+      "height": 682,
+      "contentWidth": 460,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9739
+      "anchorY": 0.9753
     },
     "kit/buildings/wisteria-house": {
       "path": "/assets/city/kit/buildings/wisteria-house.webp",
@@ -11313,18 +11313,18 @@
     "kit/buildings/bertram-water-mill_emissive": {
       "path": "/assets/city/kit/buildings/bertram-water-mill_emissive.webp",
       "width": 364,
-      "height": 635,
+      "height": 682,
       "contentWidth": 364,
-      "contentHeight": 635,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9735
+      "anchorY": 0.9753
     },
     "kit/buildings/bolt-house_emissive": {
       "path": "/assets/city/kit/buildings/bolt-house_emissive.webp",
-      "width": 512,
+      "width": 416,
       "height": 480,
-      "contentWidth": 512,
+      "contentWidth": 416,
       "contentHeight": 480,
       "scale": 0.3333,
       "anchorX": 0.5,
@@ -11363,12 +11363,12 @@
     "kit/buildings/bridge-gate-toll-house_emissive": {
       "path": "/assets/city/kit/buildings/bridge-gate-toll-house_emissive.webp",
       "width": 316,
-      "height": 384,
+      "height": 314,
       "contentWidth": 316,
-      "contentHeight": 384,
+      "contentHeight": 314,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9562
+      "anchorY": 0.9457
     },
     "kit/buildings/buttonmaker-house_emissive": {
       "path": "/assets/city/kit/buildings/buttonmaker-house_emissive.webp",
@@ -11442,23 +11442,23 @@
     },
     "kit/buildings/collapsed-cooperage_emissive": {
       "path": "/assets/city/kit/buildings/collapsed-cooperage_emissive.webp",
-      "width": 406,
-      "height": 875,
-      "contentWidth": 406,
-      "contentHeight": 875,
+      "width": 404,
+      "height": 852,
+      "contentWidth": 404,
+      "contentHeight": 852,
       "scale": 0.3333,
-      "anchorX": 0.5,
-      "anchorY": 0.9801
+      "anchorX": 0.5025,
+      "anchorY": 0.9795
     },
     "kit/buildings/condemned-tenement_emissive": {
       "path": "/assets/city/kit/buildings/condemned-tenement_emissive.webp",
       "width": 374,
-      "height": 650,
+      "height": 698,
       "contentWidth": 374,
-      "contentHeight": 650,
+      "contentHeight": 698,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9736
+      "anchorY": 0.9754
     },
     "kit/buildings/copperleaf-house_emissive": {
       "path": "/assets/city/kit/buildings/copperleaf-house_emissive.webp",
@@ -11502,33 +11502,33 @@
     },
     "kit/buildings/eel-trap-shed_emissive": {
       "path": "/assets/city/kit/buildings/eel-trap-shed_emissive.webp",
-      "width": 168,
-      "height": 394,
-      "contentWidth": 168,
-      "contentHeight": 394,
+      "width": 121,
+      "height": 388,
+      "contentWidth": 121,
+      "contentHeight": 388,
       "scale": 0.3333,
-      "anchorX": 0.494,
-      "anchorY": 0.9554
+      "anchorX": 0.4876,
+      "anchorY": 0.9547
     },
     "kit/buildings/ferryman-house_emissive": {
       "path": "/assets/city/kit/buildings/ferryman-house_emissive.webp",
-      "width": 172,
-      "height": 690,
-      "contentWidth": 172,
-      "contentHeight": 690,
+      "width": 124,
+      "height": 687,
+      "contentWidth": 124,
+      "contentHeight": 687,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9879
+      "anchorY": 0.9884
     },
     "kit/buildings/finn-cottage_emissive": {
       "path": "/assets/city/kit/buildings/finn-cottage_emissive.webp",
       "width": 356,
-      "height": 568,
+      "height": 664,
       "contentWidth": 356,
-      "contentHeight": 568,
+      "contentHeight": 664,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9746
+      "anchorY": 0.9783
     },
     "kit/buildings/flagon-barrel-store_emissive": {
       "path": "/assets/city/kit/buildings/flagon-barrel-store_emissive.webp",
@@ -11553,12 +11553,12 @@
     "kit/buildings/garrison-armory_emissive": {
       "path": "/assets/city/kit/buildings/garrison-armory_emissive.webp",
       "width": 454,
-      "height": 378,
+      "height": 376,
       "contentWidth": 454,
-      "contentHeight": 378,
+      "contentHeight": 376,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9539
+      "anchorY": 0.9536
     },
     "kit/buildings/garrison-barracks_emissive": {
       "path": "/assets/city/kit/buildings/garrison-barracks_emissive.webp",
@@ -11572,13 +11572,13 @@
     },
     "kit/buildings/garrison-fletcher_emissive": {
       "path": "/assets/city/kit/buildings/garrison-fletcher_emissive.webp",
-      "width": 214,
+      "width": 166,
       "height": 503,
-      "contentWidth": 214,
+      "contentWidth": 166,
       "contentHeight": 503,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9654
+      "anchorY": 0.965
     },
     "kit/buildings/garrison-gatehouse-east_emissive": {
       "path": "/assets/city/kit/buildings/garrison-gatehouse-east_emissive.webp",
@@ -11682,13 +11682,13 @@
     },
     "kit/buildings/gutter-house_emissive": {
       "path": "/assets/city/kit/buildings/gutter-house_emissive.webp",
-      "width": 314,
-      "height": 683,
-      "contentWidth": 314,
-      "contentHeight": 683,
+      "width": 320,
+      "height": 720,
+      "contentWidth": 320,
+      "contentHeight": 720,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9754
+      "anchorY": 0.9767
     },
     "kit/buildings/harbor-rigging-loft_emissive": {
       "path": "/assets/city/kit/buildings/harbor-rigging-loft_emissive.webp",
@@ -11722,13 +11722,13 @@
     },
     "kit/buildings/hearth-south-one_emissive": {
       "path": "/assets/city/kit/buildings/hearth-south-one_emissive.webp",
-      "width": 272,
-      "height": 384,
-      "contentWidth": 272,
-      "contentHeight": 384,
+      "width": 224,
+      "height": 432,
+      "contentWidth": 224,
+      "contentHeight": 432,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9562
+      "anchorY": 0.9602
     },
     "kit/buildings/hearth-south-three_emissive": {
       "path": "/assets/city/kit/buildings/hearth-south-three_emissive.webp",
@@ -11762,13 +11762,13 @@
     },
     "kit/buildings/helena-lamplighter-loft_emissive": {
       "path": "/assets/city/kit/buildings/helena-lamplighter-loft_emissive.webp",
-      "width": 268,
+      "width": 220,
       "height": 576,
-      "contentWidth": 268,
+      "contentWidth": 220,
       "contentHeight": 576,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9708
+      "anchorY": 0.9702
     },
     "kit/buildings/herbarium-conservatory_emissive": {
       "path": "/assets/city/kit/buildings/herbarium-conservatory_emissive.webp",
@@ -11792,13 +11792,13 @@
     },
     "kit/buildings/iron-anvil_emissive": {
       "path": "/assets/city/kit/buildings/iron-anvil_emissive.webp",
-      "width": 560,
-      "height": 732,
-      "contentWidth": 560,
-      "contentHeight": 732,
+      "width": 509,
+      "height": 781,
+      "contentWidth": 509,
+      "contentHeight": 781,
       "scale": 0.3333,
-      "anchorX": 0.4982,
-      "anchorY": 0.977
+      "anchorX": 0.499,
+      "anchorY": 0.9785
     },
     "kit/buildings/ivy-row-house_emissive": {
       "path": "/assets/city/kit/buildings/ivy-row-house_emissive.webp",
@@ -11812,13 +11812,13 @@
     },
     "kit/buildings/kettle-house_emissive": {
       "path": "/assets/city/kit/buildings/kettle-house_emissive.webp",
-      "width": 314,
-      "height": 634,
-      "contentWidth": 314,
-      "contentHeight": 634,
+      "width": 464,
+      "height": 672,
+      "contentWidth": 464,
+      "contentHeight": 672,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9735
+      "anchorY": 0.975
     },
     "kit/buildings/lantern-quay-house_emissive": {
       "path": "/assets/city/kit/buildings/lantern-quay-house_emissive.webp",
@@ -11842,20 +11842,20 @@
     },
     "kit/buildings/lantern-soot-house_emissive": {
       "path": "/assets/city/kit/buildings/lantern-soot-house_emissive.webp",
-      "width": 268,
-      "height": 710,
-      "contentWidth": 268,
-      "contentHeight": 710,
+      "width": 364,
+      "height": 758,
+      "contentWidth": 364,
+      "contentHeight": 758,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9763
+      "anchorY": 0.9778
     },
     "kit/buildings/lock-keeper-hut_emissive": {
       "path": "/assets/city/kit/buildings/lock-keeper-hut_emissive.webp",
-      "width": 166,
-      "height": 481,
-      "contentWidth": 166,
-      "contentHeight": 481,
+      "width": 118,
+      "height": 480,
+      "contentWidth": 118,
+      "contentHeight": 480,
       "scale": 0.3333,
       "anchorX": 0.5,
       "anchorY": 0.9634
@@ -11873,22 +11873,22 @@
     "kit/buildings/marcus-mason-house_emissive": {
       "path": "/assets/city/kit/buildings/marcus-mason-house_emissive.webp",
       "width": 311,
-      "height": 683,
+      "height": 585,
       "contentWidth": 311,
-      "contentHeight": 683,
+      "contentHeight": 585,
       "scale": 0.3333,
       "anchorX": 0.5048,
-      "anchorY": 0.9754
+      "anchorY": 0.9713
     },
     "kit/buildings/mill-gate-north-tower_emissive": {
       "path": "/assets/city/kit/buildings/mill-gate-north-tower_emissive.webp",
-      "width": 178,
+      "width": 130,
       "height": 417,
-      "contentWidth": 178,
+      "contentWidth": 130,
       "contentHeight": 417,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.959
+      "anchorY": 0.9584
     },
     "kit/buildings/mill-gate-south-tower_emissive": {
       "path": "/assets/city/kit/buildings/mill-gate-south-tower_emissive.webp",
@@ -11913,12 +11913,12 @@
     "kit/buildings/moth-lodging_emissive": {
       "path": "/assets/city/kit/buildings/moth-lodging_emissive.webp",
       "width": 460,
-      "height": 585,
+      "height": 676,
       "contentWidth": 460,
-      "contentHeight": 585,
+      "contentHeight": 676,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9713
+      "anchorY": 0.9751
     },
     "kit/buildings/net-mender-house_emissive": {
       "path": "/assets/city/kit/buildings/net-mender-house_emissive.webp",
@@ -11932,13 +11932,13 @@
     },
     "kit/buildings/old-observatory_emissive": {
       "path": "/assets/city/kit/buildings/old-observatory_emissive.webp",
-      "width": 360,
-      "height": 486,
-      "contentWidth": 360,
-      "contentHeight": 486,
+      "width": 368,
+      "height": 480,
+      "contentWidth": 368,
+      "contentHeight": 480,
       "scale": 0.3333,
-      "anchorX": 0.5028,
-      "anchorY": 0.9654
+      "anchorX": 0.5,
+      "anchorY": 0.965
     },
     "kit/buildings/ottoline-tailor-dyer_emissive": {
       "path": "/assets/city/kit/buildings/ottoline-tailor-dyer_emissive.webp",
@@ -11953,12 +11953,12 @@
     "kit/buildings/patch-shack_emissive": {
       "path": "/assets/city/kit/buildings/patch-shack_emissive.webp",
       "width": 168,
-      "height": 634,
+      "height": 682,
       "contentWidth": 168,
-      "contentHeight": 634,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.494,
-      "anchorY": 0.9723
+      "anchorY": 0.9742
     },
     "kit/buildings/pip-family-home_emissive": {
       "path": "/assets/city/kit/buildings/pip-family-home_emissive.webp",
@@ -12033,12 +12033,12 @@
     "kit/buildings/riverwatch-customs_emissive": {
       "path": "/assets/city/kit/buildings/riverwatch-customs_emissive.webp",
       "width": 124,
-      "height": 408,
+      "height": 360,
       "contentWidth": 124,
-      "contentHeight": 408,
+      "contentHeight": 360,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9584
+      "anchorY": 0.9529
     },
     "kit/buildings/rivet-house_emissive": {
       "path": "/assets/city/kit/buildings/rivet-house_emissive.webp",
@@ -12052,23 +12052,23 @@
     },
     "kit/buildings/rope-walk-shack_emissive": {
       "path": "/assets/city/kit/buildings/rope-walk-shack_emissive.webp",
-      "width": 264,
-      "height": 364,
-      "contentWidth": 264,
-      "contentHeight": 364,
+      "width": 261,
+      "height": 270,
+      "contentWidth": 261,
+      "contentHeight": 270,
       "scale": 0.3333,
-      "anchorX": 0.4962,
-      "anchorY": 0.9521
+      "anchorX": 0.5019,
+      "anchorY": 0.9354
     },
     "kit/buildings/rosehip-house_emissive": {
       "path": "/assets/city/kit/buildings/rosehip-house_emissive.webp",
       "width": 311,
-      "height": 828,
+      "height": 730,
       "contentWidth": 311,
-      "contentHeight": 828,
+      "contentHeight": 730,
       "scale": 0.3333,
       "anchorX": 0.5048,
-      "anchorY": 0.9821
+      "anchorY": 0.9797
     },
     "kit/buildings/rusty-flagon_emissive": {
       "path": "/assets/city/kit/buildings/rusty-flagon_emissive.webp",
@@ -12093,12 +12093,12 @@
     "kit/buildings/smugglers-den_emissive": {
       "path": "/assets/city/kit/buildings/smugglers-den_emissive.webp",
       "width": 360,
-      "height": 513,
+      "height": 417,
       "contentWidth": 360,
-      "contentHeight": 513,
+      "contentHeight": 417,
       "scale": 0.3333,
       "anchorX": 0.4972,
-      "anchorY": 0.966
+      "anchorY": 0.9582
     },
     "kit/buildings/spice-factor-house_emissive": {
       "path": "/assets/city/kit/buildings/spice-factor-house_emissive.webp",
@@ -12133,22 +12133,22 @@
     "kit/buildings/sump-bridge-shack_emissive": {
       "path": "/assets/city/kit/buildings/sump-bridge-shack_emissive.webp",
       "width": 218,
-      "height": 311,
+      "height": 263,
       "contentWidth": 218,
-      "contentHeight": 311,
+      "contentHeight": 263,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.944
+      "anchorY": 0.9337
     },
     "kit/buildings/sump-harbor-shack_emissive": {
       "path": "/assets/city/kit/buildings/sump-harbor-shack_emissive.webp",
       "width": 168,
-      "height": 442,
+      "height": 394,
       "contentWidth": 168,
-      "contentHeight": 442,
+      "contentHeight": 394,
       "scale": 0.3333,
       "anchorX": 0.494,
-      "anchorY": 0.9602
+      "anchorY": 0.9554
     },
     "kit/buildings/sump-row-house_emissive": {
       "path": "/assets/city/kit/buildings/sump-row-house_emissive.webp",
@@ -12172,13 +12172,13 @@
     },
     "kit/buildings/sump-west-bunk_emissive": {
       "path": "/assets/city/kit/buildings/sump-west-bunk_emissive.webp",
-      "width": 460,
-      "height": 422,
-      "contentWidth": 460,
-      "contentHeight": 422,
+      "width": 412,
+      "height": 470,
+      "contentWidth": 412,
+      "contentHeight": 470,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9602
+      "anchorY": 0.9642
     },
     "kit/buildings/sundial-haberdashery_emissive": {
       "path": "/assets/city/kit/buildings/sundial-haberdashery_emissive.webp",
@@ -12242,33 +12242,33 @@
     },
     "kit/buildings/tinpipe-house_emissive": {
       "path": "/assets/city/kit/buildings/tinpipe-house_emissive.webp",
-      "width": 364,
-      "height": 638,
-      "contentWidth": 364,
-      "contentHeight": 638,
+      "width": 508,
+      "height": 729,
+      "contentWidth": 508,
+      "contentHeight": 729,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9737
+      "anchorY": 0.9769
     },
     "kit/buildings/vane-pawn-curios_emissive": {
       "path": "/assets/city/kit/buildings/vane-pawn-curios_emissive.webp",
-      "width": 509,
-      "height": 683,
-      "contentWidth": 509,
-      "contentHeight": 683,
+      "width": 556,
+      "height": 710,
+      "contentWidth": 556,
+      "contentHeight": 710,
       "scale": 0.3333,
-      "anchorX": 0.499,
-      "anchorY": 0.9754
+      "anchorX": 0.5,
+      "anchorY": 0.9763
     },
     "kit/buildings/verdigris-chem-works_emissive": {
       "path": "/assets/city/kit/buildings/verdigris-chem-works_emissive.webp",
-      "width": 410,
-      "height": 645,
-      "contentWidth": 410,
-      "contentHeight": 645,
+      "width": 460,
+      "height": 682,
+      "contentWidth": 460,
+      "contentHeight": 682,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.9739
+      "anchorY": 0.9753
     },
     "kit/buildings/wisteria-house_emissive": {
       "path": "/assets/city/kit/buildings/wisteria-house_emissive.webp",

@@ -1,8 +1,9 @@
 /** Per-tick player step, stealth sampling, sprint noise emission, and movement integration. */
 import { aggregatePerkModifiers, computeMasteryBonuses } from "@dc2d/content";
 import {
-  COMBAT_TUNING, ELEVATION_DROP_TO_JUMP_Z, STEALTH_TUNING, WorldChunkCache,
-  masteryLevelMap, periodForPhase, playerFootSegment, resolveMovement, revealFogAroundPlayer, sampleStealthExposure, stepJumpArc,
+  COMBAT_TUNING, ELEVATION_DROP_TO_JUMP_Z, STEALTH_TUNING, SWIM_JUMP_STAMINA_COST, WorldChunkCache,
+  canSwimJumpNow, masteryLevelMap, periodForPhase, playerFootSegment, resolveMovement, revealFogAroundPlayer,
+  sampleStealthExposure, stepJumpArc,
 } from "@dc2d/engine";
 import { stepStationaryPlayerTurn } from "../combat/combatSimHelpers.js";
 import type { CombatInputFlags, CombatWorld } from "../combatSim.js";
@@ -101,7 +102,14 @@ export function stepPlayerTick(opts: {
   readonly combat: CombatWorld; readonly dayPhase: number; readonly dtSeconds: number;
 }): void {
   const { p, players, cache, combat, dayPhase, dtSeconds } = opts;
-  const arc = stepJumpArc({ jumpZ: p.jumpZ, jumpVz: p.jumpVz }, p.jumpQueued && !p.inDeepWater, dtSeconds);
+  const wantsSwimJump = Boolean(p.jumpQueued && p.inDeepWater && p.jumpZ <= 0 && p.jumpVz <= 0);
+  const canJump = p.jumpQueued && canSwimJumpNow({
+    inDeepWater: p.inDeepWater, jumpZ: p.jumpZ, jumpVz: p.jumpVz, stamina: p.combat.stamina, godMode: p.combat.godMode,
+  });
+  if (wantsSwimJump && canJump && !p.combat.godMode) {
+    p.combat.stamina = Math.max(0, p.combat.stamina - SWIM_JUMP_STAMINA_COST);
+  }
+  const arc = stepJumpArc({ jumpZ: p.jumpZ, jumpVz: p.jumpVz }, canJump, dtSeconds);
   p.jumpZ = arc.jumpZ; p.jumpVz = arc.jumpVz;
   const input: CombatInputFlags = {
     moveX: p.moveX, moveY: p.moveY, attackQueued: p.attackQueued, attackHold: p.attackHold,

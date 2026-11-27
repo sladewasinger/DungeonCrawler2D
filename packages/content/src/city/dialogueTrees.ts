@@ -51,17 +51,17 @@ const CHOICE_BYE: DialogueChoiceDef = { id: "bye", label: "Farewell", action: "c
 
 export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
   "guide-thorne": {
-    greeting: "Welcome to Havenhold Guild Hall, delver. The frontier rewards preparation.",
+    greeting: "Welcome to Newbury's Guild Hall, delver. The frontier rewards preparation.",
     tierLines: {
       Stranger: "Keep an eye on the Bounty Board and report back as you chart the wilds.",
       Acquaintance: "Rumor says three founder plaques still rest hidden across our plaza and halls.",
       Trusted: "You've earned my trust. Our Guild coffers offer 10% favors among loyal merchants.",
-      Honored: "Few champions walk Havenhold with your renown. The city's oldest vaults know your name.",
+      Honored: "Few champions walk Newbury with your renown. The town's oldest vaults know your name.",
     },
     choices: [
       { id: "guide", label: "View Guild Quests", action: "openGuide" },
       { id: "bounties", label: "Check Bounty Board", action: "openBounties" },
-      { id: "stash", label: "Access Guild Vault Stash", action: "openStash" },
+      { id: "stash", label: "Access Guild Stash", action: "openStash" },
       CHOICE_BYE,
     ],
   },
@@ -82,7 +82,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
     greeting: "Step into The Gilded Scale! Provisions, arrows, tonics, and fair salvage rates.",
     tierLines: {
       Stranger: "Gold speaks plainly here—buy what keeps you breathing outside the walls.",
-      Acquaintance: "Watch Tomas's manifest numbers; something's been odd about the East Gate casks.",
+      Acquaintance: "Watch Tomas's manifest numbers; something's been odd about the river casks.",
       Trusted: "Preferred factor pricing unlocked: 10% off Emporium goods.",
       Honored: "VIP caravan partner! Enjoy 20% off everything on my counters.",
     },
@@ -111,7 +111,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
       Stranger: "Every camp chest and palisade starts with square joinery.",
       Acquaintance: "I spotted bright forge sparks drifting toward Market alleys last dusk.",
       Trusted: "Your cottage furnishings couldn't be in steadier hands.",
-      Honored: "Honored patron—ask me anytime about Havenhold's finest timberwork.",
+      Honored: "Honored patron—ask me anytime about Newbury's finest timberwork.",
     },
     choices: [
       { id: "craft", label: "Use Artisan Workbench", action: "openArtisanCraft" },
@@ -124,7 +124,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
       Stranger: "Ten Gold enters the 30-second Archery Challenge. Hit three targets to profit!",
       Acquaintance: "Lead moving shadows by half a pace—same rule on live boar.",
       Trusted: "Steady eye! Hit five bullseyes and I'll throw in extra arrows.",
-      Honored: "Finest shot inside Havenhold's four walls.",
+      Honored: "Finest shot inside Newbury's four walls.",
     },
     choices: [
       { id: "archery", label: "Start 30s Archery Challenge (10g — Range Bow Loaned)", action: "startArcheryChallenge" },
@@ -137,7 +137,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
       Stranger: "Fifteen Gold on the mat. Drop the sparring champion inside 30 seconds for 35g.",
       Acquaintance: "Corporal Doran never reported in from his western errand.",
       Trusted: "Fine form—you fight like a seasoned shield-captain.",
-      Honored: "Havenhold's gates stand taller knowing you patrol our frontier.",
+      Honored: "Newbury's gates stand taller knowing you patrol our frontier.",
     },
     choices: [
       { id: "spar", label: "Start Sparring Bout (15g)", action: "startSparringDuel" },
@@ -145,12 +145,12 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
     ],
   },
   "npc-greta": {
-    greeting: "Looking to put down roots on Hearthstone Row? Best limestone foundation in Havenhold.",
+    greeting: "Looking to put down roots on Hearthstone Row? Best limestone foundation in Newbury.",
     tierLines: {
       Stranger: "150 Gold buys the freehold deed—and full access to decorate your own home.",
       Acquaintance: "Survey the neighborhood with Elara and Clara if you want a tidy rebate.",
       Trusted: "Your cottage deed is notarized in gold ink on Hearthstone Row.",
-      Honored: "Finest homeowner on the west side—drop by the Estate Ledger anytime.",
+      Honored: "Finest homeowner in Hearthstone Row—drop by the Estate Ledger anytime.",
     },
     choices: [
       { id: "housing", label: "Open Cottage Deed & Decor", action: "openHousing" },
@@ -161,7 +161,7 @@ export const NPC_DIALOGUE_TREES: Readonly<Record<string, RawDialogueSpec>> = {
 };
 
 const DEFAULT_NPC_DEF = {
-  id: "villager", name: "Havenhold Citizen", title: "Resident", role: "townsfolk" as const, homeZone: "overworld" as const,
+  id: "villager", name: "Newbury Citizen", title: "Resident", role: "townsfolk" as const, homeZone: "overworld" as const,
   dayRoute: [], nightRoute: [], appearance: { body: "male" as const, skin: "warm" as const, eyeColor: "brown" as const, hairStyle: "short" as const, hairColor: "brown" as const },
   voice: { waveform: "sine" as const, baseHz: 220, cadenceMs: 50 }, favoriteGifts: [], ambientLines: [],
 };
@@ -171,14 +171,14 @@ export function getNpcDialogueSpec(npcId: string, fallbackLine?: string): NpcDia
   const npc = getCityNpcDef(npcId) ?? DEFAULT_NPC_DEF;
   const rich = buildRichDialogueForNpc(npc);
   if (found) return { ...rich, ...found };
-  const line = fallbackLine ?? "Good day, traveler. Havenhold's walls hold firm.";
+  const line = fallbackLine ?? "Good day, traveler. Newbury's walls hold firm.";
   return {
     ...rich,
     greeting: line,
     tierLines: {
       Stranger: "Stop by anytime—there's always news blowing up from the docks.",
       Acquaintance: "Always glad to see a familiar face walking the cobblestones.",
-      Trusted: "You've proven a true friend to Havenhold.",
+      Trusted: "You've proven a true friend to Newbury.",
       Honored: "Every watchtower guard salutes when you pass.",
     },
     choices: [CHOICE_BYE],

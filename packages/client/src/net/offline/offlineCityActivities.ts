@@ -48,7 +48,7 @@ function buyOfflineCottage(opts: {
     return { ok: false, player, inventory };
   }
   hub.cityProgress = { ...hub.cityProgress, ownsCottage: true };
-  pushCityNotice({ events, player, label: "Bought Havenhold Cottage Deed!" });
+  pushCityNotice({ events, player, label: "Bought Newbury Cottage Deed!" });
   return { ok: true, player, inventory };
 }
 

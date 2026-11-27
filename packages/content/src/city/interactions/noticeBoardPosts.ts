@@ -40,7 +40,7 @@ export const NOTICE_BOARD_POSTS: readonly TownReadableDef[] = [
   { id: "nb-25", category: "notice", title: "Pigeon Feed Permit", body: "Scatter oats on flagstone plazas only—never atop drying laundry lines!", ...NB_POS },
   { id: "nb-26", category: "notice", title: "Bathhouse Cedar Evening", body: "Halden drops eucalyptus oils in the warm basin every sixth bell.", ...NB_POS },
   { id: "nb-27", category: "notice", title: "Old Finn's Weather Eye", body: "High gulls mean fair winds from the docks; low frogs mean canal fog.", ...NB_POS },
-  { id: "nb-28", category: "notice", title: "Pip's Parcel Run", body: "Fastest courier in Havenhold guarantees same-hour delivery inside the walls.", ...NB_POS },
+  { id: "nb-28", category: "notice", title: "Pip's Parcel Run", body: "Fastest courier in Newbury guarantees same-hour delivery inside the walls.", ...NB_POS },
   { id: "nb-29", category: "notice", title: "Pawnbroker Appraisal", body: "Silas Vane buys strange shards and dented brass by weight—no questions ink'd.", ...NB_POS },
   { id: "nb-30", category: "notice", title: "Artisan Joinery", body: "Clara fits custom oak tables and cellar chests for new Hearthstone freeholds.", ...NB_POS },
   { id: "nb-31", category: "notice", title: "Floor Bell Signal", body: "Three deep brass tolls announce high collapse risk beyond the sanctuary gates.", ...NB_POS },

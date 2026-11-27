@@ -33,7 +33,8 @@ export const OUTER_DISTRICTS_DRESSING: readonly KitPlacement[] = [
   outerProp({ id: "mill-cart-1", kit: "prop-cart-wood", pos: [-54.5, -5.0] }, 1),
   outerProp({ id: "mill-sacks-1", kit: "prop-spice-sacks", pos: [-51.5, -2.5] }, 1),
   // Civic Heights & Terraced Gardens (elev 2)
-  outerProp({ id: "civic-statue-1", kit: "prop-statue-founder", pos: [-2.0, -41.0] }, 2),
+  outerProp({ id: "elara-herb-stall", kit: "prop-stall-spices", pos: [11.0, -39.5] }, 3),
+  outerProp({ id: "civic-statue-1", kit: "prop-statue-founder", pos: [-2.0, -41.0] }, 3),
   outerProp({ id: "civic-statue-2", kit: "prop-statue-knight", pos: [14.5, -39.5] }, 2),
   outerProp({ id: "civic-fountain-1", kit: "prop-fountain-garden", pos: [-16.0, -44.5] }, 2),
   outerProp({ id: "civic-urn-1", kit: "foliage-pot-olive-urn", pos: [-5.5, -45.5] }, 2),

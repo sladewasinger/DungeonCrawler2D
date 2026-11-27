@@ -156,8 +156,18 @@ export function rasterizeTownLayout(src: TownLayoutSource): TownRaster {
   paintOutline(r, src.outline);
   paintAreas(r, src);
   src.streets.forEach((st, si) => { if (!CROSSING_KINDS.has(st.kind)) paintStreet(r, st, si); });
+  const preWaterElev = new Uint8Array(r.elevation);
   for (const water of src.water) paintWater(r, water);
-  src.streets.forEach((st, si) => { if (CROSSING_KINDS.has(st.kind)) paintStreet(r, st, si); });
+  src.streets.forEach((st, si) => {
+    if (!CROSSING_KINDS.has(st.kind)) return;
+    paintStreet(r, st, si);
+    // Bridges span across water above water level using the dry pre-water terrace elevation.
+    if (st.kind === "bridge") {
+      paintShape(r, { points: st.points, width: st.width }, (idx) => {
+        r.elevation[idx] = Math.max(r.elevation[idx] ?? 0, preWaterElev[idx] ?? 1);
+      });
+    }
+  });
   paintStructures(r, src);
   markStairs(r, src);
   return r;

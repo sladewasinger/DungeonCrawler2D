@@ -1,10 +1,9 @@
-/** Dense Blender kit furniture & flickering hearth lighting for Pocket Interiors and 3 Roof-Fade Shops. */
+/** Dense Blender kit furniture & flickering hearth lighting for Pocket Interiors. */
 import type { InteriorId } from "@dc2d/contracts";
-import { TILE_PX, getHavenholdElevationAt } from "@dc2d/engine";
+import { TILE_PX } from "@dc2d/engine";
 import { Sprite } from "pixi.js";
 import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import type { WorldLayers } from "../chunkProps.js";
-import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
 import {
   RUG_CRIMSON, RUG_EMERALD, RUG_SLATE, getCeilingChainTex, getCeilingDofBlur, getWovenRugTexture, warmAuraTexture,
 } from "./interiorRugTexture.js";
@@ -33,7 +32,6 @@ const PAINTING = "kit/props/furn-painting-landscape";
 const HEARTH = "kit/props/furn-hearth-stone";
 const CLOCK = "kit/props/furn-clock-pendulum";
 const ARMOR_STAND = "armor-stand";
-const HERB_BUNDLES = "herb-bundles";
 const CHAIR_CUSHION = "chair-cushion";
 const BOOK_STACK = "book-stack";
 const DESK_SCRIBE = "desk-scribe";
@@ -98,40 +96,6 @@ const INTERIOR_FURNISHINGS: Readonly<Record<InteriorId, readonly FurnPlacement[]
   ],
 };
 
-const ROOF_FADE_SHOP_PROPS: readonly { readonly id: string; readonly floorY: number; readonly items: readonly FurnPlacement[] }[] = [
-  {
-    id: "sera-bakery",
-    floorY: -9,
-    items: [
-      { path: RUG_CRIMSON, x: -17.5, y: -6.2, layer: LAYER_GROUND },
-      f({ slug: "oven-bakery", x: -19.8, y: -7.1, glow: true }),
-      f({ slug: "counter-shop", x: -17.4, y: -7.2 }),
-      f({ slug: DISPLAY_CASE, x: -15.3, y: -7.0 }),
-      p(BARREL_OAK, -21.6, -6.5),
-    ],
-  },
-  {
-    id: "greenleaf-apothecary",
-    floorY: -47,
-    items: [
-      { path: RUG_EMERALD, x: 8.8, y: -44.0, layer: LAYER_GROUND },
-      f({ slug: "cabinet-apothecary", x: 9.8, y: -45.4 }),
-      f({ slug: "alembic-still", x: 7.8, y: -45.3, glow: true }),
-      f({ slug: HERB_BUNDLES, x: 10.0, y: -43.5 }),
-    ],
-  },
-  {
-    id: "posy-florist",
-    floorY: 1,
-    items: [
-      { path: RUG_EMERALD, x: -17.5, y: 4.1, layer: LAYER_GROUND },
-      f({ slug: "counter-shop", x: -17.5, y: 5.3 }),
-      { path: "kit/foliage/foliage-planter-flowers", x: -19.4, y: 3.4 },
-      { path: "kit/foliage/foliage-pot-terracotta-fern", x: -15.6, y: 3.6 },
-    ],
-  },
-];
-
 export interface InteriorFurnishingsMount {
   readonly sprites: readonly Sprite[];
   readonly glows: readonly { readonly sprite: Sprite; readonly phase: number }[];
@@ -153,16 +117,14 @@ function addWarmGlowAura(opts: {
   opts.out.glows.push({ sprite: gl, phase: (opts.item.x * 1.7 + opts.item.y * 2.3) % 6.28 });
 }
 
-function computePlacementPose(item: FurnPlacement, shopFloorY?: number) {
-  const elev = shopFloorY !== undefined ? getHavenholdElevationAt(item.x, item.y) : 0;
-  const yPx = item.y * TILE_PX - elev * ELEVATION_LIFT_PX;
+function computePlacementPose(item: FurnPlacement) {
+  const yPx = item.y * TILE_PX;
   const isRug = item.layer === LAYER_GROUND;
-  const rugZ = shopFloorY !== undefined ? Math.round(shopFloorY * TILE_PX) - 40 : -800;
   return {
     yPx,
     isRug,
-    zIndex: isRug ? rugZ : Math.round(item.y * TILE_PX) + elev * 2,
-    useGroundParent: isRug && shopFloorY === undefined,
+    zIndex: isRug ? -800 : Math.round(item.y * TILE_PX),
+    useGroundParent: isRug,
   };
 }
 
@@ -204,11 +166,10 @@ function addFurnPlacement(opts: {
   readonly item: FurnPlacement;
   readonly layers: WorldLayers;
   readonly out: { sprites: Sprite[]; glows: { sprite: Sprite; phase: number }[] };
-  readonly shopFloorY?: number;
 }): void {
-  const { item, layers, out, shopFloorY } = opts;
+  const { item, layers, out } = opts;
   if (item.layer === LAYER_CEILING) { addCeilingFixture({ item, layers, out }); return; }
-  const pose = computePlacementPose(item, shopFloorY);
+  const pose = computePlacementPose(item);
   if (item.path.startsWith("rug:")) { addRugPlacement({ item, pose, layers, out }); return; }
   const asset = getLoadedSpriteAsset(item.path);
   if (!asset) return;
@@ -235,13 +196,5 @@ function buildMountHandle(out: { sprites: Sprite[]; glows: { sprite: Sprite; pha
 export function mountInteriorFurnishings(interiorId: InteriorId, layers: WorldLayers): InteriorFurnishingsMount {
   const out = { sprites: [] as Sprite[], glows: [] as { sprite: Sprite; phase: number }[] };
   for (const item of INTERIOR_FURNISHINGS[interiorId]) addFurnPlacement({ item, layers, out });
-  return buildMountHandle(out);
-}
-
-export function mountRoofFadeShopInterior(shopId: string, layers: WorldLayers): InteriorFurnishingsMount | null {
-  const spec = ROOF_FADE_SHOP_PROPS.find((s) => s.id === shopId);
-  if (!spec) return null;
-  const out = { sprites: [] as Sprite[], glows: [] as { sprite: Sprite; phase: number }[] };
-  for (const item of spec.items) addFurnPlacement({ item, layers, out, shopFloorY: spec.floorY });
   return buildMountHandle(out);
 }

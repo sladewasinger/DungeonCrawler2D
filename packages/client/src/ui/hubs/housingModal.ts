@@ -38,7 +38,7 @@ export class HousingModal {
     this.el = domNode("section", "ow-modal ow-hub-modal ow-housing-modal");
     this.el.hidden = true;
     const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Havenhold Cottage & Estate";
+    const title = domNode("span"); title.textContent = "Newbury Cottage & Estate";
     const right = domNode("div"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
     this.goldEl = domNode("span", "ow-gold-badge");
     const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
@@ -109,8 +109,8 @@ export class HousingModal {
   private makeDeedRow(opts: { readonly ownsCottage: boolean; readonly inCottage: boolean }): HTMLElement {
     const row = domNode("div", CLS_ROW);
     const text = domNode("div", CLS_TEXT);
-    const t = domNode("div", CLS_TITLE); t.textContent = opts.ownsCottage ? "Deed Owned — West Cottage Row" : "Havenhold Cottage Freehold Deed";
-    const s = domNode("div", CLS_SUB); s.textContent = opts.ownsCottage ? "Place custom hearth, bed, vault stash, and oak decor inside." : "Own a permanent private Pocket Interior cottage in West Row.";
+    const t = domNode("div", CLS_TITLE); t.textContent = opts.ownsCottage ? "Deed Owned — Hearthstone Row" : "Newbury Cottage Freehold Deed";
+    const s = domNode("div", CLS_SUB); s.textContent = opts.ownsCottage ? "Place custom hearth, bed, vault stash, and oak decor inside." : "Own a permanent private Pocket Interior cottage on Hearthstone Row.";
     text.append(t, s);
     const btn = domNode("button", CLS_BTN); btn.type = "button";
     if (!opts.ownsCottage) {

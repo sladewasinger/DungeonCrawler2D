@@ -47,23 +47,6 @@ export function isHavenholdCityChunk(cx: number, cy: number): boolean {
   return cx >= lo && cx < -lo && cy >= lo && cy < -lo;
 }
 
-const ROOF_FADE_SHOP_IDS = new Set(["sera-bakery", "greenleaf-apothecary", "posy-florist"]);
-const ROOF_FADE_WALK_BOXES: readonly { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }[] = [
-  { x0: -23, x1: -14, y0: -8, y1: -5 },
-  { x0: -18, x1: -16, y0: -5, y1: -4 },
-  { x0: 7, x1: 11, y0: -46, y1: -42 },
-  { x0: 7, x1: 9, y0: -42, y1: -41 },
-  { x0: -21, x1: -15, y0: 2, y1: 7 },
-  { x0: -19, x1: -17, y0: 7, y1: 8 },
-];
-
-function isRoofFadeShopFloor(r: TownRaster, ri: number, t: TileCtx): boolean {
-  const bi = r.building[ri] ?? -1;
-  const bid = bi >= 0 ? (HAVENHOLD_LAYOUT.buildings[bi]?.id ?? "") : "";
-  if (!ROOF_FADE_SHOP_IDS.has(bid)) return false;
-  return ROOF_FADE_WALK_BOXES.some((b) => t.wx >= b.x0 && t.wx <= b.x1 && t.wy >= b.y0 && t.wy <= b.y1);
-}
-
 const structureElevOffset = (surface: TownSurface): number =>
   surface === "building" || surface === "town-wall" ? GREYBOX_STRUCTURE_LIFT : 0;
 
@@ -78,11 +61,8 @@ function tryWriteSpecialCityTile(opts: {
   readonly surface: TownSurface; readonly t: TileCtx; readonly variant: number;
 }): boolean {
   if (opts.surface !== "building") return false;
-  const flatGround = isRoofFadeShopFloor(opts.r, opts.ri, opts.t)
-    ? GroundKind.CityWoodPlank
-    : (isPartialDiagonalBuildingTile(opts.r, opts.ri, opts.t) ? GroundKind.LaneCobble : null);
-  if (flatGround === null) return false;
-  opts.g.ground[opts.t.idx] = flatGround;
+  if (!isPartialDiagonalBuildingTile(opts.r, opts.ri, opts.t)) return false;
+  opts.g.ground[opts.t.idx] = GroundKind.LaneCobble;
   opts.g.elevation[opts.t.idx] = opts.r.elevation[opts.ri] ?? 0;
   opts.g.stairs[opts.t.idx] = 0;
   opts.g.variant[opts.t.idx] = opts.variant;

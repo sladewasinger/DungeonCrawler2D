@@ -55,6 +55,9 @@ export {
   JUMP_GRAVITY_TILES_PER_SEC2,
   JUMP_VELOCITY_TILES_PER_SEC,
   JUMP_VISUAL_PX_PER_TILE,
+  MAX_TERRACE_ELEVATION,
+  SWIM_JUMP_STAMINA_COST,
+  canSwimJumpNow,
   stepJumpArc,
 } from "./world/jumpPhysics.js";
 export type { JumpState } from "./world/jumpPhysics.js";

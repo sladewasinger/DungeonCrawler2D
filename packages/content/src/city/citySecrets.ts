@@ -16,9 +16,9 @@ const Z_OV = "overworld" as const;
 export const CITY_SECRETS: readonly CitySecretDef[] = [
   {
     id: "secret-charter-dais",
-    title: "Charter of Havenhold Walls",
+    title: "Charter of Newbury Walls",
     zoneId: Z_OV, x: -10.5, y: -10.5,
-    loreText: "Carved in limestone: 'Four gates open to the bold; two courses of ashlar keep the dark at bay.'",
+    loreText: "Carved in limestone: 'Three gates open to the bold; dressed ashlar keeps the dark at bay.'",
     rewardGold: 15,
   },
   {

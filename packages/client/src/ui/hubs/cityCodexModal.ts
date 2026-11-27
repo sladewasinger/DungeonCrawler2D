@@ -55,7 +55,7 @@ export class CityCodexModal {
     this.page = renderPagedSection({
       container: this.bodyEl, items: this.collectRows(opts), page: this.page,
       pageSize: isCompactPaginationViewport() ? 4 : 6,
-      emptyText: "Speak with Havenhold Townsfolk or inspect Waystones to record journal notes.",
+      emptyText: "Speak with Newbury townsfolk or inspect Waystones to record journal notes.",
       renderItem: (el) => el,
       onPageChange: (next) => { this.page = next; this.lastFp = ""; if (this.lastState) this.sync(this.lastState); },
     });

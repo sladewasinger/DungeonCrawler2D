@@ -107,10 +107,22 @@ function isCityTreeAsset(kitPath: string): boolean {
     || kitPath.includes("cypress") || kitPath.includes("olive") || kitPath.includes("wisteria-plane");
 }
 
+const WATER_PROP_KITS = new Set([
+  "kit/props/prop-boat-skiff", "kit/props/prop-boat-launch", "kit/props/prop-boat-barge",
+  "kit/props/prop-boat-drifting", "kit/props/prop-buoy-brass",
+]);
+
+function resolveKitElevation(c: KitPlacement, r: TownRaster): number {
+  if (WATER_PROP_KITS.has(c.kitPath)) return 0;
+  const ri = rasterIndexOf(r, Math.floor(c.x), Math.floor(c.y));
+  return ri >= 0 && r.inside[ri] === 1 ? (r.elevation[ri] ?? c.elevation) : c.elevation;
+}
+
 function withPlanterIfPaved(c: KitPlacement, r: TownRaster): KitPlacement {
-  if (!isCityTreeAsset(c.kitPath)) return c;
-  const sf = surfaceAt(r, Math.floor(c.x), Math.floor(c.y));
-  return sf && !EARTH_TREE_SURFACES.has(sf) ? { ...c, needsPlanter: true } : c;
+  const placed: KitPlacement = { ...c, elevation: resolveKitElevation(c, r) };
+  if (!isCityTreeAsset(placed.kitPath)) return placed;
+  const sf = surfaceAt(r, Math.floor(placed.x), Math.floor(placed.y));
+  return sf && !EARTH_TREE_SURFACES.has(sf) ? { ...placed, needsPlanter: true } : placed;
 }
 
 function pushCuratedInChunk(opts: {

@@ -142,7 +142,7 @@ function findDoorPrompt(cache: WorldChunkCache, local: PlayerSnapshot): ScoredPr
   const spec = INTERIOR_SPECS[cache.zoneId as InteriorId];
   const dist = spec ? Math.hypot(spec.exitX - local.x, spec.exitY - local.y) : 99;
   if (!spec || dist > 2.2) return null;
-  return { prompt: { label: "[E] Exit to Havenhold", locked: false, kind: "exit-interior", worldPos: { x: spec.exitX, y: spec.exitY, elevation: 0 } }, dist, score: facingScoreForTarget({ local, tx: spec.exitX, ty: spec.exitY, dist }) };
+  return { prompt: { label: "[E] Exit to Newbury", locked: false, kind: "exit-interior", worldPos: { x: spec.exitX, y: spec.exitY, elevation: 0 } }, dist, score: facingScoreForTarget({ local, tx: spec.exitX, ty: spec.exitY, dist }) };
 }
 
 function buildNpcCandidate(n: CityNpcSnapshot, opts: { readonly cache: WorldChunkCache; readonly local: PlayerSnapshot; readonly touch?: boolean | undefined }): ScoredPrompt | null {

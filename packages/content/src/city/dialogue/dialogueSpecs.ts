@@ -39,7 +39,7 @@ const CUSTOM_TOPICS: Readonly<Record<string, readonly [string, string, string]>>
   "npc-lyric": ["Sing a verse of the Founders", "How's the tavern crowd?", "Bard's rumor"],
   "npc-finn": ["Tales from the deep floors", "Advice for surviving collapse", "Old-timer gossip"],
   "npc-elara": ["Herbs growing on the terraces", "Remedies for frontier venom", "Botanical rumors"],
-  "npc-marcus": ["Tell me about Havenhold's stonework", "Where's your mason's mark?", "Builder's talk"],
+  "npc-marcus": ["Tell me about Newbury's stonework", "Where's your mason's mark?", "Builder's talk"],
   "npc-vesper": ["Missing Founder volumes", "Archives in the Guild Hall", "Scholar's rumor"],
   "npc-greta": ["Houses on Hearthstone Row", "How does a cottage deed work?", "Neighborhood news"],
   "npc-tomas": ["Caravan routes past the gates", "Those unmarked casks...", "Roadside rumors"],

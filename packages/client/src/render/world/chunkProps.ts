@@ -181,10 +181,13 @@ function mountStandardProp(input: {
   readonly prop: ChunkProp; readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet;
   readonly target: MountTarget; readonly cache?: WorldChunkCache | undefined;
 }): void {
-  const { prop, layers, propsAtlas } = input;
+  const { prop, layers, propsAtlas, cache } = input;
   const isFloor = prop.kind === PropKind.CottageRug || prop.kind === PropKind.InteriorDoor;
   const parent = isFloor ? layers.ground : layers.ysort;
   const sprite = addPropSprite(parent, resolveMountedPropTex(prop, propsAtlas), prop);
+  if (prop.kind === PropKind.StashChest && cache?.zoneId?.startsWith("interior:guild")) {
+    sprite.scale.set(sprite.scale.x * 1.6, sprite.scale.y * 1.15);
+  }
   if (isFloor) sprite.zIndex = -1000;
   applyMountedPropBehavior({ ...input, sprite });
 }
@@ -257,17 +260,13 @@ export function animateChunkPropsAndFoliage(input: {
   const vb = input.viewBounds;
   for (const anim of input.chunk.animatedProps) animateFireSprite(anim, input.propsAtlas, input.timeSec);
   for (const canopy of input.chunk.canopySprites) {
-    if (!vb || inView({ x: canopy.wx, y: canopy.wy, b: vb, pad: 3 })) updateCanopyAlpha(canopy, input.players);
+    if (!vb || inView(canopy.wx, canopy.wy, { b: vb, pad: 3 })) updateCanopyAlpha(canopy, input.players);
   }
   for (const grass of input.chunk.grassSprites) {
-    if (!vb || inView({ x: grass.wx, y: grass.wy, b: vb, pad: 1.5 })) updateGrassRustle(grass, input.players, input.timeSec);
+    if (!vb || inView(grass.wx, grass.wy, { b: vb, pad: 1.5 })) updateGrassRustle(grass, input.players, input.timeSec);
   }
 }
 
-function inView(q: {
-  readonly x: number; readonly y: number;
-  readonly b: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number };
-  readonly pad: number;
-}): boolean {
-  return q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;
-}
+type ViewBounds = { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number };
+const inView = (x: number, y: number, q: { readonly b: ViewBounds; readonly pad: number }): boolean =>
+  x >= q.b.minX - q.pad && x <= q.b.maxX + q.pad && y >= q.b.minY - q.pad && y <= q.b.maxY + q.pad;

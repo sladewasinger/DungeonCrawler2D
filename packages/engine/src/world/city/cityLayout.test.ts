@@ -62,7 +62,7 @@ describe("Havenhold 128x128 town worldgen", () => {
       expect(cache.propsNear(door.doorX, door.doorY).some((p) => p.kind === PropKind.InteriorDoor)).toBe(true);
       const ret = cache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY));
       expect([GroundKind.BuildingRoof, GroundKind.TownWall, GroundKind.DeepWater]).not.toContain(ret.ground);
-      expect(ret.elevation).toBeLessThanOrEqual(2);
+      expect(ret.elevation).toBeLessThanOrEqual(3);
     }
     const [fx, fy] = cityAnchor("clockFountain");
     expect(cache.propsNear(fx, fy).some((p) => p.kind === PropKind.CityFountain)).toBe(true);

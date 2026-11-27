@@ -76,7 +76,7 @@ export function executeFullWorldReset(deps: ResetWorldDeps): void {
     resetPlayerStateForFreshWorld(sim, p);
     sim.combat.pushEvent({
       kind: "hubNotice", x: spawn.x, y: spawn.y, actorId: p.id,
-      label: "Local World Reset", subtitle: "Floor 1 & Havenhold restored to a fresh start",
+      label: "Local World Reset", subtitle: "Floor 1 & Newbury restored to a fresh start",
     });
   }
   sim.savePersistenceNow();

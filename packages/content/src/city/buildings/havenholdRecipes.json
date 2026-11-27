@@ -5,19 +5,19 @@
     "district": "hearthstone-row",
     "footprint": [
       [
-        -59,
+        -58,
         -57
       ],
       [
-        -56,
+        -55,
         -57
       ],
       [
-        -56,
+        -55,
         -50
       ],
       [
-        -59,
+        -58,
         -50
       ]
     ],
@@ -34,7 +34,7 @@
     "doors": [
       {
         "kitId": "door-plain-oak",
-        "x": -58,
+        "x": -57,
         "y": -50,
         "facing": "south",
         "lock": "private-residence"
@@ -263,15 +263,15 @@
       ],
       [
         -39,
-        -49
+        -47
       ],
       [
         -42,
-        -48
+        -46
       ],
       [
         -46,
-        -49
+        -47
       ]
     ],
     "floors": 1,
@@ -288,7 +288,7 @@
       {
         "kitId": "door-arched",
         "x": -42,
-        "y": -48,
+        "y": -46,
         "facing": "south",
         "lock": "open"
       }
@@ -364,11 +364,11 @@
     "footprint": [
       [
         -38,
-        -59
+        -57
       ],
       [
         -32,
-        -59
+        -57
       ],
       [
         -32,
@@ -504,11 +504,11 @@
     "footprint": [
       [
         -30,
-        -59
+        -57
       ],
       [
         -24,
-        -59
+        -57
       ],
       [
         -24,
@@ -806,7 +806,7 @@
   },
   {
     "id": "guild-hall",
-    "name": "Guild Hall & Vault",
+    "name": "Guild Hall",
     "district": "civic-heights",
     "footprint": [
       [
@@ -933,7 +933,7 @@
     "chimneys": [
       "chimney-brick"
     ],
-    "signage": "Guild Hall & Vault Signboard",
+    "signage": "Guild Hall Signboard",
     "emissiveWindows": [
       {
         "windowIndex": 0,
@@ -995,7 +995,7 @@
       ],
       [
         21,
-        -49
+        -48
       ],
       [
         17,
@@ -1149,36 +1149,20 @@
     "district": "civic-heights",
     "footprint": [
       [
-        23,
-        -57
-      ],
-      [
-        28,
+        22,
         -57
       ],
       [
         29,
-        -55
+        -57
       ],
       [
         29,
-        -52
-      ],
-      [
-        27,
-        -51
-      ],
-      [
-        23,
         -51
       ],
       [
         22,
-        -53
-      ],
-      [
-        22,
-        -55
+        -51
       ]
     ],
     "floors": 2,
@@ -1693,7 +1677,7 @@
     "district": "hearthstone-row",
     "footprint": [
       [
-        -59,
+        -58,
         -46
       ],
       [
@@ -1713,7 +1697,7 @@
         -38
       ],
       [
-        -59,
+        -58,
         -38
       ]
     ],
@@ -1960,7 +1944,7 @@
   },
   {
     "id": "player-cottage",
-    "name": "Your Havenhold Cottage",
+    "name": "Your Cottage",
     "district": "hearthstone-row",
     "footprint": [
       [
@@ -2043,7 +2027,7 @@
     "chimneys": [
       "chimney-brick"
     ],
-    "signage": "Your Havenhold Cottage Signboard",
+    "signage": "Your Cottage Signboard",
     "emissiveWindows": [
       {
         "windowIndex": 0,
@@ -2186,7 +2170,7 @@
   },
   {
     "id": "havenhold-bell-tower",
-    "name": "Havenhold Bell Tower",
+    "name": "Newbury Bell Tower",
     "district": "civic-heights",
     "footprint": [
       [
@@ -2773,10 +2757,6 @@
         -32
       ],
       [
-        40,
-        -32
-      ],
-      [
         32,
         -32
       ]
@@ -2851,12 +2831,12 @@
     "district": "anvil-row",
     "footprint": [
       [
-        -53,
-        -22
+        -52,
+        -23
       ],
       [
         -42,
-        -22
+        -23
       ],
       [
         -42,
@@ -2867,7 +2847,7 @@
         -11
       ],
       [
-        -53,
+        -52,
         -11
       ]
     ],
@@ -3139,19 +3119,19 @@
     "district": "gate-quarters",
     "footprint": [
       [
-        -53,
-        -5
+        -52,
+        -6
       ],
       [
-        -46,
-        -5
+        -45,
+        -6
       ],
       [
-        -46,
+        -45,
         4
       ],
       [
-        -53,
+        -52,
         4
       ]
     ],
@@ -3268,15 +3248,15 @@
     "district": "gate-quarters",
     "footprint": [
       [
-        -53,
+        -52,
         5
       ],
       [
-        -47,
+        -46,
         5
       ],
       [
-        -47,
+        -46,
         14
       ],
       [
@@ -3288,7 +3268,7 @@
         11
       ],
       [
-        -53,
+        -52,
         11
       ]
     ],
@@ -5006,11 +4986,11 @@
         -10
       ],
       [
-        49,
+        48,
         -10
       ],
       [
-        49,
+        48,
         -3
       ],
       [
@@ -5031,7 +5011,7 @@
     "doors": [
       {
         "kitId": "door-plain-oak",
-        "x": 48,
+        "x": 47,
         "y": -3,
         "facing": "south",
         "lock": "quest-locked"
@@ -5487,11 +5467,11 @@
         -14
       ],
       [
-        -57,
+        -58,
         -14
       ],
       [
-        -57,
+        -58,
         -11
       ],
       [
@@ -6087,7 +6067,7 @@
     "district": "the-sump",
     "footprint": [
       [
-        -19,
+        -22,
         15
       ],
       [
@@ -6096,15 +6076,11 @@
       ],
       [
         -13,
-        23
+        25
       ],
       [
-        -14,
-        24
-      ],
-      [
-        -19,
-        24
+        -22,
+        25
       ]
     ],
     "floors": 2,
@@ -6121,7 +6097,7 @@
       {
         "kitId": "door-sump-metal",
         "x": -16,
-        "y": 24,
+        "y": 25,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -6229,15 +6205,11 @@
       ],
       [
         3,
-        24
-      ],
-      [
-        2,
-        25
+        26
       ],
       [
         -3,
-        25
+        26
       ]
     ],
     "floors": 2,
@@ -6254,7 +6226,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 1,
-        "y": 25,
+        "y": 26,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -6357,15 +6329,11 @@
         15
       ],
       [
-        18,
+        19,
         15
       ],
       [
-        18,
-        22
-      ],
-      [
-        14,
+        19,
         25
       ],
       [
@@ -6493,7 +6461,7 @@
     "district": "the-sump",
     "footprint": [
       [
-        23,
+        20,
         15
       ],
       [
@@ -6502,19 +6470,11 @@
       ],
       [
         30,
-        24
+        26
       ],
       [
-        26,
-        24
-      ],
-      [
-        26,
-        22
-      ],
-      [
-        23,
-        22
+        20,
+        26
       ]
     ],
     "floors": 2,
@@ -6531,7 +6491,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 27,
-        "y": 24,
+        "y": 26,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -6634,11 +6594,11 @@
         15
       ],
       [
-        41,
+        39,
         15
       ],
       [
-        41,
+        39,
         21
       ],
       [
@@ -6759,19 +6719,19 @@
     "district": "the-sump",
     "footprint": [
       [
-        -53,
-        26
+        -52,
+        25
       ],
       [
-        -46,
-        26
+        -45,
+        25
       ],
       [
-        -46,
+        -45,
         34
       ],
       [
-        -53,
+        -52,
         34
       ]
     ],
@@ -6919,11 +6879,11 @@
     "footprint": [
       [
         -42,
-        27
+        26
       ],
       [
         -34,
-        27
+        26
       ],
       [
         -34,
@@ -6931,11 +6891,11 @@
       ],
       [
         -37,
-        42
+        41
       ],
       [
         -42,
-        42
+        41
       ]
     ],
     "floors": 2,
@@ -6952,7 +6912,7 @@
       {
         "kitId": "door-sump-metal",
         "x": -39,
-        "y": 42,
+        "y": 41,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -7052,27 +7012,23 @@
     "footprint": [
       [
         -32,
-        27
+        26
       ],
       [
         -24,
-        27
+        26
       ],
       [
         -24,
-        42
+        38
       ],
       [
-        -27,
-        42
-      ],
-      [
-        -27,
-        39
+        -26,
+        41
       ],
       [
         -32,
-        39
+        41
       ]
     ],
     "floors": 1,
@@ -7089,7 +7045,7 @@
       {
         "kitId": "door-boarded",
         "x": -27,
-        "y": 42,
+        "y": 41,
         "facing": "south",
         "lock": "condemned"
       }
@@ -7155,19 +7111,19 @@
     "district": "the-sump",
     "footprint": [
       [
-        -20,
-        28
+        -22,
+        27
       ],
       [
         -15,
-        28
+        27
       ],
       [
         -15,
         38
       ],
       [
-        -20,
+        -22,
         38
       ]
     ],
@@ -7195,13 +7151,19 @@
         "kitId": "window-attic",
         "face": "south",
         "floor": 1,
-        "offsetTiles": -0.5
+        "offsetTiles": -1
       },
       {
         "kitId": "window-barred",
         "face": "south",
         "floor": 1,
-        "offsetTiles": 0.5
+        "offsetTiles": 0
+      },
+      {
+        "kitId": "window-boarded",
+        "face": "south",
+        "floor": 1,
+        "offsetTiles": 1
       },
       {
         "kitId": "window-barred",
@@ -7259,6 +7221,10 @@
       {
         "windowIndex": 4,
         "scheduleId": "sump-allnight"
+      },
+      {
+        "windowIndex": 5,
+        "scheduleId": "sump-allnight"
       }
     ],
     "occlusionLayers": [
@@ -7283,15 +7249,11 @@
       ],
       [
         4,
-        36
-      ],
-      [
-        2,
-        37
+        38
       ],
       [
         -5,
-        37
+        38
       ]
     ],
     "floors": 2,
@@ -7308,7 +7270,7 @@
       {
         "kitId": "door-sump-metal",
         "x": -1,
-        "y": 37,
+        "y": 38,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -7408,18 +7370,14 @@
     "footprint": [
       [
         7,
-        28
+        27
       ],
       [
-        15,
-        28
+        16,
+        27
       ],
       [
-        15,
-        36
-      ],
-      [
-        10,
+        16,
         37
       ],
       [
@@ -7549,15 +7507,15 @@
       ],
       [
         24,
-        35
+        33
       ],
       [
         23,
-        36
+        34
       ],
       [
         17,
-        36
+        34
       ]
     ],
     "floors": 1,
@@ -7574,7 +7532,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 20,
-        "y": 36,
+        "y": 34,
         "facing": "south",
         "lock": "quest-locked"
       }
@@ -7649,11 +7607,11 @@
       ],
       [
         -14,
-        43
+        41
       ],
       [
         -20,
-        43
+        41
       ]
     ],
     "floors": 2,
@@ -7670,7 +7628,7 @@
       {
         "kitId": "door-plain-oak",
         "x": -18,
-        "y": 43,
+        "y": 41,
         "facing": "south",
         "lock": "renovation"
       }
@@ -7680,25 +7638,13 @@
         "kitId": "window-arched",
         "face": "south",
         "floor": 1,
-        "offsetTiles": -0.5
-      },
-      {
-        "kitId": "window-barred",
-        "face": "south",
-        "floor": 1,
-        "offsetTiles": 0.5
+        "offsetTiles": 0
       },
       {
         "kitId": "window-barred",
         "face": "west",
         "floor": 2,
-        "offsetTiles": -0.5
-      },
-      {
-        "kitId": "window-shuttered",
-        "face": "west",
-        "floor": 2,
-        "offsetTiles": 0.5
+        "offsetTiles": 0
       }
     ],
     "attachments": [
@@ -7725,14 +7671,6 @@
       },
       {
         "windowIndex": 1,
-        "scheduleId": "residence-evening"
-      },
-      {
-        "windowIndex": 2,
-        "scheduleId": "residence-evening"
-      },
-      {
-        "windowIndex": 3,
         "scheduleId": "residence-evening"
       }
     ],
@@ -8316,11 +8254,11 @@
         9
       ],
       [
-        45,
+        44,
         9
       ],
       [
-        45,
+        44,
         14
       ],
       [
@@ -8675,11 +8613,11 @@
       ],
       [
         7,
-        25
+        26
       ],
       [
         4,
-        25
+        26
       ]
     ],
     "floors": 1,
@@ -8696,7 +8634,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 5,
-        "y": 25,
+        "y": 26,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -8847,15 +8785,15 @@
       ],
       [
         34,
-        29
+        28
       ],
       [
         31,
-        32
+        30
       ],
       [
         29,
-        32
+        30
       ]
     ],
     "floors": 1,
@@ -8872,7 +8810,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 29,
-        "y": 32,
+        "y": 30,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -9114,19 +9052,19 @@
         -22
       ],
       [
-        50,
+        49,
         -22
       ],
       [
-        50,
-        -12
-      ],
-      [
         49,
         -12
       ],
       [
-        49,
+        48,
+        -12
+      ],
+      [
+        48,
         -14
       ],
       [
@@ -9147,7 +9085,7 @@
     "doors": [
       {
         "kitId": "door-plain-oak",
-        "x": 49,
+        "x": 48,
         "y": -12,
         "facing": "south",
         "lock": "private-residence"
@@ -11224,11 +11162,11 @@
     "footprint": [
       [
         45,
-        3
+        4
       ],
       [
         47,
-        3
+        4
       ],
       [
         47,
@@ -11263,25 +11201,13 @@
         "kitId": "window-oriel",
         "face": "south",
         "floor": 1,
-        "offsetTiles": -0.5
-      },
-      {
-        "kitId": "window-shuttered",
-        "face": "south",
-        "floor": 1,
-        "offsetTiles": 0.5
+        "offsetTiles": 0
       },
       {
         "kitId": "window-shuttered",
         "face": "west",
         "floor": 2,
-        "offsetTiles": -0.5
-      },
-      {
-        "kitId": "window-dormer",
-        "face": "west",
-        "floor": 2,
-        "offsetTiles": 0.5
+        "offsetTiles": 0
       }
     ],
     "attachments": [
@@ -11308,14 +11234,6 @@
       },
       {
         "windowIndex": 1,
-        "scheduleId": "civic-late"
-      },
-      {
-        "windowIndex": 2,
-        "scheduleId": "civic-late"
-      },
-      {
-        "windowIndex": 3,
         "scheduleId": "civic-late"
       }
     ],
@@ -11441,19 +11359,19 @@
     "district": "hearthstone-row",
     "footprint": [
       [
-        -59,
-        -36
+        -58,
+        -37
       ],
       [
         -54,
-        -36
+        -37
       ],
       [
         -54,
         -32
       ],
       [
-        -59,
+        -58,
         -32
       ]
     ],
@@ -12142,19 +12060,19 @@
     "district": "gate-quarters",
     "footprint": [
       [
-        48,
+        47,
         -45
       ],
       [
-        52,
+        50,
         -45
       ],
       [
-        52,
+        50,
         -37
       ],
       [
-        48,
+        47,
         -37
       ]
     ],
@@ -12171,7 +12089,7 @@
     "doors": [
       {
         "kitId": "door-stable-split",
-        "x": 49,
+        "x": 48,
         "y": -37,
         "facing": "south",
         "lock": "renovation"
@@ -12238,19 +12156,19 @@
     "district": "the-sump",
     "footprint": [
       [
-        -53,
-        36
+        -52,
+        35
       ],
       [
         -44,
-        36
+        35
       ],
       [
         -44,
         40
       ],
       [
-        -53,
+        -52,
         40
       ]
     ],
@@ -12477,19 +12395,19 @@
     "footprint": [
       [
         -8,
-        39
+        38
       ],
       [
         -4,
-        39
+        38
       ],
       [
         -4,
-        43
+        41
       ],
       [
         -8,
-        43
+        41
       ]
     ],
     "floors": 1,
@@ -12506,7 +12424,7 @@
       {
         "kitId": "door-sump-metal",
         "x": -7,
-        "y": 43,
+        "y": 41,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -12563,19 +12481,19 @@
     "footprint": [
       [
         25,
-        28
+        27
       ],
       [
         28,
-        28
+        27
       ],
       [
         28,
-        34
+        32
       ],
       [
         25,
-        34
+        32
       ]
     ],
     "floors": 1,
@@ -12592,7 +12510,7 @@
       {
         "kitId": "door-sump-metal",
         "x": 26,
-        "y": 34,
+        "y": 32,
         "facing": "south",
         "lock": "private-residence"
       }
@@ -12602,19 +12520,13 @@
         "kitId": "window-boarded",
         "face": "south",
         "floor": 1,
-        "offsetTiles": -1
+        "offsetTiles": -0.5
       },
       {
         "kitId": "window-porthole",
         "face": "south",
         "floor": 1,
-        "offsetTiles": 0
-      },
-      {
-        "kitId": "window-attic",
-        "face": "south",
-        "floor": 1,
-        "offsetTiles": 1
+        "offsetTiles": 0.5
       }
     ],
     "attachments": [
@@ -12639,10 +12551,6 @@
       },
       {
         "windowIndex": 1,
-        "scheduleId": "sump-allnight"
-      },
-      {
-        "windowIndex": 2,
         "scheduleId": "sump-allnight"
       }
     ],

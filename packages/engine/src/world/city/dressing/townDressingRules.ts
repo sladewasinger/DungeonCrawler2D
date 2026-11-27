@@ -18,16 +18,22 @@ const CHERRY_SMALL = "foliage-cherry-tree-small";
 const LAMP_BRASS_TALL = "prop-lamp-brass-tall";
 const LAMP_HARBOR = "prop-lamp-harbor";
 const BENCH_OAK = "prop-bench-oak";
+const STALL_BAKERY = "prop-stall-bakery";
+const STALL_FLORIST = "prop-stall-florist";
 
 export const CURATED_GOLDEN_DRESSING: readonly KitPlacement[] = [
-  prop({ id: "stall-bakery-1", kit: "prop-stall-bakery", pos: [-4.8, -12.0] }),
-  prop({ id: "stall-florist-1", kit: "prop-stall-florist", pos: [-0.6, -13.5] }),
+  prop({ id: "sera-outdoor-stall", kit: STALL_BAKERY, pos: [-20.5, -3.5] }),
+  prop({ id: "sera-outdoor-cart", kit: "prop-cart-wood", pos: [-22.8, -3.5] }),
+  prop({ id: "posy-outdoor-stall", kit: STALL_FLORIST, pos: [-20.8, 10.6] }),
+  prop({ id: "posy-outdoor-cart", kit: "prop-cart-florist", pos: [-15.2, 10.6] }),
+  prop({ id: "stall-bakery-1", kit: STALL_BAKERY, pos: [-4.8, -12.0] }),
+  prop({ id: "stall-florist-1", kit: STALL_FLORIST, pos: [-0.6, -13.5] }),
   prop({ id: "stall-cloth-1", kit: "prop-stall-cloth", pos: [-4.6, -16.8] }),
   prop({ id: "stall-books-1", kit: "prop-stall-books", pos: [-0.6, -18.5] }),
   prop({ id: "stall-spices-1", kit: "prop-stall-spices", pos: [5.2, -13.0] }),
   prop({ id: "stall-hardware-1", kit: "prop-stall-hardware", pos: [9.2, -15.5] }),
-  prop({ id: "stall-bakery-2", kit: "prop-stall-bakery", pos: [5.0, -18.5] }),
-  prop({ id: "stall-florist-2", kit: "prop-stall-florist", pos: [9.4, -20.2] }),
+  prop({ id: "stall-bakery-2", kit: STALL_BAKERY, pos: [5.0, -18.5] }),
+  prop({ id: "stall-florist-2", kit: STALL_FLORIST, pos: [9.4, -20.2] }),
   prop({ id: "stall-cloth-2", kit: "prop-stall-cloth", pos: [-9.0, -6.2] }),
   prop({ id: "stall-spices-2", kit: "prop-stall-spices", pos: [0.8, -6.2] }),
   prop({ id: "cart-florist-1", kit: "prop-cart-florist", pos: [-10.2, -2.5] }),

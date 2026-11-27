@@ -80,5 +80,5 @@ export function tryExitInteriorDoor(opts: {
   const returnElev = owZone ? owZone.cache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY)).elevation : 0;
   zones.transferPlayer({ player, targetZoneId: OVERWORLD_ZONE_ID, spawnPos: { x: door.returnX, y: door.returnY, elevation: returnElev } });
   player.hubRev += 1;
-  return { ok: true, message: `Returned to ${door.name}` };
+  return { ok: true, message: "Returned to Newbury" };
 }

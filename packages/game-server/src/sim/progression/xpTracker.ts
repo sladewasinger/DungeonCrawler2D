@@ -89,6 +89,6 @@ export function resetPlayerForHardcoreLoss(player: SimPlayer, events: WorldEvent
   player.inventoryRev += 1;
   events.push({
     kind: "hubNotice", x: player.x, y: player.y, actorId: player.id,
-    label: "Hardcore Soul Lost", subtitle: "Returned to Havenhold Floor 1 at Level 1",
+    label: "Hardcore Soul Lost", subtitle: "Returned to Newbury Floor 1 at Level 1",
   });
 }

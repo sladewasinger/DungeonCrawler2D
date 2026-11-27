@@ -113,7 +113,7 @@ function handleOfflineDoor(opts: {
   const nextCache = new WorldChunkCache(cache.worldSeed, { zoneId: OVERWORLD_ZONE_ID });
   const returnElev = nextCache.tileAt(Math.floor(door.returnX), Math.floor(door.returnY)).elevation;
   const nextPlayer: PlayerSnapshot = { ...player, x: door.returnX, y: door.returnY, elevation: returnElev };
-  pushCityNotice({ events, player: nextPlayer, label: `Returned to ${door.name}` });
+  pushCityNotice({ events, player: nextPlayer, label: "Returned to Newbury" });
   return { ok: true, player: nextPlayer, inventory, nextCache };
 }
 

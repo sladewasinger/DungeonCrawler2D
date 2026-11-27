@@ -72,7 +72,7 @@ export function findNearbyPettableCritter(zoneId: string, local: PlayerSnapshot,
 }
 
 export function describeCritterInteraction(critter: AmbientCritterSpec): { readonly title: string; readonly subtitle: string } {
-  if (critter.species === "cat") return { title: "Purr... Warm Heart", subtitle: "The Havenhold cat leans happily into your hand." };
+  if (critter.species === "cat") return { title: "Purr... Warm Heart", subtitle: "The Newbury cat leans happily into your hand." };
   if (critter.species === "duck") return { title: "Quack! Happy Flock", subtitle: "Canal ducks paddle over eagerly for crumbs." };
   if (critter.species === "chicken") return { title: "Bawk! Feathers Flutter", subtitle: "The courtyard hen flaps around the laundry posts." };
   return { title: "Cooing Pigeons", subtitle: "Plaza pigeons bob their heads around your boots." };

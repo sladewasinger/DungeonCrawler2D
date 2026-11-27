@@ -5,6 +5,8 @@ export const JUMP_VELOCITY_TILES_PER_SEC = 5.5;
 export const JUMP_GRAVITY_TILES_PER_SEC2 = 22.0;
 export const JUMP_VISUAL_PX_PER_TILE = 18;
 export const ELEVATION_DROP_TO_JUMP_Z = 10 / JUMP_VISUAL_PX_PER_TILE;
+export const MAX_TERRACE_ELEVATION = 3;
+export const SWIM_JUMP_STAMINA_COST = 28;
 
 export interface JumpState {
   readonly jumpZ: number;
@@ -51,6 +53,14 @@ export function forEachFootTile(
   return true;
 }
 
+export function canSwimJumpNow(opts: {
+  readonly inDeepWater: boolean; readonly jumpZ: number; readonly jumpVz: number; readonly stamina: number; readonly godMode?: boolean | undefined;
+}): boolean {
+  if (!opts.inDeepWater) return true;
+  if (opts.jumpZ > 0 || opts.jumpVz > 0) return true;
+  return Boolean(opts.godMode) || opts.stamina >= SWIM_JUMP_STAMINA_COST;
+}
+
 export function resolveDestElevation(
   sampleElevation: (tx: number, ty: number) => number,
   dest: {
@@ -60,9 +70,9 @@ export function resolveDestElevation(
   },
 ): { readonly nextElevation: number; readonly elevationDrop: number } {
   if (!dest.airborne) {
-    return { nextElevation: clamp(sampleElevation(Math.floor(dest.x), Math.floor(dest.y)), 0, 2), elevationDrop: 0 };
+    return { nextElevation: clamp(sampleElevation(Math.floor(dest.x), Math.floor(dest.y)), 0, MAX_TERRACE_ELEVATION), elevationDrop: 0 };
   }
-  let min = 2;
+  let min = MAX_TERRACE_ELEVATION;
   let max = 0;
   forEachFootTile(dest, (tx, ty) => {
     const e = sampleElevation(tx, ty);
@@ -70,9 +80,9 @@ export function resolveDestElevation(
     max = Math.max(max, e);
     return true;
   });
-  const maxSupport = clamp(max, 0, 2);
+  const maxSupport = clamp(max, 0, MAX_TERRACE_ELEVATION);
   if (maxSupport < dest.elevation) return { nextElevation: maxSupport, elevationDrop: dest.elevation - maxSupport };
-  const minSupport = clamp(min, 0, 2);
+  const minSupport = clamp(min, 0, MAX_TERRACE_ELEVATION);
   if (minSupport > dest.elevation) return { nextElevation: minSupport, elevationDrop: dest.elevation - minSupport };
   return { nextElevation: dest.elevation, elevationDrop: 0 };
 }

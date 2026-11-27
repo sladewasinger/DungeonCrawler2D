@@ -1,9 +1,9 @@
 /** Category-colored [M] Overworld Map pins, Waystone '?' beacons, and discovery counter formatting. */
-import { HAVENHOLD_LAYOUT } from "@dc2d/content";
-import { getBiomeEntry } from "@dc2d/content";
+import { HAVENHOLD_LAYOUT, getBiomeEntry } from "@dc2d/content";
+import type { InteriorId } from "@dc2d/contracts";
 import { drawShieldBadge } from "./fogOverlay.js";
 import {
-  CITY_DISTRICTS, CITY_GATES, TOTAL_POI_TYPES, computeDangerTier, getPoiCatalogEntry, isInHavenholdCity, sampleMacroBiome,
+  CITY_DISTRICTS, CITY_GATES, TOTAL_POI_TYPES, computeDangerTier, getInteriorSpec, getPoiCatalogEntry, isInHavenholdCity, sampleMacroBiome,
   type DiscoveryStateSnapshot, type PoiCategory, type PoiKind, type WorldChunkCache,
 } from "@dc2d/engine";
 
@@ -193,7 +193,7 @@ export function drawMapPins(opts: {
 }
 
 function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
-  if (isInHavenholdCity(x, y)) return `Havenhold · Safe · ${Math.round(Math.hypot(x, y))}m`;
+  if (isInHavenholdCity(x, y)) return `Newbury · ${Math.round(Math.hypot(x, y))}m`;
   const biome = sampleMacroBiome(worldSeed, x, y);
   const entry = getBiomeEntry(biome);
   const tier = computeDangerTier(biome, x, y);
@@ -201,8 +201,21 @@ function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string
   return `${entry.displayName} · T${ROMAN[tier] ?? tier} · ${dist}m`;
 }
 
+function interiorBaseZoneId(zoneId: string): InteriorId | null {
+  const parts = zoneId.split(":");
+  if (parts.length < 2 || parts[0] !== "interior") return null;
+  return `interior:${parts[1]}` as InteriorId;
+}
+
 export function formatLocationCompassHint(cache: WorldChunkCache, x: number, y: number): string {
-  if (cache.zoneId?.startsWith("interior:")) return "Havenhold Interior · Safe";
+  if (cache.zoneId?.startsWith("interior:")) {
+    const id = interiorBaseZoneId(cache.zoneId);
+    if (id) {
+      const spec = getInteriorSpec(id);
+      if (spec?.title) return spec.title;
+    }
+    return "Interior";
+  }
   return formatCompassBiomeHint(cache.worldSeed, x, y);
 }
 

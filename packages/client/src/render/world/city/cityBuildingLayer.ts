@@ -7,10 +7,7 @@ import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import type { WorldLayers } from "../chunkProps.js";
 import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
 import { isActorBehindBuilding, stepOcclusionAlpha } from "./buildingOcclusion.js";
-import { mountRoofFadeShopInterior, type InteriorFurnishingsMount } from "./interiorFurnishingLayer.js";
 import { computeWindowGlowAlpha } from "./windowLightSchedule.js";
-
-const ROOF_FADE_SHOP_IDS = new Set(["sera-bakery", "greenleaf-apothecary", "posy-florist"]);
 
 export interface MountedGoldenBuilding {
   readonly id: string;
@@ -21,7 +18,6 @@ export interface MountedGoldenBuilding {
   readonly glow: Sprite | null;
   readonly smoke: Sprite | null;
   readonly smokeOriginY: number;
-  readonly shopInterior: InteriorFurnishingsMount | null;
   alpha: number;
 }
 
@@ -103,8 +99,7 @@ function mountSingleBuilding(b: GoldenBuildingBounds, layers: WorldLayers): Moun
 
   const fx = mountBuildingEffects({ b, cx, elev, hasChimney: Boolean(recipe?.chimneys.length), baseZ: sprite.zIndex, layers });
   const scheduleId = recipe?.emissiveWindows[0]?.scheduleId ?? "shop-evening";
-  const shopInterior = ROOF_FADE_SHOP_IDS.has(b.id) ? mountRoofFadeShopInterior(b.id, layers) : null;
-  return { id: b.id, bounds: b, scheduleId, sprite, shadow, ...fx, shopInterior, alpha: 1 };
+  return { id: b.id, bounds: b, scheduleId, sprite, shadow, ...fx, alpha: 1 };
 }
 
 export function mountChunkGoldenBuildings(
@@ -123,11 +118,6 @@ export function mountChunkGoldenBuildings(
   return out;
 }
 
-function isInsideRoofFadeShop(actor: { readonly x: number; readonly y: number }, b: GoldenBuildingBounds, id: string): boolean {
-  if (!ROOF_FADE_SHOP_IDS.has(id)) return false;
-  return actor.x >= b.minX + 0.15 && actor.x <= b.maxX - 0.15 && actor.y >= b.minY + 0.15 && actor.y <= b.maxY + 0.15;
-}
-
 function stepSmokeWisp(m: MountedGoldenBuilding, timeSec: number | undefined): void {
   if (!m.smoke || timeSec === undefined) return;
   const cycle = (timeSec * 0.35 + (m.bounds.minX * 0.13)) % 1;
@@ -136,9 +126,9 @@ function stepSmokeWisp(m: MountedGoldenBuilding, timeSec: number | undefined): v
   m.smoke.scale.set(0.75 + cycle * 0.9);
 }
 
-function stepWindowGlow(m: MountedGoldenBuilding, inShop: boolean, dayPhase: number): void {
+function stepWindowGlow(m: MountedGoldenBuilding, dayPhase: number): void {
   if (!m.glow) return;
-  const gAlpha = inShop ? 0 : computeWindowGlowAlpha(m.scheduleId, dayPhase) * (m.alpha * m.alpha);
+  const gAlpha = computeWindowGlowAlpha(m.scheduleId, dayPhase) * (m.alpha * m.alpha);
   m.glow.alpha = gAlpha;
   m.glow.visible = gAlpha > 0.02;
 }
@@ -149,14 +139,11 @@ function stepSingleGoldenBuilding(m: MountedGoldenBuilding, opts: {
   readonly dt: number;
   readonly timeSec?: number;
 }): void {
-  const inShop = opts.player ? isInsideRoofFadeShop(opts.player, m.bounds, m.id) : false;
-  const behind = inShop || (opts.player ? isActorBehindBuilding(opts.player, m.bounds) : false);
+  const behind = opts.player ? isActorBehindBuilding(opts.player, m.bounds) : false;
   m.alpha = stepOcclusionAlpha(m.alpha, behind, opts.dt);
-  m.sprite.alpha = inShop ? Math.min(m.alpha, 0.06) : m.alpha;
-  m.shadow.visible = !inShop;
-  if (m.shopInterior && opts.timeSec !== undefined) m.shopInterior.step(opts.timeSec);
+  m.sprite.alpha = m.alpha;
   stepSmokeWisp(m, opts.timeSec);
-  stepWindowGlow(m, inShop, opts.dayPhase);
+  stepWindowGlow(m, opts.dayPhase);
 }
 
 export function stepGoldenBuildings(opts: {
@@ -174,7 +161,6 @@ export function setGoldenBuildingsVisible(mounts: readonly MountedGoldenBuilding
     m.sprite.visible = visible;
     m.shadow.visible = visible;
     if (m.smoke) m.smoke.visible = visible;
-    m.shopInterior?.setVisible(visible);
     if (m.glow) m.glow.visible = visible && m.glow.alpha > 0.02;
   }
 }
@@ -184,7 +170,6 @@ export function destroyGoldenBuildings(mounts: readonly MountedGoldenBuilding[])
     m.sprite.destroy();
     m.shadow.destroy();
     m.smoke?.destroy();
-    m.shopInterior?.destroy();
     m.glow?.destroy();
   }
 }

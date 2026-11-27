@@ -134,7 +134,52 @@ describe("Havenhold layout source & raster", () => {
       expect(reachable.has(`${d.x},${d.y}`), `${b.id}@${d.x},${d.y}`).toBe(true);
     }
   });
+
+  it("[REQ-P14-60] surrounds all 4 sides with fortified perimeter walls and 0 building/wall overlaps", () => {
+    const wallIds = HAVENHOLD_LAYOUT.walls.map((w) => w.id);
+    expect(wallIds.some((id) => id.includes("north"))).toBe(true);
+    expect(wallIds.some((id) => id.includes("south"))).toBe(true);
+    expect(wallIds.some((id) => id.includes("east"))).toBe(true);
+    expect(wallIds.some((id) => id.includes("west"))).toBe(true);
+    expect(findWallOverlappingBuildings(r)).toEqual([]);
+    expect(findBuildingPolygonOverlaps()).toEqual([]);
+  });
 });
+
+function findWallOverlappingBuildings(r: TownRaster): string[] {
+  const hits: string[] = [];
+  for (let i = 0; i < r.building.length; i++) {
+    const bi = r.building[i] ?? -1;
+    if (bi < 0) continue;
+    const tx = r.minX + (i % r.width);
+    const ty = r.minY + Math.floor(i / r.width);
+    const onWall = HAVENHOLD_LAYOUT.walls.some((w) => distToPolyline(tx + 0.5, ty + 0.5, w.points) <= w.width / 2 - 1e-4);
+    if (onWall) hits.push(`${HAVENHOLD_LAYOUT.buildings[bi]?.id}@${tx},${ty}`);
+  }
+  return hits;
+}
+
+function insetVertices(poly: readonly (readonly [number, number])[]): readonly (readonly [number, number])[] {
+  const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
+  const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+  return poly.map(([x, y]) => [cx + (x - cx) * 0.99, cy + (y - cy) * 0.99] as const);
+}
+
+function findBuildingPolygonOverlaps(): string[] {
+  const hits: string[] = [];
+  const all = HAVENHOLD_LAYOUT.buildings;
+  for (let i = 0; i < all.length; i++) {
+    const a = all[i]!;
+    const innerA = insetVertices(a.polygon);
+    for (let j = i + 1; j < all.length; j++) {
+      const b = all[j]!;
+      const overlap = innerA.some((pt) => pointInPolygon(pt[0], pt[1], b.polygon))
+        || insetVertices(b.polygon).some((pt) => pointInPolygon(pt[0], pt[1], a.polygon));
+      if (overlap) hits.push(`${a.id}<->${b.id}`);
+    }
+  }
+  return hits;
+}
 
 function isTileOnAnyWater(cx: number, cy: number): boolean {
   return HAVENHOLD_LAYOUT.water.some((w) => {
