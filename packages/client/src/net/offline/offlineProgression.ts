@@ -2,7 +2,8 @@
 import {
   DEFAULT_FLOOR_DURATION_SEC, STORM_DPS, STORM_DURATION_SEC, WorldChunkCache,
   applyPerkChoice, computeFloorStairwellPos, computeStormSafeRadius, consumeItemFromSlots,
-  createDefaultProgression, createFloorClockState, grantCrawlerXp, resolveCollapsePhase, stepFloorClock,
+  createDefaultProgression, createFloorClockState, grantCrawlerXp, isFloorCollapseDisabled,
+  resolveCollapsePhase, stepFloorClock,
   type BossHudSnapshot, type ClientMessage, type FloorClockSnapshot, type InventorySnapshot,
   type PlayerProgressionSnapshot, type PlayerSnapshot, type ServerMessage, type WorldEntitySnapshot, type WorldEvent,
 } from "@dc2d/engine";
@@ -50,6 +51,7 @@ export function stepOfflineFloorState(opts: {
   const { state, entities, cache, dt, events } = opts;
   state.floorState = stepFloorClock(state.floorState, dt).next;
   state.bossHud = resolveOfflineBossHud(entities, opts.player);
+  if (isFloorCollapseDisabled(state.floorState.floorNumber)) return opts.player;
   if (state.floorState.phase !== "storm" || opts.player.godMode) return opts.player;
   const dist = Math.hypot(opts.player.x - state.floorState.stairwellX, opts.player.y - state.floorState.stairwellY);
   if (dist <= computeStormSafeRadius(state.floorState.stormRemainingSec)) return opts.player;
@@ -121,6 +123,7 @@ function applyOfflineTimeAndXp(opts: {
   readonly state: ClientFloorProgressState; readonly sub: string; readonly value?: number | undefined; readonly worldSeed: number;
 }): void {
   if (opts.sub === "time" && opts.value !== undefined && Number.isFinite(opts.value)) {
+    if (isFloorCollapseDisabled(opts.state.floorState.floorNumber)) return;
     const rem = Math.max(0, opts.value);
     opts.state.floorState = { ...opts.state.floorState, remainingSec: rem, stormRemainingSec: STORM_DURATION_SEC, phase: resolveCollapsePhase(rem, STORM_DURATION_SEC) };
   } else if (opts.sub === "xp" && opts.value && opts.value > 0) {
@@ -152,7 +155,9 @@ export function applyOfflineFloorAdmin(opts: {
   if (sub === "reset") return resetOfflineFloor({ state, player, cache, worldSeed });
   if (sub === "boss") return { ...player, x: state.floorState.stairwellX, y: state.floorState.stairwellY + 4, elevation: 0 };
   if (sub === "storm") {
-    state.floorState = { ...state.floorState, remainingSec: 0, stormRemainingSec: STORM_DURATION_SEC, phase: "storm" };
+    if (!isFloorCollapseDisabled(state.floorState.floorNumber)) {
+      state.floorState = { ...state.floorState, remainingSec: 0, stormRemainingSec: STORM_DURATION_SEC, phase: "storm" };
+    }
   } else if (sub === "unlock") {
     state.floorState = { ...state.floorState, stairwellUnlocked: true };
     cache.setStairwellUnlocked(true, { x: state.floorState.stairwellX, y: state.floorState.stairwellY });

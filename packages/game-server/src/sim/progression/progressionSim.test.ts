@@ -29,6 +29,7 @@ describe("Crawler Progression, DCC Countdown & Hardcore", () => {
     const sim = new WorldSim(1337, { floorDurationSec: 320, hardcore: false });
     const pId = sim.addPlayer("Runner");
     const player = sim.getPlayer(pId)!;
+    sim.handleFloorSlash(pId, ["next"]);
     sim.handleFloorSlash(pId, ["xp", "120"]);
     const perk = player.progression.pendingDraftChoices![0]!;
     sim.handleFloorMessage(pId, { t: "pickPerk", perkId: perk, seq: 1 });
@@ -73,6 +74,7 @@ describe("Crawler Progression, DCC Countdown & Hardcore", () => {
     const sim = new WorldSim(1337, { floorDurationSec: 120, hardcore: true });
     const pId = sim.addPlayer("Ironman");
     const player = sim.getPlayer(pId)!;
+    sim.handleFloorSlash(pId, ["next"]);
     sim.handleFloorSlash(pId, ["xp", "250"]);
     player.gold = 450;
     expect(player.progression.level).toBeGreaterThan(1);
@@ -84,5 +86,28 @@ describe("Crawler Progression, DCC Countdown & Hardcore", () => {
     expect(player.progression.level).toBe(1);
     expect(player.gold).toBe(0);
     expect(player.x).toBe(0.5);
+  });
+
+  it("[REQ-P14-68] disables Floor 1 collapse countdown, storms, and lethal hazards outside Newbury", () => {
+    const sim = new WorldSim(1337, { floorDurationSec: 120, hardcore: false });
+    const pId = sim.addPlayer("Explorer");
+    const player = sim.getPlayer(pId)!;
+    player.x = -120;
+    player.y = 0;
+    const startRem = sim.floor.clock.remainingSec;
+
+    for (let i = 0; i < 100; i++) sim.step(20);
+    expect(sim.floor.clock.floorNumber).toBe(1);
+    expect(sim.floor.clock.remainingSec).toBe(startRem);
+    expect(sim.floor.clock.phase).toBe("active");
+
+    sim.handleFloorSlash(pId, ["storm"]);
+    sim.handleFloorSlash(pId, ["collapse"]);
+    expect(sim.floor.clock.phase).toBe("active");
+    expect(player.combat.hp).toBe(player.combat.maxHp);
+
+    sim.floor.hydrateWorldDeltas({ floorNumber: 1, collapseRemainingSec: 0 }, sim.cache);
+    expect(sim.floor.clock.phase).toBe("active");
+    expect(sim.floor.clock.remainingSec).toBeGreaterThan(0);
   });
 });

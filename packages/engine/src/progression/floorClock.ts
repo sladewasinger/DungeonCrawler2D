@@ -11,6 +11,13 @@ export const STORM_DPS = 8;
 export const STORM_MAX_RADIUS_TILES = 260;
 export const STORM_MIN_RADIUS_TILES = 12;
 
+/** Floor 1 collapse is currently disabled so players can freely leave Newbury without collapse death [REQ-P14-68]. */
+export const FLOOR_1_COLLAPSE_DISABLED = true;
+
+export function isFloorCollapseDisabled(floorNumber: number): boolean {
+  return FLOOR_1_COLLAPSE_DISABLED && floorNumber <= 1;
+}
+
 export function sanitizeFloorDurationSec(raw?: number | undefined): number {
   if (raw === undefined || !Number.isFinite(raw)) return DEFAULT_FLOOR_DURATION_SEC;
   return Math.max(MIN_FLOOR_DURATION_SEC, Math.floor(raw));
@@ -43,11 +50,12 @@ export function createFloorClockState(opts: {
   readonly stairwellUnlocked?: boolean | undefined;
 }): FloorClockSnapshot {
   const remainingSec = opts.durationSec ?? DEFAULT_FLOOR_DURATION_SEC;
+  const floorNumber = Math.max(1, Math.floor(opts.floorNumber));
   return {
-    floorNumber: Math.max(1, Math.floor(opts.floorNumber)),
+    floorNumber,
     remainingSec,
     stormRemainingSec: STORM_DURATION_SEC,
-    phase: resolveCollapsePhase(remainingSec, STORM_DURATION_SEC),
+    phase: isFloorCollapseDisabled(floorNumber) ? "active" : resolveCollapsePhase(remainingSec, STORM_DURATION_SEC),
     hardcore: opts.hardcore,
     stairwellX: opts.stairwellX,
     stairwellY: opts.stairwellY,
@@ -60,6 +68,7 @@ export function stepFloorClock(state: FloorClockSnapshot, dtSeconds: number): {
   readonly enteredStorm: boolean;
   readonly collapsedNow: boolean;
 } {
+  if (isFloorCollapseDisabled(state.floorNumber)) return { next: state, enteredStorm: false, collapsedNow: false };
   if (state.phase === "collapsed") return { next: state, enteredStorm: false, collapsedNow: false };
   const dt = Math.max(0, dtSeconds);
   let remainingSec = state.remainingSec;

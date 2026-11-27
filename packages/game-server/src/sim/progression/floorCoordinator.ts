@@ -1,5 +1,5 @@
 /** Coordinates DCC Floor Collapse Clock, Floor Boss fights, Stairwell Keystones/Descent, XP/Perks, and /floor commands. */
-import { DEFAULT_FLOOR_DURATION_SEC, type ClientMessage, type FloorClockSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
+import { DEFAULT_FLOOR_DURATION_SEC, isFloorCollapseDisabled, type ClientMessage, type FloorClockSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
 import { FloorBossCoordinator } from "../bosses/floorBossAi.js";
 import type { CombatWorld } from "../combatSim.js";
 import type { SimPlayer } from "../survival/worldPersistenceSync.js";
@@ -201,6 +201,7 @@ export class FloorCoordinator {
   }
 
   private cmdTime(num: number): string {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return `Floor ${this.clock.floorNumber} collapse is currently disabled.`;
     if (!Number.isFinite(num)) return "Usage: /floor time <seconds>";
     this.timer.setRemainingSec(num);
     return `Floor ${this.clock.floorNumber} timer: ${Math.round(this.clock.remainingSec)}s (${this.clock.phase}).`;
@@ -220,13 +221,23 @@ export class FloorCoordinator {
     return "Floor 1 reset (active, non-hardcore).";
   }
 
+  private runCollapseSub(sub: "storm" | "collapse"): string {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return `Floor ${this.clock.floorNumber} collapse is currently disabled.`;
+    if (sub === "storm") {
+      this.timer.forceStorm();
+      return `Floor ${this.clock.floorNumber} Collapse Storm started (60s).`;
+    }
+    this.timer.forceCollapse();
+    return `Floor ${this.clock.floorNumber} collapsed.`;
+  }
+
   runCommand(opts: { readonly host: FloorCoordinatorHost; readonly player: SimPlayer; readonly sub: string; readonly rawArg?: string | undefined; readonly value?: number | undefined }): string {
     const sub = opts.sub.toLowerCase();
     const num = opts.value ?? (opts.rawArg !== undefined ? Number(opts.rawArg) : NaN);
     const map: Readonly<Record<string, () => string>> = {
       time: () => this.cmdTime(num),
-      storm: () => { this.timer.forceStorm(); return `Floor ${this.clock.floorNumber} Collapse Storm started (60s).`; },
-      collapse: () => { this.timer.forceCollapse(); return `Floor ${this.clock.floorNumber} collapsed.`; },
+      storm: () => this.runCollapseSub("storm"),
+      collapse: () => this.runCollapseSub("collapse"),
       hardcore: () => this.cmdHardcore(opts.rawArg),
       reset: () => this.cmdReset(opts.host),
       unlock: () => this.cmdUnlock(opts.player, opts.host),

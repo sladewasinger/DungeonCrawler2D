@@ -1,5 +1,5 @@
 /** World-space Collapse Storm shrinking boundary ring + perimeter hazard shroud [REQ-P10-06]. */
-import { TILE_PX, computeStormSafeRadius, type FloorClockSnapshot } from "@dc2d/engine";
+import { TILE_PX, computeStormSafeRadius, isFloorCollapseDisabled, type FloorClockSnapshot } from "@dc2d/engine";
 import { Container, Graphics } from "pixi.js";
 
 export class CollapseStormLayer {
@@ -14,7 +14,7 @@ export class CollapseStormLayer {
   sync(opts: { readonly clock: FloorClockSnapshot | undefined; readonly cameraX: number; readonly cameraY: number; readonly timeSec: number }): void {
     const { clock, cameraX, cameraY, timeSec } = opts;
     this.g.clear();
-    if (!clock || (clock.phase !== "storm" && clock.phase !== "collapsed")) {
+    if (!clock || isFloorCollapseDisabled(clock.floorNumber) || (clock.phase !== "storm" && clock.phase !== "collapsed")) {
       this.root.visible = false;
       return;
     }

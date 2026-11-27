@@ -2,7 +2,7 @@
 import {
   DEFAULT_FLOOR_DURATION_SEC, STORM_DPS, STORM_DURATION_SEC, WorldChunkCache,
   computeFloorStairwellPos, computeStormSafeRadius, consumeItemFromSlots, createFloorClockState,
-  isInWorldSanctuary, resolveCollapsePhase, sanitizeFloorDurationSec, stepFloorClock,
+  isFloorCollapseDisabled, isInWorldSanctuary, resolveCollapsePhase, sanitizeFloorDurationSec, stepFloorClock,
   type FloorClockSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { clearPlayerCombatOnFatal } from "../combat/playerCombatHits.js";
@@ -51,13 +51,14 @@ export class FloorTimerSim {
     const floor = Math.max(1, Math.floor(opts.floorNumber));
     const sw = computeFloorStairwellPos(opts.worldSeed, floor);
     opts.cache.setFloorNumber(floor);
-    const rem = Math.max(0, opts.remainingSec);
+    const collapseOff = isFloorCollapseDisabled(floor);
+    const rem = collapseOff ? this.defaultDurationSec : Math.max(0, opts.remainingSec);
     this.clock = {
       ...this.clock,
       floorNumber: floor,
       remainingSec: rem,
-      stormRemainingSec: rem > 0 ? STORM_DURATION_SEC : STORM_DURATION_SEC,
-      phase: resolveCollapsePhase(rem, STORM_DURATION_SEC),
+      stormRemainingSec: STORM_DURATION_SEC,
+      phase: collapseOff ? "active" : resolveCollapsePhase(rem, STORM_DURATION_SEC),
       stairwellX: sw.x,
       stairwellY: sw.y,
     };
@@ -87,6 +88,7 @@ export class FloorTimerSim {
   }
 
   setRemainingSec(sec: number): void {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return;
     const rem = Math.max(0, sec);
     const storm = STORM_DURATION_SEC;
     this.clock = {
@@ -98,10 +100,12 @@ export class FloorTimerSim {
   }
 
   forceStorm(): void {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return;
     this.clock = { ...this.clock, remainingSec: 0, stormRemainingSec: STORM_DURATION_SEC, phase: "storm" };
   }
 
   forceCollapse(): void {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return;
     this.clock = { ...this.clock, remainingSec: 0, stormRemainingSec: 0, phase: "collapsed" };
   }
 
@@ -191,6 +195,7 @@ export class FloorTimerSim {
     readonly dtSeconds: number; readonly players: Iterable<SimPlayer>;
     readonly cache: WorldChunkCache; readonly events: WorldEvent[]; readonly onFatal?: ((p: SimPlayer) => void) | undefined;
   }): void {
+    if (isFloorCollapseDisabled(this.clock.floorNumber)) return;
     if (this.clock.phase !== "storm" && this.clock.phase !== "collapsed") return;
     this.stormDamageAcc += opts.dtSeconds;
     if (this.stormDamageAcc < 0.5) return;

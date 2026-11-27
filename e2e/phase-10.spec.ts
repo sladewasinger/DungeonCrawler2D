@@ -42,6 +42,8 @@ test("[REQ-P10-03][REQ-P10-04][REQ-P10-05][REQ-P10-06][REQ-P10-07][REQ-P10-15] C
     await page.keyboard.press("Escape");
   }
 
+  await runFloorAdmin(page, "next");
+  await expect(page.locator(SEL_FLOOR_TIMER)).toContainText("FLOOR 2", { timeout: 5_000 });
   await runFloorAdmin(page, "time", 240);
   await expect(page.locator(SEL_FLOOR_TIMER)).toHaveAttribute("data-phase", "warning", { timeout: 5_000 });
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-05" });

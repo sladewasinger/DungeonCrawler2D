@@ -1,5 +1,5 @@
 /** Top-center DCC Floor Collapse Countdown HUD badge (Floor N | MM:SS + Warning/Storm/Collapsed/HC). */
-import { formatFloorClock, type FloorClockSnapshot } from "@dc2d/engine";
+import { formatFloorClock, isFloorCollapseDisabled, type FloorClockSnapshot } from "@dc2d/engine";
 
 const CSS_ID = "dc2d-floor-timer-css";
 
@@ -42,13 +42,15 @@ export class CollapseTimerHud {
   sync(clock?: FloorClockSnapshot | undefined): void {
     if (!clock) { this.el.hidden = true; return; }
     this.el.hidden = false;
-    const isStorm = clock.phase === "storm";
-    const secText = clock.phase === "collapsed" ? "COLLAPSED" : isStorm ? `STORM ${formatFloorClock(clock.stormRemainingSec)}` : formatFloorClock(clock.remainingSec);
-    const label = `FLOOR ${clock.floorNumber} · ${secText}`;
-    const sig = `${label}:${clock.phase}:${clock.hardcore}`;
+    const collapseDisabled = isFloorCollapseDisabled(clock.floorNumber);
+    const phase = collapseDisabled ? "active" : clock.phase;
+    const isStorm = phase === "storm";
+    const secText = phase === "collapsed" ? "COLLAPSED" : isStorm ? `STORM ${formatFloorClock(clock.stormRemainingSec)}` : formatFloorClock(clock.remainingSec);
+    const label = collapseDisabled ? `FLOOR ${clock.floorNumber}` : `FLOOR ${clock.floorNumber} · ${secText}`;
+    const sig = `${label}:${phase}:${clock.hardcore}`;
     if (sig === this.lastSig) return;
     this.lastSig = sig;
-    this.el.dataset.phase = clock.phase;
+    this.el.dataset.phase = phase;
     this.textEl.textContent = label;
     this.hcEl.hidden = !clock.hardcore;
   }
