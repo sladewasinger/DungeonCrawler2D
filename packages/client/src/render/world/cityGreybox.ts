@@ -1,11 +1,13 @@
 /** G1 greybox rendering helpers for extruded town buildings, roof colors, walls, and door markers. */
-import { HAVENHOLD_LAYOUT, getHavenholdRaster, rasterIndexOf } from "@dc2d/content";
+import { getActiveTownLayout, getHavenholdRaster, rasterIndexOf, type TownLayoutSource } from "@dc2d/content";
 import { GroundKind, getBuildingAtTile, isGoldenBlockBuildingId, type WorldChunkCache } from "@dc2d/engine";
+import { getLoadedSpriteAsset } from "../textures/spriteManifest.js";
 import { TERRAIN_TEX_PX } from "../textures/terrainTextures.js";
 
 export function isGoldenSuppressedTile(wx: number, wy: number, ground: GroundKind): boolean {
   if (ground !== GroundKind.BuildingRoof) return false;
-  return isGoldenBlockBuildingId(getBuildingAtTile(wx, wy));
+  const id = getBuildingAtTile(wx, wy);
+  return Boolean(id && isGoldenBlockBuildingId(id) && getLoadedSpriteAsset(`kit/buildings/${id}`));
 }
 
 export function paintGoldenBuildingPad(ctx: CanvasRenderingContext2D, px: number): void {
@@ -26,23 +28,30 @@ export function paintGoldenBuildingPad(ctx: CanvasRenderingContext2D, px: number
 const RIM_DARK = "#1b202a";
 const LIFT_TEX_PX = 20;
 
-const southDoorStoops = new Set(
-  HAVENHOLD_LAYOUT.buildings.flatMap((b) =>
-    b.doors.filter((d) => d.facing === "south").map((d) => `${d.x},${d.y - 1}`),
-  ),
-);
+let cachedStoops: {
+  readonly layout: TownLayoutSource;
+  readonly south: ReadonlySet<string>;
+  readonly enterableSouth: ReadonlySet<string>;
+} | null = null;
 
-const enterableSouthStoops = new Set(
-  HAVENHOLD_LAYOUT.buildings.flatMap((b) =>
-    (b.enterable ? b.doors : []).filter((d) => d.facing === "south").map((d) => `${d.x},${d.y - 1}`),
-  ),
-);
+function getStoopSets() {
+  const layout = getActiveTownLayout();
+  if (cachedStoops && cachedStoops.layout === layout) return cachedStoops;
+  const south = new Set(
+    layout.buildings.flatMap((b) => b.doors.filter((d) => d.facing === "south").map((d) => `${d.x},${d.y - 1}`)),
+  );
+  const enterableSouth = new Set(
+    layout.buildings.flatMap((b) => (b.enterable ? b.doors : []).filter((d) => d.facing === "south").map((d) => `${d.x},${d.y - 1}`)),
+  );
+  cachedStoops = { layout, south, enterableSouth };
+  return cachedStoops;
+}
 
 function buildingRoofColor(wx: number, wy: number): string {
   const r = getHavenholdRaster();
   const ri = rasterIndexOf(r, wx, wy);
   const bi = ri >= 0 ? (r.building[ri] ?? -1) : -1;
-  return HAVENHOLD_LAYOUT.buildings[bi]?.roofColor ?? "#9c523b";
+  return getActiveTownLayout().buildings[bi]?.roofColor ?? "#9c523b";
 }
 
 export function paintGreyboxTopCell(opts: {
@@ -99,8 +108,9 @@ function paintSouthFacadeDetail(opts: {
   readonly px: number;
 }): void {
   const { ctx, isTopFloor, key, px } = opts;
-  const open = enterableSouthStoops.has(key);
-  if (southDoorStoops.has(key)) {
+  const stoops = getStoopSets();
+  const open = stoops.enterableSouth.has(key);
+  if (stoops.south.has(key)) {
     if (isTopFloor) paintSouthDoorwayUpper(ctx, px, open);
     else paintSouthDoorwayLower(ctx, px, open);
     return;

@@ -1,5 +1,6 @@
 /** Roster of 22 named animated 3D Havenhold citizens, shopkeepers, and gate guards with multi-stop job schedules. */
 import type { InteriorId, NpcKind, ZoneKind } from "@dc2d/contracts";
+import { applyNpcWaypointOverrides } from "./dressing/curatedDressing.js";
 import { EXTRA_TOWN_NPCS } from "./extraTownNpcs.js";
 
 export type VoiceWaveform = "sine" | "triangle" | "square" | "sawtooth";
@@ -65,7 +66,7 @@ const GIFT_ARROW = "arrow";
 
 const wp = (zoneId: "overworld" | InteriorId, x: number, y: number): CityNpcWaypoint => ({ zoneId, x, y });
 
-export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
+export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<CityNpcWaypoint, CityNpcDef>([
   {
     id: "guide-thorne", name: "Elder Thorne", title: "Guildmaster", role: "guide", homeZone: Z_GLD,
     dayRoute: [wp(Z_GLD, 9.0, 4.4), wp(Z_GLD, 6.2, 5.6), wp(Z_GLD, 11.8, 5.6)],
@@ -249,7 +250,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = [
     tipsyNightLines: ["Shhh... *hic*... don't tell Sentinel Orin my boots are in the washbasin..."],
   },
   ...EXTRA_TOWN_NPCS,
-];
+]);
 
 const NPC_MAP = new Map<string, CityNpcDef>(CITY_NPC_ROSTER.map((npc) => [npc.id, npc]));
 

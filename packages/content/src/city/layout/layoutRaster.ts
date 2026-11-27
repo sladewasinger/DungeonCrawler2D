@@ -104,18 +104,29 @@ function paintWater(r: TownRaster, water: LayoutWater): void {
   });
 }
 
+function paintRegionEntry(r: TownRaster, region: TownLayoutSource["regions"][number]): void {
+  const s = region.surface ? surfaceIndex(region.surface) : -1;
+  paintShape(r, { polygon: region.polygon }, (idx) => {
+    if (region.elevation !== undefined) r.elevation[idx] = region.elevation;
+    if (s >= 0) r.surface[idx] = s;
+  });
+}
+
 function paintAreas(r: TownRaster, src: TownLayoutSource): void {
   for (const region of src.regions) {
-    const s = region.surface ? surfaceIndex(region.surface) : -1;
-    paintShape(r, { polygon: region.polygon }, (idx) => {
-      if (region.elevation !== undefined) r.elevation[idx] = region.elevation;
-      if (s >= 0) r.surface[idx] = s;
-    });
+    if (region.layer === "overlay") continue;
+    paintRegionEntry(r, region);
   }
   for (const zone of src.zones) {
     if (!zone.surface) continue;
     const s = surfaceIndex(zone.surface);
     paintShape(r, { polygon: zone.polygon }, (idx) => { r.surface[idx] = s; });
+  }
+}
+
+function paintOverlayRegions(r: TownRaster, src: TownLayoutSource): void {
+  for (const region of src.regions) {
+    if (region.layer === "overlay") paintRegionEntry(r, region);
   }
 }
 
@@ -169,6 +180,7 @@ export function rasterizeTownLayout(src: TownLayoutSource): TownRaster {
     }
   });
   paintStructures(r, src);
+  paintOverlayRegions(r, src);
   markStairs(r, src);
   return r;
 }

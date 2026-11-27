@@ -1,5 +1,5 @@
 /** Golden Block geographic slice and lookup helpers for Havenhold Gate G3 [REQ-P14-08][REQ-P14-14]. */
-import { HAVENHOLD_LAYOUT, getHavenholdRaster, rasterIndexOf } from "@dc2d/content";
+import { getActiveTownLayout, getHavenholdRaster, rasterIndexOf, type TownLayoutSource } from "@dc2d/content";
 
 export const GOLDEN_BLOCK_BOUNDS = {
   minX: -64,
@@ -28,30 +28,42 @@ export function isInGoldenBlock(wx: number, wy: number): boolean {
     && wy >= GOLDEN_BLOCK_BOUNDS.minY && wy <= GOLDEN_BLOCK_BOUNDS.maxY;
 }
 
-const GOLDEN_BUILDINGS: readonly GoldenBuildingBounds[] = HAVENHOLD_LAYOUT.buildings
-  .map((b) => ({ id: b.id, ...buildingBox(b.polygon), floors: b.floors }))
-  .filter((b) => isInGoldenBlock((b.minX + b.maxX) * 0.5, (b.minY + b.maxY) * 0.5));
+interface GoldenCache {
+  readonly layout: TownLayoutSource;
+  readonly buildings: readonly GoldenBuildingBounds[];
+  readonly ids: ReadonlySet<string>;
+  readonly map: ReadonlyMap<string, GoldenBuildingBounds>;
+}
 
-const GOLDEN_BUILDING_IDS = new Set<string>(GOLDEN_BUILDINGS.map((b) => b.id));
-const GOLDEN_BUILDING_MAP = new Map<string, GoldenBuildingBounds>(GOLDEN_BUILDINGS.map((b) => [b.id, b]));
+let goldenCache: GoldenCache | null = null;
+
+function getGoldenCache(): GoldenCache {
+  const layout = getActiveTownLayout();
+  if (goldenCache && goldenCache.layout === layout) return goldenCache;
+  const buildings = layout.buildings
+    .map((b) => ({ id: b.id, ...buildingBox(b.polygon), floors: b.floors }))
+    .filter((b) => isInGoldenBlock((b.minX + b.maxX) * 0.5, (b.minY + b.maxY) * 0.5));
+  goldenCache = {
+    layout,
+    buildings,
+    ids: new Set<string>(buildings.map((b) => b.id)),
+    map: new Map<string, GoldenBuildingBounds>(buildings.map((b) => [b.id, b])),
+  };
+  return goldenCache;
+}
 
 export function isGoldenBlockBuildingId(buildingId: string | null | undefined): boolean {
-  return Boolean(buildingId && GOLDEN_BUILDING_IDS.has(buildingId));
+  return Boolean(buildingId && getGoldenCache().ids.has(buildingId));
 }
 
 export function getGoldenBlockBuildings(): readonly GoldenBuildingBounds[] {
-  return GOLDEN_BUILDINGS;
+  return getGoldenCache().buildings;
 }
 
-export function getGoldenBuildingBounds(buildingId: string): GoldenBuildingBounds | undefined {
-  return GOLDEN_BUILDING_MAP.get(buildingId);
-}
-
-/** Returns the layout building id owning tile (wx, wy), or null if not a building tile. */
 export function getBuildingAtTile(wx: number, wy: number): string | null {
   const r = getHavenholdRaster();
   const ri = rasterIndexOf(r, wx, wy);
   if (ri < 0) return null;
   const bi = r.building[ri] ?? -1;
-  return bi >= 0 ? (HAVENHOLD_LAYOUT.buildings[bi]?.id ?? null) : null;
+  return bi >= 0 ? (getActiveTownLayout().buildings[bi]?.id ?? null) : null;
 }

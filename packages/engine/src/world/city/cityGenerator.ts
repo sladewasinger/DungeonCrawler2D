@@ -1,6 +1,6 @@
 /** Deterministic chunk generator for the 128x128 Havenhold town box: authored layout tiles, greybox building blocks, wilderness fill. */
 import {
-  HAVENHOLD_LAYOUT, TOWN_SURFACES, WILDERNESS_SURFACE, cityAnchor, getHavenholdRaster, rasterIndexOf,
+  TOWN_SURFACES, WILDERNESS_SURFACE, cityAnchor, getActiveTownLayout, getHavenholdRaster, rasterIndexOf,
   type TownRaster, type TownSurface,
 } from "@dc2d/content";
 import { GroundKind, PropKind } from "@dc2d/contracts";
@@ -9,7 +9,7 @@ import { chooseBiomeTileProp } from "../biomes/biomeProps.js";
 import { sampleWorldTile } from "../biomeSampler.js";
 import { CHUNK_SIZE, worldTileIndex, type ChunkProp, type PointLightSpec, type WorldChunk } from "../types.js";
 import { buildingHasDiagonalEdge, isTileFullyInsideBuilding } from "./buildingPolygonCollision.js";
-import { CITY_HERO_DOORS, TOWN_BOX_HALF_SIZE } from "./cityLayout.js";
+import { TOWN_BOX_HALF_SIZE } from "./cityLayout.js";
 
 /** G1 greybox: buildings and walls render as raised blocks this many levels above their terrace. */
 const GREYBOX_STRUCTURE_LIFT = 2;
@@ -52,7 +52,7 @@ const structureElevOffset = (surface: TownSurface): number =>
 
 function isPartialDiagonalBuildingTile(r: TownRaster, ri: number, t: TileCtx): boolean {
   const bi = r.building[ri] ?? -1;
-  const b = bi >= 0 ? HAVENHOLD_LAYOUT.buildings[bi] : undefined;
+  const b = bi >= 0 ? getActiveTownLayout().buildings[bi] : undefined;
   return Boolean(b && buildingHasDiagonalEdge(b.id) && !isTileFullyInsideBuilding(t.wx, t.wy, b.polygon));
 }
 
@@ -112,12 +112,30 @@ function addTownProp(out: { readonly props: ChunkProp[]; readonly r: TownRaster 
 }
 
 function stampDoorLights(box: ChunkBox, lights: PointLightSpec[]): void {
-  for (const b of HAVENHOLD_LAYOUT.buildings) {
+  for (const b of getActiveTownLayout().buildings) {
     if (!b.enterable) continue;
     for (const d of b.doors) {
       if (!inBox(box, d.x + 0.5, d.y + 0.5)) continue;
       lights.push({ id: `door:${b.id}`, kind: "torch", x: d.x + 0.5, y: d.y + 0.5, color: LANTERN_COLOR, radiusPx: 150, intensity: 0.9 });
     }
+  }
+}
+
+const INWARD_OFFSET: Readonly<Record<string, readonly [number, number]>> = {
+  north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0],
+};
+
+function maybeAddHeroDoorProp(box: ChunkBox, d: { readonly x: number; readonly y: number; readonly facing: string; readonly interiorId?: string | undefined }, out: { readonly props: ChunkProp[]; readonly r: TownRaster }): void {
+  if (d.interiorId === undefined) return;
+  const [ix, iy] = INWARD_OFFSET[d.facing] ?? [0, -1];
+  const propX = d.x + 0.5 + ix * 0.22;
+  const propY = d.y + 0.5 + iy * 0.22;
+  if (inBox(box, propX, propY)) addTownProp(out, { kind: PropKind.InteriorDoor, x: propX, y: propY, radius: 0 });
+}
+
+function stampHeroDoorProps(box: ChunkBox, out: { readonly props: ChunkProp[]; readonly r: TownRaster }): void {
+  for (const b of getActiveTownLayout().buildings) {
+    for (const d of b.doors) maybeAddHeroDoorProp(box, d, out);
   }
 }
 
@@ -135,9 +153,7 @@ function stampServiceProps(box: ChunkBox, out: { readonly props: ChunkProp[]; re
     const [ax, ay] = cityAnchor(anchor);
     if (inBox(box, ax + dx, ay)) addTownProp(out, { kind, x: ax + dx, y: ay, radius });
   }
-  for (const door of CITY_HERO_DOORS) {
-    if (inBox(box, door.propX, door.propY)) addTownProp(out, { kind: PropKind.InteriorDoor, x: door.propX, y: door.propY, radius: 0 });
-  }
+  stampHeroDoorProps(box, out);
 }
 
 function stampTownProps(box: ChunkBox, out: { readonly props: ChunkProp[]; readonly lights: PointLightSpec[]; readonly r: TownRaster }): void {

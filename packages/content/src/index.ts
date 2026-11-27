@@ -54,9 +54,25 @@ export * from "./city/housingCatalog.js";
 export * from "./city/interactions/townReadables.js";
 export * from "./city/layout/layoutTypes.js";
 export * from "./city/buildings/buildingRecipeTypes.js";
-export { HAVENHOLD_RECIPES, buildHavenholdRecipes, getBuildingRecipe } from "./city/buildings/havenholdRecipes.js";
-export { HAVENHOLD_LAYOUT, CITY_VIEWPOINT_IDS, cityAnchor, getHavenholdRaster } from "./city/layout/havenholdLayout.js";
-export { rasterIndexOf, surfaceIndex } from "./city/layout/layoutRaster.js";
+export * from "./city/dressing/dressingTypes.js";
+export {
+  ALL_CURATED_DRESSING, CURATED_DRESSING_DATA, CURATED_GOLDEN_DRESSING, OUTER_DISTRICTS_DRESSING,
+  TOWN_POINT_OVERRIDES, applyNpcWaypointOverrides, applyZonePointOverrides,
+  getActiveCuratedDressing, getActivePointOverrides, setActiveCuratedDressingOverride, setActivePointOverrides,
+} from "./city/dressing/curatedDressing.js";
+export {
+  HAVENHOLD_RECIPES, buildHavenholdRecipes, getBuildingRecipe, setActiveBuildingRecipesOverride,
+} from "./city/buildings/havenholdRecipes.js";
+export {
+  HAVENHOLD_LAYOUT, CITY_VIEWPOINT_IDS, cityAnchor, getActiveTownLayout, getHavenholdRaster, setActiveTownLayoutOverride,
+} from "./city/layout/havenholdLayout.js";
+export * from "./maps/buildingCatalogTypes.js";
+export * from "./maps/buildingCatalog.js";
+export * from "./maps/townMapTypes.js";
+export * from "./maps/townMapCodec.js";
+export * from "./maps/townMapCompat.js";
+export * from "./maps/townMap.js";
+export { rasterIndexOf, rasterizeTownLayout, surfaceIndex } from "./city/layout/layoutRaster.js";
 export { distToPolyline, pointInPolygon, segmentLength, turnAngleDeg } from "./city/layout/layoutGeometry.js";
 export * from "./progression/perks.js";
 export * from "./progression/masteries.js";

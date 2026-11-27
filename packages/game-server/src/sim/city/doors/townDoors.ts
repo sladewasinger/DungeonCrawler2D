@@ -1,5 +1,5 @@
 /** Pure Havenhold door lock catalog, knock responses, open-hours rules, and persistent unlocks [REQ-P14-15][REQ-P14-16]. */
-import { HAVENHOLD_LAYOUT } from "@dc2d/content";
+import { getActiveTownLayout } from "@dc2d/content";
 
 export type DoorStateKind = "open" | "closed-hours" | "members-only" | "sleeping" | "away" | "locked-key" | "blocked";
 
@@ -28,7 +28,7 @@ function normalizeReason(lock: string): DoorStateKind {
 }
 
 export function listAllTownDoors(): readonly TownDoorSummary[] {
-  return HAVENHOLD_LAYOUT.buildings.map((b) => ({
+  return getActiveTownLayout().buildings.map((b) => ({
     buildingId: b.id,
     buildingName: b.name,
     doorCount: b.doors.length,
@@ -74,7 +74,7 @@ export function resolveDoorInteraction(opts: {
   readonly dayPhase: number;
   readonly unlockedIds: ReadonlySet<string>;
 }): DoorKnockResult {
-  const b = HAVENHOLD_LAYOUT.buildings.find((x) => x.id === opts.buildingId);
+  const b = getActiveTownLayout().buildings.find((x) => x.id === opts.buildingId);
   if (!b) return { enterableNow: false, state: "blocked", message: "No door here." };
   if (b.enterable || opts.unlockedIds.has(b.id)) {
     return resolveOpenBuildingDoor({ buildingId: b.id, buildingName: b.name, use: b.use, dayPhase: opts.dayPhase });

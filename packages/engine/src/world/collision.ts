@@ -29,6 +29,7 @@ export class WorldChunkCache {
   private floorNumber: number;
   private readonly chunks = new Map<string, WorldChunk>();
   private readonly deltaOverlay = new WorldDeltaOverlay();
+  private readonly customChunkRevisions = new Map<string, number>();
   private lastChunkKey: string | null = null;
   private lastChunk: WorldChunk | null = null;
 
@@ -118,7 +119,17 @@ export class WorldChunkCache {
 
   size(): number { return this.chunks.size; }
   deltaRevision(): number { return this.deltaOverlay.revision; }
-  chunkRevision(cx: number, cy: number): number { return this.deltaOverlay.chunkRevision(cx, cy); }
+  chunkRevision(cx: number, cy: number): number {
+    return this.deltaOverlay.chunkRevision(cx, cy) + (this.customChunkRevisions.get(chunkKey(cx, cy)) ?? 0);
+  }
+  invalidateChunk(cx: number, cy: number): void {
+    const key = chunkKey(cx, cy);
+    this.deleteCachedChunk(key);
+    this.customChunkRevisions.set(key, (this.customChunkRevisions.get(key) ?? 0) + 1);
+  }
+  invalidateChunks(coords: readonly (readonly [number, number])[]): void {
+    for (const [cx, cy] of coords) this.invalidateChunk(cx, cy);
+  }
   worldDeltaSnapshot(): WorldDeltaSnapshot { return this.deltaOverlay.toSnapshot(); }
   setDepletedProp(delta: DepletedPropDelta): void { this.deleteCachedChunk(this.deltaOverlay.setDepletedProp(delta)); }
   restoreProp(propId: string): void { this.deleteCachedChunk(this.deltaOverlay.restoreProp(propId)); }

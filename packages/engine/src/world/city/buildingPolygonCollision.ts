@@ -1,5 +1,5 @@
 /** Exact circle/capsule-vs-polygon collision & sliding for diagonal/chamfered Havenhold buildings. */
-import { HAVENHOLD_LAYOUT, type LayoutBuilding } from "@dc2d/content";
+import { getActiveTownLayout, type LayoutBuilding, type TownLayoutSource } from "@dc2d/content";
 
 export interface Point2D { readonly x: number; readonly y: number }
 
@@ -34,14 +34,22 @@ function indexBuildingPoly(b: LayoutBuilding): SolidBuildingPoly {
   };
 }
 
-const SOLID_BUILDINGS: readonly SolidBuildingPoly[] = HAVENHOLD_LAYOUT.buildings.map(indexBuildingPoly);
+let polyCache: {
+  readonly layout: TownLayoutSource;
+  readonly solid: readonly SolidBuildingPoly[];
+  readonly diagMap: ReadonlyMap<string, SolidBuildingPoly>;
+} | null = null;
 
-const BUILDING_DIAG_MAP = new Map<string, SolidBuildingPoly>(
-  HAVENHOLD_LAYOUT.buildings.map((b) => [b.id, indexBuildingPoly(b)]),
-);
+function getSolidBuildingIndex() {
+  const layout = getActiveTownLayout();
+  if (polyCache && polyCache.layout === layout) return polyCache;
+  const solid = layout.buildings.map(indexBuildingPoly);
+  polyCache = { layout, solid, diagMap: new Map(solid.map((s) => [s.id, s])) };
+  return polyCache;
+}
 
 export function buildingHasDiagonalEdge(id: string): boolean {
-  return BUILDING_DIAG_MAP.get(id)?.hasDiagonalEdge ?? false;
+  return getSolidBuildingIndex().diagMap.get(id)?.hasDiagonalEdge ?? false;
 }
 
 function pointInOrOnPoly(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -127,7 +135,7 @@ export function pushOutOfBuildingPolygons(
   const out = { x: pos.x, y: pos.y };
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
-    for (const poly of SOLID_BUILDINGS) moved = resolveSinglePoly(out, poly, effR) || moved;
+    for (const poly of getSolidBuildingIndex().solid) moved = resolveSinglePoly(out, poly, effR) || moved;
     if (!moved) break;
   }
   return out;
@@ -147,6 +155,6 @@ export function maxBuildingPolygonOverlap(
   if (!isPolyCollisionActive(pos, opts)) return 0;
   const effR = opts.radius + Math.max(Math.abs(opts.segX), Math.abs(opts.segY)) * 0.45;
   let worst = 0;
-  for (const poly of SOLID_BUILDINGS) worst = Math.max(worst, polyOverlapDepth(pos, poly, effR));
+  for (const poly of getSolidBuildingIndex().solid) worst = Math.max(worst, polyOverlapDepth(pos, poly, effR));
   return worst;
 }

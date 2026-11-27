@@ -1,10 +1,11 @@
 /** Full catalog of Havenhold world readables (shop menus, plaques, graffiti, letters & rotating notice board) [REQ-P14-19]. */
+import { TOWN_POINT_OVERRIDES, applyZonePointOverrides } from "../dressing/curatedDressing.js";
 import { NOTICE_BOARD_POSTS, type TownReadableDef } from "./noticeBoardPosts.js";
 
 export type { TownReadableDef };
 export { NOTICE_BOARD_POSTS };
 
-export const STATIC_TOWN_READABLES: readonly TownReadableDef[] = [
+export const STATIC_TOWN_READABLES: readonly TownReadableDef[] = applyZonePointOverrides([
   { id: "sign-plaza-fork", category: "signpost", title: "Central Fork Signpost", body: "North: Civic Heights & Guild Hall | West: Anvil Row & Mill Gate | East: Canalside Quays | South: The Sump", zoneId: "overworld", x: 3.2, y: 1.2 },
   { id: "plaque-founder", category: "statue-plaque", title: "Founder Halvard Plaque", body: "Raised Year Zero upon the Three Terraces: \"So long as stone meets mortar, no traveler sleeps unsheltered.\"", zoneId: "overworld", x: -2.0, y: -41.0 },
   { id: "plaque-knight", category: "statue-plaque", title: "Sentinel Knight Memorial", body: "In honor of the Seventh Watch who held Mill Gate against the First Collapse.", zoneId: "overworld", x: 14.5, y: -39.5 },
@@ -15,7 +16,7 @@ export const STATIC_TOWN_READABLES: readonly TownReadableDef[] = [
   { id: "graffiti-sump-2", category: "sump-graffiti", title: "Soot Stencil by the Dock", body: "\"The green glow settles at midnight. Follow the catwalk tiles.\"", zoneId: "overworld", x: -3.5, y: 39.2 },
   { id: "letter-hearth-1", category: "mailbox-letter", title: "Tied Parcel Letter (No. 4)", body: "Dear Old Finn—left extra wool socks on the porch bench before the north caravan left. —Pip", zoneId: "overworld", x: -44.0, y: -44.0 },
   { id: "letter-garrison-1", category: "mailbox-letter", title: "Dispatch Cylinder", body: "Sealed Roster Order: Double watch at Garrison Gate whenever the floor clock hits dusk.", zoneId: "overworld", x: 33.5, y: -49.5 },
-];
+], TOWN_POINT_OVERRIDES.readables);
 
 export const ALL_TOWN_READABLES: readonly TownReadableDef[] = [
   ...STATIC_TOWN_READABLES,

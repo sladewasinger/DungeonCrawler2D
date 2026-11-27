@@ -1,10 +1,11 @@
 /** Deterministic Havenhold building recipe generator & accessor [REQ-P14-10][REQ-P14-11][REQ-P14-12]. */
-import type { CardinalFacing, TownDistrictId } from "../layout/layoutTypes.js";
+import type { CardinalFacing, TownDistrictId, TownLayoutSource } from "../layout/layoutTypes.js";
 import { HAVENHOLD_LAYOUT } from "../layout/havenholdLayout.js";
 import type {
   BuildingRecipe, DoorKitId, LightScheduleId, RecipeAttachmentSpec, RecipeWindowSpec,
   RoofMaterialId, RoofStyleId, WallMaterialId, WindowKitId,
 } from "./buildingRecipeTypes.js";
+import { applyBuildingStyleOverride } from "./recipeOverrides.js";
 import generatedRecipes from "./havenholdRecipes.json" with { type: "json" };
 
 export { type BuildingRecipe };
@@ -245,21 +246,27 @@ function assembleSingleRecipe(
   };
 }
 
-export function buildHavenholdRecipes(): readonly BuildingRecipe[] {
-  const buildings = HAVENHOLD_LAYOUT.buildings;
+export function buildHavenholdRecipes(layout: TownLayoutSource = HAVENHOLD_LAYOUT): readonly BuildingRecipe[] {
+  const buildings = layout.buildings;
   const assigned = new Map<string, string>();
   return buildings.map((b, i) => {
     const h = strHash(b.id);
     const chosen = pickUniqueTuple({ b, h, neighborTuples: collectNeighborTuples(buildings, i, assigned) });
-    assigned.set(b.id, `${chosen.roofStyle}|${chosen.roofMaterial}|${chosen.wallMaterial}|${chosen.floors}`);
-    return assembleSingleRecipe(b, h, chosen);
+    const recipe = applyBuildingStyleOverride(assembleSingleRecipe(b, h, chosen), b);
+    assigned.set(b.id, `${recipe.roofStyle}|${recipe.roofMaterial}|${recipe.wallMaterial}|${recipe.floors}`);
+    return recipe;
   });
 }
 
 export const HAVENHOLD_RECIPES: readonly BuildingRecipe[] = generatedRecipes as unknown as readonly BuildingRecipe[];
 
 const RECIPE_MAP = new Map<string, BuildingRecipe>(HAVENHOLD_RECIPES.map((r) => [r.id, r]));
+let activeRecipeMap: ReadonlyMap<string, BuildingRecipe> | null = null;
+
+export function setActiveBuildingRecipesOverride(recipes: readonly BuildingRecipe[] | null): void {
+  activeRecipeMap = recipes ? new Map(recipes.map((r) => [r.id, r])) : null;
+}
 
 export function getBuildingRecipe(buildingId: string): BuildingRecipe | undefined {
-  return RECIPE_MAP.get(buildingId);
+  return (activeRecipeMap ?? RECIPE_MAP).get(buildingId);
 }

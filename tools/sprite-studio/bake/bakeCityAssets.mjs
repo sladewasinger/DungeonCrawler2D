@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { downsampleAndPost4xWithBounds, downsampleEmissive4x } from "./cityDownsample.mjs";
+import { syncBuildingCatalogFromBake, syncKitSpriteManifestFromDirs } from "./catalogSync.mjs";
 import { applyInternalDepthCreases, applyOuterSelOut, binarizeAndClean, measureSpriteBounds } from "./pixelPost.mjs";
 import { decodePng, encodeLosslessWebp, encodePng } from "./pngCodec.mjs";
 
@@ -196,43 +197,8 @@ function renderAssembledBuildings(blenderExe, rawRoot, opts) {
   return bIds.length;
 }
 
-function readPngDimensions(pngPath) {
-  if (!fs.existsSync(pngPath)) return { width: 48, height: 48 };
-  const buf = fs.readFileSync(pngPath);
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
-}
-
-function resolveManifestAnchor(subDir, baseId, buildingAnchors) {
-  if (subDir !== "buildings") return { anchorX: 0.5, anchorY: 0.9 };
-  const rawAnchor = buildingAnchors[baseId];
-  if (typeof rawAnchor === "number" && Number.isFinite(rawAnchor)) return { anchorX: 0.5, anchorY: rawAnchor };
-  const ax = rawAnchor && Number.isFinite(rawAnchor.anchorX) ? rawAnchor.anchorX : 0.5;
-  const ay = rawAnchor && Number.isFinite(rawAnchor.anchorY) ? rawAnchor.anchorY : 0.9;
-  return { anchorX: ax, anchorY: ay };
-}
-
-function registerSubKitManifest(manifest, subDir, buildingAnchors) {
-  const webpDir = path.join(KIT_WEBP_OUT, subDir);
-  if (!fs.existsSync(webpDir)) return;
-  for (const file of fs.readdirSync(webpDir).filter((f) => f.endsWith(".webp"))) {
-    const id = file.slice(0, -5);
-    const baseId = id.replace(/_emissive$/, "");
-    const { anchorX, anchorY } = resolveManifestAnchor(subDir, baseId, buildingAnchors);
-    const { width, height } = readPngDimensions(path.join(KIT_CACHE_PNG, subDir, `${id}.png`));
-    manifest.assets[`kit/${subDir}/${id}`] = {
-      path: `/assets/city/kit/${subDir}/${file}`,
-      width, height, contentWidth: width, contentHeight: height,
-      scale: DEFAULT_SCALE, anchorX, anchorY,
-    };
-  }
-}
-
 export function syncKitSpriteManifest() {
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
-  const anchorsPath = path.join(KIT_CACHE_PNG, ANCHORS_FILE_NAME);
-  const buildingAnchors = fs.existsSync(anchorsPath) ? JSON.parse(fs.readFileSync(anchorsPath, "utf8")) : {};
-  for (const subDir of ["arch", "props", "foliage", "buildings"]) registerSubKitManifest(manifest, subDir, buildingAnchors);
-  fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+  syncKitSpriteManifestFromDirs({ webpOut: KIT_WEBP_OUT, cachePng: KIT_CACHE_PNG, manifestPath: MANIFEST_PATH });
 }
 
 export function bakeKitsAndBuildings(opts = {}) {
@@ -260,6 +226,12 @@ export function bakeKitsAndBuildings(opts = {}) {
   const prev = fs.existsSync(existingIdxPath) ? JSON.parse(fs.readFileSync(existingIdxPath, "utf8")) : { assets: {} };
   fs.writeFileSync(existingIdxPath, `${JSON.stringify({ assets: { ...prev.assets, ...meta.assets } }, null, 2)}\n`);
   syncKitSpriteManifest();
+  syncBuildingCatalogFromBake({
+    rootDir: ROOT_DIR,
+    patchPath: path.join(rawRoot, "buildings/building_catalog_patch.json"),
+    blendDir: BUILDINGS_BLEND_DIR,
+    manifestPath: MANIFEST_PATH,
+  });
   console.log(`[city:bake] downsampled ${Object.keys(meta.assets).length} kit pieces + ${bCount} buildings at 48 px/tile`);
 }
 

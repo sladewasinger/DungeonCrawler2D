@@ -123,6 +123,84 @@ def _measure_scene_bounds(fallback_w, fallback_d):
     return w_world, d_world, peak_z
 
 
+def _add_door_and_chimney_empties(r, poly_ctx, w, d, y_scale):
+    for idx, door in enumerate(r.get("doors") or []):
+        dx = float(door["x"]) + 0.5 - poly_ctx["mid_x"]
+        dy_3d = -(float(door["y"]) - poly_ctx["mid_y"]) * y_scale
+        emp = bpy.data.objects.new(f"Door_{idx}", None)
+        emp.empty_display_type = "ARROWS"
+        emp.empty_display_size = 0.45
+        emp.location = (dx, dy_3d, 0.05)
+        emp["facing"] = door.get("facing", "south")
+        bpy.context.scene.collection.objects.link(emp)
+    if r.get("chimneys"):
+        emp = bpy.data.objects.new("Chimney_0", None)
+        emp.empty_display_type = "PLAIN_AXES"
+        emp.empty_display_size = 0.4
+        emp.location = (-w * 0.28, (d * 0.5 - 0.4) * y_scale, 3.0)
+        bpy.context.scene.collection.objects.link(emp)
+
+
+def _walk_footprint_loop(mesh):
+    adj = {i: [] for i in range(len(mesh.vertices))}
+    for e in mesh.edges:
+        adj[e.vertices[0]].append(e.vertices[1])
+        adj[e.vertices[1]].append(e.vertices[0])
+    if not adj:
+        return []
+    ordered, seen, cur = [0], {0}, 0
+    while len(ordered) < len(adj):
+        nxt = next((n for n in adj[cur] if n not in seen), None)
+        if nxt is None:
+            break
+        seen.add(nxt)
+        ordered.append(nxt)
+        cur = nxt
+    return [(mesh.vertices[i].co.x, mesh.vertices[i].co.y) for i in ordered]
+
+
+def _extract_blend_metadata(r, foot_w, foot_d, catalog_out):
+    y_scale = 1.0 / math.sin(math.radians(PITCH_DEG))
+    guide = bpy.data.objects.get("Footprint_Guide")
+    local_poly = []
+    if guide and guide.type == "MESH":
+        pts_3d = _walk_footprint_loop(guide.data)
+        local_poly = [[round(vx, 2), round(-vy / y_scale - 0.5 * foot_d, 2)] for vx, vy in pts_3d]
+    if len(local_poly) < 3 and r.get("footprint"):
+        xs = [p[0] for p in r["footprint"]]
+        ys = [p[1] for p in r["footprint"]]
+        cx, max_y = 0.5 * (min(xs) + max(xs)), max(ys)
+        local_poly = [[round(p[0] - cx, 2), round(p[1] - max_y, 2)] for p in r["footprint"]]
+    if len(local_poly) < 3:
+        hw = round(foot_w * 0.5, 2)
+        local_poly = [[-hw, -round(foot_d, 2)], [hw, -round(foot_d, 2)], [hw, 0.0], [-hw, 0.0]]
+    xs = [p[0] for p in local_poly]
+    ys = [p[1] for p in local_poly]
+    doors = []
+    for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if obj.type == "EMPTY" and obj.name.startswith("Door_"):
+            dx = round(float(obj.location.x), 2)
+            dy = round(-float(obj.location.y) / y_scale - 0.5 * foot_d, 2)
+            doors.append({"dx": dx, "dy": round(dy), "facing": str(obj.get("facing", "south"))})
+    chimneys = []
+    for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if obj.type == "EMPTY" and obj.name.startswith("Chimney_"):
+            dx = round(float(obj.location.x), 2)
+            dy = round(-float(obj.location.y) / y_scale - 0.5 * foot_d, 2)
+            chimneys.append([dx, dy])
+    entry = {
+        "assetId": r["id"],
+        "widthTiles": round(max(xs) - min(xs), 2),
+        "depthTiles": round(max(ys) - min(ys), 2),
+        "floors": int(r.get("floors", 1)),
+        "localPolygon": local_poly,
+        "doors": doors,
+    }
+    if chimneys:
+        entry["chimneys"] = chimneys
+    catalog_out[r["id"]] = entry
+
+
 def _frame_scene(w_frame, d_frame, peak_z):
     proj_h = d_frame + peak_z * math.cos(math.radians(PITCH_DEG)) + 2.6
     proj_w = w_frame + 2.2
@@ -140,22 +218,30 @@ def _render_framed_scene(r, out_dir, anchors_out, foot_d, px, target_z):
     anchors_out[r["id"]] = {"rawWidthPx": px, "rawHeightPx": px, "southBaseRawY": south_base_raw_y}
 
 
-def render_from_blend(r, blend_path, out_dir, anchors_out):
+def _footprint_span(r):
+    fp = r.get("footprint") or []
+    if fp:
+        xs = [p[0] for p in fp]
+        ys = [p[1] for p in fp]
+        return float(max(2, max(xs) - min(xs))), float(max(2, max(ys) - min(ys)))
+    sc = bpy.context.scene
+    return float(sc.get("dc2d_footprint_w", 6.0)), float(sc.get("dc2d_footprint_d", 4.0))
+
+
+def render_from_blend(r, blend_path, out_dir, anchors_out, catalog_out):
     bpy.ops.wm.open_mainfile(filepath=blend_path)
-    xs = [p[0] for p in r["footprint"]]
-    ys = [p[1] for p in r["footprint"]]
-    w = float(max(2, max(xs) - min(xs)))
-    d = float(max(2, max(ys) - min(ys)))
+    w, d = _footprint_span(r)
     w_frame, d_frame, peak_z = _measure_scene_bounds(w, d)
+    _extract_blend_metadata(r, w, d, catalog_out)
     px, target_z = _frame_scene(w_frame, d_frame, peak_z)
     _render_framed_scene(r, out_dir, anchors_out, d, px, target_z)
 
 
-def assemble_and_render(r, out_dir, anchors_out, args):
+def assemble_and_render(r, out_dir, anchors_out, catalog_out, args):
     blend_path = os.path.join(args.blend_dir, f"{r['id']}.blend") if args.blend_dir else ""
     if blend_path and os.path.exists(blend_path) and not args.force_procedural:
         if not args.skip_render:
-            render_from_blend(r, blend_path, out_dir, anchors_out)
+            render_from_blend(r, blend_path, out_dir, anchors_out, catalog_out)
         return
 
     studio_core.clear_scene()
@@ -195,11 +281,13 @@ def assemble_and_render(r, out_dir, anchors_out, args):
 
     b.build()
     _add_footprint_guide(poly_3d)
+    _add_door_and_chimney_empties(r, poly_ctx, w, d, y_scale)
     bpy.context.scene["dc2d_building_id"] = r["id"]
     bpy.context.scene["dc2d_footprint_w"] = w
     bpy.context.scene["dc2d_footprint_d"] = d
     px, target_z = _frame_scene(w, d, peak_z)
     _mark_palette_fake_users(mats)
+    _extract_blend_metadata(r, w, d, catalog_out)
     if args.save_blend and blend_path:
         os.makedirs(args.blend_dir, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
@@ -217,9 +305,13 @@ def main():
         r for r in recipes
         if (not only or r["id"] in only) and (not args.kit or recipe_uses_kit(r, args.kit))
     ]
-    anchors = {}
+    seen_ids = {r["id"] for r in selected}
+    for bid in sorted(only):
+        if bid not in seen_ids and args.blend_dir and os.path.exists(os.path.join(args.blend_dir, f"{bid}.blend")):
+            selected.append({"id": bid, "footprint": [], "floors": 1})
+    anchors, catalog_patch = {}, {}
     for r in selected:
-        assemble_and_render(r, args.out, anchors, args)
+        assemble_and_render(r, args.out, anchors, catalog_patch, args)
     if not args.skip_render:
         deps_path = os.path.join(args.out, "building_deps.json")
         with open(deps_path, "w", encoding="utf-8") as f:
@@ -227,6 +319,9 @@ def main():
         anchors_path = os.path.join(args.out, "building_anchors.json")
         with open(anchors_path, "w", encoding="utf-8") as f:
             json.dump(anchors, f, indent=2)
+        patch_path = os.path.join(args.out, "building_catalog_patch.json")
+        with open(patch_path, "w", encoding="utf-8") as f:
+            json.dump(catalog_patch, f, indent=2)
     mode = "saved/verified" if args.skip_render else "rendered"
     print(f"[assemble_building] {mode} {len(selected)}/{len(recipes)} buildings -> {args.blend_dir if args.skip_render else args.out}")
 

@@ -183,3 +183,32 @@ export function getLoadedSpriteAsset(id: string): LoadedSpriteAsset | null {
 export function getLoadedSpriteIds(): readonly string[] {
   return [...registry.keys()];
 }
+
+export function getAllLoadedSpriteAssets(): readonly LoadedSpriteAsset[] {
+  return [...registry.values()];
+}
+
+function keysToReload(assets: Record<string, SpriteManifestEntry>, buildingIds?: readonly string[]): string[] {
+  if (buildingIds && buildingIds.length > 0) return buildingIds.flatMap((id) => [`kit/buildings/${id}`, `kit/buildings/${id}_emissive`]);
+  return Object.keys(assets).filter((k) => k.startsWith("kit/buildings/"));
+}
+
+export async function reloadSpriteAssets(buildingIds?: readonly string[]): Promise<readonly string[]> {
+  if (typeof fetch !== "function") return [];
+  const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) return [];
+  const data = (await res.json()) as ManifestFile;
+  const assets = data.assets ?? {};
+  const keys = keysToReload(assets, buildingIds);
+  const stamp = Date.now();
+  const reloaded: string[] = [];
+  for (let i = 0; i < keys.length; i += MANIFEST_CONCURRENCY) {
+    await Promise.all(keys.slice(i, i + MANIFEST_CONCURRENCY).map(async (key) => {
+      const entry = assets[key];
+      if (!entry?.path) return;
+      await loadManifestEntry(key, { ...entry, path: `${entry.path}?t=${stamp}` });
+      reloaded.push(key);
+    }));
+  }
+  return reloaded;
+}

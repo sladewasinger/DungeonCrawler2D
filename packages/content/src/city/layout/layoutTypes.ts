@@ -29,6 +29,15 @@ export interface LayoutRegion {
   readonly polygon: readonly LayoutPoint[];
   readonly elevation?: number;
   readonly surface?: TownSurface;
+  readonly layer?: "base" | "overlay" | undefined;
+}
+
+export interface BuildingStyleOverride {
+  readonly roofStyle?: string | undefined;
+  readonly roofMaterial?: string | undefined;
+  readonly wallMaterial?: string | undefined;
+  readonly upperWallMaterial?: string | undefined;
+  readonly signage?: string | undefined;
 }
 
 export type StreetKind = "high-street" | "lane" | "alley" | "stair" | "ramp" | "funicular" | "bridge" | "pier";
@@ -66,7 +75,7 @@ export interface LayoutDoor {
   /** Direction from the building toward the stoop. */
   readonly facing: CardinalFacing;
   readonly lock: DoorLockReason;
-  readonly interiorId?: string;
+  readonly interiorId?: string | undefined;
 }
 
 export type BuildingUse = "service" | "shop" | "home" | "residence" | "civic" | "utility" | "gatehouse";
@@ -81,7 +90,8 @@ export interface LayoutBuilding {
   readonly enterable: boolean;
   readonly polygon: readonly LayoutPoint[];
   readonly doors: readonly LayoutDoor[];
-  readonly residentNpc?: string;
+  readonly residentNpc?: string | undefined;
+  readonly styleOverride?: BuildingStyleOverride | undefined;
 }
 
 export type ZoneKind = "district" | "plaza" | "garden" | "yard" | "courtyard" | "quay" | "docks" | "stall-row" | "overlook";

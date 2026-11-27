@@ -1,5 +1,8 @@
-/** Mounts Golden Block Blender building sprites with contact shadows, night window glow, and occlusion [REQ-P14-10][REQ-P14-35][REQ-P14-36]. */
-import { getBuildingRecipe, type LightScheduleId } from "@dc2d/content";
+/** Mounts Blender building sprites with contact shadows, night window glow, flipX mirroring & occlusion [REQ-P14-10][REQ-P14-35][REQ-P14-36]. */
+import {
+  getActiveTownMap, getBuildingAsset, getBuildingRecipe, resolvePlacedBuildingPolygon,
+  type BuildingAssetEntry, type BuildingRecipe, type LightScheduleId, type PlacedTownBuilding,
+} from "@dc2d/content";
 import { CHUNK_SIZE, TILE_PX, getGoldenBlockBuildings, getHavenholdElevationAt, type GoldenBuildingBounds } from "@dc2d/engine";
 import { Graphics, Sprite, Texture } from "pixi.js";
 import { canvasToNearestTexture, createPixelCanvas } from "../../textures/pixelCanvas.js";
@@ -62,46 +65,82 @@ function buildPolygonShadow(opts: {
 
 function mountBuildingEffects(opts: {
   readonly b: GoldenBuildingBounds; readonly cx: number; readonly elev: number;
-  readonly hasChimney: boolean; readonly baseZ: number; readonly layers: WorldLayers;
+  readonly emissiveKey: string; readonly flipX: boolean;
+  readonly chimneyPos: readonly [number, number] | undefined; readonly baseZ: number; readonly layers: WorldLayers;
 }): { readonly glow: Sprite | null; readonly smoke: Sprite | null; readonly smokeOriginY: number } {
-  const { b, cx, elev, hasChimney, baseZ, layers } = opts;
-  const emAsset = getLoadedSpriteAsset(`kit/buildings/${b.id}_emissive`);
+  const { b, cx, elev, emissiveKey, flipX, chimneyPos, baseZ, layers } = opts;
+  const emAsset = getLoadedSpriteAsset(emissiveKey);
   let glow: Sprite | null = null;
   if (emAsset) {
-    glow = new Sprite(emAsset.texture); glow.anchor.set(emAsset.anchorX, emAsset.anchorY); glow.scale.set(emAsset.scale);
+    glow = new Sprite(emAsset.texture);
+    glow.anchor.set(emAsset.anchorX, emAsset.anchorY);
+    glow.scale.set(flipX ? -emAsset.scale : emAsset.scale, emAsset.scale);
     glow.position.set(cx * TILE_PX, b.maxY * TILE_PX - elev * ELEVATION_LIFT_PX);
     glow.blendMode = "add"; glow.zIndex = baseZ + 1; glow.alpha = 0; layers.ysort.addChild(glow);
   }
-  const smokeOriginY = (b.minY + 0.4) * TILE_PX - (b.floors * 28 + elev * ELEVATION_LIFT_PX);
+  const chY = chimneyPos ? (b.maxY + chimneyPos[1]) : b.minY + 0.4;
+  const smokeOriginY = chY * TILE_PX - (b.floors * 28 + elev * ELEVATION_LIFT_PX);
   let smoke: Sprite | null = null;
-  if (hasChimney) {
+  if (chimneyPos) {
     smoke = new Sprite(getSmokeWispTexture()); smoke.anchor.set(0.5, 0.5);
-    smoke.position.set((cx - (b.maxX - b.minX) * 0.28) * TILE_PX, smokeOriginY);
+    const chX = flipX ? -chimneyPos[0] : chimneyPos[0];
+    smoke.position.set((cx + chX) * TILE_PX, smokeOriginY);
     smoke.zIndex = baseZ + 2; layers.canopy.addChild(smoke);
   }
   return { glow, smoke, smokeOriginY };
 }
 
-function mountSingleBuilding(b: GoldenBuildingBounds, layers: WorldLayers): MountedGoldenBuilding | null {
-  const asset = getLoadedSpriteAsset(`kit/buildings/${b.id}`);
-  if (!asset) return null;
+function resolveChimneyOffset(
+  b: GoldenBuildingBounds,
+  catalogCh: readonly (readonly [number, number])[] | undefined,
+  recipeChCount: number,
+): readonly [number, number] | undefined {
+  if (catalogCh?.length) return catalogCh[0];
+  return recipeChCount > 0 ? [-(b.maxX - b.minX) * 0.28, b.minY - b.maxY + 0.4] : undefined;
+}
+
+function resolveBuildingKeys(bId: string, asset: BuildingAssetEntry | undefined) {
+  const spriteKey = asset?.spriteKey ?? `kit/buildings/${bId}`;
+  return { spriteKey, emissiveKey: asset?.emissiveKey ?? `${spriteKey}_emissive` };
+}
+
+function resolveLightSchedule(asset: BuildingAssetEntry | undefined, recipe: BuildingRecipe | undefined) {
+  if (asset?.lightSchedule) return asset.lightSchedule;
+  return recipe?.emissiveWindows[0]?.scheduleId ?? "shop-evening";
+}
+
+function resolveMountMeta(b: GoldenBuildingBounds, placed: PlacedTownBuilding | undefined) {
+  const catalogAsset = placed ? getBuildingAsset(placed.assetId) : undefined;
   const recipe = getBuildingRecipe(b.id);
-  const cx = (b.minX + b.maxX) * 0.5;
+  const { spriteKey, emissiveKey } = resolveBuildingKeys(b.id, catalogAsset);
+  const footprint = placed ? resolvePlacedBuildingPolygon(placed, catalogAsset) : recipe?.footprint;
+  const chimneyPos = resolveChimneyOffset(b, catalogAsset?.chimneys, recipe?.chimneys.length ?? 0);
+  return { spriteKey, emissiveKey, flipX: Boolean(placed?.flipX), footprint, chimneyPos, scheduleId: resolveLightSchedule(catalogAsset, recipe) };
+}
+
+function mountSingleBuilding(b: GoldenBuildingBounds, placed: PlacedTownBuilding | undefined, layers: WorldLayers): MountedGoldenBuilding | null {
+  const meta = resolveMountMeta(b, placed);
+  const asset = getLoadedSpriteAsset(meta.spriteKey);
+  if (!asset) return null;
+  const cx = placed ? placed.x : (b.minX + b.maxX) * 0.5;
   const cy = (b.minY + b.maxY) * 0.5;
   const elev = getHavenholdElevationAt(cx, b.maxY);
 
-  const shadow = buildPolygonShadow({ b, footprint: recipe?.footprint, cx, cy, elev });
+  const shadow = buildPolygonShadow({ b, footprint: meta.footprint, cx, cy, elev });
   layers.ground.addChild(shadow);
 
   const sprite = new Sprite(asset.texture);
-  sprite.anchor.set(asset.anchorX, asset.anchorY); sprite.scale.set(asset.scale);
+  sprite.anchor.set(asset.anchorX, asset.anchorY);
+  sprite.scale.set(meta.flipX ? -asset.scale : asset.scale, asset.scale);
   sprite.position.set(cx * TILE_PX, b.maxY * TILE_PX - elev * ELEVATION_LIFT_PX);
   sprite.zIndex = Math.round(b.maxY * TILE_PX) + elev * 2;
   layers.ysort.addChild(sprite);
 
-  const fx = mountBuildingEffects({ b, cx, elev, hasChimney: Boolean(recipe?.chimneys.length), baseZ: sprite.zIndex, layers });
-  const scheduleId = recipe?.emissiveWindows[0]?.scheduleId ?? "shop-evening";
-  return { id: b.id, bounds: b, footprint: recipe?.footprint, elev, scheduleId, sprite, shadow, ...fx, alpha: 1 };
+  const fx = mountBuildingEffects({
+    b, cx, elev, emissiveKey: meta.emissiveKey, flipX: meta.flipX,
+    chimneyPos: meta.chimneyPos, baseZ: sprite.zIndex, layers,
+  });
+  return { id: b.id, bounds: b, footprint: meta.footprint, elev, scheduleId: meta.scheduleId, sprite, shadow, ...fx, alpha: 1 };
 }
 
 export function mountChunkGoldenBuildings(
@@ -109,12 +148,13 @@ export function mountChunkGoldenBuildings(
 ): readonly MountedGoldenBuilding[] {
   const minX = cx * CHUNK_SIZE;
   const minY = cy * CHUNK_SIZE;
+  const placedById = new Map(getActiveTownMap().buildings.map((p) => [p.id, p]));
   const out: MountedGoldenBuilding[] = [];
   for (const b of getGoldenBlockBuildings()) {
     const midX = (b.minX + b.maxX) * 0.5;
     const midY = (b.minY + b.maxY) * 0.5;
     if (midX < minX || midX >= minX + CHUNK_SIZE || midY < minY || midY >= minY + CHUNK_SIZE) continue;
-    const mounted = mountSingleBuilding(b, layers);
+    const mounted = mountSingleBuilding(b, placedById.get(b.id), layers);
     if (mounted) out.push(mounted);
   }
   return out;

@@ -1,5 +1,6 @@
 /** Twelve hidden Havenhold Lore Tomes & Curios placed across Plaza, Alleys & Interiors. */
 import type { InteriorId } from "@dc2d/contracts";
+import { TOWN_POINT_OVERRIDES, applyZonePointOverrides } from "./dressing/curatedDressing.js";
 
 export interface CitySecretDef {
   readonly id: string;
@@ -13,7 +14,7 @@ export interface CitySecretDef {
 
 const Z_OV = "overworld" as const;
 
-export const CITY_SECRETS: readonly CitySecretDef[] = [
+export const CITY_SECRETS: readonly CitySecretDef[] = applyZonePointOverrides([
   {
     id: "secret-charter-dais",
     title: "Charter of Newbury Walls",
@@ -98,7 +99,7 @@ export const CITY_SECRETS: readonly CitySecretDef[] = [
     loreText: "A loose flagstone conceals a velvet pouch of old frontier sovereigns.",
     rewardGold: 35,
   },
-];
+], TOWN_POINT_OVERRIDES.secrets);
 
 const SECRET_MAP = new Map<string, CitySecretDef>(CITY_SECRETS.map((s) => [s.id, s]));
 
