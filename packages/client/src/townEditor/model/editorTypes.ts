@@ -111,3 +111,10 @@ export interface EditorDraftShape {
   readonly kind: "region" | "street" | "water" | "wall" | "zone";
   readonly points: readonly LayoutPoint[];
 }
+
+export interface HoverHitTarget {
+  readonly label: string;
+  readonly x: number;
+  readonly y: number;
+  readonly cursor: string;
+}

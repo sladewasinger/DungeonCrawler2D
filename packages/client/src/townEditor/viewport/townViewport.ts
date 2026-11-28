@@ -36,6 +36,7 @@ export class TownViewport {
   private zoom = 1.6;
   private dayPhase = 0.25;
   private rect = { left: 0, top: 0, width: 1, height: 1 };
+  private readonly resizeObserver: ResizeObserver;
   private rafId = 0;
   private lastTimeMs = performance.now();
   private disposed = false;
@@ -57,6 +58,8 @@ export class TownViewport {
     this.chunks = new ChunkRenderer(rig.layers, { terrain: createTerrainTileAtlas(), props: createPropTextureSet() });
     this.syncRect();
     window.addEventListener("resize", this.syncRect);
+    this.resizeObserver = new ResizeObserver(this.syncRect);
+    this.resizeObserver.observe(this.host);
   }
 
   static async mount(host: HTMLElement): Promise<TownViewport> {
@@ -69,7 +72,7 @@ export class TownViewport {
       roundPixels: true,
       autoStart: false,
       backgroundColor: 0x0b1118,
-      resolution: Math.min(2, window.devicePixelRatio || 1),
+      resolution: Math.min(1.5, window.devicePixelRatio || 1),
       autoDensity: true,
     });
     host.appendChild(app.canvas);
@@ -93,7 +96,6 @@ export class TownViewport {
   };
 
   screenToWorld(clientX: number, clientY: number): LayoutPoint {
-    this.syncRect();
     const p = projectScreenToWorldTile(
       { screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.rect, camX: this.camX, camY: this.camY, zoom: this.zoom },
       { x: clientX, y: clientY },
@@ -147,7 +149,7 @@ export class TownViewport {
       camPx: { x: this.camX * TILE_PX, y: this.camY * TILE_PX },
     });
     const dayNight = sampleDayNight(this.dayPhase);
-    const preset = QUALITY_PRESETS.high;
+    const preset = { ...QUALITY_PRESETS.high, lightmapScale: 0.25 };
     this.castShadows.update(casters, dayNight);
     updateWorldSceneShaders({
       app: this.app, camX: this.camX, camY: this.camY, zoom: this.zoom,
@@ -158,7 +160,7 @@ export class TownViewport {
     this.lighting.renderPass({
       renderer: this.app.renderer, width: this.app.screen.width, height: this.app.screen.height,
       lightmapScale: preset.lightmapScale, timeSec, dayNight,
-      camera: { x: this.camX, y: this.camY, zoom: this.zoom }, lights, godRaysEnabled: preset.godRays,
+      camera: { x: this.camX, y: this.camY, zoom: this.zoom }, lights, godRaysEnabled: false,
     });
     this.overlays.sync(overlayState);
     this.app.render();
@@ -169,6 +171,7 @@ export class TownViewport {
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
+    this.resizeObserver.disconnect();
     window.removeEventListener("resize", this.syncRect);
     this.app.destroy(true);
     this.host.replaceChildren();

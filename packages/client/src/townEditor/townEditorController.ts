@@ -1,16 +1,20 @@
-/** Pointer, pan/zoom, keyboard shortcut, and per-tool click controller for the Town Editor. */
+/** Pointer, pan/zoom, drag-deadzone, keyboard shortcut, and per-tool click controller for the Town Editor. */
 import type { LayoutPoint } from "@dc2d/content";
 import { buildingBBox, patchBuilding } from "./model/buildingOps.js";
-import { addCuratedProp, snapCoord } from "./model/dressingOps.js";
-import { TownEditorStore, withDressingEdit, withLayoutEdit, withTownMapEdit } from "./model/editorStore.js";
+import { TownEditorStore, withLayoutEdit, withTownMapEdit } from "./model/editorStore.js";
 import type {
-  BuildingToolOptions, DressingToolOptions, EditorDraftShape, EditorToolId, SelectionRef, TerrainToolOptions,
+  BuildingToolOptions, DressingToolOptions, EditorDraftShape, EditorToolId,
+  OverlayFlags, SelectionRef, TerrainToolOptions,
 } from "./model/editorTypes.js";
 import { computeAffectedChunks } from "./model/terrainOps.js";
 import { paintTownMapBrush, stampDraftIntoTownMap } from "./model/townMapOps.js";
-import { applyEntityDragStep, beginHandleDrag, deleteSelectedEntity, type DragState } from "./townEditorDrag.js";
-import { hitTestActiveHandle, hitTestEntity } from "./townEditorSelection.js";
+import {
+  applyEntityDragStep, beginHandleDrag, computeEntityHitDrag, deleteSelectedEntity, dropCuratedPropAt, type DragState,
+} from "./townEditorDrag.js";
+import { hitTestActiveHandle, hitTestEntity, unliftWorldY } from "./townEditorSelection.js";
 import type { TownViewport } from "./viewport/townViewport.js";
+
+const DRAG_THRESHOLD_PX = 4;
 
 function isEditableTarget(target: EventTarget | null): boolean {
   const tag = (target as HTMLElement | null)?.tagName;
@@ -28,6 +32,7 @@ export interface ControllerState {
 }
 
 export interface ControllerHooks {
+  readonly getOverlays: () => OverlayFlags;
   readonly onStateChange: () => void;
   readonly onHoverChange: (tile: LayoutPoint | null) => void;
   readonly onToolShortcut: (tool: EditorToolId) => void;
@@ -41,6 +46,8 @@ const TOOL_HOTKEYS: Readonly<Record<string, EditorToolId>> = {
 export class TownEditorController {
   private spaceHeld = false;
   private drag: DragState | null = null;
+  private dragOriginPx: readonly [number, number] | null = null;
+  private dragThresholdMet = false;
   private readonly store: TownEditorStore;
   private readonly viewport: TownViewport;
   private readonly state: ControllerState;
@@ -52,10 +59,8 @@ export class TownEditorController {
     readonly state: ControllerState;
     readonly hooks: ControllerHooks;
   }) {
-    this.store = opts.store;
-    this.viewport = opts.viewport;
-    this.state = opts.state;
-    this.hooks = opts.hooks;
+    this.store = opts.store; this.viewport = opts.viewport;
+    this.state = opts.state; this.hooks = opts.hooks;
     this.bindInputEvents(opts.viewport.canvas());
   }
 
@@ -92,12 +97,14 @@ export class TownEditorController {
   private onPointerDown = (e: PointerEvent): void => {
     if (e.button === 1 || e.button === 2 || (e.button === 0 && this.spaceHeld)) {
       this.drag = { mode: "pan", lastX: e.clientX, lastY: e.clientY };
+      this.dragThresholdMet = true;
       return;
     }
-    if (e.button === 0) {
-      const [wx, wy] = this.viewport.screenToWorld(e.clientX, e.clientY);
-      this.dispatchPrimaryPointerDown(wx, wy);
-    }
+    if (e.button !== 0) return;
+    this.dragOriginPx = [e.clientX, e.clientY];
+    this.dragThresholdMet = false;
+    const [wx, wy] = this.viewport.screenToWorld(e.clientX, e.clientY);
+    this.dispatchPrimaryPointerDown(wx, wy);
   };
 
   private dispatchPrimaryPointerDown(wx: number, wy: number): void {
@@ -110,51 +117,47 @@ export class TownEditorController {
 
   private appendDraftPoint(wx: number, wy: number): void {
     if (!this.state.draft) return;
-    const pt: LayoutPoint = [Math.round(wx * 2) / 2, Math.round(wy * 2) / 2];
+    const pt: LayoutPoint = [Math.round(wx * 2) / 2, Math.round(unliftWorldY(this.store.getRaster(), { x: wx, visualY: wy }) * 2) / 2];
     this.state.draft = { ...this.state.draft, points: [...this.state.draft.points, pt] };
     this.hooks.onStateChange();
   }
 
   private handleTerrainDown(wx: number, wy: number): void {
     const mode = this.state.terrain.mode;
+    const worldY = unliftWorldY(this.store.getRaster(), { x: wx, visualY: wy });
     if (mode !== "brush") {
-      this.state.draft = { kind: mode, points: [[Math.round(wx * 2) / 2, Math.round(wy * 2) / 2]] };
+      this.state.draft = { kind: mode, points: [[Math.round(wx * 2) / 2, Math.round(worldY * 2) / 2]] };
       this.hooks.onStateChange();
       return;
     }
     this.store.beginTransaction();
+    this.dragThresholdMet = true;
     this.paintBrushAt(wx, wy);
-    this.drag = { mode: "brush", lastKey: `${Math.floor(wx)},${Math.floor(wy)}` };
+    this.drag = { mode: "brush", lastKey: `${Math.floor(wx)},${Math.floor(worldY)}` };
   }
 
-  private paintBrushAt(wx: number, wy: number): void {
+  private paintBrushAt(wx: number, visualY: number): void {
+    const worldY = unliftWorldY(this.store.getRaster(), { x: wx, visualY });
     const snap = this.store.getSnapshot();
-    const res = paintTownMapBrush(snap.townMap, { tiles: [[Math.floor(wx), Math.floor(wy)]], terrain: this.state.terrain, raster: this.store.getRaster() });
+    const res = paintTownMapBrush(snap.townMap, { tiles: [[Math.floor(wx), Math.floor(worldY)]], terrain: this.state.terrain, raster: this.store.getRaster() });
     this.store.applyEdit(withTownMapEdit(snap, res.doc));
     this.viewport.invalidateChunks(computeAffectedChunks(res.dirtyBox));
     this.hooks.onStateChange();
   }
 
-  private placeCuratedProp(wx: number, wy: number): void {
-    const kitPath = this.state.dressing.activeKitPath;
-    if (!kitPath) return;
-    const snap = this.store.getSnapshot();
-    const x = snapCoord(wx, this.state.dressing.snap);
-    const y = snapCoord(wy, this.state.dressing.snap);
-    const res = addCuratedProp(snap.dressing, { kitPath, x, y, layer: this.state.dressing.defaultLayer, raster: this.store.getRaster() });
-    this.store.applyEdit(withDressingEdit(snap, res.file));
-    this.state.selection = { kind: "prop", id: res.placement.id };
-    this.viewport.invalidateChunks(computeAffectedChunks({ minX: x, maxX: x, minY: y, maxY: y }));
-    this.hooks.onStateChange();
+  private placeCuratedProp(wx: number, visualY: number): void {
+    const sel = dropCuratedPropAt({ store: this.store, viewport: this.viewport, dressing: this.state.dressing, wx, visualY });
+    if (sel) { this.state.selection = sel; this.hooks.onStateChange(); }
   }
 
-  private pickDoorTile(wx: number, wy: number): void {
+  private pickDoorTile(wx: number, visualY: number): void {
     const sel = this.state.selection;
     if (sel?.kind !== "building" && sel?.kind !== "buildingVertex") return;
+    const worldY = unliftWorldY(this.store.getRaster(), { x: wx, visualY });
     const snap = this.store.getSnapshot();
     const b = snap.layout.buildings.find((item) => item.id === sel.id);
     if (!b) return;
-    const next = patchBuilding(snap.layout, b.id, { doors: [{ ...b.doors[0]!, x: Math.floor(wx), y: Math.floor(wy) }, ...b.doors.slice(1)] });
+    const next = patchBuilding(snap.layout, b.id, { doors: [{ ...b.doors[0]!, x: Math.floor(wx), y: Math.floor(worldY) }, ...b.doors.slice(1)] });
     this.store.applyEdit(withLayoutEdit(snap, next, b.id));
     this.state.building = { ...this.state.building, pickDoorMode: false };
     this.viewport.invalidateChunks(computeAffectedChunks(buildingBBox(b.polygon)));
@@ -163,8 +166,9 @@ export class TownEditorController {
 
   private handleEntityPointerDown(wx: number, wy: number): void {
     const snap = this.store.getSnapshot();
+    const raster = this.store.getRaster();
     const handle = hitTestActiveHandle({
-      layout: snap.layout, selection: this.state.selection, wx, wy,
+      layout: snap.layout, raster, selection: this.state.selection, wx, wy,
       zoom: this.viewport.currentZoom(), editVertices: this.state.building.editVertices,
     });
     if (handle) {
@@ -173,21 +177,12 @@ export class TownEditorController {
       return;
     }
     const hit = hitTestEntity({
-      snapshot: snap, wx, wy, zoom: this.viewport.currentZoom(),
-      includePoints: this.state.tool === "select" || this.state.tool === "geometry",
+      snapshot: snap, raster, flags: this.hooks.getOverlays(), tool: this.state.tool,
+      lookup: this.viewport.manifestLookup, wx, wy, zoom: this.viewport.currentZoom(),
     });
     this.state.selection = hit;
     this.hooks.onStateChange();
-    if (hit) this.startEntityHitDrag(hit, wx, wy);
-  }
-
-  private startEntityHitDrag(hit: SelectionRef, wx: number, wy: number): void {
-    this.store.beginTransaction();
-    if (hit.kind === "building") this.drag = { mode: "moveBuilding", id: hit.id, startTile: [Math.round(wx), Math.round(wy)], appliedDx: 0, appliedDy: 0 };
-    else if (hit.kind === "prop") this.drag = { mode: "moveProp", id: hit.id };
-    else if (hit.kind === "anchor" || hit.kind === "readable" || hit.kind === "secret" || hit.kind === "npcWaypoint") {
-      this.drag = { mode: "movePoint", sel: hit };
-    }
+    if (hit) { this.store.beginTransaction(); this.drag = computeEntityHitDrag({ store: this.store, hit, wx, wy }); }
   }
 
   private onPointerMove = (e: PointerEvent): void => {
@@ -201,9 +196,14 @@ export class TownEditorController {
       return;
     }
     if (this.drag.mode === "brush") {
-      const key = `${Math.floor(wx)},${Math.floor(wy)}`;
+      const worldY = unliftWorldY(this.store.getRaster(), { x: wx, visualY: wy });
+      const key = `${Math.floor(wx)},${Math.floor(worldY)}`;
       if (key !== this.drag.lastKey) { this.drag = { mode: "brush", lastKey: key }; this.paintBrushAt(wx, wy); }
       return;
+    }
+    if (!this.dragThresholdMet && this.dragOriginPx) {
+      if (Math.hypot(e.clientX - this.dragOriginPx[0], e.clientY - this.dragOriginPx[1]) < DRAG_THRESHOLD_PX) return;
+      this.dragThresholdMet = true;
     }
     this.drag = applyEntityDragStep({
       store: this.store, viewport: this.viewport, drag: this.drag, wx, wy,
@@ -213,7 +213,7 @@ export class TownEditorController {
 
   private onPointerUp = (): void => {
     if (!this.drag) return;
-    this.drag = null;
+    this.drag = null; this.dragOriginPx = null; this.dragThresholdMet = false;
     this.store.commitTransaction();
     this.hooks.onStateChange();
   };
@@ -243,9 +243,10 @@ export class TownEditorController {
   }
 
   private applyHistoryKey(redo: boolean): boolean {
-    if (!(redo ? this.store.redo() : this.store.undo())) return true;
-    this.viewport.invalidateAllTownChunks();
-    this.hooks.onStateChange();
+    if (redo ? this.store.redo() : this.store.undo()) {
+      this.viewport.invalidateAllTownChunks();
+      this.hooks.onStateChange();
+    }
     return true;
   }
 

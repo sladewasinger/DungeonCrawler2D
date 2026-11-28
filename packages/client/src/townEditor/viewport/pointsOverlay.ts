@@ -4,12 +4,12 @@ import {
   applyZonePointOverrides, rasterIndexOf,
   type KitPlacement, type TownLayoutSource, type TownPointOverridesFile, type TownRaster,
 } from "@dc2d/content";
-
-type WaypointSpec = (typeof CITY_NPC_ROSTER)[number]["dayRoute"][number];
 import { TILE_PX } from "@dc2d/engine";
 import { Container, Graphics, Text } from "pixi.js";
 import { ELEVATION_LIFT_PX } from "../../render/world/cliffStrips.js";
 import type { OverlayFlags, SelectionRef } from "../model/editorTypes.js";
+
+type WaypointSpec = (typeof CITY_NPC_ROSTER)[number]["dayRoute"][number];
 
 function liftAt(r: TownRaster, x: number, y: number): number {
   const idx = rasterIndexOf(r, Math.floor(x), Math.floor(y));
@@ -28,7 +28,7 @@ function addPinLabel(opts: {
     style: { fontFamily: "system-ui, sans-serif", fontSize: 9, fontWeight: "700", fill: opts.color, stroke: { color: 0x090f17, width: 2.5 } },
   });
   t.anchor.set(0.5, 1);
-  t.position.set(opts.xPx, opts.yPx - 6);
+  t.position.set(opts.xPx, opts.yPx - 7);
   opts.layer.addChild(t);
 }
 
@@ -53,10 +53,10 @@ function drawSingleNpcRoute(opts: {
     if (i > 0) {
       const prev = ovWps[i - 1]!;
       opts.g.moveTo(prev.wp.x * TILE_PX, prev.wp.y * TILE_PX - liftAt(opts.raster, prev.wp.x, prev.wp.y))
-        .lineTo(xPx, yPx).stroke({ color: opts.color, width: 1.2, alpha: 0.55 });
+        .lineTo(xPx, yPx).stroke({ color: opts.color, width: 1.4, alpha: 0.58 });
     }
     const isSel = isWaypointSelected(opts.selection, { npcId: opts.npcId, routeKind: opts.routeKind, index: cur.index });
-    opts.g.circle(xPx, yPx, isSel ? 5 : 3).fill(opts.color).stroke({ color: isSel ? 0xffffff : 0x090f17, width: 1.2 });
+    opts.g.circle(xPx, yPx, isSel ? 7 : 4.5).fill(opts.color).stroke({ color: isSel ? 0xffffff : 0x090f17, width: 1.5 });
   }
 }
 
@@ -78,15 +78,14 @@ function drawAnchorMarkers(opts: {
   readonly layout: TownLayoutSource;
   readonly raster: TownRaster;
   readonly selection: SelectionRef | null;
-  readonly zoom: number;
 }): void {
   for (const [key, [ax, ay]] of Object.entries(opts.layout.anchors)) {
     const xPx = ax * TILE_PX;
     const yPx = ay * TILE_PX - liftAt(opts.raster, ax, ay);
     const isSel = opts.selection?.kind === "anchor" && opts.selection.key === key;
-    opts.g.poly([xPx, yPx - 6, xPx + 6, yPx, xPx, yPx + 6, xPx - 6, yPx])
-      .fill(isSel ? 0x38bdf8 : 0xfacc15).stroke({ color: 0x090f17, width: 1.5 });
-    if (opts.zoom >= 1.1 || isSel) addPinLabel({ layer: opts.labelLayer, text: key, xPx, yPx, color: 0xfef08a });
+    opts.g.poly([xPx, yPx - 7, xPx + 7, yPx, xPx, yPx + 7, xPx - 7, yPx])
+      .fill(isSel ? 0x38bdf8 : 0xfacc15).stroke({ color: 0x090f17, width: 1.6 });
+    addPinLabel({ layer: opts.labelLayer, text: key, xPx, yPx, color: isSel ? 0x38bdf8 : 0xfef08a });
   }
 }
 
@@ -98,7 +97,7 @@ function drawReadableMarkers(opts: {
 }): void {
   for (const rd of applyZonePointOverrides(STATIC_TOWN_READABLES, opts.overrides).filter((r) => r.zoneId === "overworld")) {
     const xPx = rd.x * TILE_PX; const yPx = rd.y * TILE_PX - liftAt(opts.raster, rd.x, rd.y);
-    opts.g.rect(xPx - 4, yPx - 4, 8, 8).fill(opts.selId === rd.id ? 0xffffff : 0x38bdf8).stroke({ color: 0x090f17, width: 1.2 });
+    opts.g.rect(xPx - 4.5, yPx - 4.5, 9, 9).fill(opts.selId === rd.id ? 0xffffff : 0x38bdf8).stroke({ color: 0x090f17, width: 1.4 });
   }
 }
 
@@ -111,31 +110,14 @@ function drawSecretMarkers(opts: {
   for (const sec of applyZonePointOverrides(CITY_SECRETS, opts.overrides).filter((s) => s.zoneId === "overworld")) {
     const xPx = sec.x * TILE_PX; const yPx = sec.y * TILE_PX - liftAt(opts.raster, sec.x, sec.y);
     const sel = opts.selId === sec.id;
-    opts.g.circle(xPx, yPx, sel ? 6 : 4.5).fill(sel ? 0xffffff : 0xc084fc).stroke({ color: 0x090f17, width: 1.3 });
+    opts.g.circle(xPx, yPx, sel ? 6.5 : 5).fill(sel ? 0xffffff : 0xc084fc).stroke({ color: 0x090f17, width: 1.4 });
   }
 }
 
-function drawZonePinMarkers(opts: {
-  readonly g: Graphics;
-  readonly raster: TownRaster;
-  readonly pointOverrides: TownPointOverridesFile;
-  readonly selection: SelectionRef | null;
-}): void {
-  drawReadableMarkers({ g: opts.g, raster: opts.raster, overrides: opts.pointOverrides.readables, selId: opts.selection?.kind === "readable" ? opts.selection.id : null });
-  drawSecretMarkers({ g: opts.g, raster: opts.raster, overrides: opts.pointOverrides.secrets, selId: opts.selection?.kind === "secret" ? opts.selection.id : null });
-}
-
-function drawAnchorsAndZones(opts: {
-  readonly g: Graphics;
-  readonly labelLayer: Container;
-  readonly layout: TownLayoutSource;
-  readonly raster: TownRaster;
-  readonly pointOverrides: TownPointOverridesFile;
-  readonly selection: SelectionRef | null;
-  readonly zoom: number;
-}): void {
-  drawAnchorMarkers(opts);
-  drawZonePinMarkers(opts);
+function drawSelectedPropRing(g: Graphics, props: readonly KitPlacement[], selection: SelectionRef | null): void {
+  if (selection?.kind !== "prop") return;
+  const p = props.find((item) => item.id === selection.id);
+  if (p) g.circle(p.x * TILE_PX, p.y * TILE_PX - p.elevation * ELEVATION_LIFT_PX, 10).stroke({ color: 0x38bdf8, width: 2 });
 }
 
 export function drawPointOverlays(opts: {
@@ -147,16 +129,14 @@ export function drawPointOverlays(opts: {
   readonly pointOverrides: TownPointOverridesFile;
   readonly flags: OverlayFlags;
   readonly selection: SelectionRef | null;
-  readonly zoom: number;
 }): void {
   const { g, labelLayer, props, flags, selection } = opts;
   g.clear();
   labelLayer.removeChildren().forEach((c) => c.destroy());
-  if (selection?.kind === "prop") {
-    const p = props.find((item) => item.id === selection.id);
-    if (p) g.circle(p.x * TILE_PX, p.y * TILE_PX - p.elevation * ELEVATION_LIFT_PX, 10).stroke({ color: 0x38bdf8, width: 2 });
-  }
+  drawSelectedPropRing(g, props, selection);
   if (!flags.worldPoints) return;
-  drawAnchorsAndZones(opts);
+  drawAnchorMarkers({ g, labelLayer, layout: opts.layout, raster: opts.raster, selection });
+  drawReadableMarkers({ g, raster: opts.raster, overrides: opts.pointOverrides.readables, selId: selection?.kind === "readable" ? selection.id : null });
+  drawSecretMarkers({ g, raster: opts.raster, overrides: opts.pointOverrides.secrets, selId: selection?.kind === "secret" ? selection.id : null });
   drawNpcRoutes({ g, raster: opts.raster, overrides: opts.pointOverrides, selection });
 }

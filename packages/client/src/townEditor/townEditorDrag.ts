@@ -4,7 +4,7 @@ import {
   buildingBBox, deleteBuilding, deleteBuildingVertex, insertBuildingVertex,
   moveBuilding, moveBuildingVertex, resizeBuildingEdge, type BoxEdge,
 } from "./model/buildingOps.js";
-import { deleteCuratedProp, moveCuratedProp, snapCoord } from "./model/dressingOps.js";
+import { addCuratedProp, allCuratedPlacements, deleteCuratedProp, moveCuratedProp, snapCoord } from "./model/dressingOps.js";
 import { TownEditorStore, withDressingEdit, withLayoutEdit, withPointOverridesEdit } from "./model/editorStore.js";
 import type { BuildingToolOptions, DressingToolOptions, EditorSnapshot, SelectionRef } from "./model/editorTypes.js";
 import {
@@ -12,18 +12,18 @@ import {
   setNpcWaypointOverride, setReadableOverride, setSecretOverride, type ShapeKind,
 } from "./model/geometryOps.js";
 import { computeAffectedChunks } from "./model/terrainOps.js";
-import type { HitHandleResult } from "./townEditorSelection.js";
+import { buildingLiftAt, unliftWorldY, visualLiftAt, type HitHandleResult } from "./townEditorSelection.js";
 import type { TownViewport } from "./viewport/townViewport.js";
 
 export type DragState =
   | { readonly mode: "pan"; readonly lastX: number; readonly lastY: number }
   | { readonly mode: "brush"; readonly lastKey: string }
   | { readonly mode: "moveBuilding"; readonly id: string; readonly startTile: LayoutPoint; readonly appliedDx: number; readonly appliedDy: number }
-  | { readonly mode: "resizeEdge"; readonly id: string; readonly edge: BoxEdge }
-  | { readonly mode: "moveBuildingVertex"; readonly id: string; readonly index: number }
+  | { readonly mode: "resizeEdge"; readonly id: string; readonly edge: BoxEdge; readonly liftTiles: number }
+  | { readonly mode: "moveBuildingVertex"; readonly id: string; readonly index: number; readonly liftTiles: number }
   | { readonly mode: "moveShapeVertex"; readonly shapeKind: ShapeKind; readonly id: string; readonly index: number }
-  | { readonly mode: "moveProp"; readonly id: string }
-  | { readonly mode: "movePoint"; readonly sel: SelectionRef };
+  | { readonly mode: "moveProp"; readonly id: string; readonly liftTiles: number }
+  | { readonly mode: "movePoint"; readonly sel: SelectionRef; readonly liftTiles: number };
 
 export function beginHandleDrag(opts: {
   readonly store: TownEditorStore;
@@ -34,11 +34,13 @@ export function beginHandleDrag(opts: {
 }): DragState | null {
   const { store, handle, wx, wy, onSelect } = opts;
   const snap = store.getSnapshot();
+  const b = "id" in handle ? snap.layout.buildings.find((item) => item.id === handle.id) : undefined;
+  const liftTiles = b ? buildingLiftAt(b, store.getRaster()) : 0;
   if (handle.kind === "buildingMidpoint") {
-    store.applyEdit(withLayoutEdit(snap, insertBuildingVertex(snap.layout, { id: handle.id, edgeIndex: handle.edgeIndex, point: [wx, wy] }), handle.id));
+    store.applyEdit(withLayoutEdit(snap, insertBuildingVertex(snap.layout, { id: handle.id, edgeIndex: handle.edgeIndex, point: [wx, wy + liftTiles] }), handle.id));
     onSelect({ kind: "buildingVertex", id: handle.id, vertexIndex: handle.edgeIndex + 1 });
     store.beginTransaction();
-    return { mode: "moveBuildingVertex", id: handle.id, index: handle.edgeIndex + 1 };
+    return { mode: "moveBuildingVertex", id: handle.id, index: handle.edgeIndex + 1, liftTiles };
   }
   if (handle.kind === "shapeMidpoint") {
     store.applyEdit(withLayoutEdit(snap, insertShapeVertex(snap.layout, { kind: handle.shapeKind, id: handle.id, edgeIndex: handle.edgeIndex, point: [wx, wy] })));
@@ -46,10 +48,10 @@ export function beginHandleDrag(opts: {
     return { mode: "moveShapeVertex", shapeKind: handle.shapeKind, id: handle.id, index: handle.edgeIndex + 1 };
   }
   store.beginTransaction();
-  if (handle.kind === "buildingEdge") return { mode: "resizeEdge", id: handle.id, edge: handle.edge };
+  if (handle.kind === "buildingEdge") return { mode: "resizeEdge", id: handle.id, edge: handle.edge, liftTiles };
   if (handle.kind === "buildingVertex") {
     onSelect({ kind: "buildingVertex", id: handle.id, vertexIndex: handle.index });
-    return { mode: "moveBuildingVertex", id: handle.id, index: handle.index };
+    return { mode: "moveBuildingVertex", id: handle.id, index: handle.index, liftTiles };
   }
   return { mode: "moveShapeVertex", shapeKind: handle.shapeKind, id: handle.id, index: handle.index };
 }
@@ -79,19 +81,19 @@ function applyPointDrag(opts: {
   readonly viewport: TownViewport;
   readonly sel: SelectionRef;
   readonly wx: number;
-  readonly wy: number;
+  readonly worldY: number;
 }): void {
-  const { store, viewport, sel, wx, wy } = opts;
+  const { store, viewport, sel, wx, worldY } = opts;
   const snap = store.getSnapshot();
   if (sel.kind === "anchor") {
-    store.applyEdit(withLayoutEdit(snap, moveAnchor(snap.layout, sel.key, [wx, wy])));
-    viewport.invalidateChunks(computeAffectedChunks({ minX: wx, maxX: wx, minY: wy, maxY: wy }));
+    store.applyEdit(withLayoutEdit(snap, moveAnchor(snap.layout, sel.key, [wx, worldY])));
+    viewport.invalidateChunks(computeAffectedChunks({ minX: wx, maxX: wx, minY: worldY, maxY: worldY }));
     return;
   }
-  if (sel.kind === "readable") store.applyEdit(withPointOverridesEdit(snap, setReadableOverride(snap.pointOverrides, sel.id, [wx, wy])));
-  else if (sel.kind === "secret") store.applyEdit(withPointOverridesEdit(snap, setSecretOverride(snap.pointOverrides, sel.id, [wx, wy])));
+  if (sel.kind === "readable") store.applyEdit(withPointOverridesEdit(snap, setReadableOverride(snap.pointOverrides, sel.id, [wx, worldY])));
+  else if (sel.kind === "secret") store.applyEdit(withPointOverridesEdit(snap, setSecretOverride(snap.pointOverrides, sel.id, [wx, worldY])));
   else if (sel.kind === "npcWaypoint") {
-    store.applyEdit(withPointOverridesEdit(snap, setNpcWaypointOverride(snap.pointOverrides, `${sel.npcId}:${sel.route}:${sel.index}`, [wx, wy])));
+    store.applyEdit(withPointOverridesEdit(snap, setNpcWaypointOverride(snap.pointOverrides, `${sel.npcId}:${sel.route}:${sel.index}`, [wx, worldY])));
   }
 }
 
@@ -101,13 +103,13 @@ function applyBuildingGeoDrag(opts: {
   readonly snap: EditorSnapshot;
   readonly drag: Extract<DragState, { mode: "resizeEdge" | "moveBuildingVertex" }>;
   readonly wx: number;
-  readonly wy: number;
+  readonly worldY: number;
   readonly snapMode: BuildingToolOptions["snapMode"];
 }): void {
-  const { store, viewport, snap, drag, wx, wy } = opts;
+  const { store, viewport, snap, drag, wx, worldY } = opts;
   const next = drag.mode === "resizeEdge"
-    ? resizeBuildingEdge(snap.layout, { id: drag.id, edge: drag.edge, targetCoord: drag.edge === "west" || drag.edge === "east" ? wx : wy })
-    : moveBuildingVertex(snap.layout, { id: drag.id, vertexIndex: drag.index, point: [wx, wy], snapMode: opts.snapMode });
+    ? resizeBuildingEdge(snap.layout, { id: drag.id, edge: drag.edge, targetCoord: drag.edge === "west" || drag.edge === "east" ? wx : worldY })
+    : moveBuildingVertex(snap.layout, { id: drag.id, vertexIndex: drag.index, point: [wx, worldY], snapMode: opts.snapMode });
   store.applyEdit(withLayoutEdit(snap, next, drag.id));
   const b = next.buildings.find((item) => item.id === drag.id);
   if (b) viewport.invalidateChunks(computeAffectedChunks(buildingBBox(b.polygon)));
@@ -126,7 +128,7 @@ export function applyEntityDragStep(opts: {
   const snap = store.getSnapshot();
   if (drag.mode === "moveBuilding") return applyBuildingMoveDrag({ store, viewport, drag, wx, wy });
   if (drag.mode === "resizeEdge" || drag.mode === "moveBuildingVertex") {
-    applyBuildingGeoDrag({ store, viewport, snap, drag, wx, wy, snapMode: opts.buildingOpts.snapMode });
+    applyBuildingGeoDrag({ store, viewport, snap, drag, wx, worldY: wy + drag.liftTiles, snapMode: opts.buildingOpts.snapMode });
     return drag;
   }
   if (drag.mode === "moveShapeVertex") {
@@ -134,11 +136,11 @@ export function applyEntityDragStep(opts: {
     viewport.invalidateAllTownChunks();
   } else if (drag.mode === "moveProp") {
     const nx = snapCoord(wx, opts.dressingOpts.snap);
-    const ny = snapCoord(wy, opts.dressingOpts.snap);
+    const ny = snapCoord(wy + drag.liftTiles, opts.dressingOpts.snap);
     store.applyEdit(withDressingEdit(snap, moveCuratedProp(snap.dressing, { id: drag.id, x: nx, y: ny })));
     viewport.invalidateChunks(computeAffectedChunks({ minX: nx, maxX: nx, minY: ny, maxY: ny }));
   } else if (drag.mode === "movePoint") {
-    applyPointDrag({ store, viewport, sel: drag.sel, wx, wy });
+    applyPointDrag({ store, viewport, sel: drag.sel, wx, worldY: wy + drag.liftTiles });
   }
   return drag;
 }
@@ -166,5 +168,45 @@ export function deleteSelectedEntity(opts: {
   else if (isShapeSel(sel)) store.applyEdit(withLayoutEdit(snap, deleteShape(snap.layout, sel.kind, sel.id)));
   else return sel;
   viewport.invalidateAllTownChunks();
+  return null;
+}
+
+export function dropCuratedPropAt(opts: {
+  readonly store: TownEditorStore;
+  readonly viewport: TownViewport;
+  readonly dressing: DressingToolOptions;
+  readonly wx: number;
+  readonly visualY: number;
+}): SelectionRef | null {
+  const kitPath = opts.dressing.activeKitPath;
+  if (!kitPath) return null;
+  const raster = opts.store.getRaster();
+  const snap = opts.store.getSnapshot();
+  const x = snapCoord(opts.wx, opts.dressing.snap);
+  const y = snapCoord(unliftWorldY(raster, { x: opts.wx, visualY: opts.visualY }), opts.dressing.snap);
+  const res = addCuratedProp(snap.dressing, { kitPath, x, y, layer: opts.dressing.defaultLayer, raster });
+  opts.store.applyEdit(withDressingEdit(snap, res.file));
+  opts.viewport.invalidateChunks(computeAffectedChunks({ minX: x, maxX: x, minY: y, maxY: y }));
+  return { kind: "prop", id: res.placement.id };
+}
+
+export function computeEntityHitDrag(opts: {
+  readonly store: TownEditorStore;
+  readonly hit: SelectionRef;
+  readonly wx: number;
+  readonly wy: number;
+}): DragState | null {
+  const { store, hit, wx, wy } = opts;
+  const raster = store.getRaster();
+  const worldY = unliftWorldY(raster, { x: wx, visualY: wy });
+  if (hit.kind === "building") return { mode: "moveBuilding", id: hit.id, startTile: [Math.round(wx), Math.round(wy)], appliedDx: 0, appliedDy: 0 };
+  if (hit.kind === "prop") {
+    const p = allCuratedPlacements(store.getSnapshot().dressing).find((item) => item.id === hit.id);
+    const liftTiles = p ? p.elevation * 0.625 : visualLiftAt(raster, { x: wx, y: worldY });
+    return { mode: "moveProp", id: hit.id, liftTiles };
+  }
+  if (hit.kind === "anchor" || hit.kind === "readable" || hit.kind === "secret" || hit.kind === "npcWaypoint") {
+    return { mode: "movePoint", sel: hit, liftTiles: visualLiftAt(raster, { x: wx, y: worldY }) };
+  }
   return null;
 }

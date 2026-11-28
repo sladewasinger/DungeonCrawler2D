@@ -1,15 +1,14 @@
-/** Renders terrain tile grid, surface borders, street/water/wall polylines, and elevation badges. */
+/** Renders terrain tile grid, surface borders, street/water/wall polylines, coarse elevation badges & hover FX. */
 import {
   rasterIndexOf, type LayoutPoint, type TownLayoutSource, type TownRaster,
 } from "@dc2d/content";
 import { TILE_PX } from "@dc2d/engine";
 import { Container, Graphics, Text } from "pixi.js";
 import { ELEVATION_LIFT_PX } from "../../render/world/cliffStrips.js";
-import type { EditorDraftShape, OverlayFlags, SelectionRef, TerrainToolOptions } from "../model/editorTypes.js";
+import type { EditorDraftShape, HoverHitTarget, OverlayFlags, SelectionRef, TerrainToolOptions } from "../model/editorTypes.js";
 
-function drawTileGrid(g: Graphics, layout: TownLayoutSource, zoom: number): void {
-  if (zoom < 1.05) return;
-  const alpha = Math.min(0.28, (zoom - 1.05) * 0.18);
+export function drawTileGridOverlay(g: Graphics, layout: TownLayoutSource): void {
+  g.clear();
   const { minX, minY, maxX, maxY } = layout.bounds;
   for (let x = minX; x <= maxX + 1; x++) {
     g.moveTo(x * TILE_PX, minY * TILE_PX).lineTo(x * TILE_PX, (maxY + 1) * TILE_PX);
@@ -17,7 +16,7 @@ function drawTileGrid(g: Graphics, layout: TownLayoutSource, zoom: number): void
   for (let y = minY; y <= maxY + 1; y++) {
     g.moveTo(minX * TILE_PX, y * TILE_PX).lineTo((maxX + 1) * TILE_PX, y * TILE_PX);
   }
-  g.stroke({ color: 0x94a3b8, width: 1 / Math.max(1, zoom), alpha });
+  g.stroke({ color: 0x94a3b8, width: 1, alpha: 1 });
 }
 
 function drawTileSurfaceEdge(opts: { readonly g: Graphics; readonly r: TownRaster; readonly x: number; readonly y: number }): void {
@@ -90,48 +89,16 @@ function maybeAddElevLabel(layer: Container, r: TownRaster, coords: readonly [nu
   layer.addChild(txt);
 }
 
-function syncElevationLabels(opts: {
-  readonly labelLayer: Container;
-  readonly r: TownRaster;
-  readonly show: boolean;
-  readonly zoom: number;
-}): void {
+function syncElevationLabels(opts: { readonly labelLayer: Container; readonly r: TownRaster; readonly show: boolean }): void {
   opts.labelLayer.removeChildren().forEach((c) => c.destroy());
-  if (!opts.show || opts.zoom < 1.35) return;
-  for (let y = opts.r.minY; y < opts.r.minY + opts.r.height; y += 2) {
-    for (let x = opts.r.minX; x < opts.r.minX + opts.r.width; x += 2) maybeAddElevLabel(opts.labelLayer, opts.r, [x, y]);
+  if (!opts.show) return;
+  for (let y = opts.r.minY; y < opts.r.minY + opts.r.height; y += 4) {
+    for (let x = opts.r.minX; x < opts.r.minX + opts.r.width; x += 4) maybeAddElevLabel(opts.labelLayer, opts.r, [x, y]);
   }
-}
-
-function drawBrushPreviewRect(opts: {
-  readonly g: Graphics;
-  readonly hoverTile: LayoutPoint;
-  readonly brushSize: 1 | 3 | 5;
-}): void {
-  const half = Math.floor(opts.brushSize / 2);
-  const bx = (Math.floor(opts.hoverTile[0]) - half) * TILE_PX;
-  const by = (Math.floor(opts.hoverTile[1]) - half) * TILE_PX;
-  const size = opts.brushSize * TILE_PX;
-  opts.g.rect(bx, by, size, size).fill({ color: 0x38bdf8, alpha: 0.18 }).stroke({ color: 0x38bdf8, width: 2 });
 }
 
 function isKindSelected(selection: SelectionRef | null, kind: SelectionRef["kind"], id: string): boolean {
   return selection !== null && selection.kind === kind && "id" in selection && selection.id === id;
-}
-
-function drawGridAndPolylines(opts: {
-  readonly g: Graphics;
-  readonly layout: TownLayoutSource;
-  readonly raster: TownRaster;
-  readonly selection: SelectionRef | null;
-  readonly zoom: number;
-}): void {
-  const { g, layout, raster, selection, zoom } = opts;
-  drawTileGrid(g, layout, zoom);
-  drawSurfaceBorders(g, raster);
-  for (const s of layout.streets) drawPolylineShape({ g, pts: s.points, color: 0xfbbf24, width: 1.4, selected: isKindSelected(selection, "street", s.id) });
-  for (const w of layout.water) drawPolylineShape({ g, pts: w.polygon ?? w.points ?? [], color: 0x06b6d4, width: 1.6, selected: isKindSelected(selection, "water", w.id), closed: Boolean(w.polygon) });
-  for (const wall of layout.walls) drawPolylineShape({ g, pts: wall.points, color: 0xf87171, width: 1.8, selected: isKindSelected(selection, "wall", wall.id) });
 }
 
 export function drawTerrainOverlays(opts: {
@@ -141,19 +108,45 @@ export function drawTerrainOverlays(opts: {
   readonly raster: TownRaster;
   readonly flags: OverlayFlags;
   readonly selection: SelectionRef | null;
-  readonly zoom: number;
+}): void {
+  const { g, layout, raster, flags, selection } = opts;
+  g.clear();
+  if (flags.terrainGrid) {
+    drawSurfaceBorders(g, raster);
+    for (const s of layout.streets) drawPolylineShape({ g, pts: s.points, color: 0xfbbf24, width: 1.4, selected: isKindSelected(selection, "street", s.id) });
+    for (const w of layout.water) drawPolylineShape({ g, pts: w.polygon ?? w.points ?? [], color: 0x06b6d4, width: 1.6, selected: isKindSelected(selection, "water", w.id), closed: Boolean(w.polygon) });
+    for (const wall of layout.walls) drawPolylineShape({ g, pts: wall.points, color: 0xf87171, width: 1.8, selected: isKindSelected(selection, "wall", wall.id) });
+  }
+  drawSelectedZoneOrRegion(g, layout, selection);
+  syncElevationLabels({ labelLayer: opts.labelLayer, r: raster, show: flags.terrainGrid });
+}
+
+function drawBrushPreview(opts: { readonly g: Graphics; readonly raster: TownRaster; readonly hoverTile: LayoutPoint; readonly brushSize: 1 | 3 | 5 }): void {
+  const tx = Math.floor(opts.hoverTile[0]);
+  const ty = Math.floor(opts.hoverTile[1]);
+  const ri = rasterIndexOf(opts.raster, tx, ty);
+  const liftPx = ri >= 0 && opts.raster.inside[ri] === 1 ? (opts.raster.elevation[ri] ?? 0) * ELEVATION_LIFT_PX : 0;
+  const half = Math.floor(opts.brushSize / 2);
+  const size = opts.brushSize * TILE_PX;
+  opts.g.rect((tx - half) * TILE_PX, (ty - half) * TILE_PX - liftPx, size, size)
+    .fill({ color: 0x38bdf8, alpha: 0.18 }).stroke({ color: 0x38bdf8, width: 2 });
+}
+
+export function drawHoverOverlay(opts: {
+  readonly g: Graphics;
+  readonly raster: TownRaster;
   readonly hoverTile: LayoutPoint | null;
   readonly showBrushPreview: boolean;
   readonly terrainOpts: TerrainToolOptions;
   readonly draft: EditorDraftShape | null;
+  readonly hoverTarget: HoverHitTarget | null;
 }): void {
-  const { g, layout, raster, flags, selection, zoom } = opts;
-  g.clear();
-  if (flags.terrainGrid) drawGridAndPolylines({ g, layout, raster, selection, zoom });
-  drawSelectedZoneOrRegion(g, layout, selection);
+  opts.g.clear();
   if (opts.showBrushPreview && opts.hoverTile && opts.terrainOpts.mode === "brush") {
-    drawBrushPreviewRect({ g, hoverTile: opts.hoverTile, brushSize: opts.terrainOpts.brushSize });
+    drawBrushPreview({ g: opts.g, raster: opts.raster, hoverTile: opts.hoverTile, brushSize: opts.terrainOpts.brushSize });
   }
-  if (opts.draft && opts.draft.points.length > 0) drawPolylineShape({ g, pts: opts.draft.points, color: 0x34d399, width: 2, selected: true });
-  syncElevationLabels({ labelLayer: opts.labelLayer, r: raster, show: flags.terrainGrid, zoom });
+  if (opts.hoverTarget) {
+    opts.g.circle(opts.hoverTarget.x * TILE_PX, opts.hoverTarget.y * TILE_PX, 7).stroke({ color: 0x22d3ee, width: 2, alpha: 0.95 });
+  }
+  if (opts.draft && opts.draft.points.length > 0) drawPolylineShape({ g: opts.g, pts: opts.draft.points, color: 0x34d399, width: 2, selected: true });
 }

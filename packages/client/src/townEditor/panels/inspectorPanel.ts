@@ -1,9 +1,9 @@
-/** Right-hand Inspector shell dispatching to Building, Dressing, or Geometry sub-inspectors. */
+/** Right-hand Inspector shell dispatching to Quick-Jump list, Building, Dressing, or Geometry sub-inspectors. */
 import type { BuildingRecipe, TownRaster } from "@dc2d/content";
 import { allCuratedPlacements } from "../model/dressingOps.js";
 import type { EditorSnapshot, ManifestDimLookup, SelectionRef } from "../model/editorTypes.js";
 import { renderBuildingInspector, type BuildingInspectorCallbacks } from "./buildingInspector.js";
-import { el } from "./domHelpers.js";
+import { el, makeButton } from "./domHelpers.js";
 import { renderDressingInspector, type DressingInspectorCallbacks } from "./dressingInspector.js";
 import { renderGeometryInspector, type GeometryInspectorCallbacks } from "./geometryInspector.js";
 
@@ -11,7 +11,10 @@ export interface InspectorCallbacks {
   readonly building: BuildingInspectorCallbacks;
   readonly dressing: DressingInspectorCallbacks;
   readonly geometry: GeometryInspectorCallbacks;
+  readonly onSelectEntity: (sel: SelectionRef, focusPt: readonly [number, number]) => void;
 }
+
+const QUICK_ANCHORS = ["spawn", "clockFountain", "civicStatue", "gateMill", "gateGarrison", "gateBridge"];
 
 export class InspectorPanel {
   readonly el = el("aside", "te-inspector");
@@ -27,19 +30,32 @@ export class InspectorPanel {
   }): void {
     this.el.replaceChildren();
     const sel = opts.selection;
-    if (!sel) {
-      this.el.append(
-        el("div", "te-panel-head", "Inspector"),
-        el("div", "te-muted", "No selection. Click a building, prop, street, water shape, wall, region, anchor, or NPC waypoint."),
-      );
-      return;
-    }
+    if (!sel) { this.renderQuickJump(opts.snapshot); return; }
     if (sel.kind === "building" || sel.kind === "buildingVertex") { this.renderBuilding(opts, sel.id); return; }
     if (sel.kind === "prop") { this.renderProp(opts.snapshot, sel.id); return; }
     renderGeometryInspector({
       host: this.el, layout: opts.snapshot.layout, pointOverrides: opts.snapshot.pointOverrides,
       selection: sel, cb: this.cb.geometry,
     });
+  }
+
+  private renderQuickJump(snap: EditorSnapshot): void {
+    this.el.append(
+      el("div", "te-panel-head", "Inspector"),
+      el("div", "te-muted", "Click any building, waypoint, anchor, prop, or road on the map — or pick one below to jump right to it:"),
+      el("div", "te-section-title", `Buildings (${snap.townMap.buildings.length})`),
+      ...snap.townMap.buildings.map((b) => makeButton({
+        label: b.name,
+        className: "te-issue-row",
+        onClick: () => this.cb.onSelectEntity({ kind: "building", id: b.id }, [b.x, b.y - 4]),
+      })),
+      el("div", "te-section-title", "Key Anchors"),
+      ...QUICK_ANCHORS.filter((k) => snap.layout.anchors[k]).map((k) => makeButton({
+        label: `Anchor: ${k}`,
+        className: "te-issue-row",
+        onClick: () => this.cb.onSelectEntity({ kind: "anchor", key: k }, snap.layout.anchors[k]!),
+      })),
+    );
   }
 
   private renderBuilding(opts: {
