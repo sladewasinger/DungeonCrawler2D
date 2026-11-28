@@ -11,7 +11,7 @@ vi.mock("../textures/pixelCanvas.js", async (importOriginal) => ({
 }));
 
 import { ChunkRenderer } from "./chunkRenderer.js";
-import { isSoftwareRendererName } from "./city/townWarmup.js";
+import { isSoftwareRendererName, resolveEffectiveResolution, resolveEffectiveScenePreset } from "./sceneCamera.js";
 import { bakeElevatedChunkRowSlice, bakeElevatedChunkRows } from "./cliffStrips.js";
 
 function makeTestCanvas(width = 32, height = 32) {
@@ -148,5 +148,9 @@ describe("Cliff strip optimization & ChunkRenderer streaming budget", () => {
     expect(isSoftwareRendererName("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true);
     expect(isSoftwareRendererName("ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 Direct3D11 vs_5_0 ps_5_0)")).toBe(false);
     expect(isSoftwareRendererName("Apple M2")).toBe(false);
+    expect(resolveEffectiveScenePreset(true, "high").id).toBe("performance");
+    expect(resolveEffectiveScenePreset(false, "high").id).toBe("high");
+    expect(resolveEffectiveResolution(true, 2)).toBe(0.5);
+    expect(resolveEffectiveResolution(false, 1.5)).toBe(1);
   });
 });

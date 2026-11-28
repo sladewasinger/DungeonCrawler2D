@@ -266,11 +266,12 @@ export async function openCraftingFromToolbar(page: Page): Promise<void> {
 }
 
 export async function enterOfflineOverworld(page: Page, skipTitle = true): Promise<void> {
+  const bootMs = process.env.CI ? 30_000 : 15_000; const diagMs = process.env.CI ? 20_000 : 10_000;
   await page.goto(`/?qaDiag=1&offline=1${skipTitle ? "&skipTitle=1" : ""}`, { waitUntil: "domcontentloaded" });
   if (!skipTitle) {
-    await expect(page.locator(".ow-title-backdrop")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".ow-title-backdrop")).toBeVisible({ timeout: bootMs });
     await page.locator(".ow-title-enter").click();
   }
-  await expect(page.locator(SEL_CANVAS).first()).toBeVisible({ timeout: 15_000 });
-  await expect.poll(async () => page.evaluate(() => Boolean((window as unknown as DiagWindowApi).__dc2dDiag?.getStats()?.playerPos)), { timeout: 10_000 }).toBe(true);
+  await expect(page.locator(SEL_CANVAS).first()).toBeVisible({ timeout: bootMs });
+  await expect.poll(async () => page.evaluate(() => Boolean((window as unknown as DiagWindowApi).__dc2dDiag?.getStats()?.playerPos)), { timeout: diagMs }).toBe(true);
 }

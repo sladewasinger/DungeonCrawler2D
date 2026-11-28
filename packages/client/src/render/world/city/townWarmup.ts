@@ -9,6 +9,7 @@ import type { TerrainTileAtlas } from "../../textures/terrainTextures.js";
 import type { MountedChunk, WorldLayers } from "../chunkProps.js";
 import type { ChunkRenderer } from "../chunkRenderer.js";
 import { bakeElevatedChunkRowSlice, type ElevatedRowStrip } from "../cliffStrips.js";
+import { isSoftwareWebGlRenderer } from "../sceneCamera.js";
 import { destroyGoldenBuildings, mountChunkGoldenBuildings, setGoldenBuildingsVisible } from "./cityBuildingLayer.js";
 import { destroyChunkGoldenDressing, mountChunkGoldenDressing, setChunkGoldenDressingVisible } from "./cityDressingLayer.js";
 import { mountInteriorFurnishings } from "./interiorFurnishingLayer.js";
@@ -107,23 +108,6 @@ export function isTownChunkPinned(cache: WorldChunkCache, cx: number, cy: number
 
 const GPU_UPLOAD_BATCH = 32;
 const CHUNK_WARM_BATCH = 4;
-const SOFTWARE_RENDERER_RE = /swiftshader|llvmpipe|software|mesa offscreen/i;
-
-export function isSoftwareRendererName(name: string): boolean {
-  return SOFTWARE_RENDERER_RE.test(name);
-}
-
-function readUnmaskedRenderer(gl: WebGLRenderingContext): string {
-  const dbg = gl.getExtension?.("WEBGL_debug_renderer_info") as { readonly UNMASKED_RENDERER_WEBGL: number } | null;
-  return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "") : "";
-}
-
-function isSoftwareWebGlRenderer(app: Application): boolean {
-  const gl = (app.renderer as { readonly gl?: WebGLRenderingContext | undefined })?.gl;
-  if (!gl || typeof gl.getParameter !== "function") return false;
-  const renderer = String(gl.getParameter(gl.RENDERER) ?? "");
-  return isSoftwareRendererName(renderer) || isSoftwareRendererName(readUnmaskedRenderer(gl));
-}
 
 function nextFrame(): Promise<void> {
   if (typeof requestAnimationFrame === "function") {

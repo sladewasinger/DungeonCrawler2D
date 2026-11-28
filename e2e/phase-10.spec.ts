@@ -11,7 +11,7 @@ const PHASE_ID = "phase-10";
 const SEL_HERO_MODAL = ".ow-hero-modal";
 
 test("[REQ-P10-03][REQ-P10-04][REQ-P10-05][REQ-P10-06][REQ-P10-07][REQ-P10-15] Crawler Perk Drafts, Floor Timer Warning, and 60s Collapse Storm", async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(process.env.CI ? 150_000 : 90_000);
   const guards = attachRuntimeGuards(page);
   const project = testInfo.project.name;
   await enterOverworld(page, `P10Clock_${project}`);
@@ -104,7 +104,7 @@ test("[REQ-P10-10][REQ-P10-11][REQ-P10-12][REQ-P10-13] Ironbound Warden Boss, Ph
 
 test("[REQ-P10-08][REQ-P10-16] 3x Keystone Alternate Unlock, Hardcore Mode, and Offline Fallback", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Desktop-only Keystone & Offline parity suite");
-  test.setTimeout(90_000);
+  test.setTimeout(process.env.CI ? 150_000 : 90_000);
   const guards = attachRuntimeGuards(page);
   await enterOverworld(page, "P10Keystone");
   await authenticateAndGiveItems(page, [["floor-seal-keystone", 3]]);

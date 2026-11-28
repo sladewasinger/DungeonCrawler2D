@@ -6,9 +6,7 @@ import {
   type WorldChestSnapshot, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { Application, Container } from "pixi.js";
-import {
-  normalizeViewportZoomToPref, resolveScreenZoomSpec, scalePrefZoomToViewport, stepViewportZoom,
-} from "../../ui/settings/cameraZoom.js";
+import { normalizeViewportZoomToPref, resolveScreenZoomSpec, scalePrefZoomToViewport, stepViewportZoom } from "../../ui/settings/cameraZoom.js";
 import { defaultQualityPreset } from "../../ui/settings/settingsPrefs.js";
 import { CombatVfxLayer } from "../combat/combatVfx.js";
 import type { CritterAudioSpecies } from "../../audio/creatures/synthAnimalSfx.js";
@@ -37,8 +35,9 @@ import { ELEVATION_LIFT_PX } from "./cliffStrips.js";
 import { CityNpcRenderer } from "./npcs/cityNpcRenderer.js";
 import { HubNpcOverlay } from "./npcs/hubNpcOverlay.js";
 import {
-  ZoneTransitionCurtain, buildSceneCameraRig, projectScreenToWorldTile, projectWorldTileToScreen,
-  reportWorldSceneShaders, shouldSnapCamera, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
+  ZoneTransitionCurtain, buildSceneCameraRig, initSceneRendererScale, projectScreenToWorldTile, projectWorldTileToScreen,
+  reportWorldSceneShaders, resolveEffectiveResolution, resolveEffectiveScenePreset, shouldSnapCamera,
+  stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
 } from "./sceneCamera.js";
 import {
   applyWorldEventsBatch, bindSceneContextAndViewport, buildSceneFxSinks, collectActorParticleEmitters,
@@ -87,6 +86,7 @@ export class WorldScene {
   private webglContextLost = false;
   private interactHandler: ((lootId?: string) => void) | null = null;
   private qualityId: QualityPresetId = defaultQualityPreset();
+  private readonly softwareRenderer: boolean;
   private camX = 0.5; private camY = 0.5;
   private cameraInitialized = false; private lastCameraZoneId: string | null = null;
   private shakeMag = 0; private shakeTime = 0;
@@ -96,6 +96,7 @@ export class WorldScene {
   private readonly unbindViewportSync: () => void;
 
   private constructor(private readonly app: Application, host: HTMLElement) {
+    this.softwareRenderer = initSceneRendererScale(app);
     this.lighting = new LightingSystem(app.screen.width, app.screen.height);
     const rig = buildSceneCameraRig({
       app, waterFilter: this.waterEffect.filter, grassFilter: this.grassWind.filter,
@@ -116,15 +117,14 @@ export class WorldScene {
     this.harvestFx.setTreeLandHandler((o) => this.interactionFx.spawnTreeLandDust(o.x, o.y, o.elev));
     this.shaderErrors = reportWorldSceneShaders({ renderer: app.renderer, water: this.waterEffect.filter, wind: this.canopyWind.filter, lighting: this.lighting.filter });
     this.unbindViewportSync = bindSceneContextAndViewport({
-      canvas: app.canvas, onContextLoss: (lost) => { this.webglContextLost = lost; },
-      onRectSync: () => { const r = this.app.canvas.getBoundingClientRect(); this.canvasRect = { left: r.left, top: r.top, width: r.width, height: r.height }; },
+      canvas: app.canvas, onContextLoss: (lost) => { this.webglContextLost = lost; }, onRectSync: () => { const r = this.app.canvas.getBoundingClientRect(); this.canvasRect = { left: r.left, top: r.top, width: r.width, height: r.height }; },
     });
   }
 
   private configureGoreLayers(ysortCam: Container): void {
     this.gore.attachElevatedLayer(ysortCam); this.gore.particleLayer.zIndex = 100_000;
     ysortCam.addChild(this.pickups.targetHighlight, this.pickups.container, this.gore.particleLayer);
-    const preset = QUALITY_PRESETS[this.qualityId];
+    const preset = resolveEffectiveScenePreset(this.softwareRenderer, this.qualityId);
     this.gore.setQualityBudget({ maxDecals: preset.maxGoreDecals, maxGoreParticles: preset.maxGoreParticles });
   }
   static async mount(host: HTMLElement): Promise<WorldScene> {
@@ -138,8 +138,8 @@ export class WorldScene {
   setGoreLevel(level: GoreLevel): void { this.gore.setGoreLevel(level); }
   setShowHitboxes(enabled: boolean): void { this.hitboxDebug.setEnabled(enabled); }
   setQualityPreset(presetId: QualityPresetId): void {
-    this.qualityId = presetId; const preset = QUALITY_PRESETS[presetId];
-    this.app.renderer.resolution = Math.min(preset.maxDpr, window.devicePixelRatio || 1); this.app.resize();
+    this.qualityId = presetId; const preset = resolveEffectiveScenePreset(this.softwareRenderer, presetId);
+    this.app.renderer.resolution = resolveEffectiveResolution(this.softwareRenderer, preset.maxDpr); this.app.resize();
     this.gore.setQualityBudget({ maxDecals: preset.maxGoreDecals, maxGoreParticles: preset.maxGoreParticles });
   }
   qualityPreset(): QualityPresetId { return this.qualityId; }
@@ -173,7 +173,7 @@ export class WorldScene {
   uploadCharacterTextures(): Promise<void> { return uploadCharacterTexturesGpu(this.app); }
 
   renderFrame(input: SceneFrameInput): SceneAudioDistances {
-    const preset = QUALITY_PRESETS[this.qualityId];
+    const preset = resolveEffectiveScenePreset(this.softwareRenderer, this.qualityId);
     const local = input.players.find((p) => p.id === input.localPlayerId) ?? input.players[0];
     this.syncEvents(input, local);
     const simDt = this.vfx.consumeHitstop(input.dt) ? input.dt * CAMERA_TUNING.hitstopTimeScale : input.dt;

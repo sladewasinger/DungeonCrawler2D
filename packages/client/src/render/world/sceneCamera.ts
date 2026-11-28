@@ -8,6 +8,42 @@ import { reportShaderDiagnostics } from "../shaders/shaderDiag.js";
 import type { LightingSystem } from "../shaders/lightingSystem.js";
 import type { WaterSurfaceEffect } from "../shaders/waterFilter.js";
 
+const SOFTWARE_RENDERER_RE = /swiftshader|llvmpipe|software|mesa offscreen/i;
+
+export function isSoftwareRendererName(name: string): boolean {
+  return SOFTWARE_RENDERER_RE.test(name);
+}
+
+function readUnmaskedRenderer(gl: WebGLRenderingContext): string {
+  const dbg = gl.getExtension?.("WEBGL_debug_renderer_info") as { readonly UNMASKED_RENDERER_WEBGL: number } | null;
+  return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "") : "";
+}
+
+export function isSoftwareWebGlRenderer(app: Application): boolean {
+  const gl = (app.renderer as { readonly gl?: WebGLRenderingContext | undefined })?.gl;
+  if (!gl || typeof gl.getParameter !== "function") return false;
+  const renderer = String(gl.getParameter(gl.RENDERER) ?? "");
+  return isSoftwareRendererName(renderer) || isSoftwareRendererName(readUnmaskedRenderer(gl));
+}
+
+export function resolveEffectiveScenePreset(software: boolean, qualityId: QualityPresetId): (typeof QUALITY_PRESETS)[QualityPresetId] {
+  return software ? QUALITY_PRESETS.performance : QUALITY_PRESETS[qualityId];
+}
+
+export function resolveEffectiveResolution(software: boolean, maxDpr: number): number {
+  if (software) return 0.5;
+  return Math.min(maxDpr, typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1);
+}
+
+export function initSceneRendererScale(app: Application): boolean {
+  const software = isSoftwareWebGlRenderer(app);
+  if (software) {
+    app.renderer.resolution = resolveEffectiveResolution(true, 1);
+    app.resize();
+  }
+  return software;
+}
+
 export interface SceneCameraRig {
   readonly sceneRoot: Container;
   readonly cameras: readonly Container[];
