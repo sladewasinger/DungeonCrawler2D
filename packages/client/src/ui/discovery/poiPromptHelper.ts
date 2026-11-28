@@ -1,7 +1,7 @@
 /** Resolves contextual [E] prompts for chests, pickups, City NPCs, Hero Doors, secrets, craft stations, and shrines. */
 import { getItemDef } from "@dc2d/content";
 import {
-  AI_TUNING, CITY_HERO_DOORS, INTERIOR_SPECS, PropKind, getPoiCatalogEntry,
+  AI_TUNING, INTERIOR_SPECS, PropKind, getActiveCityHeroDoors, getPoiCatalogEntry,
   type ChunkPoi, type ChunkProp, type CityNpcSnapshot, type CityProgressSnapshot,
   type GroundLootSnapshot, type InteriorId, type PlayerSnapshot, type PoiKind,
   type WorldChestSnapshot, type WorldChunkCache,
@@ -126,7 +126,7 @@ function findSecretPrompt(cache: WorldChunkCache, local: PlayerSnapshot, progres
 
 function findOverworldDoorPrompt(cache: WorldChunkCache, local: PlayerSnapshot): ScoredPrompt | null {
   let best: ScoredPrompt | null = null;
-  for (const d of CITY_HERO_DOORS) {
+  for (const d of getActiveCityHeroDoors()) {
     const dist = Math.hypot(d.doorX - local.x, d.doorY - local.y);
     if (dist > 2.2) continue;
     const score = facingScoreForTarget({ local, tx: d.doorX, ty: d.doorY, dist });

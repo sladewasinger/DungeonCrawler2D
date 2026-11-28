@@ -28,6 +28,18 @@ function makeAlleyMouthCache(): WorldChunkCache {
   })(1337);
 }
 
+function makeTwoTileAlleyCache(): WorldChunkCache {
+  return new (class extends WorldChunkCache {
+    override tileAt(wx: number, _wy: number) {
+      const tx = Math.floor(wx);
+      const wall = tx < 20 || tx >= 22;
+      return { ground: wall ? GroundKind.BuildingRoof : GroundKind.LaneCobble, elevation: wall ? 3 : 1, stairs: false };
+    }
+    override propsNear() { return []; }
+    override poisNear() { return []; }
+  })(1337);
+}
+
 describe("tileWallSlide & alleyway traversal", () => {
   it("nudges cleanly off building walls on 90-degree stance turns without freezing", () => {
     const eastSeg = playerFootSegment({ facingX: 1, facingY: 0 });
@@ -71,7 +83,7 @@ describe("tileWallSlide & alleyway traversal", () => {
   });
 
   it("lets players sprint smoothly through narrow Havenhold 2-tile alleys while hugging walls and turning", () => {
-    const cache = new WorldChunkCache(1337);
+    const cache = makeTwoTileAlleyCache();
     const r = COMBAT_TUNING.movement.collisionRadiusTiles;
     const southSeg = playerFootSegment({ facingX: 0, facingY: 1 });
     const eastSeg = playerFootSegment({ facingX: 1, facingY: 0 });

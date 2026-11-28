@@ -1,5 +1,5 @@
 /** Unit verification of deterministic Havenhold Golden Block dressing & decals [REQ-P14-08][REQ-P14-14]. */
-import { HAVENHOLD_LAYOUT, TOWN_SURFACES, getHavenholdRaster, rasterIndexOf } from "@dc2d/content";
+import { TOWN_SURFACES, getActiveTownLayout, getHavenholdRaster, rasterIndexOf } from "@dc2d/content";
 import { describe, expect, it } from "vitest";
 import { GOLDEN_BLOCK_BOUNDS, getGoldenBlockBuildings } from "./goldenBlock.js";
 import { generateChunkGroundDecals, generateChunkKitDressing } from "./townDressing.js";
@@ -52,8 +52,8 @@ describe("Havenhold Town Dressing [REQ-P14-08][REQ-P14-14]", () => {
     const passB = CHUNK_COORDS.flatMap(([cx, cy]) => generateChunkKitDressing(cx, cy));
     expect(passA).toEqual(passB);
     expect(passA.length).toBeGreaterThanOrEqual(45);
-    expect(getGoldenBlockBuildings().length).toBeGreaterThanOrEqual(20);
-    const stoops = HAVENHOLD_LAYOUT.buildings.flatMap((b) => b.doors.map((d) => ({ x: d.x + 0.5, y: d.y + 0.5 })));
+    expect(getGoldenBlockBuildings().length).toBeGreaterThanOrEqual(6);
+    const stoops = getActiveTownLayout().buildings.flatMap((b) => b.doors.map((d) => ({ x: d.x + 0.5, y: d.y + 0.5 })));
     for (const p of passA) assertValidKitPlacement(p, stoops);
   });
 

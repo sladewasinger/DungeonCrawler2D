@@ -20,7 +20,7 @@ export function getActiveTownLayout(): TownLayoutSource {
   if (!cachedCompatLayout || cachedCompatMap !== doc || cachedCompatCat !== cat) {
     cachedCompatMap = doc;
     cachedCompatCat = cat;
-    cachedCompatLayout = townMapToCompatLayout(doc, cat, HAVENHOLD_LAYOUT);
+    cachedCompatLayout = townMapToCompatLayout(doc, cat);
   }
   return cachedCompatLayout;
 }

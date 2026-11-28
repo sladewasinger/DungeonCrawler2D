@@ -12,7 +12,7 @@ const voice = (waveform: CityVoiceProfile["waveform"], baseHz: number, cadenceMs
 export const EXTRA_TOWN_NPCS: readonly CityNpcDef[] = [
   {
     id: "npc-posy", name: "Posy", title: "Florist & Seeds", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -17.5, -0.5), wp(Z_OV, -7.5, -1.5), wp(Z_OV, -2.5, -14.5), wp(Z_OV, -14.5, -1.5)],
+    dayRoute: [wp(Z_OV, -17.5, -0.5), wp(Z_OV, -7.5, -1.5), wp(Z_OV, -4.5, -6.5), wp(Z_OV, -14.5, -1.5)],
     nightRoute: [wp(Z_OV, -17.5, -0.5)],
     appearance: { body: "female", skin: "fair", eyeColor: "violet", hairStyle: "ponytail", hairColor: "blonde" },
     voice: voice("sine", 375, 40), favoriteGifts: ["berry", GIFT_TEA],
@@ -53,7 +53,7 @@ export const EXTRA_TOWN_NPCS: readonly CityNpcDef[] = [
   },
   {
     id: "npc-halden", name: "Halden", title: "Bathhouse Keeper", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -20.5, -43.5), wp(Z_OV, -2.5, -39.5), wp(Z_OV, -16.5, -44.5)],
+    dayRoute: [wp(Z_OV, -20.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, -16.5, -44.5)],
     nightRoute: [wp(Z_OV, -20.5, -43.5)],
     appearance: { body: "male", skin: "warm", eyeColor: "hazel", hairStyle: "long", hairColor: "black" },
     voice: voice("triangle", 160, 62), favoriteGifts: [GIFT_TEA, "healing-salve"],

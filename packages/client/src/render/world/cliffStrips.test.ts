@@ -7,11 +7,11 @@ describe("Cliff Strip Terrain Elevation", () => {
   it("strips greybox +2 structure lift on buildings so terrace cliffs render cleanly beside lower buildings", () => {
     const cache = new WorldChunkCache(1337);
     cache.setFloorNumber(1);
-    const northTerrace = cache.tileAt(1, 14);
-    const gutterNorthTile = cache.tileAt(1, 15);
-    expect(northTerrace.elevation).toBe(2);
-    expect(gutterNorthTile.elevation).toBe(3);
-    expect(effectiveTerrainElevation(cache, 1, 14)).toBe(2);
-    expect(effectiveTerrainElevation(cache, 1, 15)).toBe(1);
+    const guildInterior = cache.tileAt(-2, -40);
+    const civicPlaza = cache.tileAt(-2, -37);
+    expect(guildInterior.elevation).toBe(4);
+    expect(civicPlaza.elevation).toBe(2);
+    expect(effectiveTerrainElevation(cache, -2, -40)).toBe(2);
+    expect(effectiveTerrainElevation(cache, -2, -37)).toBe(2);
   });
 });

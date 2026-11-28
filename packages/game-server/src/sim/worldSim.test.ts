@@ -133,12 +133,13 @@ describe("WorldSim", () => {
       sim.queueInput(id, { seq: seq++, moveX: move[0], moveY: move[1] });
       for (let i = 0; i < maxSteps && !stop(); i++) sim.step();
     };
-    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= 4.4, 80);
-    walkUntil([0, 1], () => must(sim.snapshots()[0]).y >= 14.3, 120);
-    walkUntil([-1, 0], () => must(sim.snapshots()[0]).x <= 3.5, 40);
+    const p = must(sim.getPlayer(id));
+    p.x = -2.0; p.y = -26.5; p.elevation = 1;
+    walkUntil([0, -1], () => must(sim.snapshots()[0]).y <= -30.5, 80);
+    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= 4.5, 80);
     expect(must(sim.snapshots()[0]).elevation).toBe(2);
 
-    walkUntil([0, 1], () => false, 20);
+    walkUntil([0, 1], () => false, 25);
     const blockedAtRim = must(sim.snapshots()[0]);
     expect(blockedAtRim.elevation).toBe(2);
 

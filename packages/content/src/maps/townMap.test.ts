@@ -1,7 +1,5 @@
-/** Unit tests verifying authored `newbury.dcmap.json` + `buildingCatalog.json` decode parity and editing ops. */
+/** Unit tests verifying authored `newbury.dcmap.json` + `buildingCatalog.json` decode invariants and editing ops. */
 import { describe, expect, it } from "vitest";
-import { HAVENHOLD_LAYOUT } from "../city/layout/havenholdLayout.js";
-import { rasterizeTownLayout } from "../city/layout/layoutRaster.js";
 import { BUILDING_CATALOG, getBuildingAsset } from "./buildingCatalog.js";
 import { NEWBURY_MAP } from "./townMap.js";
 import {
@@ -9,10 +7,23 @@ import {
   resolvePlacedBuildingDoors, resolvePlacedBuildingPolygon,
 } from "./townMapCodec.js";
 
+const ENTERABLE_HERO_IDS = [
+  "guild-hall",
+  "gilded-scale",
+  "rusty-flagon",
+  "iron-anvil",
+  "artisans-workshop",
+  "player-cottage",
+] as const;
+
 describe("Newbury Authored Town Map & Building Catalog", () => {
   it("validates schema and provides valid assets for every placed building", () => {
     expect(isValidTownMapDocument(NEWBURY_MAP)).toBe(true);
-    expect(NEWBURY_MAP.buildings).toHaveLength(HAVENHOLD_LAYOUT.buildings.length);
+    expect(NEWBURY_MAP.buildings.length).toBeGreaterThanOrEqual(6);
+    for (const id of ENTERABLE_HERO_IDS) {
+      const b = NEWBURY_MAP.buildings.find((item) => item.id === id);
+      expect(b?.enterable, `Expected enterable hero building ${id}`).toBe(true);
+    }
     for (const b of NEWBURY_MAP.buildings) {
       const asset = getBuildingAsset(b.assetId);
       expect(asset, `Missing catalog asset for ${b.id}`).toBeDefined();
@@ -22,14 +33,15 @@ describe("Newbury Authored Town Map & Building Catalog", () => {
     }
   });
 
-  it("decodes tile surfaces, elevations, stairs, inside flags, and building indices matching rasterized layout", () => {
-    const legacy = rasterizeTownLayout(HAVENHOLD_LAYOUT);
+  it("decodes tile surfaces, elevations, stairs, inside flags, and building indices within 128x128 bounds", () => {
     const decoded = decodeTownMapToRaster(NEWBURY_MAP, BUILDING_CATALOG);
-    expect(decoded.surface).toEqual(legacy.surface);
-    expect(decoded.elevation).toEqual(legacy.elevation);
-    expect(decoded.stairs).toEqual(legacy.stairs);
-    expect(decoded.inside).toEqual(legacy.inside);
-    expect(decoded.building).toEqual(legacy.building);
+    expect(decoded.width).toBe(128);
+    expect(decoded.height).toBe(128);
+    expect(decoded.minX).toBe(-64);
+    expect(decoded.minY).toBe(-64);
+    expect(decoded.inside.reduce((n, v) => n + v, 0)).toBeGreaterThan(5000);
+    expect(decoded.building.some((bi) => bi >= 0)).toBe(true);
+    expect(decoded.stairs.some((st) => st === 1)).toBe(true);
   });
 
   it("mirrors localPolygon and door dx symmetrically when flipX is enabled", () => {

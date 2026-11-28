@@ -1,7 +1,7 @@
 /** Havenhold town spatial API derived from the hand-authored layout (`@dc2d/content` city/layout). */
 import {
-  HAVENHOLD_LAYOUT, WILDERNESS_SURFACE, cityAnchor, getHavenholdRaster, rasterIndexOf,
-  type CardinalFacing, type LayoutDoor,
+  WILDERNESS_SURFACE, cityAnchor, getActiveTownLayout, getHavenholdRaster, rasterIndexOf,
+  type CardinalFacing, type LayoutDoor, type TownLayoutSource,
 } from "@dc2d/content";
 import type { InteriorId } from "@dc2d/contracts";
 
@@ -41,7 +41,7 @@ const INWARD: Readonly<Record<CardinalFacing, readonly [number, number]>> = {
   north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0],
 };
 
-function toDistrictSpec(z: (typeof HAVENHOLD_LAYOUT.zones)[number]): CityDistrictSpec {
+function toDistrictSpec(z: TownLayoutSource["zones"][number]): CityDistrictSpec {
   const xs = z.polygon.map((p) => p[0]);
   const ys = z.polygon.map((p) => p[1]);
   const minX = Math.min(...xs); const maxX = Math.max(...xs);
@@ -49,7 +49,7 @@ function toDistrictSpec(z: (typeof HAVENHOLD_LAYOUT.zones)[number]): CityDistric
   return { id: z.id, name: z.name, minX, maxX, minY, maxY, pinX: (minX + maxX) / 2, pinY: (minY + maxY) / 2 };
 }
 
-export const CITY_DISTRICTS: readonly CityDistrictSpec[] = HAVENHOLD_LAYOUT.zones
+export const CITY_DISTRICTS: readonly CityDistrictSpec[] = getActiveTownLayout().zones
   .filter((z) => z.kind === "district")
   .map(toDistrictSpec);
 
@@ -75,9 +75,13 @@ function toHeroDoor(name: string, d: LayoutDoor): CityHeroDoorSpec {
 }
 
 /** Doors that lead into the existing Pocket Interior zones. */
-export const CITY_HERO_DOORS: readonly CityHeroDoorSpec[] = HAVENHOLD_LAYOUT.buildings.flatMap((b) =>
-  b.doors.filter((d) => d.interiorId !== undefined).map((d) => toHeroDoor(b.name, d)),
-);
+export function getActiveCityHeroDoors(): readonly CityHeroDoorSpec[] {
+  return getActiveTownLayout().buildings.flatMap((b) =>
+    b.doors.filter((d) => d.interiorId !== undefined).map((d) => toHeroDoor(b.name, d)),
+  );
+}
+
+export const CITY_HERO_DOORS: readonly CityHeroDoorSpec[] = getActiveCityHeroDoors();
 
 /** True when the tile lies inside the authored town outline. */
 export function isInHavenholdCity(wx: number, wy: number): boolean {
@@ -98,7 +102,8 @@ export function getHavenholdSpawn(): { readonly x: number; readonly y: number; r
 }
 
 export function getHeroDoorById(interiorId: InteriorId): CityHeroDoorSpec {
-  const found = CITY_HERO_DOORS.find((d) => d.interiorId === interiorId);
+  const doors = getActiveCityHeroDoors();
+  const found = doors.find((d) => d.interiorId === interiorId);
   if (found) return found;
-  return CITY_HERO_DOORS[0] as CityHeroDoorSpec;
+  return doors[0] as CityHeroDoorSpec;
 }

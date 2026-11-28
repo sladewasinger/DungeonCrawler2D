@@ -1,6 +1,6 @@
 /** Immutable Town Editor state store with Undo/Redo transactions and live TownMapDocument + catalog syncing. */
 import {
-  BUILDING_CATALOG, CURATED_DRESSING_DATA, HAVENHOLD_LAYOUT, NEWBURY_MAP, TOWN_POINT_OVERRIDES,
+  BUILDING_CATALOG, CURATED_DRESSING_DATA, NEWBURY_MAP, TOWN_POINT_OVERRIDES,
   buildHavenholdRecipes, decodeTownMapToRaster, setActiveBuildingCatalogOverride,
   setActiveBuildingRecipesOverride, setActiveCuratedDressingOverride, setActivePointOverrides,
   setActiveTownLayoutOverride, setActiveTownMapOverride, townMapToCompatLayout,
@@ -19,7 +19,7 @@ function cloneJson<T>(value: T): T {
 export function createInitialSnapshot(): EditorSnapshot {
   const townMap = cloneJson(NEWBURY_MAP);
   const catalog = cloneJson(BUILDING_CATALOG);
-  const layout = townMapToCompatLayout(townMap, catalog, cloneJson(HAVENHOLD_LAYOUT));
+  const layout = townMapToCompatLayout(townMap, catalog);
   const dressing = dressingFromTownMap(townMap, cloneJson(CURATED_DRESSING_DATA));
   const pointOverrides = cloneJson(townMap.pointOverrides ?? TOWN_POINT_OVERRIDES);
   return { townMap, catalog, layout, dressing, pointOverrides, dirtyBuildingIds: [] };

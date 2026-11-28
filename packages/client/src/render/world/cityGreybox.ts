@@ -62,6 +62,35 @@ function buildingRoofColor(wx: number, wy: number): string {
   return getActiveTownLayout().buildings[bi]?.roofColor ?? "#9c523b";
 }
 
+interface WallTopCellOpts {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly px: number;
+  readonly wx: number;
+  readonly wy: number;
+}
+
+function paintTownWallTopCell({ ctx, px, wx, wy }: WallTopCellOpts): void {
+  ctx.fillStyle = "#8a8378";
+  ctx.fillRect(px, 0, TERRAIN_TEX_PX, TERRAIN_TEX_PX);
+  ctx.fillStyle = "#6e685f";
+  ctx.fillRect(px, 15, TERRAIN_TEX_PX, 2);
+  const offset = (wy & 1) === 0 ? 0 : 16;
+  ctx.fillStyle = "#4f4942";
+  ctx.fillRect(px + ((8 + offset) % 32), 0, 2, 16);
+  ctx.fillRect(px + ((24 + offset) % 32), 16, 2, 16);
+  if (((wx + wy) & 1) === 0) {
+    ctx.fillStyle = "#a59e92";
+    ctx.fillRect(px + 2, 2, TERRAIN_TEX_PX - 4, 4);
+    ctx.fillStyle = "#1b202a";
+    ctx.fillRect(px, 0, TERRAIN_TEX_PX, 2);
+  } else {
+    ctx.fillStyle = "#5c564e";
+    ctx.fillRect(px, 0, TERRAIN_TEX_PX, 5);
+  }
+  ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+  ctx.fillRect(px, TERRAIN_TEX_PX - 2, TERRAIN_TEX_PX, 2);
+}
+
 export function paintGreyboxTopCell(opts: {
   readonly ctx: CanvasRenderingContext2D;
   readonly px: number;
@@ -70,6 +99,7 @@ export function paintGreyboxTopCell(opts: {
   readonly ground: GroundKind;
 }): void {
   const { ctx, px, wx, wy, ground } = opts;
+  if (ground === GroundKind.TownWall) { paintTownWallTopCell({ ctx, px, wx, wy }); return; }
   ctx.fillStyle = ground === GroundKind.BuildingRoof ? buildingRoofColor(wx, wy) : "#8a8278";
   ctx.fillRect(px, 0, TERRAIN_TEX_PX, TERRAIN_TEX_PX);
   ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
@@ -126,6 +156,26 @@ function paintSouthFacadeDetail(opts: {
   if (isTopFloor) paintUpperWindows(ctx, px);
 }
 
+function paintStoneWallSouthFace(ctx: CanvasRenderingContext2D, px: number, wx: number): void {
+  ctx.fillStyle = "#7e776c";
+  ctx.fillRect(px, TERRAIN_TEX_PX, TERRAIN_TEX_PX, LIFT_TEX_PX);
+  ctx.fillStyle = "#91897d";
+  ctx.fillRect(px, TERRAIN_TEX_PX + 2, TERRAIN_TEX_PX, 5);
+  ctx.fillStyle = "#686258";
+  ctx.fillRect(px, TERRAIN_TEX_PX + 14, TERRAIN_TEX_PX, 4);
+  ctx.fillStyle = "#48423b";
+  for (const rowY of [6, 12]) ctx.fillRect(px, TERRAIN_TEX_PX + rowY, TERRAIN_TEX_PX, 1);
+  ctx.fillRect(px + (wx % 2 === 0 ? 15 : 7), TERRAIN_TEX_PX + 1, 1, 5);
+  ctx.fillRect(px + (wx % 2 === 0 ? 7 : 23), TERRAIN_TEX_PX + 7, 1, 5);
+  ctx.fillRect(px + 20, TERRAIN_TEX_PX + 13, 1, 5);
+  if ((wx + 2) % 6 === 0) {
+    ctx.fillStyle = "#262320";
+    ctx.fillRect(px + 14, TERRAIN_TEX_PX + 5, 4, 8);
+  }
+  ctx.fillStyle = RIM_DARK;
+  ctx.fillRect(px, TERRAIN_TEX_PX + LIFT_TEX_PX - 2, TERRAIN_TEX_PX, 2);
+}
+
 export function paintGreyboxSouthWall(opts: {
   readonly ctx: CanvasRenderingContext2D;
   readonly cache: WorldChunkCache;
@@ -138,14 +188,13 @@ export function paintGreyboxSouthWall(opts: {
   const { ctx, cache, wx, wy, px, elev, ground } = opts;
   const south = cache.tileAt(wx, wy + 1);
   if (south.elevation >= elev || south.stairs) return;
-  const isWall = ground === GroundKind.TownWall;
-  ctx.fillStyle = isWall ? "#787066" : "#d4c8b2";
+  if (ground === GroundKind.TownWall) { paintStoneWallSouthFace(ctx, px, wx); return; }
+  ctx.fillStyle = "#d4c8b2";
   ctx.fillRect(px, TERRAIN_TEX_PX, TERRAIN_TEX_PX, LIFT_TEX_PX);
-  ctx.fillStyle = isWall ? "#5a534b" : "#b8aa92";
+  ctx.fillStyle = "#b8aa92";
   ctx.fillRect(px, TERRAIN_TEX_PX + 10, TERRAIN_TEX_PX, 8);
   ctx.fillStyle = RIM_DARK;
   ctx.fillRect(px, TERRAIN_TEX_PX + LIFT_TEX_PX - 2, TERRAIN_TEX_PX, 2);
-  if (isWall) return;
   const isTopFloor = elev === cache.tileAt(wx, wy).elevation;
   paintSouthFacadeDetail({ ctx, isTopFloor, key: `${wx},${wy}`, px });
 }

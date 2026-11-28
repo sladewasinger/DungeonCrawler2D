@@ -1,10 +1,10 @@
 /** Havenhold organic street-network rules [REQ-P14-03]. */
-import { HAVENHOLD_LAYOUT, getHavenholdRaster } from "@dc2d/content";
+import { HAVENHOLD_LAYOUT, rasterizeTownLayout } from "@dc2d/content";
 import { describe, expect, it } from "vitest";
 import { measureStreetRules } from "./townLayoutMetrics.js";
 
 describe("Havenhold street network rules", () => {
-  const report = measureStreetRules(HAVENHOLD_LAYOUT, getHavenholdRaster());
+  const report = measureStreetRules(HAVENHOLD_LAYOUT, rasterizeTownLayout(HAVENHOLD_LAYOUT));
 
   it("[REQ-P14-03] bends every street within 14 tiles (or at a junction)", () => {
     expect(report.straightRunViolations).toEqual([]);

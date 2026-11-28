@@ -1,6 +1,6 @@
 /** Deterministic client-side ambient townsfolk on A* street loops & critters inside Havenhold [REQ-P14-20][REQ-P14-25]. */
 import {
-  DEFAULT_APPEARANCE, TILE_PX, buildClosedTownNavLoop, getHavenholdElevationAt,
+  TILE_PX, buildClosedTownNavLoop, getHavenholdElevationAt,
   type ArmorEquipment, type CharacterAppearance, type NavCoord, type PlayerSnapshot, type WorldChunkCache,
 } from "@dc2d/engine";
 import { Sprite, Texture, type Container } from "pixi.js";
@@ -28,73 +28,19 @@ export interface AmbientCritterSpec {
   readonly roamRadius: number;
 }
 
-const BASE_APPEARANCE: CharacterAppearance = { ...DEFAULT_APPEARANCE };
-const OUTFIT_MOSS: ArmorEquipment = { head: null, chest: "moss-stalker-tunic", legs: "moss-stalker-leggings", feet: "moss-stalker-boots", offhand: null };
-const OUTFIT_AUTUMN: ArmorEquipment = { head: null, chest: "autumn-ranger-tunic", legs: "autumn-ranger-leggings", feet: "autumn-ranger-boots", offhand: null };
-const OUTFIT_LEATHER: ArmorEquipment = { head: null, chest: "leather-tunic", legs: "leather-leggings", feet: "leather-boots", offhand: null };
-const OUTFIT_SHADOW: ArmorEquipment = { head: null, chest: "shadowsteel-coat", legs: "leather-leggings", feet: "leather-boots", offhand: null };
-
-export const GOLDEN_AMBIENT_WALKERS: readonly AmbientWalkerSpec[] = [
-  {
-    id: "amb-shopper-1", name: "Market Shopper", role: "shopper", speed: 1.45, armor: OUTFIT_MOSS,
-    waypoints: [[-7.5, -1.5], [-4.5, -5.5], [-2.5, -14.5], [0.5, -1.5]],
-    appearance: { ...BASE_APPEARANCE, body: "female", hairStyle: "long", hairColor: "auburn" },
-  },
-  {
-    id: "amb-porter-1", name: "Dock Porter", role: "porter", speed: 1.25, armor: OUTFIT_LEATHER,
-    waypoints: [[0.5, -1.5], [31.5, -8.5], [36.5, -8.5], [31.5, 6.5]],
-    appearance: { ...BASE_APPEARANCE, hairStyle: "short", hairColor: "brown" },
-  },
-  {
-    id: "amb-sweeper-1", name: "Plaza Sweeper", role: "sweeper", speed: 1.1, armor: OUTFIT_AUTUMN,
-    waypoints: [[-7.5, 2.5], [0.5, -1.5], [-4.5, -5.5], [-7.5, -1.5]],
-    appearance: { ...BASE_APPEARANCE, hairStyle: "spiky", hairColor: "blonde" },
-  },
-  {
-    id: "amb-flower-1", name: "Flower Girl", role: "flower", speed: 1.5, armor: OUTFIT_MOSS,
-    waypoints: [[-16.5, -3.5], [-7.5, -1.5], [-2.5, -14.5], [-14.5, -1.5]],
-    appearance: { ...BASE_APPEARANCE, body: "female", hairStyle: "ponytail", hairColor: "auburn" },
-  },
-  {
-    id: "amb-fisher-1", name: "Canal Angler", role: "fisher", speed: 0.95, armor: OUTFIT_SHADOW,
-    waypoints: [[31.5, 6.5], [36.5, -8.5], [25.5, -10.5]],
-    appearance: { ...BASE_APPEARANCE, hairStyle: "short", hairColor: "silver" },
-  },
-  {
-    id: "amb-kid-1", name: "Town Child", role: "kid", speed: 2.05, armor: OUTFIT_AUTUMN,
-    waypoints: [[-7.5, -1.5], [0.5, -1.5], [-4.5, -5.5], [8.5, 4.5]],
-    appearance: { ...BASE_APPEARANCE, hairStyle: "spiky", hairColor: "rose" },
-  },
-  {
-    id: "amb-smith-app", name: "Forge Apprentice", role: "porter", speed: 1.35, armor: OUTFIT_LEATHER,
-    waypoints: [[-35.5, -4.5], [-31.5, 10.5], [-48.5, -6.5]],
-    appearance: { ...BASE_APPEARANCE, skin: "bronze", hairStyle: "short", hairColor: "brown" },
-  },
-  {
-    id: "amb-scholar-1", name: "Heights Scholar", role: "shopper", speed: 1.15, armor: OUTFIT_SHADOW,
-    waypoints: [[-2.5, -39.5], [5.5, -43.5], [22.5, -43.5], [-20.5, -43.5]],
-    appearance: { ...BASE_APPEARANCE, body: "female", hairStyle: "long", hairColor: "midnight" },
-  },
-  {
-    id: "amb-sump-1", name: "Sump Dockhand", role: "porter", speed: 1.35, armor: OUTFIT_LEATHER,
-    waypoints: [[-12.5, 25.5], [12.5, 26.5], [5.5, 38.5]],
-    appearance: { ...BASE_APPEARANCE, skin: "tan", hairStyle: "bald", hairColor: "black" },
-  },
-];
+export const GOLDEN_AMBIENT_WALKERS: readonly AmbientWalkerSpec[] = [];
 
 export const GOLDEN_AMBIENT_CRITTERS: readonly AmbientCritterSpec[] = [
   { id: "pigeon-1", species: "pigeon", homeX: -5.5, homeY: -1.8, roamRadius: 1.4 },
   { id: "pigeon-2", species: "pigeon", homeX: -3.2, homeY: -2.4, roamRadius: 1.2 },
   { id: "pigeon-3", species: "pigeon", homeX: -6.2, homeY: 0.4, roamRadius: 1.3 },
-  { id: "duck-1", species: "duck", homeX: 31.5, homeY: -2.0, roamRadius: 2.2 },
-  { id: "duck-2", species: "duck", homeX: 33.8, homeY: 1.2, roamRadius: 2.0 },
-  { id: "cat-1", species: "cat", homeX: -16.8, homeY: -3.2, roamRadius: 0.6 },
-  { id: "cat-2", species: "cat", homeX: 32.0, homeY: -10.2, roamRadius: 0.7 },
-  { id: "butterfly-1", species: "butterfly", homeX: 25.0, homeY: -48.0, roamRadius: 2.0 },
-  { id: "butterfly-2", species: "butterfly", homeX: 24.0, homeY: -34.0, roamRadius: 1.8 },
-  { id: "rat-1", species: "rat", homeX: -33.0, homeY: 31.0, roamRadius: 1.6 },
-  { id: "rat-2", species: "rat", homeX: -22.0, homeY: 36.0, roamRadius: 1.5 },
-  { id: "chicken-1", species: "chicken", homeX: -41.0, homeY: -34.5, roamRadius: 1.4 },
+  { id: "duck-1", species: "duck", homeX: 31.5, homeY: 10.5, roamRadius: 2.0 },
+  { id: "duck-2", species: "duck", homeX: 36.5, homeY: 13.5, roamRadius: 1.8 },
+  { id: "cat-1", species: "cat", homeX: -35.5, homeY: -37.2, roamRadius: 0.6 },
+  { id: "cat-2", species: "cat", homeX: 21.5, homeY: -6.5, roamRadius: 0.7 },
+  { id: "butterfly-1", species: "butterfly", homeX: 16.0, homeY: -35.0, roamRadius: 2.0 },
+  { id: "butterfly-2", species: "butterfly", homeX: 24.0, homeY: -40.0, roamRadius: 1.8 },
+  { id: "chicken-1", species: "chicken", homeX: -44.0, homeY: 12.0, roamRadius: 1.4 },
 ];
 
 export interface SampledWalkerPose {

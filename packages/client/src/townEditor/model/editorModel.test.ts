@@ -132,8 +132,8 @@ describe("Dressing Ops & Layout Validation", () => {
           floors: 1 as const,
           roofColor: "#b54931",
           enterable: false,
-          polygon: [[-60, -60], [-56, -60], [-56, -56], [-60, -56]] as const,
-          doors: [{ x: -58, y: -56, facing: "south" as const, lock: "open" as const }],
+          polygon: [[-64, -64], [-61, -64], [-61, -61], [-64, -61]] as const,
+          doors: [{ x: -62, y: -61, facing: "south" as const, lock: "open" as const }],
         },
       ],
     };

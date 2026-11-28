@@ -158,7 +158,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-finn", name: "Old Finn", title: "Retired Delver", role: ROLE_TOWN, homeZone: Z_TAV,
-    dayRoute: [wp(Z_OV, -7.5, 2.5), wp(Z_OV, -4.5, -5.5), wp(Z_OV, -2.5, -14.5), wp(Z_OV, 0.5, -1.5)],
+    dayRoute: [wp(Z_OV, -7.5, 2.5), wp(Z_OV, -4.5, -5.5), wp(Z_OV, -4.5, -6.5), wp(Z_OV, 0.5, -1.5)],
     nightRoute: [wp(Z_TAV, 4.5, 8.5), wp(Z_TAV, 6.2, 8.2)],
     appearance: { body: "male", skin: "tan", eyeColor: "hazel", hairStyle: "long", hairColor: "white" },
     voice: { waveform: W_TRI, baseHz: 162, cadenceMs: 68 }, favoriteGifts: [GIFT_BERRY, "swiftness-draught"],
@@ -168,15 +168,15 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-elara", name: "Elara", title: "Botanical Herbalist", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 5.5, -43.5), wp(Z_OV, 22.5, -43.5), wp(Z_OV, -2.5, -39.5), wp(Z_OV, 5.5, -43.5)],
-    nightRoute: [wp(Z_OV, 5.5, -43.5)],
+    dayRoute: [wp(Z_OV, 9.5, -36.5), wp(Z_OV, 22.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, 9.5, -36.5)],
+    nightRoute: [wp(Z_OV, 9.5, -36.5)],
     appearance: { body: "female", skin: "warm", eyeColor: "green", hairStyle: "long", hairColor: "auburn" },
     voice: { waveform: W_SIN, baseHz: 335, cadenceMs: 48 }, favoriteGifts: ["herb", "bog-spore"],
     ambientLines: ["Wildflowers thrive in the terraced loam.", "Fresh herbs cure half the frontier's woes."],
   },
   {
     id: "npc-marcus", name: "Marcus", title: "Mason Overseer", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -35.5, -48.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -39.5), wp(Z_OV, -20.5, -43.5)],
+    dayRoute: [wp(Z_OV, -35.5, -48.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, -20.5, -43.5)],
     nightRoute: [wp(Z_TAV, 11.5, 6.5)],
     appearance: { body: "male", skin: "bronze", eyeColor: "brown", hairStyle: "short", hairColor: "brown" },
     voice: { waveform: W_TRI, baseHz: 168, cadenceMs: 54 }, favoriteGifts: ["stone", "copper-ingot"],
@@ -193,7 +193,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-sera", name: "Sera", title: "Market Baker", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -16.5, -3.5), wp(Z_OV, -7.5, -1.5), wp(Z_OV, -2.5, -14.5), wp(Z_OV, -14.5, -2.5)],
+    dayRoute: [wp(Z_OV, -16.5, -3.5), wp(Z_OV, -7.5, -1.5), wp(Z_OV, -4.5, -6.5), wp(Z_OV, -14.5, -2.5)],
     nightRoute: [wp(Z_TAV, 4.5, 7.2)],
     appearance: { body: "female", skin: "warm", eyeColor: "amber", hairStyle: "ponytail", hairColor: "brown" },
     voice: { waveform: W_TRI, baseHz: 295, cadenceMs: 46 }, favoriteGifts: ["raw-meat", GIFT_BERRY],
@@ -202,7 +202,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   {
     id: "npc-vesper", name: "Vesper", title: "Cloakroom Scholar", role: ROLE_TOWN, homeZone: Z_GLD,
     dayRoute: [wp(Z_GLD, 5.0, 8.5), wp(Z_GLD, 9.0, 7.5), wp(Z_GLD, 12.5, 8.5)],
-    nightRoute: [wp(Z_OV, -2.5, -39.5), wp(Z_OV, 5.5, -43.5)],
+    nightRoute: [wp(Z_OV, -2.5, -36.5), wp(Z_OV, 9.5, -36.5)],
     appearance: { body: "female", skin: "fair", eyeColor: "violet", hairStyle: "long", hairColor: "midnight" },
     voice: { waveform: W_SIN, baseHz: 285, cadenceMs: 52 }, favoriteGifts: ["shadow-shard", GIFT_TEA],
     ambientLines: ["Twelve lost tomes lie scattered in Newbury.", "Old ink never truly fades."],
@@ -225,7 +225,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-tomas", name: "Tomas", title: "Caravan Teamster", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 25.5, -10.5), wp(Z_OV, 31.5, -8.5), wp(Z_OV, 36.5, -8.5), wp(Z_OV, 12.5, 26.5)],
+    dayRoute: [wp(Z_OV, 25.5, -6.5), wp(Z_OV, 31.5, -8.5), wp(Z_OV, 36.5, -8.5), wp(Z_OV, 12.5, 26.5)],
     nightRoute: [wp(Z_TAV, 11.5, 6.2)],
     appearance: { body: "male", skin: "tan", eyeColor: "brown", hairStyle: "short", hairColor: "brown" },
     voice: { waveform: W_SAW, baseHz: 150, cadenceMs: 60 }, favoriteGifts: [GIFT_MEAT, "wood"],
@@ -233,7 +233,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-helena", name: "Helena", title: "Lantern Lighter", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -51.5, -43.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -39.5), wp(Z_OV, -20.5, -43.5)],
+    dayRoute: [wp(Z_OV, -51.5, -43.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, -20.5, -43.5)],
     nightRoute: [wp(Z_OV, -16.5, -3.5), wp(Z_OV, -4.5, -5.5), wp(Z_OV, 0.5, -1.5), wp(Z_OV, 31.5, -8.5)],
     appearance: { body: "female", skin: "bronze", eyeColor: "amber", hairStyle: "short", hairColor: "black" },
     voice: { waveform: W_TRI, baseHz: 278, cadenceMs: 47 }, favoriteGifts: [GIFT_TORCH, GIFT_RESIN],
