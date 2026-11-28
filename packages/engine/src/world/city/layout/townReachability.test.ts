@@ -24,7 +24,7 @@ describe("Havenhold reachability & verticality", () => {
     expect(r.stairs.reduce((n, v) => n + v, 0)).toBeGreaterThan(0);
   });
 
-  it("[REQ-P14-05] contains east garden pond water, natural outlet brook, and boardwalk crossings", () => {
+  it("[REQ-P14-05] contains standalone east garden pond water and boardwalk pier without an outlet brook", () => {
     const pondIdx = TOWN_SURFACES.indexOf("canal-water");
     const brookIdx = TOWN_SURFACES.indexOf("river-water");
     const boardwalkIdx = TOWN_SURFACES.indexOf("boardwalk");
@@ -36,7 +36,7 @@ describe("Havenhold reachability & verticality", () => {
       if (r.surface[i] === boardwalkIdx) boardwalkTiles++;
     }
     expect(pondTiles).toBeGreaterThan(80);
-    expect(brookTiles).toBeGreaterThan(15);
-    expect(boardwalkTiles).toBeGreaterThan(30);
+    expect(brookTiles).toBe(0);
+    expect(boardwalkTiles).toBeGreaterThan(20);
   });
 });

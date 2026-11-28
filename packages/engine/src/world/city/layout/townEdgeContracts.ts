@@ -1,5 +1,5 @@
-/** Edge contracts: keep the river and the 3 gate roads continuous for 16 tiles past the town box (spec §17.2). */
-import { HAVENHOLD_LAYOUT, cityAnchor, distToPolyline, type LayoutPoint } from "@dc2d/content";
+/** Edge contracts: keep active river (if present) and the 3 gate roads continuous for 16 tiles past the town box (spec §17.2). */
+import { cityAnchor, distToPolyline, getActiveTownLayout, type LayoutPoint } from "@dc2d/content";
 import { TOWN_BOX_HALF_SIZE } from "../cityLayout.js";
 
 export type TownEdgeTile = "river" | "road" | "shoulder";
@@ -36,15 +36,13 @@ function extendEnd(a: LayoutPoint, b: LayoutPoint): LayoutPoint {
 }
 
 function extendedRiver(): { readonly points: readonly LayoutPoint[]; readonly halfWidth: number } | null {
-  const river = HAVENHOLD_LAYOUT.water.find((w) => w.kind === "river");
+  const river = getActiveTownLayout().water.find((w) => w.kind === "river");
   const pts = river?.points;
   if (!pts || pts.length < 2) return null;
   const head = extendEnd(pts[1] as LayoutPoint, pts[0] as LayoutPoint);
   const tail = extendEnd(pts[pts.length - 2] as LayoutPoint, pts[pts.length - 1] as LayoutPoint);
   return { points: [head, ...pts, tail], halfWidth: (river.width ?? 8) / 2 };
 }
-
-const RIVER = extendedRiver();
 
 function boxDistance(wx: number, wy: number): number {
   const lo = -TOWN_BOX_HALF_SIZE;
@@ -70,6 +68,7 @@ export function classifyTownEdgeTile(wx: number, wy: number): TownEdgeTile | nul
   if (d <= 0 || d > APRON_TILES) return null;
   const px = wx + 0.5;
   const py = wy + 0.5;
-  if (RIVER && distToPolyline(px, py, RIVER.points) <= RIVER.halfWidth) return "river";
+  const river = extendedRiver();
+  if (river && distToPolyline(px, py, river.points) <= river.halfWidth) return "river";
   return gateRoadTile(px, py);
 }
