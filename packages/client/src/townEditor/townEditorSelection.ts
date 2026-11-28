@@ -133,23 +133,37 @@ export function hitTestActiveHandle(opts: {
   return hitTestShapeHandle(opts.layout, sel, { wx: opts.wx, wy: opts.wy, tol });
 }
 
+function pickClosest<T>(items: readonly T[], tol: number, distFn: (item: T) => number): T | null {
+  let best: T | null = null;
+  let bestD = tol;
+  for (const item of items) {
+    const d = distFn(item);
+    if (d <= bestD) { bestD = d; best = item; }
+  }
+  return best;
+}
+
 function hitTestNpcRoutes(opts: { readonly raster: TownRaster; readonly overrides: TownPointOverridesFile["npcWaypoints"]; readonly wx: number; readonly wy: number; readonly tol: number }): SelectionRef | null {
+  let best: { readonly ref: SelectionRef; readonly dist: number } | null = null;
   for (const npc of applyNpcWaypointOverrides(CITY_NPC_ROSTER, opts.overrides)) {
     for (const r of [{ route: "day" as const, list: npc.dayRoute }, { route: "night" as const, list: npc.nightRoute }]) {
-      const idx = r.list.findIndex((wp) => wp.zoneId === "overworld" && Math.hypot(opts.wx - wp.x, opts.wy - (wp.y - visualLiftAt(opts.raster, wp))) <= opts.tol);
-      if (idx >= 0) return { kind: "npcWaypoint", npcId: npc.id, route: r.route, index: idx };
+      r.list.forEach((wp, idx) => {
+        if (wp.zoneId !== "overworld") return;
+        const d = Math.hypot(opts.wx - wp.x, opts.wy - (wp.y - visualLiftAt(opts.raster, wp)));
+        if (d <= opts.tol && (!best || d < best.dist)) best = { ref: { kind: "npcWaypoint", npcId: npc.id, route: r.route, index: idx }, dist: d };
+      });
     }
   }
-  return null;
+  return best ? (best as { readonly ref: SelectionRef }).ref : null;
 }
 
 function hitTestPoints(opts: { readonly layout: TownLayoutSource; readonly raster: TownRaster; readonly overrides: TownPointOverridesFile; readonly wx: number; readonly wy: number; readonly tol: number }): SelectionRef | null {
   const { layout, raster, overrides, wx, wy, tol } = opts;
-  const anchorHit = Object.entries(layout.anchors).find(([, [ax, ay]]) => Math.hypot(wx - ax, wy - (ay - visualLiftAt(raster, { x: ax, y: ay }))) <= tol);
+  const anchorHit = pickClosest(Object.entries(layout.anchors), tol, ([, [ax, ay]]) => Math.hypot(wx - ax, wy - (ay - visualLiftAt(raster, { x: ax, y: ay }))));
   if (anchorHit) return { kind: "anchor", key: anchorHit[0] };
-  const rd = applyZonePointOverrides(STATIC_TOWN_READABLES, overrides.readables).find((item) => item.zoneId === "overworld" && Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))) <= tol);
+  const rd = pickClosest(applyZonePointOverrides(STATIC_TOWN_READABLES, overrides.readables).filter((item) => item.zoneId === "overworld"), tol, (item) => Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))));
   if (rd) return { kind: "readable", id: rd.id };
-  const sec = applyZonePointOverrides(CITY_SECRETS, overrides.secrets).find((item) => item.zoneId === "overworld" && Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))) <= tol);
+  const sec = pickClosest(applyZonePointOverrides(CITY_SECRETS, overrides.secrets).filter((item) => item.zoneId === "overworld"), tol, (item) => Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))));
   if (sec) return { kind: "secret", id: sec.id };
   return hitTestNpcRoutes({ raster, overrides: overrides.npcWaypoints, wx, wy, tol });
 }

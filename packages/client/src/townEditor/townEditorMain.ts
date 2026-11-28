@@ -54,6 +54,7 @@ class TownEditorApp {
   constructor(private readonly root: HTMLElement) {
     ensureTownEditorStyles();
     this.store.syncLiveOverrides();
+    this.palette.el.hidden = true;
     const workspace = el("div", "te-workspace");
     workspace.append(this.palette.el, this.viewportHost, this.inspector.el);
     const shell = el("div", "te-shell");

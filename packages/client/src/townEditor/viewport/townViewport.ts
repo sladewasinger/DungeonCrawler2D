@@ -91,6 +91,10 @@ export class TownViewport {
   }
 
   syncRect = (): void => {
+    if (this.disposed) return;
+    if (this.host.clientWidth > 0 && this.host.clientHeight > 0) {
+      this.app.resize();
+    }
     const r = this.app.canvas.getBoundingClientRect();
     this.rect = { left: r.left, top: r.top, width: Math.max(1, r.width), height: Math.max(1, r.height) };
   };

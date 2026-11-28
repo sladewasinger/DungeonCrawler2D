@@ -1,6 +1,8 @@
 /** Right-hand Inspector for streets, water, walls, regions, zones, anchors, readables, secrets, and NPC waypoints. */
 import {
-  TOWN_SURFACES, type LayoutPoint, type StreetKind, type TownLayoutSource, type TownPointOverridesFile, type TownSurface,
+  CITY_NPC_ROSTER, CITY_SECRETS, STATIC_TOWN_READABLES, TOWN_SURFACES,
+  applyNpcWaypointOverrides, applyZonePointOverrides,
+  type LayoutPoint, type StreetKind, type TownLayoutSource, type TownPointOverridesFile, type TownSurface,
 } from "@dc2d/content";
 import type { SelectionRef } from "../model/editorTypes.js";
 import type { ShapeKind } from "../model/geometryOps.js";
@@ -95,6 +97,28 @@ function appendCoordEditor(opts: {
   opts.host.append(makeField("Position X / Y", renderXYRow(opts.pt[0], opts.pt[1], opts.onCommit)));
 }
 
+function resolveNpcWaypointPoint(
+  overrides: TownPointOverridesFile["npcWaypoints"],
+  sel: Extract<SelectionRef, { readonly kind: "npcWaypoint" }>,
+): LayoutPoint {
+  const npc = applyNpcWaypointOverrides(CITY_NPC_ROSTER, overrides).find((n) => n.id === sel.npcId);
+  const wp = (sel.route === "day" ? npc?.dayRoute : npc?.nightRoute)?.[sel.index];
+  return wp ? [wp.x, wp.y] : [0, 0];
+}
+
+function resolveZonePinPoint(pointOverrides: TownPointOverridesFile, sel: SelectionRef): LayoutPoint {
+  if (sel.kind === "npcWaypoint") return resolveNpcWaypointPoint(pointOverrides.npcWaypoints, sel);
+  if (sel.kind === "readable") {
+    const rd = applyZonePointOverrides(STATIC_TOWN_READABLES, pointOverrides.readables).find((r) => r.id === sel.id);
+    return rd ? [rd.x, rd.y] : [0, 0];
+  }
+  if (sel.kind === "secret") {
+    const sec = applyZonePointOverrides(CITY_SECRETS, pointOverrides.secrets).find((s) => s.id === sel.id);
+    return sec ? [sec.x, sec.y] : [0, 0];
+  }
+  return [0, 0];
+}
+
 function renderZonePinSelection(opts: {
   readonly host: HTMLElement;
   readonly pointOverrides: TownPointOverridesFile;
@@ -102,14 +126,14 @@ function renderZonePinSelection(opts: {
   readonly cb: GeometryInspectorCallbacks;
 }): void {
   const { host, pointOverrides, sel, cb } = opts;
+  const pt = resolveZonePinPoint(pointOverrides, sel);
   if (sel.kind === "npcWaypoint") {
     const key = `${sel.npcId}:${sel.route}:${sel.index}`;
-    appendCoordEditor({ host, title: "NPC Waypoint", subLabel: key, pt: pointOverrides.npcWaypoints[key] ?? [0, 0], onCommit: (nx, ny) => cb.onMovePointOverride("npcWaypoint", key, [nx, ny]) });
+    appendCoordEditor({ host, title: "NPC Waypoint", subLabel: key, pt, onCommit: (nx, ny) => cb.onMovePointOverride("npcWaypoint", key, [nx, ny]) });
     return;
   }
   if (sel.kind !== "readable" && sel.kind !== "secret") return;
-  const map = sel.kind === "readable" ? pointOverrides.readables : pointOverrides.secrets;
-  appendCoordEditor({ host, title: `${sel.kind}: ${sel.id}`, pt: map[sel.id] ?? [0, 0], onCommit: (nx, ny) => cb.onMovePointOverride(sel.kind, sel.id, [nx, ny]) });
+  appendCoordEditor({ host, title: `${sel.kind}: ${sel.id}`, pt, onCommit: (nx, ny) => cb.onMovePointOverride(sel.kind, sel.id, [nx, ny]) });
 }
 
 function renderPointSelection(opts: {

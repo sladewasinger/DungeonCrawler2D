@@ -114,20 +114,25 @@ function appendStyleFields(opts: {
 function appendBuildingMetrics(opts: {
   readonly host: HTMLElement;
   readonly b: LayoutBuilding;
+  readonly placed: PlacedTownBuilding | undefined;
   readonly assetId: string;
   readonly catalog: BuildingAssetCatalog;
   readonly raster: TownRaster;
   readonly dirty: boolean;
   readonly lookup: ManifestDimLookup;
 }): void {
-  const { host, b, assetId, catalog, raster, dirty, lookup } = opts;
+  const { host, b, placed, assetId, catalog, raster, dirty, lookup } = opts;
   const box = buildingBBox(b.polygon);
   const overhang = computeNorthRoofOverhang(b, lookup, assetId);
   const clearGap = computeNorthClearGrassGap(b, raster);
   const badge = el("span", "te-pill", dirty ? "Dirty — Needs Rebake" : "Sprite Synced");
   badge.dataset.warn = String(dirty);
+  const originLine = placed
+    ? `Origin: (${placed.x}, ${placed.y})${placed.flipX ? " [flipX]" : ""}`
+    : `Bounds: [${box.minX}, ${box.minY}]..[${box.maxX}, ${box.maxY}]`;
   const metrics = el("div", "te-subcard");
   metrics.append(
+    el("div", "te-metric", originLine),
     el("div", "te-metric", `Footprint: ${box.width} × ${box.height} tiles (${b.polygon.length}v)`),
     el("div", "te-metric", `North Overhang: ${overhang.overhangTiles}t${overhang.estimated ? " (est)" : ""}`),
     el("div", "te-metric", `North Clear-Grass Gap: ${clearGap} tiles`),
@@ -150,7 +155,7 @@ export function renderBuildingInspector(opts: {
   const { host, building: b, placed, catalog, recipe, raster, dirty, lookup, cb } = opts;
   const assetId = placed?.assetId ?? b.id;
   const box = buildingBBox(b.polygon);
-  appendBuildingMetrics({ host, b, assetId, catalog, raster, dirty, lookup });
+  appendBuildingMetrics({ host, b, placed, assetId, catalog, raster, dirty, lookup });
   appendAssetAndMetaFields({ host, b, placed, catalog, cb });
   host.append(el("div", "te-section-title", `Doors (${b.doors.length})`));
   b.doors.forEach((door, idx) => appendDoorRow({ host, b, door, idx, onPatch: cb.onPatch }));
