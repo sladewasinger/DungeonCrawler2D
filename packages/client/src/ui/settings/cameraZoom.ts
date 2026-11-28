@@ -1,7 +1,6 @@
 /** Viewport-normalized camera zoom helpers (fair 1280x720 desktop span & mobile 0.75x/0.25x range). */
 
 export const BASE_CAMERA_ZOOM = 4.0;
-export const CAMERA_ZOOM_STOPS = [2.0, 3.0, 4.0, 5.0, 6.0, 8.0] as const;
 
 export interface ViewportZoomSpec {
   readonly mobile: boolean;
@@ -11,7 +10,7 @@ export interface ViewportZoomSpec {
   readonly maxZoom: number;
 }
 
-export function isMobileViewport(width: number, coarsePointer: boolean): boolean {
+function isMobileViewport(width: number, coarsePointer: boolean): boolean {
   return width <= 900 || coarsePointer;
 }
 
@@ -70,12 +69,6 @@ export function scalePrefZoomToViewport(prefZoom: number, spec: ViewportZoomSpec
 
 export function normalizeViewportZoomToPref(internalZoom: number, spec: ViewportZoomSpec): number {
   return (internalZoom / Math.max(1, spec.desktopBase)) * BASE_CAMERA_ZOOM;
-}
-
-export function stepCameraZoom(currentInternalZoom: number, factor: number): number {
-  const best = nearestStopIndex(currentInternalZoom, CAMERA_ZOOM_STOPS);
-  const next = Math.max(0, Math.min(CAMERA_ZOOM_STOPS.length - 1, best + (factor > 1 ? 1 : -1)));
-  return CAMERA_ZOOM_STOPS[next]!;
 }
 
 export function toRelativeZoom(internalZoom: number, baseline = BASE_CAMERA_ZOOM): number {

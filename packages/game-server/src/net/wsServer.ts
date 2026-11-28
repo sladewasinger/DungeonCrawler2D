@@ -6,7 +6,7 @@ import { TICK_RATE, WorldSim } from "../sim/worldSim.js";
 import { resolveAdminAuthConfig, type AdminAuthConfig } from "./adminAuth.js";
 import {
   HANDSHAKE_TIMEOUT_MS, IpConnectionLimiter, MAX_WS_PAYLOAD_BYTES,
-  PacketRateLimiter, extractClientIp, isAllowedWsOrigin,
+  PacketRateLimiter, extractClientIp, isAllowedOriginVerify, isAllowedWsOrigin, parseWorldSeed,
 } from "./wsSecurity.js";
 import {
   broadcastTickSnapshots, buildMessageHandlers, completeHelloHandshake, sendJson,
@@ -52,7 +52,7 @@ function resolveServerConfig(options: {
   return {
     port: pickEnvPort(options.port),
     host: process.env.GAME_HOST ?? "0.0.0.0",
-    worldSeed: options.worldSeed ?? (Number(process.env.WORLD_SEED) || 1337),
+    worldSeed: options.worldSeed ?? parseWorldSeed(process.env.WORLD_SEED),
     savePath: resolveSavePath(options.savePath),
     floorDurationSec: options.floorDurationSec ?? parsePositiveEnvInt(process.env.DC2D_FLOOR_DURATION_SEC),
     hardcore: options.hardcore ?? process.env.DC2D_HARDCORE === "1",
@@ -74,7 +74,7 @@ function createBoundWss(httpServer: ReturnType<typeof createServer>, limiter: Ip
     server: httpServer, maxPayload: MAX_WS_PAYLOAD_BYTES, perMessageDeflate: false,
     verifyClient: (info, cb) => {
       const ip = extractClientIp(info.req);
-      if (!isAllowedWsOrigin(info.origin)) { cb(false, 403, "Forbidden origin"); return; }
+      if (!isAllowedOriginVerify(info.req) || !isAllowedWsOrigin(info.origin)) { cb(false, 403, "Forbidden origin"); return; }
       cb(limiter.canAccept(ip), 429, "Too many connections");
     },
   });

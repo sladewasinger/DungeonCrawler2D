@@ -4,16 +4,15 @@ import {
   getHavenholdSpawn, type PlayerInventoryState, type PlayerProgressionSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { resolveBlockMode } from "@dc2d/content";
-import { resolvePlayerGear, useConsumableByItemId } from "./combat/gearEffects.js";
+import { resolvePlayerGear } from "./combat/gearEffects.js";
+import type { ActorStatusTimers, ActorVitals } from "./combat/actorComponents.js";
 import type { BufferedCombatAction, PendingMeleeSwing } from "./combat/meleeTimeline.js";
 import { clearPlayerCombatOnFatal } from "./combat/playerCombatHits.js";
 import { stepBurnTarget, stepPoisonTarget } from "./combat/statusEffects.js";
 
 export { applyIncomingPlayerHit, resolveDummyStrikeOnPlayer, resolveMeleeHits } from "./combat/playerCombatHits.js";
 
-export interface PlayerCombatState {
-  hp: number;
-  maxHp: number;
+export interface PlayerCombatState extends ActorVitals, ActorStatusTimers {
   stamina: number;
   maxStamina: number;
   comboStep: number;
@@ -30,12 +29,6 @@ export interface PlayerCombatState {
   dodgeDirY: number;
   invulnTimer: number;
   staggerTimer: number;
-  bleedTimer: number;
-  burnTimer: number;
-  burnTickAcc: number;
-  poisonTimer: number;
-  poisonTickAcc: number;
-  poisonLocked: boolean;
   webSlowTimer: number;
   webStick: number;
   webStuckSec: number;
@@ -143,17 +136,8 @@ const canBlockNow = (p: CombatPlayerRef, blockHeld: boolean): boolean => {
 export function stepPlayerBurnTimer(p: CombatPlayerRef, dt: number, events: WorldEvent[]): void {
   const c = p.combat;
   if (c.burnTimer <= 0 || c.respawnTimer > 0) return;
-  const wrap = {
-    get hp() { return c.hp; },
-    get maxHp() { return c.maxHp; },
-    get burnTimer() { return c.burnTimer; },
-    set burnTimer(v: number) { c.burnTimer = v; },
-    get burnTickAcc() { return c.burnTickAcc; },
-    set burnTickAcc(v: number) { c.burnTickAcc = v; },
-    inWater: p.inWater, inDeepWater: p.inDeepWater,
-  };
   stepBurnTarget({
-    target: wrap, dt, x: p.x, y: p.y, targetId: p.id, events,
+    target: c, dt, x: p.x, y: p.y, targetId: p.id, inWater: p.inWater, inDeepWater: p.inDeepWater, events,
     onTickDamage: (dmg) => { if (c.godMode) return; c.hp = Math.max(0, c.hp - dmg); if (c.hp <= 0) clearPlayerCombatOnFatal(p); },
   });
 }
@@ -161,17 +145,8 @@ export function stepPlayerBurnTimer(p: CombatPlayerRef, dt: number, events: Worl
 export function stepPlayerPoisonTimer(p: CombatPlayerRef, dt: number, events: WorldEvent[]): void {
   const c = p.combat;
   if ((c.poisonTimer <= 0 && !c.poisonLocked) || c.respawnTimer > 0) return;
-  const wrap = {
-    get hp() { return c.hp; },
-    get poisonTimer() { return c.poisonTimer; },
-    set poisonTimer(v: number) { c.poisonTimer = v; },
-    get poisonTickAcc() { return c.poisonTickAcc; },
-    set poisonTickAcc(v: number) { c.poisonTickAcc = v; },
-    get poisonLocked() { return c.poisonLocked; },
-    set poisonLocked(v: boolean) { c.poisonLocked = v; },
-  };
   stepPoisonTarget({
-    target: wrap, dt, x: p.x, y: p.y, targetId: p.id, events,
+    target: c, dt, x: p.x, y: p.y, targetId: p.id, events,
     onTickDamage: (dmg) => { if (c.godMode) return; c.hp = Math.max(0, c.hp - dmg); if (c.hp <= 0) clearPlayerCombatOnFatal(p); },
   });
 }
@@ -233,10 +208,6 @@ export interface RespawnSpot {
   readonly x: number;
   readonly y: number;
   readonly elevation: number;
-}
-
-export function tryHealConsumable(p: CombatPlayerRef, itemId: string, events: WorldEvent[]): boolean {
-  return useConsumableByItemId(p, itemId, events);
 }
 
 export function stepPlayerRespawn(target: CombatPlayerRef, events: WorldEvent[], opts: { readonly dt: number; readonly spot?: RespawnSpot | null | undefined }): boolean {

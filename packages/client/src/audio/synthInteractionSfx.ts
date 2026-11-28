@@ -25,7 +25,7 @@ export function synthItemUseCue(ctx: AudioContext, dst: AudioNode, opts: { reado
   playTone({ ctx, dst, wave: WAVE_TRI, f0: 240, f1: 160, duration: 0.06, gain: 0.09 });
 }
 
-export function synthDoorKnock(ctx: AudioContext, dst: AudioNode): void {
+function synthDoorKnock(ctx: AudioContext, dst: AudioNode): void {
   for (const [idx, delay] of [0, 0.13, 0.26].entries()) {
     const pitch = idx === 2 ? 195 : 175;
     playTone({ ctx, dst, wave: WAVE_TRI, f0: pitch, f1: 88, duration: 0.085, gain: 0.2, delay });
@@ -33,12 +33,12 @@ export function synthDoorKnock(ctx: AudioContext, dst: AudioNode): void {
   }
 }
 
-export function synthDoorOpen(ctx: AudioContext, dst: AudioNode): void {
+function synthDoorOpen(ctx: AudioContext, dst: AudioNode): void {
   playTone({ ctx, dst, wave: WAVE_TRI, f0: 420, f1: 680, duration: 0.06, gain: 0.12 });
   playSweptNoise({ ctx, dst, duration: 0.18, f0: 290, f1: 480, filterType: "bandpass", gain: 0.1, q: 3.0, attackSec: 0.02, delay: 0.04 });
 }
 
-export function synthRelicFanfare(ctx: AudioContext, dst: AudioNode): void {
+function synthRelicFanfare(ctx: AudioContext, dst: AudioNode): void {
   const notes = [587.3, 740.0, 880.0, 1174.7] as const;
   notes.forEach((hz, idx) => {
     const delay = idx * 0.085;
@@ -57,7 +57,7 @@ export function dispatchInteractionSfx(ctx: AudioContext, dst: AudioNode, kind: 
   else synthPageTurn(ctx, dst);
 }
 
-export function synthPageTurn(ctx: AudioContext, dst: AudioNode): void {
+function synthPageTurn(ctx: AudioContext, dst: AudioNode): void {
   playSweptNoise({ ctx, dst, duration: 0.14, f0: 1600, f1: 2900, filterType: "highpass", gain: 0.11, q: 1.2, attackSec: 0.01, noiseColor: "pink" });
   playTone({ ctx, dst, wave: WAVE_TRI, f0: 360, f1: 260, duration: 0.08, gain: 0.07 });
 }

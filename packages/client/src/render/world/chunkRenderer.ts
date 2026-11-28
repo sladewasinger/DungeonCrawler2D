@@ -29,7 +29,7 @@ import { buildChunkTilemapMeshes } from "./tileBuilder.js";
 export interface TileBounds { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
 
 /** Pad chunk visibility tests by 14 tiles so tall building north roofs in cy+1 never pop out at chunk edges. */
-export const CHUNK_VISUAL_CULL_PAD_TILES = 14;
+const CHUNK_VISUAL_CULL_PAD_TILES = 14;
 
 const overlapsBounds = (q: { readonly x: number; readonly y: number; readonly b: TileBounds; readonly pad: number }): boolean =>
   q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;

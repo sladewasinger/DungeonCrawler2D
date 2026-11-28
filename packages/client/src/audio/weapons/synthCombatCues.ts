@@ -1,10 +1,7 @@
 /** Extended combat & status cue synthesizers consumed by synthSfx.ts. */
+import { F_BP as FILTER_BP, W_SIN as WAVE_SINE, W_TRI as WAVE_TRI } from "@dc2d/contracts";
 import { AUDIO_TUNING } from "../audioTuning.js";
 import { playNoiseBurst, playSweptNoise, playTone, type CombatCueKind } from "../synthSfx.js";
-
-const WAVE_TRI: OscillatorType = "triangle";
-const WAVE_SINE: OscillatorType = "sine";
-const FILTER_BP: BiquadFilterType = "bandpass";
 
 export const EXTENDED_SIMPLE_CUES: Partial<Record<CombatCueKind, (ctx: AudioContext, dst: AudioNode) => void>> = {
   backstab: (ctx, dst) => {

@@ -4,6 +4,9 @@ export {
   ENTITY_KINDS,
   GORE_STYLES,
   GORE_SUBSTANCES,
+  KIND_SLIME,
+  STYLE_CHUNK,
+  STYLE_DRIP,
   WEAPON_ARCHETYPES,
   WILDLIFE_KINDS,
 } from "./combat.js";
@@ -24,7 +27,7 @@ export type {
   WeaponArchetype,
   WildlifeKind,
 } from "./combat.js";
-export { ARMOR_SLOT_KEYS, RARITY_ORDER, STRUCTURE_KINDS } from "./items.js";
+export { ARMOR_SLOT_KEYS, CAT_ARMOR, CAT_TOOL, CAT_WEAPON, ITEM_HERB, ITEM_RAW_MEAT, ITEM_STONE, ITEM_WOOD, RARITY_ORDER, STRUCTURE_KINDS, TOOL_FORAGE, TOOL_WOOD } from "./items.js";
 export type {
   ArmorSlot,
   ArmorSlotKey,
@@ -51,12 +54,12 @@ export type {
   PropStealthSpec,
 } from "./propSpecTypes.js";
 export {
-  CHUNK_SIZE, GROUND_KIND_VALUES, GroundKind, INTERIOR_IDS, NPC_KINDS, PROP_KIND_VALUES, PropKind, TILE_PX,
+  B_AUTUMN, B_BOG, B_CURSED, B_VERDANT, CHUNK_SIZE, GROUND_KIND_VALUES, GroundKind, INTERIOR_IDS, NPC_KINDS, PROP_KIND_VALUES, PropKind, TILE_PX,
 } from "./world.js";
 export type {
   BiomeKind, DangerTier, InteriorId, NpcKind, PoiCategory, PoiKind, PoiLayoutKind, ZoneKind,
 } from "./world.js";
 export { COLLAPSE_PHASES, MASTERY_KINDS } from "./progression.js";
 export type { BossPhaseAttackSpec, BossSpec, CollapsePhase, MasteryDef, MasteryKind, PerkDef, PerkModifierSpec } from "./progression.js";
-export { W_SAW, W_SIN, W_SQR, W_TRI } from "./audio.js";
-export type { VoiceWaveform } from "./audio.js";
+export { F_BP, F_HP, F_LP, W_SAW, W_SIN, W_SQR, W_TRI } from "./audio.js";
+export type { AudioFilterKind, VoiceWaveform } from "./audio.js";

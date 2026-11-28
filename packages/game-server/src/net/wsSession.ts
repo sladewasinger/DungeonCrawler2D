@@ -1,13 +1,14 @@
 /** Per-session snapshot filtering, admin/chat command dispatch, and hello handshake helpers. */
 import {
   DEFAULT_APPEARANCE, type ChatEntry, type ClientMessage, type InventorySnapshot,
-  type PlayerSnapshot, type ServerMessage, type WorldDeltaSnapshot, type WorldEvent,
+  type PlayerSnapshot, type ServerMessage, type WorldEvent,
 } from "@dc2d/engine";
 import { WebSocket } from "ws";
 import { TICK_RATE, type WorldSim } from "../sim/worldSim.js";
 import { executeAdminSlashCommand } from "../sim/admin/adminSlashCommands.js";
 import { attemptAdminAuth, type AdminAuthConfig } from "./adminAuth.js";
 import { buildHubMessageHandlers, buildHubSnapshotExtras } from "./hubSessionSync.js";
+import { buildSessionDeltaPatch } from "./chunkDeltaSync.js";
 import {
   createSpatialBroadcastIndex, filterSnapshotForPlayer, inventorySignature,
   populateSpatialBroadcastIndex, type SpatialBroadcastIndex,
@@ -28,6 +29,7 @@ export function sendJson(ws: WebSocket, message: ServerMessage): void {
 }
 
 export interface TickBroadcastData {
+  readonly zoneId: string;
   readonly players: PlayerSnapshot[];
   readonly projectiles: ReturnType<WorldSim["combatSnapshots"]>["projectiles"];
   readonly entities: ReturnType<WorldSim["combatSnapshots"]>["entities"];
@@ -36,8 +38,6 @@ export interface TickBroadcastData {
   readonly webs?: ReturnType<WorldSim["combatSnapshots"]>["webs"] | undefined;
   readonly events: WorldEvent[];
   readonly chatMessages?: ChatEntry[] | undefined;
-  readonly worldDeltas: WorldDeltaSnapshot;
-  readonly deltaRev: number;
   readonly spatialIndex?: SpatialBroadcastIndex | undefined;
 }
 
@@ -46,7 +46,9 @@ export interface ClientSession {
   readonly accountId: string;
   readonly clientIp?: string | undefined;
   readonly pendingAdminChat: ChatEntry[];
-  sentDeltaRev: number;
+  sentDeltaZoneId: string;
+  sentGlobalDeltaSig: string;
+  readonly sentChunkDeltaRevs: Map<string, number>;
   lastInvSig: string;
   lastDiscSig?: string | undefined;
   lastHubRev: number;
@@ -82,11 +84,12 @@ function drainSessionChat(viewChat: readonly ChatEntry[] | undefined, pending: C
 
 function buildOptionalSnapshotFields(opts: {
   readonly sim: WorldSim; readonly session: ClientSession; readonly data: TickBroadcastData;
-  readonly view: ReturnType<typeof filterSnapshotForPlayer>; readonly sendDeltas: boolean;
+  readonly view: ReturnType<typeof filterSnapshotForPlayer>;
 }) {
   const selfInventory = syncInventoryIfChanged(opts.sim, opts.session);
   const selfDiscovery = syncDiscoveryIfChanged(opts.sim, opts.session);
   const chatMessages = drainSessionChat(opts.view.chatMessages, opts.session.pendingAdminChat);
+  const worldDeltaPatch = buildSessionDeltaPatch({ sim: opts.sim, session: opts.session, zoneId: opts.data.zoneId });
   return {
     ...(selfInventory ? { selfInventory } : {}),
     ...(selfDiscovery ? { selfDiscovery } : {}),
@@ -94,21 +97,19 @@ function buildOptionalSnapshotFields(opts: {
     ...(opts.session.isAdmin ? { selfAdmin: true } : {}),
     ...(chatMessages?.length ? { chatMessages: [...chatMessages] } : {}),
     ...(opts.view.webs ? { webs: opts.view.webs } : {}),
-    ...(opts.sendDeltas ? { worldDeltas: opts.data.worldDeltas } : {}),
+    ...(worldDeltaPatch ? { worldDeltaPatch } : {}),
   };
 }
 
 function buildClientSnapshot(input: {
-  readonly sim: WorldSim; readonly session: ClientSession; readonly data: TickBroadcastData;
+  readonly sim: WorldSim; readonly session: ClientSession; readonly data: TickBroadcastData; readonly onlinePlayers: number;
 }): ServerMessage {
-  const sendDeltas = input.session.sentDeltaRev !== input.data.deltaRev;
-  if (sendDeltas) input.session.sentDeltaRev = input.data.deltaRev;
   const view = filterSnapshotForPlayer({ data: input.data, playerId: input.session.playerId });
   return {
     t: "snapshot", tick: input.sim.tick, dayPhase: input.sim.dayPhase, dayPaused: input.sim.dayPaused,
-    actionAckSeq: input.sim.actionAckSeq(input.session.playerId), players: view.players,
+    actionAckSeq: input.sim.actionAckSeq(input.session.playerId), onlinePlayers: input.onlinePlayers, players: view.players,
     projectiles: view.projectiles, entities: view.entities, chests: view.chests, groundLoot: view.groundLoot, events: view.events,
-    ...buildOptionalSnapshotFields({ ...input, view, sendDeltas }),
+    ...buildOptionalSnapshotFields({ ...input, view }),
   };
 }
 
@@ -121,10 +122,9 @@ function makeZoneBroadcastData(opts: {
   const playerIds = new Set(players.map((p) => p.id));
   const chatMessages = allChat.filter((m) => playerIds.has(m.senderId));
   const base: TickBroadcastData = {
-    players, projectiles, entities, chests, groundLoot, ...(webs ? { webs } : {}),
+    zoneId, players, projectiles, entities, chests, groundLoot, ...(webs ? { webs } : {}),
     events: includeEvents ? sim.drainZoneEvents(zoneId) : [],
     ...(chatMessages.length > 0 ? { chatMessages } : {}),
-    worldDeltas: sim.worldDeltaSnapshot(), deltaRev: sim.cache.deltaRevision(),
   };
   return { ...base, spatialIndex: populateSpatialBroadcastIndex(sharedSpatialIndex, base) };
 }
@@ -138,12 +138,13 @@ export function broadcastTickSnapshots(ctx: { readonly clients: Map<WebSocket, C
   }
   const allChat = withEvents ? ctx.sim.drainChatMessages() : [];
   const byZone = new Map<string, TickBroadcastData>();
+  const onlinePlayers = Math.max(1, ctx.clients.size);
   for (const [ws, session] of ctx.clients) {
     if (ws.readyState === WebSocket.CLOSING || ws.readyState === WebSocket.CLOSED) { session.cleanup(); continue; }
     const zId = ctx.sim.zones.zoneIdForPlayer(session.playerId);
     let data = byZone.get(zId);
     if (!data) { data = makeZoneBroadcastData({ sim: ctx.sim, zoneId: zId, includeEvents: withEvents, allChat }); byZone.set(zId, data); }
-    sendJson(ws, buildClientSnapshot({ sim: ctx.sim, session, data }));
+    sendJson(ws, buildClientSnapshot({ sim: ctx.sim, session, data, onlinePlayers }));
   }
 }
 
@@ -221,7 +222,8 @@ export function completeHelloHandshake(opts: {
   });
   const session: ClientSession = {
     playerId, accountId: auth.accountId, clientIp: opts.clientIp, pendingAdminChat: [],
-    sentDeltaRev: -1, lastInvSig: "", lastHubRev: -1, alive: true, isAdmin: opts.authConfig.allowOpenDevAdmin, failedAuthAttempts: 0, cleanup: opts.cleanup,
+    sentDeltaZoneId: "", sentGlobalDeltaSig: "", sentChunkDeltaRevs: new Map(), lastInvSig: "", lastHubRev: -1,
+    alive: true, isAdmin: opts.authConfig.allowOpenDevAdmin, failedAuthAttempts: 0, cleanup: opts.cleanup,
   };
   opts.clients.set(opts.ws, session);
   sendJson(opts.ws, {
@@ -229,6 +231,6 @@ export function completeHelloHandshake(opts: {
     ...(auth.issuedCredentials ? { accountId: auth.issuedCredentials.accountId, resumeToken: auth.issuedCredentials.resumeToken } : {}),
   });
   const initData = makeZoneBroadcastData({ sim: opts.sim, zoneId: opts.sim.zones.zoneIdForPlayer(playerId), includeEvents: false, allChat: [] });
-  sendJson(opts.ws, buildClientSnapshot({ sim: opts.sim, session, data: initData }));
+  sendJson(opts.ws, buildClientSnapshot({ sim: opts.sim, session, data: initData, onlinePlayers: Math.max(1, opts.clients.size) }));
   return session;
 }

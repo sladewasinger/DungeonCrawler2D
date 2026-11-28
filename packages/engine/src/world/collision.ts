@@ -3,7 +3,7 @@ import type { InteriorId } from "@dc2d/contracts";
 import { generateFloorChunk } from "./chunkGenerator.js";
 import { generateInteriorChunk, type PlacedFurnitureItem } from "./city/interiorLayouts.js";
 import { resolveMovement, type MovementQuery, type MovementResult } from "./movementSolver.js";
-import { WorldDeltaOverlay, type DepletedPropDelta, type WorldDeltaSnapshot } from "../survival/worldDeltas.js";
+import { WorldDeltaOverlay, type ChunkWorldDelta, type DepletedPropDelta, type WorldDeltaPatch, type WorldDeltaSnapshot } from "../survival/worldDeltas.js";
 import type { PlacedStructureRecord } from "../survival/campBuilding.js";
 import { POI_CHEST_OBSTACLE_SHAPE, buildChunkObstacles, pushPropObstacles, type BlockingObstacle } from "./propFootprints.js";
 import { GroundKind, chunkKey, worldTileIndex, worldToChunkCoord, worldToLocalCoord, type ChunkPoi, type ChunkProp, type WorldChunk } from "./types.js";
@@ -131,6 +131,12 @@ export class WorldChunkCache {
     for (const [cx, cy] of coords) this.invalidateChunk(cx, cy);
   }
   worldDeltaSnapshot(): WorldDeltaSnapshot { return this.deltaOverlay.toSnapshot(); }
+  chunkWorldDelta(cx: number, cy: number): ChunkWorldDelta { return this.deltaOverlay.chunkDeltaFor(cx, cy); }
+  applyWorldDeltaPatch(patch: WorldDeltaPatch): void {
+    const prevUnlocked = this.deltaOverlay.isStairwellUnlocked();
+    for (const k of this.deltaOverlay.applyChunkPatch(patch)) this.deleteCachedChunk(k);
+    if (patch.stairwellUnlocked !== undefined && prevUnlocked !== patch.stairwellUnlocked) this.clearChunkCache();
+  }
   setDepletedProp(delta: DepletedPropDelta): void { this.deleteCachedChunk(this.deltaOverlay.setDepletedProp(delta)); }
   restoreProp(propId: string): void { this.deleteCachedChunk(this.deltaOverlay.restoreProp(propId)); }
   addPlacedStructure(rec: PlacedStructureRecord): void { this.deleteCachedChunk(this.deltaOverlay.addStructure(rec)); }

@@ -29,6 +29,7 @@ export interface ServerSnapshotTarget {
   dayPhase: number;
   dayPaused: boolean;
   selfAdmin: boolean;
+  onlinePlayers: number;
   inventory: InventorySnapshot;
   localPlayer: PlayerSnapshot;
   remotePlayers: PlayerSnapshot[];
@@ -75,6 +76,7 @@ function applyChestAndDeltas(opts: {
   t.gates.chest = chestRes.nextGate;
   if (chestRes.accept && msg.chests) t.chests = msg.chests;
   if (msg.worldDeltas) t.cache.applyWorldDeltaSnapshot(msg.worldDeltas);
+  if (msg.worldDeltaPatch) t.cache.applyWorldDeltaPatch(msg.worldDeltaPatch);
   if (msg.chatMessages?.length) t.queuedChat.push(...msg.chatMessages);
 }
 
@@ -91,6 +93,16 @@ function applyStreamEntities(opts: {
   t.queuedEvents = mergeStreamEvents({ current: t.queuedEvents, incoming: msg.events, stripLocalSwing: t.swing.hasPendingServerSwing(), localId: t.localPlayerId, clearPending: () => t.swing.clearPendingServerSwing() });
 }
 
+function syncSnapshotInventory(opts: {
+  readonly t: ServerSnapshotTarget; readonly inv: InventorySnapshot | undefined; readonly serverAck: number; readonly nowMs: number;
+}): void {
+  const { t, inv, serverAck, nowMs } = opts;
+  if (!inv) { t.gates.inv = resolvePendingGate(t.gates.inv, { serverAck, nowMs }).nextGate; return; }
+  const rec = reconcileInventorySnapshot({ current: t.inventory, incoming: { ...inv, ackSeq: serverAck }, pendingSeq: t.gates.inv.pendingSeq, elapsedMs: nowMs - t.gates.inv.atMs });
+  t.inventory = rec.inventory;
+  if (rec.clearedPending) t.gates.inv = IDLE_GATE;
+}
+
 export function applyServerSnapshotMessage(t: ServerSnapshotTarget, msg: Extract<ServerMessage, { t: "snapshot" }>): void {
   const nowMs = performance.now();
   const serverAck = msg.actionAckSeq ?? msg.selfInventory?.ackSeq ?? 0;
@@ -98,14 +110,8 @@ export function applyServerSnapshotMessage(t: ServerSnapshotTarget, msg: Extract
   t.gates.day = dayRes.nextGate;
   if (dayRes.accept) { t.dayPhase = msg.dayPhase; t.dayPaused = msg.dayPaused; }
   t.selfAdmin = Boolean(msg.selfAdmin);
-  if (msg.selfInventory) {
-    const rec = reconcileInventorySnapshot({ current: t.inventory, incoming: { ...msg.selfInventory, ackSeq: serverAck }, pendingSeq: t.gates.inv.pendingSeq, elapsedMs: nowMs - t.gates.inv.atMs });
-    t.inventory = rec.inventory;
-    if (rec.clearedPending) t.gates.inv = IDLE_GATE;
-  } else {
-    const invRes = resolvePendingGate(t.gates.inv, { serverAck, nowMs });
-    t.gates.inv = invRes.nextGate;
-  }
+  t.onlinePlayers = msg.onlinePlayers ?? Math.max(1, msg.players.length);
+  syncSnapshotInventory({ t, inv: msg.selfInventory, serverAck, nowMs });
   if (msg.selfDiscovery) t.discovery = msg.selfDiscovery;
   reconcilePlayersWithGates({ t, players: msg.players, serverAck, nowMs });
   applyServerHubSnapshot(t.hub, msg, t.localPlayer);

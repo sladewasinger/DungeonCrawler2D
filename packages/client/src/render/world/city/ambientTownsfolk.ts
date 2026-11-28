@@ -62,7 +62,7 @@ function getWalkerNavLoop(spec: AmbientWalkerSpec): readonly NavCoord[] {
   return loop;
 }
 
-export function sampleWalkerPose(spec: AmbientWalkerSpec, worldTimeSec: number): SampledWalkerPose {
+function sampleWalkerPose(spec: AmbientWalkerSpec, worldTimeSec: number): SampledWalkerPose {
   const pts = getWalkerNavLoop(spec);
   const segLengths = pts.map((p, i) => {
     const next = pts[(i + 1) % pts.length]!;

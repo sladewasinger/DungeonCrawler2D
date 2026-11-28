@@ -48,3 +48,13 @@ export interface HarvestNodeSpec {
   readonly regrowSec: number;
   readonly drops: readonly HarvestDropSpec[];
 }
+
+export const CAT_WEAPON: ItemCategory = "weapon";
+export const CAT_TOOL: ItemCategory = "tool";
+export const CAT_ARMOR: ItemCategory = "armor";
+export const TOOL_WOOD: HarvestToolKind = "wood";
+export const TOOL_FORAGE: HarvestToolKind = "forage";
+export const ITEM_WOOD = "wood";
+export const ITEM_STONE = "stone";
+export const ITEM_HERB = "herb";
+export const ITEM_RAW_MEAT = "raw-meat";

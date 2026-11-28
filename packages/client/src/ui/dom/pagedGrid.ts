@@ -35,7 +35,7 @@ const PAGED_CSS = `
 }
 `;
 
-export function ensurePagedGridStyles(): void {
+function ensurePagedGridStyles(): void {
   if (typeof document === "undefined" || document.getElementById("ow-paged-grid-css")) return;
   const style = document.createElement("style");
   style.id = "ow-paged-grid-css";
@@ -47,7 +47,7 @@ export function isCompactPaginationViewport(): boolean {
   return typeof window !== "undefined" && (window.innerWidth <= 680 || window.innerHeight <= 760);
 }
 
-export function clampPage(page: number, totalItems: number, pageSize: number): {
+function clampPage(page: number, totalItems: number, pageSize: number): {
   readonly safePage: number; readonly pageCount: number; readonly start: number; readonly end: number;
 } {
   const safeSize = Math.max(1, pageSize);
@@ -57,7 +57,7 @@ export function clampPage(page: number, totalItems: number, pageSize: number): {
   return { safePage, pageCount, start, end: Math.min(totalItems, start + safeSize) };
 }
 
-export function buildPagerBar(opts: {
+function buildPagerBar(opts: {
   readonly safePage: number; readonly pageCount: number; readonly onPageChange: (nextPage: number) => void;
 }): HTMLDivElement {
   const bar = domNode("div", "ow-pager-bar");

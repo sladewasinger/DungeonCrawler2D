@@ -1,5 +1,6 @@
 /** Server-side admin-only chat slash commands (/god, /give, /fillbag, /clearbag, /tp, /biome, /poi, /time, /heal). */
 import { getItemDef, maxStackForItem } from "@dc2d/content";
+import { B_AUTUMN, B_BOG, B_CURSED, B_VERDANT } from "@dc2d/contracts";
 import {
   GroundKind, TOTAL_INVENTORY_SLOTS, sampleMacroBiome,
   type BiomeKind, type ChunkPoi, type WorldChunkCache,
@@ -7,11 +8,7 @@ import {
 import type { WorldSim } from "../worldSim.js";
 
 const MSG_NO_PLAYER = "Player not found.";
-const B_VERDANT: BiomeKind = "verdant-forest";
-const B_AUTUMN: BiomeKind = "autumn-woods";
-const B_BOG: BiomeKind = "misty-bog";
 const B_HIGH: BiomeKind = "craggy-highlands";
-const B_CURSED: BiomeKind = "cursed-ruinlands";
 const TIME_PRESETS: Readonly<Record<string, number>> = { dawn: 0.27, day: 0.46, golden: 0.68, dusk: 0.79, night: 0.94 };
 const BIOME_ALIASES: Readonly<Record<string, BiomeKind>> = {
   verdant: B_VERDANT, [B_VERDANT]: B_VERDANT,

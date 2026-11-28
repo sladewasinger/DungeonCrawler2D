@@ -1,14 +1,10 @@
 /** Authoritative hand and campfire crafting recipes. */
-import type { RecipeDef, RecipeIngredientDef } from "@dc2d/contracts";
+import { ITEM_HERB, ITEM_RAW_MEAT, ITEM_STONE, ITEM_WOOD, type RecipeDef, type RecipeIngredientDef } from "@dc2d/contracts";
 import { GEAR_RECIPES } from "./gearRecipes.js";
 
 export type { RecipeDef, RecipeIngredientDef };
 
-const ITEM_WOOD = "wood";
-const ITEM_STONE = "stone";
 const ITEM_FLINT = "flint";
-const ITEM_RAW_MEAT = "raw-meat";
-const ITEM_HERB = "herb";
 
 const BASE_RECIPES: readonly RecipeDef[] = [
   {

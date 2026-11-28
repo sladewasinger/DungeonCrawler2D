@@ -68,10 +68,7 @@ export type VoiceLayer = ToneVoiceLayer | SweepVoiceLayer | BurstVoiceLayer | Vo
 export type CreatureVocalSpec = readonly VoiceLayer[];
 export type CreatureVoiceSet = Record<CreatureVocalKind, CreatureVocalSpec>;
 
-export { W_SAW, W_SIN, W_TRI } from "@dc2d/contracts";
-export const F_BP: BiquadFilterType = "bandpass";
-export const F_LP: BiquadFilterType = "lowpass";
-export const F_HP: BiquadFilterType = "highpass";
+export { F_BP, F_HP, F_LP, W_SAW, W_SIN, W_TRI } from "@dc2d/contracts";
 export const C_BR: NoiseColor = "brown";
 export const C_PK: NoiseColor = "pink";
 export const C_WH: NoiseColor = "white";

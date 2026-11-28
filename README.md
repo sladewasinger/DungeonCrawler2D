@@ -21,7 +21,8 @@ Repo guides and the 5 workspace entry points live here (each package `README.md`
 
 | Location | Covers |
 | --- | --- |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Master phased roadmap (`overworld`, Phases 0–13), DCC floor loop & AI-crafting vision |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Master phased roadmap (`overworld`, Phases 0–14), DCC floor loop & AI-crafting vision |
+| [docs/archive/audit/00-STATUS-REPORT.md](docs/archive/audit/00-STATUS-REPORT.md) | Archived comprehensive codebase security, perf, architecture, scaling & rules audit (Stages 1–3 closed) |
 | [docs/VERIFICATION-GATE.md](docs/VERIFICATION-GATE.md) | Deterministic 4-layer Verification, Completeness (`REQ-*`), `ai:loop`, `SimScenario`, `verify:docs` & Quality Gate |
 | [docs/LESSONS.md](docs/LESSONS.md) | Durable engineering pitfalls and repository constraints |
 | [docs/FLY-DEPLOYMENT.md](docs/FLY-DEPLOYMENT.md) | Fly.io `dfw` game server setup, `fly` CLI, custom WSS DNS/TLS, `FLY_API_TOKEN`, and ops runbook |
@@ -44,6 +45,8 @@ npm run dev:lan           # Opt-in 0.0.0.0 LAN binding for phone testing on loca
 npm run typecheck         # Strict TypeScript check across all 5 workspaces + tests/ & e2e/ (tsconfig.qa.json)
 npm run lint:working-tree # Fast ESLint + folder-size check for changed/untracked files
 npm run lint              # Full-repository ESLint + folder-size & colocated-README gate
+npm run lint:deadcode     # Zero unused files/exports/deps check (knip)
+npm run lint:duplication  # Zero duplicate domain constants, helpers, or structural clones (TS AST)
 npm test                  # Headless Vitest unit, sim, integration, and fast-check property suites
 npm run build             # Production build: packages/game-server/dist/main.cjs + packages/client/dist/
 npm run preview-prod      # Serve frozen built client (:4173) + built server (:4174) with zero watchers

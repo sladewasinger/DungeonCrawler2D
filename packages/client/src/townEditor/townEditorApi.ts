@@ -1,21 +1,5 @@
 /** Loopback API client for saving town maps, building catalog, and Blender .blend sync/import. */
-import type {
-  BuildingAssetCatalog, BuildingAssetEntry, CuratedDressingFile,
-  TownLayoutSource, TownMapDocument, TownPointOverridesFile,
-} from "@dc2d/content";
-
-export interface SaveLayoutResponse {
-  readonly ok: boolean;
-  readonly buildingCount?: number;
-  readonly recipeCount?: number;
-  readonly error?: string;
-}
-
-export interface SaveDressingResponse {
-  readonly ok: boolean;
-  readonly propCount?: number;
-  readonly error?: string;
-}
+import type { BuildingAssetCatalog, BuildingAssetEntry, TownLayoutSource, TownMapDocument } from "@dc2d/content";
 
 export interface SaveTownMapResponse {
   readonly ok: boolean;
@@ -69,17 +53,6 @@ async function postDevJson<T>(url: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   return (await res.json()) as T;
-}
-
-export function saveTownLayout(layout: TownLayoutSource): Promise<SaveLayoutResponse> {
-  return postDevJson<SaveLayoutResponse>("/__dev/save-town-layout", layout);
-}
-
-export function saveTownDressing(
-  dressing: CuratedDressingFile,
-  pointOverrides: TownPointOverridesFile,
-): Promise<SaveDressingResponse> {
-  return postDevJson<SaveDressingResponse>("/__dev/save-town-dressing", { dressing, pointOverrides });
 }
 
 export function saveTownMap(doc: TownMapDocument): Promise<SaveTownMapResponse> {

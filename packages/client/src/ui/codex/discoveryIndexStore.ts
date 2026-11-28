@@ -56,7 +56,7 @@ function parseSavedState(raw: string | null): DiscoveryIndexState {
   }
 }
 
-export function loadDiscoveryIndex(): DiscoveryIndexState {
+function loadDiscoveryIndex(): DiscoveryIndexState {
   if (typeof window === "undefined") return createEmptyState();
   try {
     return parseSavedState(window.localStorage.getItem(STORAGE_KEY));

@@ -27,7 +27,7 @@ export function buildClientViewSnapshot(opts: {
   readonly groundLoot: readonly GroundLootSnapshot[]; readonly webs: WorldWebSnapshot | undefined;
   readonly events: readonly WorldEvent[]; readonly chatMessages: readonly ChatEntry[];
   readonly discovery: DiscoveryStateSnapshot | undefined; readonly hub: ClientHubState;
-  readonly selfAdmin: boolean; readonly pingMs: number | null;
+  readonly selfAdmin: boolean; readonly pingMs: number | null; readonly onlinePlayers: number;
 }): WorldViewState {
   const players = buildPlayersForSnapshot({
     isServer: opts.mode === MODE_SERVER, remotePlayers: opts.remotePlayers, localPlayer: opts.localPlayer,
@@ -45,7 +45,7 @@ export function buildClientViewSnapshot(opts: {
     stash: opts.hub.stash, bounties: opts.hub.bounties, quests: opts.hub.quests,
     zoneId: opts.hub.zoneId, cityNpcs: opts.hub.cityNpcs, cityProgress: opts.hub.cityProgress,
     floorState: opts.hub.floor.floorState, selfProgression: opts.hub.floor.progression, bossHud: opts.hub.floor.bossHud,
-    selfAdmin: opts.selfAdmin, pingMs: opts.pingMs,
+    selfAdmin: opts.selfAdmin, pingMs: opts.pingMs, onlinePlayers: opts.onlinePlayers,
   };
 }
 
@@ -176,6 +176,7 @@ export interface StreamResetOut {
   readonly webs: WorldWebSnapshot | undefined;
   readonly localBowDrawing: boolean;
   readonly selfAdmin: boolean;
+  readonly onlinePlayers: number;
   readonly pingMs: null;
   readonly pingTimerSec: 0;
   readonly sendState: InputSendState;
@@ -184,7 +185,7 @@ export interface StreamResetOut {
 
 export function buildDisconnectedStreamReset(localPlayer: PlayerSnapshot, resetId: boolean, sendState: InputSendState): StreamResetOut {
   return {
-    entities: [], projectiles: [], webs: undefined, localBowDrawing: false, selfAdmin: false,
+    entities: [], projectiles: [], webs: undefined, localBowDrawing: false, selfAdmin: false, onlinePlayers: 1,
     pingMs: null, pingTimerSec: 0, sendState, localPlayer: resetDisconnectedPlayer(localPlayer, resetId),
   };
 }

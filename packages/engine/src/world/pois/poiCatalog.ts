@@ -1,4 +1,5 @@
 /** Complete catalog of all 20 biome POI types with biome weights, categories, and discovery metadata. */
+import { B_AUTUMN, B_BOG, B_CURSED, B_VERDANT } from "@dc2d/contracts";
 import { hashUnit2d } from "../../math/noise.js";
 import type { BiomeKind, DangerTier, PoiCategory, PoiKind } from "../types.js";
 
@@ -18,11 +19,7 @@ export interface PoiCatalogEntry {
   readonly loreText?: string | undefined;
 }
 
-const B_VERDANT: BiomeKind = "verdant-forest";
-const B_AUTUMN: BiomeKind = "autumn-woods";
-const B_BOG: BiomeKind = "misty-bog";
 const B_HIGHLANDS: BiomeKind = "craggy-highlands";
-const B_CURSED: BiomeKind = "cursed-ruinlands";
 
 const ALL_BIOMES: readonly BiomeKind[] = [B_VERDANT, B_AUTUMN, B_BOG, B_HIGHLANDS, B_CURSED];
 const MILD_BIOMES: readonly BiomeKind[] = [B_VERDANT, B_AUTUMN, B_HIGHLANDS];

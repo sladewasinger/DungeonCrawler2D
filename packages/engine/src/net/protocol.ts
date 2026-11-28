@@ -31,7 +31,7 @@ import {
 import { ClientDropItemSchema, ClientPingSchema, ClientUseItemSchema, ServerPongSchema, type DropItemRequest } from "./sessionActionSchemas.js";
 import {
   ClientDismantleStructureSchema, ClientPickupLootSchema, ClientPlaceStructureSchema,
-  ClientSetRespawnBedSchema, WorldDeltaSnapshotSchema,
+  ClientSetRespawnBedSchema, WorldDeltaPatchSchema, WorldDeltaSnapshotSchema,
 } from "./worldDeltaSchemas.js";
 import { GoreStyleSchema, GoreSubstanceSchema, WorldEventSchema, type CreatureVocalKind, type WorldEvent } from "./worldEventSchemas.js";
 
@@ -185,6 +185,7 @@ export const ServerSnapshotSchema = z.object({
   dayPhase: z.number(),
   dayPaused: z.boolean(),
   actionAckSeq: SeqSchema,
+  onlinePlayers: z.number().int().nonnegative().optional(),
   players: z.array(PlayerSnapshotSchema),
   selfInventory: InventorySnapshotSchema.optional(),
   selfAdmin: z.boolean().optional(),
@@ -196,6 +197,7 @@ export const ServerSnapshotSchema = z.object({
   events: z.array(WorldEventSchema).optional(),
   chatMessages: z.array(ChatEntrySchema).optional(),
   worldDeltas: WorldDeltaSnapshotSchema.optional(),
+  worldDeltaPatch: WorldDeltaPatchSchema.optional(),
   selfDiscovery: DiscoveryStateSchema.optional(),
   selfStash: z.array(SlotItemSchema.nullable()).length(27).optional(),
   selfBounties: z.array(ActiveBountyStateSchema).optional(),

@@ -1,5 +1,5 @@
 /** Prop specifications for trees, foliage, boulders, crystals, and mineral veins. */
-import { PropKind, type HarvestToolKind, type PropSpec } from "@dc2d/contracts";
+import { ITEM_HERB, ITEM_STONE, ITEM_WOOD, PropKind, TOOL_FORAGE, TOOL_WOOD, type HarvestToolKind, type PropSpec } from "@dc2d/contracts";
 
 const CAT_TREE = "tree" as const;
 const CAT_FOLIAGE = "foliage" as const;
@@ -10,12 +10,7 @@ const SHAPE_NONE = "none" as const;
 const SURF_WOOD = "wood" as const;
 const SURF_STONE = "stone" as const;
 const SURF_NONE = "none" as const;
-const TOOL_WOOD: HarvestToolKind = "wood";
 const TOOL_STONE: HarvestToolKind = "stone";
-const TOOL_FORAGE: HarvestToolKind = "forage";
-const ITEM_WOOD = "wood";
-const ITEM_STONE = "stone";
-const ITEM_HERB = "herb";
 const ITEM_AMBER = "amber-resin";
 const STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
 const STEALTH_CANOPY = { groundCoverBonus: 0, canopyShadeBonus: 1 } as const;

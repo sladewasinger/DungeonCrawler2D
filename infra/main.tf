@@ -612,8 +612,16 @@ resource "aws_cloudfront_distribution" "frontend" {
     custom_origin_config {
       http_port              = 8081
       https_port             = 443
-      origin_protocol_policy = "http-only"
+      origin_protocol_policy = "https-only"
       origin_ssl_protocols   = ["TLSv1.2"]
+    }
+
+    dynamic "custom_header" {
+      for_each = var.origin_verify_secret != "" ? [1] : []
+      content {
+        name  = "X-Origin-Verify"
+        value = var.origin_verify_secret
+      }
     }
   }
 

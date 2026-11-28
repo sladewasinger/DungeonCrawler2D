@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { registerTownEditorMiddleware } from "./viteTownEditorMiddleware.js";
+import { isLoopbackAddress } from "./viteTownMapEndpoints.js";
 
 const clientRoot = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(clientRoot, "../..");
@@ -15,10 +16,6 @@ const applicationVersion = JSON.parse(
 ).version as string;
 
 const DEV_HOST = process.env.VITE_HOST ?? "127.0.0.1";
-
-function isLoopbackAddress(addr: string | undefined): boolean {
-  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
-}
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;

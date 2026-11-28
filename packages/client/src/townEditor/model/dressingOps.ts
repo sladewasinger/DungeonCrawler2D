@@ -1,8 +1,5 @@
 /** Pure curated dressing placement, snapping, suppression, and serialization helpers. */
-import {
-  rasterIndexOf,
-  type CuratedDressingFile, type KitPlacement, type ProceduralSuppressZone, type TownRaster,
-} from "@dc2d/content";
+import { rasterIndexOf, type CuratedDressingFile, type KitPlacement, type TownRaster } from "@dc2d/content";
 import type { DressingSnapMode } from "./editorTypes.js";
 
 export function snapCoord(value: number, snap: DressingSnapMode): number {
@@ -105,23 +102,6 @@ export function deleteCuratedProp(file: CuratedDressingFile, id: string): Curate
 
 export function toggleNorthRoofSuppression(file: CuratedDressingFile, enabled: boolean): CuratedDressingFile {
   return { ...file, suppressProcedural: { ...file.suppressProcedural, northRoofOverhangs: enabled } };
-}
-
-export function addSuppressZone(file: CuratedDressingFile, zone: ProceduralSuppressZone): CuratedDressingFile {
-  return {
-    ...file,
-    suppressProcedural: { ...file.suppressProcedural, zones: [...file.suppressProcedural.zones, zone] },
-  };
-}
-
-export function removeSuppressZone(file: CuratedDressingFile, zoneId: string): CuratedDressingFile {
-  return {
-    ...file,
-    suppressProcedural: {
-      ...file.suppressProcedural,
-      zones: file.suppressProcedural.zones.filter((z) => z.id !== zoneId),
-    },
-  };
 }
 
 export function serializeCuratedDressing(file: CuratedDressingFile): string {

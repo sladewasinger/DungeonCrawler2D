@@ -1,19 +1,9 @@
-/** Pure terrain brush, region/street/water/wall creation, and affected chunk calculation. */
-import type {
-  LayoutPoint, LayoutRegion, LayoutStreet, LayoutWall, LayoutWater,
-  StreetKind, TownLayoutSource, TownSurface,
-} from "@dc2d/content";
+/** Pure terrain brush and affected chunk calculation helpers. */
+import type { LayoutPoint, LayoutRegion, TownLayoutSource, TownSurface } from "@dc2d/content";
 
 const TOWN_MIN_CHUNK = -2;
 const TOWN_MAX_CHUNK = 1;
 const CHUNK_SIZE = 32;
-
-function nextId(prefix: string, existing: readonly { readonly id: string }[]): string {
-  const used = new Set(existing.map((e) => e.id));
-  let n = 1;
-  while (used.has(`${prefix}-${n}`)) n++;
-  return `${prefix}-${n}`;
-}
 
 function buildBrushStampRegion(opts: {
   readonly id: string;
@@ -55,60 +45,6 @@ export function paintTileBrush(
     newRegions.push(buildBrushStampRegion({ id: `brush-${seq++}-${x0}_${y0}`, x0, y0, size: opts.brushSize, surface: opts.surface, elevation: opts.elevation }));
   }
   return { layout: { ...layout, regions: [...layout.regions, ...newRegions] }, dirtyBox: { minX, maxX, minY, maxY } };
-}
-
-export function addRegionPolygon(
-  layout: TownLayoutSource,
-  opts: { readonly polygon: readonly LayoutPoint[]; readonly surface?: TownSurface | undefined; readonly elevation?: number | undefined; readonly layer?: "base" | "overlay" | undefined },
-): TownLayoutSource {
-  const region: LayoutRegion = {
-    id: nextId("region", layout.regions),
-    polygon: opts.polygon,
-    layer: opts.layer ?? "overlay",
-    ...(opts.surface ? { surface: opts.surface } : {}),
-    ...(opts.elevation !== undefined ? { elevation: opts.elevation } : {}),
-  };
-  return { ...layout, regions: [...layout.regions, region] };
-}
-
-export function addStreetStroke(
-  layout: TownLayoutSource,
-  opts: { readonly points: readonly LayoutPoint[]; readonly kind: StreetKind; readonly width: number; readonly surface: TownSurface },
-): TownLayoutSource {
-  const street: LayoutStreet = {
-    id: nextId("street", layout.streets),
-    kind: opts.kind,
-    width: opts.width,
-    surface: opts.surface,
-    points: opts.points,
-  };
-  return { ...layout, streets: [...layout.streets, street] };
-}
-
-export function addWaterShape(
-  layout: TownLayoutSource,
-  opts: { readonly points: readonly LayoutPoint[]; readonly kind: LayoutWater["kind"]; readonly width: number },
-): TownLayoutSource {
-  const water: LayoutWater = {
-    id: nextId("water", layout.water),
-    kind: opts.kind,
-    width: opts.width,
-    points: opts.points,
-    elevation: 0,
-  };
-  return { ...layout, water: [...layout.water, water] };
-}
-
-export function addWallShape(
-  layout: TownLayoutSource,
-  opts: { readonly points: readonly LayoutPoint[]; readonly width: number },
-): TownLayoutSource {
-  const wall: LayoutWall = {
-    id: nextId("wall", layout.walls),
-    width: opts.width,
-    points: opts.points,
-  };
-  return { ...layout, walls: [...layout.walls, wall] };
 }
 
 export function computeAffectedChunks(box: {

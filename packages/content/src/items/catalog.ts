@@ -1,7 +1,8 @@
 /** Authoritative item definitions with rarity, descriptions, stack limits, and full RPG stats. */
-import type {
-  ArmorSlot, CosmeticLayerSlot, GoreStyle, ItemCategory, ItemPerkKind,
-  ItemRarity, ItemWeaponArchetype, PlaceableStructureKind,
+import {
+  CAT_ARMOR, CAT_TOOL, CAT_WEAPON, STYLE_CHUNK as GORE_CHUNK_SPRAY, STYLE_DRIP as GORE_DRIP,
+  type ArmorSlot, type CosmeticLayerSlot, type GoreStyle, type ItemCategory, type ItemPerkKind,
+  type ItemRarity, type ItemWeaponArchetype, type PlaceableStructureKind,
 } from "@dc2d/contracts";
 import { TIER_ARMOR } from "./tierArmor.js";
 import { TIER_MATERIALS } from "./tierMaterials.js";
@@ -72,14 +73,9 @@ export const STARTER_ARMOR: StarterArmorLoadout = {
   head: null, chest: "leather-tunic", legs: "leather-leggings", feet: "leather-boots", offhand: null,
 };
 
-const CAT_WEAPON: ItemCategory = "weapon";
-const CAT_TOOL: ItemCategory = "tool";
-const CAT_ARMOR: ItemCategory = "armor";
 const CAT_CONSUMABLE: ItemCategory = "consumable";
 const CAT_MATERIAL: ItemCategory = "material";
 const GORE_THIN_STREAK: GoreStyle = "thin-streak";
-const GORE_CHUNK_SPRAY: GoreStyle = "chunk-spray";
-const GORE_DRIP: GoreStyle = "drip";
 const STACK_LIMIT = 64;
 
 const BASE_ITEMS: readonly ItemDef[] = [

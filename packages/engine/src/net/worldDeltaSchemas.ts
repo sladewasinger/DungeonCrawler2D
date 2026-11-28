@@ -33,6 +33,21 @@ export const WorldDeltaSnapshotSchema = z.object({
   pedestalsLit: z.number().int().min(0).max(3).optional(),
 });
 
+export const ChunkWorldDeltaSchema = z.object({
+  cx: z.number().int(),
+  cy: z.number().int(),
+  depleted: z.array(DepletedPropSchema).readonly(),
+  structures: z.array(PlacedStructureSchema).readonly(),
+  litBraziers: z.array(z.string().min(1)).readonly().optional(),
+});
+
+export const WorldDeltaPatchSchema = z.object({
+  reset: z.boolean().optional(),
+  chunks: z.array(ChunkWorldDeltaSchema).readonly(),
+  stairwellUnlocked: z.boolean().optional(),
+  pedestalsLit: z.number().int().min(0).max(3).optional(),
+});
+
 const WorldCoordSchema = z.number().finite().min(-1_000_000).max(1_000_000);
 const DeltaSeqSchema = z.number().int().nonnegative().max(2_147_483_647).optional();
 

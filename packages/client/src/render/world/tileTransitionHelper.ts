@@ -35,7 +35,7 @@ const PALETTE_BY_GROUND: Readonly<Partial<Record<GroundKind, TransitionBorderPal
   [GroundKind.ShallowWater]: PALETTE_WATER,
 };
 
-export const CORNER_RADIUS_PX = 9;
+const CORNER_RADIUS_PX = 9;
 export function getSurfacePalette(ground: GroundKind): TransitionBorderPalette {
   return PALETTE_BY_GROUND[ground] ?? PALETTE_WATER;
 }

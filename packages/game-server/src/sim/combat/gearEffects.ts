@@ -1,7 +1,7 @@
 /** Server-side RPG gear stat aggregation, crit rolls, on-hit perks, thorns, and elixir use. */
 import { aggregatePerkModifiers, getItemDef, resolveItemInstance } from "@dc2d/content";
 import {
-  applyWellFedDuration, computePlayerGearStats, consumeItemFromSlots, masteryLevelMap, removeFromSlot,
+  applyWellFedDuration, computePlayerGearStats, masteryLevelMap, removeFromSlot,
   type AggregatedPlayerGearStats, type WorldEvent,
 } from "@dc2d/engine";
 import type { CombatPlayerRef } from "../combatActions.js";
@@ -162,12 +162,6 @@ function applyConsumableDefEffects(p: CombatPlayerRef, itemId: string, events: W
   applyBuffIfPresent(p.combat, def.buffEffect);
   p.combat.actionCooldown = 0.45;
   events.push({ kind: "heal", x: p.x, y: p.y, value: consumableEventValue(def, heal), actorId: p.id });
-}
-
-export function useConsumableByItemId(p: CombatPlayerRef, itemId: string, events: WorldEvent[]): boolean {
-  if (!canUseConsumableDef(p, itemId) || !consumeItemFromSlots(p.inventory.slots, itemId, 1)) return false;
-  applyConsumableDefEffects(p, itemId, events);
-  return true;
 }
 
 export function useConsumableAtSlot(p: CombatPlayerRef, slotIndex: number, events: WorldEvent[]): boolean {

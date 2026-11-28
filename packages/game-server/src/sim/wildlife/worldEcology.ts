@@ -1,4 +1,5 @@
 /** Authoritative overworld wildlife spawner, POI guards, and ecology step coordinator. */
+import { KIND_SLIME } from "@dc2d/contracts";
 import {
   AI_TUNING, GroundKind, MELEE_FEEL_TUNING, STEALTH_TUNING, SpatialHashGrid, WorldChunkCache, computeDangerTier, getPoiGuardRoster,
   isInWorldSanctuary, sampleMacroBiome,
@@ -20,8 +21,6 @@ import { LootManager } from "./loot/lootManager.js";
 import { ScentTrail } from "./tracking/scentTrail.js";
 import { beginInvestigation } from "./tracking/searchTracking.js";
 import { rallyWolfPack } from "./wolfPackAi.js";
-
-const KIND_SLIME: WildlifeKind = "slime";
 
 type CreatureKillCb = (opts: { readonly killerId?: string | undefined; readonly kind: WildlifeKind; readonly dangerTier: DangerTier; readonly isElite: boolean; readonly x: number; readonly y: number }) => void;
 

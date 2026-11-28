@@ -7,7 +7,7 @@ import { deleteSelectedEntity } from "./townEditorDrag.js";
 import { rasterElevationAt, unliftWorldY } from "./townEditorSelection.js";
 import type { TownViewport } from "./viewport/townViewport.js";
 
-export const TOOL_HOTKEYS: Readonly<Record<string, EditorToolId>> = {
+const TOOL_HOTKEYS: Readonly<Record<string, EditorToolId>> = {
   "1": "select", v: "select", "2": "brush", b: "brush", "3": "eyedropper", i: "eyedropper",
   "4": "raise", r: "raise", "5": "lower", l: "lower", "6": "stairs", s: "stairs", "7": "shape", p: "shape",
 };

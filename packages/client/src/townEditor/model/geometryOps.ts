@@ -53,21 +53,6 @@ export function insertShapeVertex(
   return { ...layout, zones: editShapeList(layout.zones, opts.id, (z) => ({ ...z, polygon: insertPoint(z.polygon, opts.edgeIndex, pt) })) };
 }
 
-function removePoint(pts: readonly LayoutPoint[], idx: number, minLen: number): readonly LayoutPoint[] {
-  return pts.length <= minLen ? pts : pts.filter((_, i) => i !== idx);
-}
-
-export function deleteShapeVertex(
-  layout: TownLayoutSource,
-  opts: { readonly kind: ShapeKind; readonly id: string; readonly index: number },
-): TownLayoutSource {
-  if (opts.kind === "street") return { ...layout, streets: editShapeList(layout.streets, opts.id, (s) => ({ ...s, points: removePoint(s.points, opts.index, 2) })) };
-  if (opts.kind === "wall") return { ...layout, walls: editShapeList(layout.walls, opts.id, (w) => ({ ...w, points: removePoint(w.points, opts.index, 2) })) };
-  if (opts.kind === "water") return { ...layout, water: editShapeList(layout.water, opts.id, (w) => updateWaterPoints(w, (p) => removePoint(p, opts.index, w.polygon ? 3 : 2))) };
-  if (opts.kind === "region") return { ...layout, regions: editShapeList(layout.regions, opts.id, (r) => ({ ...r, polygon: removePoint(r.polygon, opts.index, 3) })) };
-  return { ...layout, zones: editShapeList(layout.zones, opts.id, (z) => ({ ...z, polygon: removePoint(z.polygon, opts.index, 3) })) };
-}
-
 export function patchShape(
   layout: TownLayoutSource,
   opts: { readonly kind: ShapeKind; readonly id: string; readonly patch: Record<string, unknown> },
@@ -103,7 +88,7 @@ export function setSecretOverride(overrides: TownPointOverridesFile, id: string,
   return { ...overrides, secrets: { ...overrides.secrets, [id]: snapped } };
 }
 
-export function setNpcWaypointOverride(
+function setNpcWaypointOverride(
   overrides: TownPointOverridesFile,
   key: string,
   pt: LayoutPoint,

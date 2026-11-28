@@ -216,6 +216,12 @@ const TOOLBAR_CSS = `
 .ow-fps-pill[data-tier="good"] { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
 .ow-fps-pill[data-tier="warn"] { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
 .ow-fps-pill[data-tier="low"] { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.ow-online-pill { font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 800; cursor: default; white-space: nowrap; }
+.ow-online-dot { width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; flex-shrink: 0; }
+.ow-online-pill[data-state="online"] { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.38); }
+.ow-online-pill[data-state="online"] .ow-online-dot { background: #22c55e; }
+.ow-online-pill[data-state="pending"] { color: #fde68a; border-color: rgba(251, 191, 36, 0.42); }
+.ow-online-pill[data-state="pending"] .ow-online-dot { background: #f59e0b; }
 :root[data-input-mode="touch"] .ow-combat-cluster {
   display: flex;
 }

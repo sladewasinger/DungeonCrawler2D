@@ -70,11 +70,12 @@ Every phase specification in `docs/phases/phase-<N>-*.md` must include a `## 5. 
 1. **Catalog & Live TS Wiring Completeness**: Via live TypeScript imports in `tests/integration/contentIntegrity.test.ts`, verifies every `ITEM_CATALOG` entry has non-empty `description`, valid `ItemRarity`, `32×32` icon painter (`REGISTERED_ITEM_ICON_IDS`), held weapon/tool/shield visual (`REGISTERED_HELD_GEAR_IDS`), and acquisition path (`STARTER_LOADOUT`, `STARTER_ARMOR`, `RECIPE_CATALOG`, `HARVEST_NODE_SPECS`, `ALL_LOOT_TABLE_ITEM_IDS`), plus bidirectional `public/assets/` <-> manifest integrity.
 2. **Recipe & Prop Registry Integrity**: Every `RECIPE_CATALOG` entry references valid items; every `PropKind` in `PROP_KIND_VALUES` has an exhaustive `PROP_SPECS` entry (`@dc2d/content`) AND a client chunk render mount (`REGISTERED_PROP_RENDER_KINDS`).
 3. **Headless Simulation & Property Fuzzing**: `SimScenario` (`packages/game-server/src/testing/simScenario.ts`) exercises multi-tick & persistence-reboot scenarios, paired with `fast-check` property suites (`tests/properties/*.test.ts`) for kinematics parity, inventory conservation, fuzz finiteness, and multi-seed worldgen reachability.
-4. **Documentation Freshness (`npm run verify:docs`)**: Checks Markdown link resolution, backticked file paths, colocated `README.md` indexing, script/doc parity, and manifest-referenced asset directories (`docs/audit/` excluded for historical pre-remediation citations).
+4. **Documentation Freshness (`npm run verify:docs`)**: Checks Markdown link resolution, backticked file paths, colocated `README.md` indexing, script/doc parity, and manifest-referenced asset directories (`docs/archive/audit/` excluded for historical pre-remediation citations).
 5. **Repository Quality Gates**:
    - `npm run typecheck` (strict topological TypeScript across all 5 packages + `tsconfig.qa.json`)
    - `npm run lint` (`eslint` with type-aware AST rules + `scripts/check-folder-size.mjs`: `<= 250` lines/file, `<= 35` lines/function, max nesting `3`, `<= 12` direct source/py files per new folder + colocated `README.md`s)
    - `npm run lint:deadcode` (`knip` zero-unused-files/exports/deps gate)
+   - `npm run lint:duplication` (`scripts/verify/duplicate-check.mjs` duplicate symbol/constant and token-clone gate)
    - `npm run build` (`@dc2d/game-server` + `@dc2d/client` production bundles)
 
 ### Layer 3 — Real-Browser Playwright E2E & Performance Gate (`e2e/`)

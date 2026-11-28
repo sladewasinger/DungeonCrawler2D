@@ -1,4 +1,5 @@
 /** Pure overworld ecology combat math, POI placement helpers, and entity snapshot serialization. */
+import { KIND_SLIME } from "@dc2d/contracts";
 import { BLEED_DURATION_SEC, MELEE_FEEL_TUNING, STEALTH_TUNING, WorldChunkCache, attackHitboxHitsHurtbox, buildEntityAttackHitbox, buildPlayerAttackHitbox, entityHurtbox, findTilePath, getEntityAttackSpec, isArmorCrushTarget, isBackstabAngle, playerHurtbox, type ChunkPoi, type GoreStyle, type GoreSubstance, type WeaponArchetype, type WorldEntitySnapshot, type WorldEvent } from "@dc2d/engine";
 import { igniteBurnable } from "../combat/statusEffects.js";
 import type { CombatPlayerRef } from "../combatActions.js";
@@ -7,11 +8,10 @@ import type { CombatPlayerCandidate, EcologyFoodSource, SteerTarget } from "./cr
 import { applyKnockbackImpulse, clearNavPath, isClearSpot } from "./creatureNavigation.js";
 import {
   CREATURE_SPECS, ST_ALERT, ST_AMBUSH, ST_FEED, ST_FLANK, ST_IDLE, ST_INVESTIGATE, ST_PATROL, ST_RETURN,
-  type CreatureArchetypeSpec, type WildlifeEntity, type WildlifeKind,
+  type CreatureArchetypeSpec, type WildlifeEntity,
 } from "./creatureSpecs.js";
 import { wakeEntityFromHit, type CombatTarget } from "./factionTargeting.js";
 
-const KIND_SLIME: WildlifeKind = "slime";
 const BLEED_SUBSTANCES = new Set<GoreSubstance>(["blood", "slime", "ichor"]);
 export const UNAWARE_STATES = new Set([ST_IDLE, ST_PATROL, ST_INVESTIGATE, ST_FEED, ST_AMBUSH]);
 

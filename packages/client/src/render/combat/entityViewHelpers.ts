@@ -1,4 +1,5 @@
 /** Pure helper functions and lazy sub-asset builders for EntityView. */
+import { KIND_SLIME } from "@dc2d/contracts";
 import { JUMP_VISUAL_PX_PER_TILE, TILE_PX, type PlayerSnapshot, type WorldEntitySnapshot } from "@dc2d/engine";
 import { Graphics, Sprite } from "pixi.js";
 import { getLoadedSpriteAsset, type LoadedSpriteAnimations } from "../textures/spriteManifest.js";
@@ -9,7 +10,7 @@ import { drawCreatureBody } from "./creatureDrawers.js";
 export type WorldEntityKind = WorldEntitySnapshot["kind"];
 
 export const KIND_SLIME_DUMMY: WorldEntityKind = "slime-dummy";
-export const KIND_SLIME: WorldEntityKind = "slime";
+export { KIND_SLIME };
 export const PILE_CORPSE_KINDS = new Set<WorldEntityKind>(["golem", "skeleton", "warden-boss"]);
 const CORPSE_GROUND_Z_OFFSET = -500_000;
 

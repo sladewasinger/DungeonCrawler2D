@@ -14,8 +14,8 @@ import type {
 import { hitTestActiveHandle, type HitHandleResult } from "./townEditorHandleHit.js";
 
 export { hitTestActiveHandle, type HitHandleResult };
-export const ELEV_LIFT_TILES = ELEVATION_LIFT_PX / TILE_PX;
-export const MAX_VISUAL_ELEVATION = 9;
+const ELEV_LIFT_TILES = ELEVATION_LIFT_PX / TILE_PX;
+const MAX_VISUAL_ELEVATION = 9;
 
 export function rasterElevationAt(raster: TownRaster, x: number, y: number): number {
   const ri = rasterIndexOf(raster, Math.floor(x), Math.floor(y));

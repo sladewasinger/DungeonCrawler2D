@@ -84,8 +84,12 @@ export function stepBleedTarget(opts: {
   }
 }
 
-function isTargetInWater(t: Pick<BurnableTarget, "inWater" | "inDeepWater">): boolean {
-  return Boolean(t.inWater || t.inDeepWater);
+function isTargetInWater(opts: {
+  readonly target: Pick<BurnableTarget, "inWater" | "inDeepWater">;
+  readonly inWater?: boolean | undefined;
+  readonly inDeepWater?: boolean | undefined;
+}): boolean {
+  return Boolean(opts.inWater ?? opts.target.inWater) || Boolean(opts.inDeepWater ?? opts.target.inDeepWater);
 }
 
 export function igniteBurnable(opts: {
@@ -97,7 +101,7 @@ export function igniteBurnable(opts: {
   readonly events: WorldEvent[];
 }): boolean {
   const { target, x, y, targetId, damagePerTick, events } = opts;
-  if (isTargetInWater(target)) {
+  if (isTargetInWater({ target })) {
     if (target.burnTimer > 0) extinguishBurn({ target, x, y, targetId, events });
     return false;
   }
@@ -147,6 +151,8 @@ export function stepBurnTarget(opts: {
   readonly target: BurnableTarget;
   readonly dt: number;
   readonly kind?: string | undefined;
+  readonly inWater?: boolean | undefined;
+  readonly inDeepWater?: boolean | undefined;
   readonly x: number;
   readonly y: number;
   readonly targetId: string;
@@ -155,7 +161,7 @@ export function stepBurnTarget(opts: {
 }): void {
   const { target, dt } = opts;
   if (target.burnTimer <= 0 || target.hp <= 0) return;
-  if (isTargetInWater(target)) { extinguishBurn(opts); return; }
+  if (isTargetInWater(opts)) { extinguishBurn(opts); return; }
   target.burnTimer = Math.max(0, target.burnTimer - dt);
   target.burnTickAcc += dt;
   flushBurnTicks(opts);

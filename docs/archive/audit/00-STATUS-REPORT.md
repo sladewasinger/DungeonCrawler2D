@@ -130,3 +130,18 @@ flowchart LR
 - **[05-SCALABILITY-AND-MODULE-ORGANIZATION.md](file:///c:/repos/DungeonCrawler2D/docs/audit/05-SCALABILITY-AND-MODULE-ORGANIZATION.md)** — Unified Manifests, `EffectGraph` VM, Feature-Sliced Folder Tree, Multi-Zone Sim, Delta Protocol & SQLite WAL (`SCALE-01`–`SCALE-08`)
 - **[06-DETERMINISTIC-RULES-AND-AI-TESTING-LOOP.md](file:///c:/repos/DungeonCrawler2D/docs/audit/06-DETERMINISTIC-RULES-AND-AI-TESTING-LOOP.md)** — ESLint/TS/Folder Rules, `SimScenario` DSL, `fast-check` Prediction Parity, WebGL Entropy & `ai:loop` JSON Diagnostics (`RULE-01`–`RULE-10`)
 - **[07-DOCUMENTATION-AUDIT.md](file:///c:/repos/DungeonCrawler2D/docs/audit/07-DOCUMENTATION-AUDIT.md)** — Complete 61-File Markdown Inventory, Dead/Drifted/Overlapping Docs & `verify:docs` Lifecycle Plan (`DOC-01`–`DOC-22`)
+
+---
+
+## 6. Final Audit Closure Status *(Archived)*
+
+All Stages 1–3 items and remaining audit tails are now **closed**:
+- **Closed Across Commits `4377f023`, `815cae3a`, `0c21d415`, `474b7682`**: Session-token auth (`SEC-01`–`02`), WS payload/rate/origin guards (`SEC-03`–`08`), Vite `127.0.0.1` + CSRF headers (`SEC-09`), `npm audit` clean (`SEC-12`), CloudFront headers (`SEC-13`), removed `world-save.json` (`SEC-18`), `@dc2d/contracts` DAG (`ARCH-01`), `ZoneManager` + SQLite WAL (`SCALE-03`, `SCALE-05`), `SpatialHashGrid`, `MinimapTileCache`, refcounted `CharacterSpriteSet`, `ai:loop`, `verify:docs`, `verify:content`, and strict ESLint rules (`RULE-02`).
+- **Closed in Final Audit Closure Pass**:
+  - `DEAD` (`npm run lint:deadcode` -> exit `0`) + AST duplicate symbol/clone detector (`npm run lint:duplication`).
+  - `SEC-11`: `https-only` origin + `X-Origin-Verify` header (`infra/main.tf`), SQLite env path (`server-runtime.sh.tftpl`), and FNV-1a `parseWorldSeed` (`wsSecurity.ts`).
+  - `SCALE-04`: AOI-scoped incremental chunk deltas (`worldDeltaPatch`, `chunkDeltaSync.ts`).
+  - `PERF-04` / `PERF-05`: Strictly bounded 64-entry hero layer cache (`playerAssets.ts`), single-pass batched + LRU-cached armor recolor (`armorLayerRecolor.ts`), shared `parseHexRgb`, and `BufferImageSource` atlas uploads (`playerCompositor.ts`).
+  - `ARCH-05`: Composable `ActorVitals` / `ActorStatusTimers` / `ActorWaterFlags` (`actorComponents.ts`), zero-allocation burn/poison ticks (`combatActions.ts`), and static `CREATURE_SPECS` split (`creatureCatalog.ts`).
+  - `RULE-03`: Python `ruff` gate (`pyproject.toml` + `.github/workflows/quality.yml`).
+- **Explicitly Deferred to Phase 13**: `SCALE-01` (`EffectGraph` / `effectVm` composable item & status execution engine).

@@ -51,6 +51,7 @@ export interface WorldViewState {
   readonly selfProgression?: PlayerProgressionSnapshot | undefined;
   readonly bossHud?: BossHudSnapshot | undefined;
   readonly selfAdmin?: boolean | undefined; readonly pingMs?: number | null | undefined;
+  readonly onlinePlayers: number;
 }
 
 export interface InputSendState {

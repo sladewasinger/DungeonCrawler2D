@@ -39,7 +39,6 @@ const MAX_CACHED_LAYER_IMAGES = 64;
 
 let rigMeta: PlayerRigMeta | null = null;
 let rigBakeVersion = 0;
-let maxCachedLayers = MAX_CACHED_LAYER_IMAGES;
 const layerImages = new Map<string, HTMLImageElement>();
 const portraitLayerCanvases = new Map<string, HTMLCanvasElement>();
 const inflightLayers = new Map<string, Promise<HTMLImageElement | null>>();
@@ -62,7 +61,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 function storeLayerLru(id: string, img: HTMLImageElement): void {
   layerImages.delete(id);
   layerImages.set(id, img);
-  while (layerImages.size > maxCachedLayers) {
+  while (layerImages.size > MAX_CACHED_LAYER_IMAGES) {
     const oldest = layerImages.keys().next().value;
     if (oldest !== undefined) layerImages.delete(oldest);
   }
@@ -137,10 +136,10 @@ async function fetchBowOverlay(meta: PlayerRigMeta): Promise<void> {
 }
 
 function isStarterBootLayer(id: string): boolean {
-  return id.startsWith("body-") || id.startsWith("hair-") || id.startsWith("armor-leather_");
+  return id.startsWith("body-") || id.startsWith("hair-") || id.includes("-leather-");
 }
 
-async function fetchAllPlayerAssets(meta: PlayerRigMeta): Promise<boolean> {
+async function fetchStarterPlayerAssets(meta: PlayerRigMeta): Promise<boolean> {
   const starterLayers = meta.layers.filter(isStarterBootLayer);
   const bootLayers = starterLayers.length > 0 ? starterLayers : meta.layers;
   const total = bootLayers.length + (meta.bowOverlay ? 1 : 0);
@@ -164,8 +163,7 @@ async function fetchPlayerAssets(): Promise<void> {
     if (!res.ok) return;
     const meta = (await res.json()) as PlayerRigMeta;
     rigBakeVersion = meta.bakeVersion ?? 0;
-    maxCachedLayers = Math.max(MAX_CACHED_LAYER_IMAGES, meta.layers.length + 16);
-    if (!(await fetchAllPlayerAssets(meta))) return;
+    if (!(await fetchStarterPlayerAssets(meta))) return;
     rigMeta = meta;
     loadedReady = true;
   } catch (err) {

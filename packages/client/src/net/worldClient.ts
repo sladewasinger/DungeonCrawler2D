@@ -59,6 +59,7 @@ export class WorldClient {
   private attackFlashTimer = 0;
   private inventory: InventorySnapshot = createStarterInventorySnapshot();
   private selfAdmin = false;
+  private onlinePlayers = 1;
   private pingMs: number | null = null;
   private pingTimerSec = 0;
   private shouldReconnect = false;
@@ -142,7 +143,7 @@ export class WorldClient {
   private resetStreamState(resetId: boolean): void {
     const r = buildDisconnectedStreamReset(this.localPlayer, resetId, INITIAL_INPUT_SEND_STATE);
     this.entities = r.entities; this.projectiles = r.projectiles; this.webs = r.webs; this.localBowDrawing = r.localBowDrawing;
-    this.selfAdmin = r.selfAdmin; this.pingMs = r.pingMs; this.pingTimerSec = r.pingTimerSec;
+    this.selfAdmin = r.selfAdmin; this.onlinePlayers = r.onlinePlayers; this.pingMs = r.pingMs; this.pingTimerSec = r.pingTimerSec;
     this.sendState = r.sendState; this.localPlayer = r.localPlayer;
   }
   private handleSocketDrop(): void {
@@ -160,9 +161,9 @@ export class WorldClient {
     else this.applySnapshot(msg);
   }
   private applySnapshot(msg: Extract<ServerMessage, { t: "snapshot" }>): void {
-    const t = dispatchSnapshotToTarget({ gates: this.gates, dayPhase: this.dayPhase, dayPaused: this.dayPaused, selfAdmin: this.selfAdmin, inventory: this.inventory, localPlayer: this.localPlayer, remotePlayers: this.remotePlayers, localPlayerId: this.localPlayerId, localBowDrawing: this.localBowDrawing, remoteSmoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, groundLoot: this.groundLoot, webs: this.webs, chests: this.chests, cache: this.cache, queuedEvents: this.queuedEvents, queuedChat: this.queuedChat, swing: this.swing, discovery: this.discovery, hub: this.hub }, msg);
-    this.dayPhase = t.dayPhase; this.dayPaused = t.dayPaused; this.selfAdmin = t.selfAdmin; this.inventory = t.inventory;
-    this.localPlayer = t.localPlayer; this.remotePlayers = t.remotePlayers; this.projectiles = t.projectiles;
+    const t = dispatchSnapshotToTarget({ gates: this.gates, dayPhase: this.dayPhase, dayPaused: this.dayPaused, selfAdmin: this.selfAdmin, onlinePlayers: this.onlinePlayers, inventory: this.inventory, localPlayer: this.localPlayer, remotePlayers: this.remotePlayers, localPlayerId: this.localPlayerId, localBowDrawing: this.localBowDrawing, remoteSmoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, groundLoot: this.groundLoot, webs: this.webs, chests: this.chests, cache: this.cache, queuedEvents: this.queuedEvents, queuedChat: this.queuedChat, swing: this.swing, discovery: this.discovery, hub: this.hub }, msg);
+    this.dayPhase = t.dayPhase; this.dayPaused = t.dayPaused; this.selfAdmin = t.selfAdmin; this.onlinePlayers = t.onlinePlayers;
+    this.inventory = t.inventory; this.localPlayer = t.localPlayer; this.remotePlayers = t.remotePlayers; this.projectiles = t.projectiles;
     this.entities = t.entities; this.groundLoot = t.groundLoot; this.webs = t.webs;
     this.chests = t.chests; this.cache = t.cache; this.queuedEvents = t.queuedEvents; this.discovery = t.discovery;
   }
@@ -243,7 +244,7 @@ export class WorldClient {
   }
   snapshot(): WorldViewState {
     const events = this.queuedEvents; this.queuedEvents = []; const chatMessages = this.queuedChat; this.queuedChat = [];
-    return buildClientViewSnapshot({ mode: this.mode, reconnectAttempt: this.reconnectAttempt, dayPhase: this.dayPhase, dayPaused: this.dayPaused, cache: this.cache, remotePlayers: this.remotePlayers, localPlayer: this.localPlayer, localPlayerId: this.localPlayerId, inventory: this.inventory, swing: this.swing, smoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, chests: this.chests, groundLoot: this.groundLoot, webs: this.webs, events, chatMessages, discovery: this.discovery, hub: this.hub, selfAdmin: this.selfAdmin, pingMs: this.pingMs });
+    return buildClientViewSnapshot({ mode: this.mode, reconnectAttempt: this.reconnectAttempt, dayPhase: this.dayPhase, dayPaused: this.dayPaused, cache: this.cache, remotePlayers: this.remotePlayers, localPlayer: this.localPlayer, localPlayerId: this.localPlayerId, inventory: this.inventory, swing: this.swing, smoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, chests: this.chests, groundLoot: this.groundLoot, webs: this.webs, events, chatMessages, discovery: this.discovery, hub: this.hub, selfAdmin: this.selfAdmin, pingMs: this.pingMs, onlinePlayers: this.onlinePlayers });
   }
   private nextSeq(): number { return this.mode === "server" ? ++this.actionSeq : 0; }
   private armInvSeq(): number { const seq = this.nextSeq(); if (seq > 0) this.gates.inv = { pendingSeq: seq, atMs: performance.now() }; return seq; }

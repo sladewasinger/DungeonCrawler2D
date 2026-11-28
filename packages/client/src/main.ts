@@ -112,7 +112,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
   ctx.toolbar.sync({
     mode: view.mode, dayPhase: view.dayPhase, dayPaused: view.dayPaused, quality: ctx.scene.qualityPreset(), activePanel: ctx.hud.activePanel(),
     settingsOpen: ctx.settings.isOpen(), playerX: lx, playerY: ly, biomeHint: formatLocationCompassHint(view.cache, lx, ly), pingMs: view.pingMs,
-    zoom: ctx.scene.currentZoom(), zoomBaseline: ctx.scene.zoomBaseline(), zoomLocked: ctx.scene.isZoomLocked(),
+    onlinePlayers: view.onlinePlayers, zoom: ctx.scene.currentZoom(), zoomBaseline: ctx.scene.zoomBaseline(), zoomLocked: ctx.scene.isZoomLocked(),
   });
   ctx.settings.syncExternalState(ctx.scene.qualityPreset(), ctx.scene.currentZoom(), ctx.scene.zoomBaseline());
   ctx.cursor.sync({ host: ctx.host, heldItem: local?.heldItem, hoverInteractable: ctx.scene.isHoveringInteractable(), modalOpen: isAnyUiModalOpen(ctx), touch: isTouchViewport() });

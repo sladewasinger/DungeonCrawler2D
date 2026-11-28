@@ -1,6 +1,6 @@
 /** Wide sans-serif 2D RPG dialogue frame, letterbox bars, portrait alcove, sub-menus & pinned Farewell. */
 
-export const DIALOGUE_CSS = `
+const DIALOGUE_CSS = `
 .ow-dlg-bars {
   position: fixed; inset: 0; z-index: 44; pointer-events: none;
   display: flex; flex-direction: column; justify-content: space-between;

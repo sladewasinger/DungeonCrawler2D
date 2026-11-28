@@ -10,7 +10,7 @@ export interface TownTargetConfig {
   readonly bounds: TownLayoutSource["bounds"];
 }
 
-export const NEWBURY_TOWN_TARGET: TownTargetConfig = {
+const NEWBURY_TOWN_TARGET: TownTargetConfig = {
   id: "newbury",
   label: "Newbury (Floor 1)",
   bounds: { minX: -64, minY: -64, maxX: 63, maxY: 63 },

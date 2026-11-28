@@ -10,7 +10,6 @@ import {
   type InventorySnapshot, type PlayerSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { setOfflineNpcFocus, stepOfflineNpcRoster, turnOfflineNpcToward } from "./offlineCityNpcState.js";
-export { turnOfflineNpcToward };
 import type { ClientHubState } from "../hubClientBridge.js";
 import {
   COTTAGE_ZONE_ID, ERR_NOT_ENOUGH_GOLD, handleOfflineHousingMessage, handleOfflineMinigameMessage,

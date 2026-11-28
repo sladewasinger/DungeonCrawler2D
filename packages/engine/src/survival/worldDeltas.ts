@@ -1,6 +1,9 @@
 /** Chunk-keyed world delta overlay composing depleted resources and placed camp structures. */
 import { PropKind, chunkKey, worldToChunkCoord, type ChunkProp, type PointLightSpec, type WorldChunk } from "../world/types.js";
 import { structureToChunkProp, structureToPointLight, type PlacedStructureRecord } from "./campBuilding.js";
+import { applyChunkPatchToState, extractChunkDelta, keyFromBrazierId, keyFromPropIdOrPos, type ChunkWorldDelta, type WorldDeltaPatch } from "./worldDeltaPatch.js";
+
+export type { ChunkWorldDelta, WorldDeltaPatch };
 
 export interface DepletedPropDelta {
   readonly propId: string;
@@ -16,34 +19,6 @@ export interface WorldDeltaSnapshot {
   readonly litBraziers?: readonly string[] | undefined;
   readonly stairwellUnlocked?: boolean | undefined;
   readonly pedestalsLit?: number | undefined;
-}
-
-function parseChunkCoordToken(part: string): string | null {
-  if (!part.includes(",")) return null;
-  const [cxStr, cyStr] = part.split(",");
-  const cx = Number(cxStr);
-  const cy = Number(cyStr);
-  return Number.isFinite(cx) && Number.isFinite(cy) ? chunkKey(cx, cy) : null;
-}
-
-function keyFromBrazierId(brazierId: string, x?: number, y?: number): string | null {
-  if (x !== undefined && y !== undefined) return chunkKey(worldToChunkCoord(Math.floor(x)), worldToChunkCoord(Math.floor(y)));
-  for (const part of brazierId.split(":").slice(1)) {
-    const parsed = parseChunkCoordToken(part);
-    if (parsed) return parsed;
-  }
-  return null;
-}
-
-function keyFromPropIdOrPos(propId: string, delta?: { readonly cx?: number | undefined; readonly cy?: number | undefined }): string | null {
-  if (delta?.cx !== undefined && delta?.cy !== undefined) return chunkKey(delta.cx, delta.cy);
-  const colon = propId.indexOf(":");
-  if (colon < 0) return null;
-  const parts = propId.slice(colon + 1).split(",");
-  const px = Number(parts[0]);
-  const py = Number(parts[1]);
-  if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
-  return chunkKey(worldToChunkCoord(Math.floor(px / 10)), worldToChunkCoord(Math.floor(py / 10)));
 }
 
 function bumpKey(map: Map<string, number>, key: string): void {
@@ -257,6 +232,27 @@ export class WorldDeltaOverlay {
       ...(this.stairwellUnlocked ? { stairwellUnlocked: true } : {}),
       ...(this.pedestalsLit > 0 ? { pedestalsLit: this.pedestalsLit } : {}),
     };
+  }
+
+  chunkDeltaFor(cx: number, cy: number): ChunkWorldDelta {
+    const key = chunkKey(cx, cy);
+    return extractChunkDelta({
+      key, cx, cy, depleted: this.depleted, propKeys: this.propIdToChunkKey,
+      structures: this.structureChunks.get(key) ?? [], litBraziers: this.litBraziers,
+    });
+  }
+
+  applyChunkPatch(patch: WorldDeltaPatch): readonly string[] {
+    const dirty = applyChunkPatchToState({
+      patch, depleted: this.depleted, propKeys: this.propIdToChunkKey,
+      structures: this.structures, structureChunks: this.structureChunks,
+      litBraziers: this.litBraziers, chunkRevs: this.chunkRevs,
+      onAddStructure: (s) => this.addStructureWithoutRev(s),
+    });
+    if (patch.stairwellUnlocked !== undefined) this.stairwellUnlocked = patch.stairwellUnlocked;
+    if (patch.pedestalsLit !== undefined) this.pedestalsLit = Math.max(0, Math.min(3, Math.floor(patch.pedestalsLit)));
+    this.revision += 1;
+    return dirty;
   }
 
   allStructures(): readonly PlacedStructureRecord[] {

@@ -6,5 +6,5 @@ Deterministic spatial layout, edge contracts, reachability rules, and Pocket Int
 - `cityGenerator.ts`: `generateCityChunk()` rasterizing `havenholdLayout.json` onto `32×32` chunks, lifting greybox buildings/walls, filling wilderness outside the outline, and stamping town service props.
 - `interiorLayouts.ts`: `INTERIOR_SPECS` and `generateInteriorChunk()` for all 6 Pocket Interior Zones (`interior:tavern`, `blacksmith`, `merchant`, `artisan`, `guild`, `player-cottage`).
 - `layout/townLayoutMetrics.ts`, `layout/townReachability.ts`, `layout/townEdgeContracts.ts` — see [`layout/README.md`](layout/README.md).
-- `dressing/goldenBlock.ts`, `dressing/townDressingRules.ts`, `dressing/townDressing.ts` — see [`dressing/README.md`](dressing/README.md).
+- `dressing/goldenBlock.ts`, `dressing/townDressing.ts` — see [`dressing/README.md`](dressing/README.md).
 - `navigation/townNavigation.ts` — see [`navigation/README.md`](navigation/README.md): Elevation-aware A* pathfinder and NPC local avoidance steering.

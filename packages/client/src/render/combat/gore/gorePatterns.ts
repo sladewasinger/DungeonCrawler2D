@@ -1,4 +1,5 @@
 /** Pure substance-specific gore particle and death-feature spawn planners. */
+import { STYLE_CHUNK, STYLE_DRIP } from "@dc2d/contracts";
 import type { GoreStyle, GoreSubstance } from "@dc2d/engine";
 
 export type PlannedParticleKind = "arc" | "splat" | "streak" | "goop" | "chunk" | "spark";
@@ -22,9 +23,7 @@ export interface GorePlanRequest {
 }
 
 const SPARK_COLORS: readonly number[] = [0xfffbeb, 0xfde047, 0xf59e0b, 0xf97316];
-const STYLE_CHUNK: GoreStyle = "chunk-spray";
 const STYLE_SLICE: GoreStyle = "thin-streak";
-const STYLE_DRIP: GoreStyle = "drip";
 
 const randRange = (min: number, max: number): number => min + Math.random() * (max - min);
 const scaled = (count: number, scale: number, min = 1): number => Math.max(min, Math.round(count * scale));

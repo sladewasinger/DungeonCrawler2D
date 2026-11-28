@@ -225,8 +225,8 @@ export {
 export type { PlacedStructureRecord, StructureKind, StructurePlacementReason, StructurePlacementValidation, StructureSpec } from "./survival/campBuilding.js";
 export { SURVIVAL_BUFF_TUNING, applyWellFedDuration, computeSurvivalRegen } from "./survival/survivalBuffs.js";
 export { WorldDeltaOverlay } from "./survival/worldDeltas.js";
-export type { DepletedPropDelta, WorldDeltaSnapshot } from "./survival/worldDeltas.js";
-export { ClientDismantleStructureSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema, DepletedPropSchema, PlacedStructureSchema, WorldDeltaSnapshotSchema } from "./net/worldDeltaSchemas.js";
+export type { ChunkWorldDelta, DepletedPropDelta, WorldDeltaPatch, WorldDeltaSnapshot } from "./survival/worldDeltas.js";
+export { ChunkWorldDeltaSchema, ClientDismantleStructureSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema, DepletedPropSchema, PlacedStructureSchema, WorldDeltaPatchSchema, WorldDeltaSnapshotSchema } from "./net/worldDeltaSchemas.js";
 export * from "./world/fog/fogOfWar.js";
 export * from "./world/pois/safeRoomLayout.js";
 export * from "./world/city/cityLayout.js";

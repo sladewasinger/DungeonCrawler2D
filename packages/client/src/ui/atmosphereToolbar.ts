@@ -2,7 +2,7 @@
 import { QUALITY_PRESETS, type QualityPresetId } from "@dc2d/content";
 import { periodForPhase, type EntityKind } from "@dc2d/engine";
 import type { ConnectionMode } from "../net/worldClient.js";
-import { FpsCounter, PingCounter } from "./fpsCounter.js";
+import { FpsCounter, OnlinePlayersCounter, PingCounter } from "./fpsCounter.js";
 import { onFullscreenStateChange, shouldShowFullscreenPrompt, toggleFullscreen } from "./fullscreen.js";
 import { parseStaticSvg } from "./dom/staticSvg.js";
 import { DebugSpawnPopover } from "./hud/debugSpawnPopover.js";
@@ -60,6 +60,7 @@ export class AtmosphereToolbar {
   private readonly compass = new CompassBadge();
   private readonly fps = new FpsCounter();
   private readonly ping = new PingCounter();
+  private readonly online = new OnlinePlayersCounter();
   private readonly drawer: HTMLDivElement;
   private readonly spawnPopover: DebugSpawnPopover | null;
   private readonly slider: HTMLInputElement;
@@ -92,7 +93,7 @@ export class AtmosphereToolbar {
     this.fullscreenBtn = buildFullscreenBtn();
     this.settingsBtn = iconBtn({ svg: GEAR_SVG, label: "Settings", onClick: callbacks.onToggleSettings });
     const topRight = el("div", "ow-zoom-controls");
-    topRight.append(this.zoomOutBtn, this.zoomPctEl, this.zoomInBtn, this.fps.el, this.ping.el, this.compass.el, this.fullscreenBtn, this.settingsBtn);
+    topRight.append(this.zoomOutBtn, this.zoomPctEl, this.zoomInBtn, this.online.el, this.fps.el, this.ping.el, this.compass.el, this.fullscreenBtn, this.settingsBtn);
     host.append(root, topRight);
     onFullscreenStateChange(() => this.syncFullscreenBtn()); this.syncFullscreenBtn();
   }
@@ -117,6 +118,7 @@ export class AtmosphereToolbar {
   sync(state: {
     readonly mode: ConnectionMode;
     readonly pingMs?: number | null | undefined;
+    readonly onlinePlayers?: number | undefined;
     readonly dayPhase: number;
     readonly dayPaused: boolean;
     readonly quality: QualityPresetId;
@@ -141,6 +143,7 @@ export class AtmosphereToolbar {
     this.zoomInBtn.dataset.locked = String(locked);
     this.syncFullscreenBtn();
     this.ping.sync(state.mode, state.pingMs);
+    this.online.sync(state.mode, state.onlinePlayers ?? 1);
     this.compass.sync(state.playerX ?? 0, state.playerY ?? 0, state.biomeHint);
     if (this.debug) this.syncDebugBar(state);
   }

@@ -14,7 +14,7 @@ const BUNTING_PALETTES: Readonly<Record<"festive" | "lantern" | "market", readon
 
 let cachedPlanterTex: Texture | null = null;
 
-export function getTreePlanterTexture(): Texture {
+function getTreePlanterTexture(): Texture {
   if (cachedPlanterTex) return cachedPlanterTex;
   const { canvas, ctx } = createPixelCanvas(38, 26);
   ctx.fillStyle = "rgba(10, 14, 20, 0.36)";

@@ -208,6 +208,11 @@ export type BiomeKind =
   | "craggy-highlands"
   | "cursed-ruinlands";
 
+export const B_VERDANT: BiomeKind = "verdant-forest";
+export const B_AUTUMN: BiomeKind = "autumn-woods";
+export const B_BOG: BiomeKind = "misty-bog";
+export const B_CURSED: BiomeKind = "cursed-ruinlands";
+
 export type DangerTier = 1 | 2 | 3 | 4 | 5;
 export type PoiCategory = "camp" | "ruins" | "shrine" | "micro" | "lair" | "puzzle" | "friendly";
 

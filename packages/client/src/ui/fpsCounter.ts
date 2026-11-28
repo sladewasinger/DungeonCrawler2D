@@ -96,3 +96,38 @@ export class PingCounter {
     this.el.title = `Round-trip latency: ${ms} ms`;
   }
 }
+
+function describeOnlineStatus(mode: ConnectionMode, safeCount: number): { readonly state: string; readonly text: string; readonly title: string } {
+  if (mode === "server") return { state: "online", text: `${safeCount} Online`, title: `${safeCount} player${safeCount === 1 ? "" : "s"} currently online` };
+  if (mode === "connecting") return { state: "pending", text: "Connecting…", title: "Connecting to multiplayer server" };
+  if (mode === "reconnecting") return { state: "pending", text: "Reconnecting…", title: "Reconnecting to multiplayer server" };
+  return { state: "offline", text: "1 Solo", title: "Offline solo session" };
+}
+
+export class OnlinePlayersCounter {
+  readonly el: HTMLDivElement;
+  private readonly dot: HTMLSpanElement;
+  private readonly label: HTMLSpanElement;
+  private lastSig = "";
+
+  constructor() {
+    this.el = document.createElement("div");
+    this.el.className = "ow-pill ow-online-pill";
+    this.el.dataset.testid = "online-players-pill";
+    this.dot = document.createElement("span");
+    this.dot.className = "ow-online-dot";
+    this.label = document.createElement("span");
+    this.el.append(this.dot, this.label);
+    this.sync("idle", 1);
+  }
+
+  sync(mode: ConnectionMode, count: number): void {
+    const info = describeOnlineStatus(mode, Math.max(1, Math.floor(count)));
+    const sig = `${info.state}:${info.text}`;
+    if (sig === this.lastSig) return;
+    this.lastSig = sig;
+    this.el.dataset.state = info.state;
+    this.label.textContent = info.text;
+    this.el.title = info.title;
+  }
+}

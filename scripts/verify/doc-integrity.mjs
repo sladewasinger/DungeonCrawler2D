@@ -13,7 +13,8 @@ const toPosix = (p) => p.split(sep).join("/");
 
 function walkDirEntry(entry, full, out) {
   if (entry.isDirectory()) {
-    if (toPosix(relative(ROOT, full)) !== "docs/audit") walkMarkdown(full, out);
+    const rel = toPosix(relative(ROOT, full));
+    if (rel !== "docs/audit" && rel !== "docs/archive/audit") walkMarkdown(full, out);
   } else if (entry.name.endsWith(".md")) {
     out.push(full);
   }

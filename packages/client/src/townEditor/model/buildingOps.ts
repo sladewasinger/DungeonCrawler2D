@@ -167,35 +167,6 @@ export function detectDistrictAt(layout: TownLayoutSource, x: number, y: number)
   return "lantern-market";
 }
 
-function nextBuildingId(layout: TownLayoutSource): string {
-  const used = new Set(layout.buildings.map((b) => b.id));
-  let idx = 1;
-  while (used.has(`custom-building-${idx}`)) idx++;
-  return `custom-building-${idx}`;
-}
-
-export function createNewBuilding(layout: TownLayoutSource, centerTile: LayoutPoint): { readonly layout: TownLayoutSource; readonly building: LayoutBuilding } {
-  const cx = Math.round(centerTile[0]);
-  const cy = Math.round(centerTile[1]);
-  const minX = cx - 3;
-  const minY = cy - 2;
-  const maxX = minX + 6;
-  const maxY = minY + 5;
-  const id = nextBuildingId(layout);
-  const building: LayoutBuilding = {
-    id,
-    name: `Building ${layout.buildings.length + 1}`,
-    district: detectDistrictAt(layout, cx, cy),
-    use: "residence",
-    floors: 1,
-    roofColor: "#b85c38",
-    enterable: false,
-    polygon: [[minX, minY], [maxX, minY], [maxX, maxY], [minX, maxY]],
-    doors: [{ x: minX + 2, y: maxY, facing: "south", lock: "private-residence" }],
-  };
-  return { layout: { ...layout, buildings: [...layout.buildings, building] }, building };
-}
-
 export function patchBuilding(layout: TownLayoutSource, id: string, patch: Partial<LayoutBuilding>): TownLayoutSource {
   return updateBuilding(layout, id, (b) => ({ ...b, ...patch }));
 }

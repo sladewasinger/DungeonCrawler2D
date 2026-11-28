@@ -30,6 +30,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run lint:deadcode
+      - run: npm run lint:duplication
+      - run: python3 -m pip install --break-system-packages --quiet ruff==0.9.9 && ruff check tools/
       - run: npx vitest run --reporter=default --reporter=json --outputFile=.verify-reports/vitest.json
       - run: npm run verify:content
       - run: npm run verify:docs
