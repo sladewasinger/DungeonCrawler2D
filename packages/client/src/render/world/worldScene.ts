@@ -169,7 +169,7 @@ export class WorldScene {
   screenToWorldTile(clientX: number, clientY: number) { return projectScreenToWorldTile({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { x: clientX, y: clientY }); }
   worldTileToScreen(wx: number, wy: number, elev = 0) { return projectWorldTileToScreen({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { wx, wy, elevPx: elev * ELEVATION_LIFT_PX }); }
   dispose(): void { this.unbindViewportSync(); }
-  warmTownAndGpu(cache: WorldChunkCache, onProgress?: (ratio: number) => void): Promise<void> { return warmTownChunksAndGpu({ app: this.app, chunks: this.chunks, cache, onProgress }); }
+  warmTownAndGpu(cache: WorldChunkCache, onProgress?: (ratio: number) => void): Promise<boolean> { return warmTownChunksAndGpu({ app: this.app, chunks: this.chunks, cache, onProgress }); }
   uploadCharacterTextures(): Promise<void> { return uploadCharacterTexturesGpu(this.app); }
 
   renderFrame(input: SceneFrameInput): SceneAudioDistances {

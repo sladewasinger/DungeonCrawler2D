@@ -11,6 +11,7 @@ vi.mock("../textures/pixelCanvas.js", async (importOriginal) => ({
 }));
 
 import { ChunkRenderer } from "./chunkRenderer.js";
+import { isSoftwareRendererName } from "./city/townWarmup.js";
 import { bakeElevatedChunkRowSlice, bakeElevatedChunkRows } from "./cliffStrips.js";
 
 function makeTestCanvas(width = 32, height = 32) {
@@ -139,5 +140,13 @@ describe("Cliff strip optimization & ChunkRenderer streaming budget", () => {
       renderer.syncVisibleChunks(cache, { x: 25 * CHUNK_SIZE, y: 25 * CHUNK_SIZE, radius: 1 });
       expect(unmountSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("detects software WebGL renderers while leaving hardware GPUs enabled for boot warmup", () => {
+    expect(isSoftwareRendererName("Google SwiftShader")).toBe(true);
+    expect(isSoftwareRendererName("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)")).toBe(true);
+    expect(isSoftwareRendererName("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true);
+    expect(isSoftwareRendererName("ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 Direct3D11 vs_5_0 ps_5_0)")).toBe(false);
+    expect(isSoftwareRendererName("Apple M2")).toBe(false);
   });
 });

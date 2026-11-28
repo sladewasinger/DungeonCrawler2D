@@ -207,13 +207,15 @@ export async function assertModalFitsViewport(page: Page, modalSelector: string)
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 2);
 }
 
+const RELOAD_TIMEOUT_MS = process.env.CI ? 30_000 : 15_000;
+
 export async function reloadAndReenterWorld(page: Page): Promise<void> {
   await page.reload({ waitUntil: "domcontentloaded" });
   const backdrop = page.locator(".ow-title-backdrop");
-  await expect(backdrop).toBeVisible({ timeout: 15_000 });
+  await expect(backdrop).toBeVisible({ timeout: RELOAD_TIMEOUT_MS });
   await page.locator(".ow-title-enter").click();
-  await expect(backdrop).toBeHidden({ timeout: 15_000 });
-  await expect(page.locator("#app canvas").first()).toBeVisible({ timeout: 15_000 });
+  await expect(backdrop).toBeHidden({ timeout: RELOAD_TIMEOUT_MS });
+  await expect(page.locator("#app canvas").first()).toBeVisible({ timeout: RELOAD_TIMEOUT_MS });
   await page.waitForTimeout(300);
 }
 

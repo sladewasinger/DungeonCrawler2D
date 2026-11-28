@@ -105,8 +105,25 @@ export function isTownChunkPinned(cache: WorldChunkCache, cx: number, cy: number
   return cache.zoneId === "overworld" && cache.getFloorNumber() === 1 && isHavenholdCityChunk(cx, cy);
 }
 
-const GPU_UPLOAD_BATCH = 12;
-const CHUNK_WARM_BATCH = 2;
+const GPU_UPLOAD_BATCH = 32;
+const CHUNK_WARM_BATCH = 4;
+const SOFTWARE_RENDERER_RE = /swiftshader|llvmpipe|software|mesa offscreen/i;
+
+export function isSoftwareRendererName(name: string): boolean {
+  return SOFTWARE_RENDERER_RE.test(name);
+}
+
+function readUnmaskedRenderer(gl: WebGLRenderingContext): string {
+  const dbg = gl.getExtension?.("WEBGL_debug_renderer_info") as { readonly UNMASKED_RENDERER_WEBGL: number } | null;
+  return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "") : "";
+}
+
+function isSoftwareWebGlRenderer(app: Application): boolean {
+  const gl = (app.renderer as { readonly gl?: WebGLRenderingContext | undefined })?.gl;
+  if (!gl || typeof gl.getParameter !== "function") return false;
+  const renderer = String(gl.getParameter(gl.RENDERER) ?? "");
+  return isSoftwareRendererName(renderer) || isSoftwareRendererName(readUnmaskedRenderer(gl));
+}
 
 function nextFrame(): Promise<void> {
   if (typeof requestAnimationFrame === "function") {
@@ -196,17 +213,21 @@ async function uploadTexturesInBatches(opts: {
 }
 
 export async function uploadCharacterTexturesGpu(app: Application): Promise<void> {
+  if (isSoftwareWebGlRenderer(app)) return;
   await uploadTexturesInBatches({ app, textures: getAllCachedCharacterTextures(), onStep: () => {} });
 }
+
+const collectWarmChunkCoords = (cache: WorldChunkCache): readonly (readonly [number, number])[] =>
+  (cache.zoneId === "overworld" && cache.getFloorNumber() === 1 ? newburyChunkCoords() : []);
 
 export async function warmTownChunksAndGpu(opts: {
   readonly app: Application;
   readonly chunks: ChunkRenderer;
   readonly cache: WorldChunkCache;
   readonly onProgress?: ((ratio: number) => void) | undefined;
-}): Promise<void> {
-  const isTown = opts.cache.zoneId === "overworld" && opts.cache.getFloorNumber() === 1;
-  const coords = isTown ? newburyChunkCoords() : [];
+}): Promise<boolean> {
+  if (isSoftwareWebGlRenderer(opts.app)) { opts.onProgress?.(1); return true; }
+  const coords = collectWarmChunkCoords(opts.cache);
   for (let i = 0; i < coords.length; i += CHUNK_WARM_BATCH) {
     const slice = coords.slice(i, i + CHUNK_WARM_BATCH);
     for (const [cx, cy] of slice) opts.chunks.warmChunk(opts.cache, cx, cy);
@@ -220,4 +241,5 @@ export async function warmTownChunksAndGpu(opts: {
     onStep: (done, total) => opts.onProgress?.(0.45 + (done / Math.max(1, total)) * 0.55),
   });
   opts.onProgress?.(1);
+  return false;
 }

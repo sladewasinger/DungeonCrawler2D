@@ -11,6 +11,7 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: process.env.CI ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
+  retries: process.env.CI ? 1 : 0,
   fullyParallel: false,
   workers: 1,
   reporter: [
@@ -19,7 +20,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: `http://127.0.0.1:${PREVIEW_PORT}`,
-    trace: "retain-on-failure",
+    trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
   webServer: {

@@ -72,10 +72,10 @@ function warmHeroSpritesAndPortraits(appearance: CharacterAppearance): void {
   }
 }
 
-async function warmTownAndNpcs(): Promise<void> {
+async function warmTownAndNpcs(skipNpcPrebake = false): Promise<void> {
   getHavenholdRaster();
   getGoldenBlockBuildings();
-  if (typeof document === "undefined") return;
+  if (skipNpcPrebake || typeof document === "undefined") return;
   const layerIds = CITY_NPC_ROSTER.flatMap((npc) =>
     resolveStyledLayerStack(npc.appearance, armorForNpcPortrait(npc.role, npc.id), true).map((l) => l.id),
   );
@@ -89,6 +89,7 @@ async function warmTownAndNpcs(): Promise<void> {
 
 async function warmGameplayTexturesAndHero(opts: {
   readonly appearance: CharacterAppearance;
+  readonly skipNpcPrebake?: boolean | undefined;
   readonly onProgress: BootProgressCallback;
   readonly uploadCharacters?: (() => Promise<void>) | undefined;
 }): Promise<void> {
@@ -97,7 +98,7 @@ async function warmGameplayTexturesAndHero(opts: {
   warmCombatAndGearTextures();
   opts.onProgress(0.82, "Warming Newbury town & citizens...");
   await yieldToPaint();
-  await warmTownAndNpcs();
+  await warmTownAndNpcs(opts.skipNpcPrebake);
   opts.onProgress(0.91, "Baking hero sprites & portraits...");
   await yieldToPaint();
   warmHeroSpritesAndPortraits(opts.appearance);
@@ -113,7 +114,7 @@ export interface BootPreloadFlowOptions {
   readonly onSandbox: () => Promise<void>;
   readonly onMountWorld: () => Promise<{
     readonly appearance: CharacterAppearance;
-    readonly warmScene?: ((onProgress: (ratio: number) => void) => Promise<void>) | undefined;
+    readonly warmScene?: ((onProgress: (ratio: number) => void) => Promise<boolean | void>) | undefined;
     readonly uploadCharacters?: (() => Promise<void>) | undefined;
     readonly onBeforeReveal: () => void;
   }>;
@@ -132,12 +133,14 @@ export async function runBootPreloadFlow(opts: BootPreloadFlowOptions): Promise<
   loading.setProgress(0.66, "Preparing terrain & shaders...");
   await yieldToPaint();
   const mounted = await opts.onMountWorld();
+  let skipNpcPrebake = false;
   if (mounted.warmScene) {
     loading.setProgress(0.68, "Uploading town textures & warming chunks...");
-    await mounted.warmScene((ratio) => loading.setProgress(computeWeightedProgress([0.68, 0.78], ratio), "Uploading town textures & warming chunks..."));
+    skipNpcPrebake = Boolean(await mounted.warmScene((ratio) => loading.setProgress(computeWeightedProgress([0.68, 0.78], ratio), "Uploading town textures & warming chunks...")));
   }
   await warmGameplayTexturesAndHero({
     appearance: mounted.appearance,
+    skipNpcPrebake,
     uploadCharacters: mounted.uploadCharacters,
     onProgress: (p, label) => loading.setProgress(computeWeightedProgress([0.78, 1], (p - 0.76) / 0.24), label),
   });
