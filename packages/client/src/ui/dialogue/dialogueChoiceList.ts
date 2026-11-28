@@ -172,12 +172,15 @@ export class DialogueChoiceController {
     this.paintEntries(list);
   }
 
+  private maxRootChoices(): number {
+    return typeof window !== "undefined" && (window.innerWidth <= 640 || window.innerHeight <= 520) ? 3 : 4;
+  }
+
   private paintCurrentMenu(): void {
     if (!this.container) return;
     this.inContinue = false;
-    const maxRoot = typeof window !== "undefined" && window.innerWidth <= 640 ? 3 : 4;
     const { active, farewell } = splitMenuAndFarewell(this.entries);
-    const { root, extraTopics } = partitionRootAndSubmenu(active, maxRoot);
+    const { root, extraTopics } = partitionRootAndSubmenu(active, this.maxRootChoices());
     let shown: ChoiceListEntry[];
     if (this.submenuOpen && extraTopics.length > 0) {
       shown = [

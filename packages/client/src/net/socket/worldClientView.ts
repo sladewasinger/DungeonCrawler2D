@@ -53,15 +53,18 @@ export function applyWelcomeState(opts: {
   readonly msg: Extract<ServerMessage, { t: "welcome" }>;
   readonly localPlayer: PlayerSnapshot;
   readonly saveToken: (auth: { readonly accountId: string; readonly resumeToken: string }) => void;
+  readonly existingCache?: WorldChunkCache | undefined;
 }): {
   readonly playerId: string; readonly localPlayer: PlayerSnapshot; readonly gates: ClientGates;
   readonly cache: WorldChunkCache; readonly dayPhase: number; readonly dayPaused: boolean;
 } {
-  const { msg, localPlayer, saveToken } = opts;
+  const { msg, localPlayer, saveToken, existingCache } = opts;
   if (msg.accountId && msg.resumeToken) saveToken({ accountId: msg.accountId, resumeToken: msg.resumeToken });
+  const cache = existingCache && existingCache.worldSeed === msg.worldSeed && existingCache.zoneId === "overworld"
+    ? existingCache : new WorldChunkCache(msg.worldSeed);
   return {
     playerId: msg.playerId, localPlayer: { ...localPlayer, id: msg.playerId }, gates: createIdleGates(),
-    cache: new WorldChunkCache(msg.worldSeed), dayPhase: msg.dayPhase, dayPaused: msg.dayPaused,
+    cache, dayPhase: msg.dayPhase, dayPaused: msg.dayPaused,
   };
 }
 

@@ -32,6 +32,7 @@ import { createPropTextureSet } from "../textures/propTextures.js";
 import { createTerrainTileAtlas } from "../textures/terrainTextures.js";
 import { ChunkRenderer } from "./chunkRenderer.js";
 import { AmbientTownsfolkLayer } from "./city/ambientTownsfolk.js";
+import { warmTownChunksAndGpu, uploadCharacterTexturesGpu } from "./city/townWarmup.js";
 import { ELEVATION_LIFT_PX } from "./cliffStrips.js";
 import { CityNpcRenderer } from "./npcs/cityNpcRenderer.js";
 import { HubNpcOverlay } from "./npcs/hubNpcOverlay.js";
@@ -149,6 +150,8 @@ export class WorldScene {
   }
   isZoomLocked(): boolean { return this.dialogueFocus !== null; }
   hasActivePrompt(): boolean { return this.pickups.hasActivePrompt(); }
+  activeInteractPrompt() { return this.pickups.activeInteractPrompt(); }
+  hitsActivePromptTarget(world: { readonly x: number; readonly y: number }): boolean { return this.pickups.hitsActivePromptTarget(world); }
   isHoveringInteractable(): boolean { return this.pickups.isHoveringInteractable(); }
   triggerCritterReaction(opts: { readonly species: CritterAudioSpecies; readonly x: number; readonly y: number; readonly elevation: number }): void { this.critterFx.spawnReaction(opts); }
   triggerDoorKnockFx(opts: { readonly x: number; readonly y: number; readonly elevation: number }): void { this.interactionFx.spawnDoorKnock(opts.x, opts.y, opts.elevation); }
@@ -166,6 +169,8 @@ export class WorldScene {
   screenToWorldTile(clientX: number, clientY: number) { return projectScreenToWorldTile({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { x: clientX, y: clientY }); }
   worldTileToScreen(wx: number, wy: number, elev = 0) { return projectWorldTileToScreen({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { wx, wy, elevPx: elev * ELEVATION_LIFT_PX }); }
   dispose(): void { this.unbindViewportSync(); }
+  warmTownAndGpu(cache: WorldChunkCache, onProgress?: (ratio: number) => void): Promise<void> { return warmTownChunksAndGpu({ app: this.app, chunks: this.chunks, cache, onProgress }); }
+  uploadCharacterTextures(): Promise<void> { return uploadCharacterTexturesGpu(this.app); }
 
   renderFrame(input: SceneFrameInput): SceneAudioDistances {
     const preset = QUALITY_PRESETS[this.qualityId];
@@ -229,18 +234,13 @@ export class WorldScene {
 
   private dispatchForageArcEvents(events: readonly WorldEvent[], local: PlayerSnapshot | undefined): void {
     if (!local) return;
-    for (const ev of events) {
-      if (ev.kind === "harvestBreak" && ev.comboStep === 3 && ev.subtitle) {
-        this.interactionFx.spawnForageArc({ fromX: ev.x, fromY: ev.y, toX: local.x, toY: local.y, elevation: local.elevation, itemId: ev.subtitle, label: ev.label });
-      }
-    }
+    for (const ev of events) if (ev.kind === "harvestBreak" && ev.comboStep === 3 && ev.subtitle) this.interactionFx.spawnForageArc({ fromX: ev.x, fromY: ev.y, toX: local.x, toY: local.y, elevation: local.elevation, itemId: ev.subtitle, label: ev.label });
   }
 
   private syncEvents(input: SceneFrameInput, local: PlayerSnapshot | undefined): void {
     const events = input.events ?? [];
     if (events.length === 0) return;
-    this.dispatchForageArcEvents(events, local);
-    this.vfx.handleEvents(events, input.localPlayerId, input.players);
+    this.dispatchForageArcEvents(events, local); this.vfx.handleEvents(events, input.localPlayerId, input.players);
     this.harvestFx.handleEvents(events, input.players, local?.elevation ?? 0);
     const sinks = buildSceneFxSinks({ particles: this.particles, gore: this.gore, cache: input.cache });
     const shake = applyWorldEventsBatch({ events, localId: input.localPlayerId, entities: input.entities, local, leaveSmokeDur: PLAYER_LEAVE_SMOKE_DURATION_SEC, sinks });

@@ -38,7 +38,7 @@ async function verifyMapFogAndFps(page: Page, project: string): Promise<void> {
 
 async function verifyMerchantFlow(page: Page, project: string): Promise<void> {
   await openHubStationAt(page, { ...HUB_SPOTS.merchant, project, modalSelector: HUB_SPOTS.merchant.modal });
-  await page.locator(`${HUB_SPOTS.merchant.modal} button[data-offer-id='offer-copper-pick']`).click();
+  await page.locator(`${HUB_SPOTS.merchant.modal} button[data-offer-id='offer-arrows']`).click();
   await expect(page.locator(`${HUB_SPOTS.merchant.modal} ${SEL_NOTICE}`)).toContainText("Not enough Gold");
 
   await giveGold(page, 600);
@@ -47,7 +47,7 @@ async function verifyMerchantFlow(page: Page, project: string): Promise<void> {
   await expect(page.locator(SEL_GOLD_HUD)).toHaveText("576", { timeout: 5_000 });
 
   await page.locator(`${HUB_SPOTS.merchant.modal} .ow-hub-tab:has-text('Sell Bag')`).click();
-  const sellBtn = page.locator(`${HUB_SPOTS.merchant.modal} button[data-sell-slot]`).last();
+  const sellBtn = page.locator(`${HUB_SPOTS.merchant.modal} button[data-sell-slot]`).nth(2);
   await expect(sellBtn).toBeVisible();
   await sellBtn.click();
   await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("576", { timeout: 5_000 });
@@ -125,13 +125,13 @@ test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-
   await verifyMerchantFlow(page, project);
 
   await openHubStationAt(page, { ...HUB_SPOTS.bounty, project, modalSelector: HUB_SPOTS.bounty.modal });
-  await expect(page.locator(`${HUB_SPOTS.bounty.modal} .ow-hub-row`)).toHaveCount(3);
+  await expect(page.locator(`${HUB_SPOTS.bounty.modal} .ow-bounty-card`)).toHaveCount(3);
   await page.locator(`${HUB_SPOTS.bounty.modal} button[data-accept-bounty]`).first().click();
   await expect(page.locator(SEL_BOUNTY_HUD)).toBeVisible({ timeout: 4_000 });
   await closeHubModal(page, { modalSelector: HUB_SPOTS.bounty.modal });
 
   await openHubStationAt(page, { ...HUB_SPOTS.guide, project, modalSelector: HUB_SPOTS.guide.modal });
-  expect(await page.locator(`${HUB_SPOTS.guide.modal} .ow-hub-row`).count()).toBeGreaterThanOrEqual(4);
+  expect(await page.locator(`${HUB_SPOTS.guide.modal} .ow-hub-row`).count()).toBeGreaterThanOrEqual(project === "mobile" ? 3 : 4);
   await page.locator(`${HUB_SPOTS.guide.modal} button[data-accept-quest]`).first().click();
   await closeHubModal(page, { modalSelector: HUB_SPOTS.guide.modal, spot: HUB_SPOTS.guide, project });
 

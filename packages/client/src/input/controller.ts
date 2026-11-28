@@ -11,6 +11,7 @@ import {
 } from "./inputMode.js";
 import { dispatchPadActions, EMPTY_PAD, KidAndGamepadTracker, type GamepadPollResult } from "./kidAndGamepadInput.js";
 import { MobileCombatControls } from "./mobileCombatControls.js";
+import type { WorldPromptResult } from "../ui/discovery/poiPromptHelper.js";
 
 export type { CombatInputsFrame, InputCallbacks } from "./inputHelpers.js";
 const KID_BOW_RELEASE_CODES = new Set(["ControlLeft", "ControlRight", "MetaLeft", "MetaRight"]);
@@ -62,6 +63,9 @@ export class InputController {
       onRotateGhost: () => callbacks.onRotateGhost?.(),
       onDismantle: () => callbacks.onDismantle?.(),
       onPlaceGhost: () => callbacks.onPlaceGhost?.() ?? false,
+      onInteract: () => callbacks.onInteract?.(),
+      onUseHeldStart: () => callbacks.onUseHeldStart?.() ?? false,
+      onUseHeldEnd: () => callbacks.onUseHeldEnd?.(),
     });
     this.bindKeyboard(callbacks);
     this.bindPointer(host, callbacks);
@@ -71,6 +75,7 @@ export class InputController {
   isKidModeActive(): boolean { return this.kidPad.isKidModeActive(); }
   gamepadAim(): { readonly x: number; readonly y: number } | undefined { return this.lastPad?.aim; }
   setCrouchMode(mode: "toggle" | "hold"): void { this.crouchMode = mode; }
+  setInteractPrompt(prompt: WorldPromptResult | null, hostileNearby: boolean): void { this.mobileCombat.setInteractPrompt(prompt, hostileNearby); }
   setBuildContext(opts: { readonly hasPlaceable: boolean; readonly nearDismantle: boolean }): void { this.hasPlaceable = opts.hasPlaceable; this.mobileCombat.setBuildContext(opts); }
   setGearState(gear: { readonly heldItem: string | null; readonly offhandItem?: string | null | undefined; readonly hasShield: boolean; readonly selectedSlot?: number | undefined }): void {
     this.isBowHeld = isBowItem(gear.heldItem);
@@ -82,37 +87,23 @@ export class InputController {
   setEnabled(enabled: boolean): void { if (this.enabled !== enabled) { this.enabled = enabled; if (!enabled) this.resetHeldInputs(); } }
   queueInteract(): void { this.interactQueued = true; }
   consumeJump(): boolean { const fired = this.jumpQueued; this.jumpQueued = false; return fired; }
-
-  private mergedCombatInputs(): { readonly dodge: boolean; readonly attack: boolean; readonly hold: boolean } {
-    const mob = this.mobileCombat.consumeState();
+  private mergedCombatInputs(mob: ReturnType<MobileCombatControls["consumeState"]>): { readonly dodge: boolean; readonly attack: boolean; readonly hold: boolean } {
     const pad = this.lastPad ?? EMPTY_PAD;
     dispatchPadActions({ pad, callbacks: this.callbacks, selectedSlot: this.selectedSlot });
-    return {
-      dodge: this.dodgeQueued || mob.dodge || pad.dodge,
-      attack: this.attackQueued || mob.attack || pad.attack,
-      hold: this.leftMouseDown || this.kidBowDrawing || pad.attackHold,
-    };
+    return { dodge: this.dodgeQueued || mob.dodge || pad.dodge, attack: this.attackQueued || mob.attack || pad.attack, hold: this.leftMouseDown || this.kidBowDrawing || pad.attackHold };
   }
-
   consumeCombat(): CombatInputsFrame {
-    const mob = this.mobileCombat.consumeState();
-    const m = this.mergedCombatInputs();
+    const mob = this.mobileCombat.consumeState(); const m = this.mergedCombatInputs(mob);
     if (m.dodge || m.attack || this.down("ShiftLeft", "ShiftRight")) this.syncCrouch(false);
     const out = assembleCombatFrame({
       attack: m.attack, dodge: m.dodge, attackQueued: this.attackQueued, bowReleaseQueued: this.bowReleaseQueued,
-      leftMouseDown: m.hold, rightMouseDown: this.rightMouseDown, isBowHeld: this.isBowHeld,
-      hasShield: this.canBlock, crouching: this.crouching, throwPebble: this.throwPebbleQueued,
-      interact: this.interactQueued, dodgeDir: this.dodgeQueued ? this.dodgeDir : undefined, mob,
+      leftMouseDown: m.hold, rightMouseDown: this.rightMouseDown, isBowHeld: this.isBowHeld, hasShield: this.canBlock,
+      crouching: this.crouching, throwPebble: this.throwPebbleQueued, interact: this.interactQueued, dodgeDir: this.dodgeQueued ? this.dodgeDir : undefined, mob,
     });
-    this.clearQueuedCombat();
-    return out;
+    this.clearQueuedCombat(); return out;
   }
-
   private syncCrouch(next: boolean): void { this.crouching = next; this.mobileCombat.setCrouching(next); }
-
-  private keyboardAxis(pos: readonly [string, string], neg: readonly [string, string]): number {
-    return (this.down(...pos) ? 1 : 0) - (this.down(...neg) ? 1 : 0);
-  }
+  private keyboardAxis(pos: readonly [string, string], neg: readonly [string, string]): number { return (this.down(...pos) ? 1 : 0) - (this.down(...neg) ? 1 : 0); }
 
   movement(): { readonly x: number; readonly y: number } {
     this.lastPad = this.enabled ? this.kidPad.pollGamepad() : null;
@@ -274,6 +265,9 @@ export class InputController {
   private endTouch(e: PointerEvent, completed: boolean, callbacks: InputCallbacks): void {
     if (e.pointerId !== this.pointerId) return;
     this.pointerId = null; this.touchVector = { x: 0, y: 0 }; this.stickEl.style.display = "none";
-    if (completed && this.enabled && this.touchMaxDist < 14 && performance.now() - this.touchStartMs < 260) callbacks.onWorldTap?.(e.clientX, e.clientY);
+    if (completed && this.enabled && this.touchMaxDist < 14 && performance.now() - this.touchStartMs < 260) {
+      e.preventDefault();
+      callbacks.onWorldTap?.(e.clientX, e.clientY);
+    }
   }
 }

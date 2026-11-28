@@ -115,19 +115,29 @@ function paintConvexPixel(ctx: CanvasRenderingContext2D, opts: {
   ctx.fillRect(dstX, opts.ly, 1, 1);
 }
 
-function paintConvexCorner(ctx: CanvasRenderingContext2D, opts: {
+interface CornerLoopOpts {
   readonly x0: number; readonly y0: number; readonly localCx: number; readonly localCy: number;
-  readonly underTile: HTMLCanvasElement | undefined; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
-}): void {
+}
+
+function forEachCornerPixel(
+  opts: CornerLoopOpts,
+  visit: (cell: { readonly d: number; readonly lx: number; readonly ly: number }) => void,
+): void {
   const r = CORNER_RADIUS_PX;
   for (let dy = 0; dy < r; dy++) {
     const ly = opts.y0 + dy;
     for (let dx = 0; dx < r; dx++) {
       const lx = opts.x0 + dx;
-      const d = Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy);
-      paintConvexPixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, underTile: opts.underTile, pal: opts.pal });
+      visit({ d: Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy), lx, ly });
     }
   }
+}
+
+function paintConvexCorner(ctx: CanvasRenderingContext2D, opts: CornerLoopOpts & {
+  readonly underTile: HTMLCanvasElement | undefined; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
+}): void {
+  forEachCornerPixel(opts, ({ d, lx, ly }) =>
+    paintConvexPixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, underTile: opts.underTile, pal: opts.pal }));
 }
 
 function paintConcavePixel(ctx: CanvasRenderingContext2D, opts: {
@@ -145,19 +155,11 @@ function paintConcavePixel(ctx: CanvasRenderingContext2D, opts: {
   ctx.fillRect(dstX, opts.ly, 1, 1);
 }
 
-function paintConcaveFillet(ctx: CanvasRenderingContext2D, opts: {
-  readonly x0: number; readonly y0: number; readonly localCx: number; readonly localCy: number;
+function paintConcaveFillet(ctx: CanvasRenderingContext2D, opts: CornerLoopOpts & {
   readonly overTile: HTMLCanvasElement | undefined; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
 }): void {
-  const r = CORNER_RADIUS_PX;
-  for (let dy = 0; dy < r; dy++) {
-    const ly = opts.y0 + dy;
-    for (let dx = 0; dx < r; dx++) {
-      const lx = opts.x0 + dx;
-      const d = Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy);
-      paintConcavePixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, overTile: opts.overTile, pal: opts.pal });
-    }
-  }
+  forEachCornerPixel(opts, ({ d, lx, ly }) =>
+    paintConcavePixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, overTile: opts.overTile, pal: opts.pal }));
 }
 
 function paintEdgeTangentArc(ctx: CanvasRenderingContext2D, opts: {

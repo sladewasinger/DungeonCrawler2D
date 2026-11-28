@@ -1,5 +1,5 @@
 /** 32x32 pixel-art terrain tiles and extruded 136x714 GPU tileset atlas (nearest + 1px gutter). */
-import { GroundKind } from "@dc2d/engine";
+import { GROUND_KIND_VALUES, GroundKind } from "@dc2d/engine";
 import { Texture } from "pixi.js";
 import { createPixelCanvas, seededPixelNoise } from "./pixelCanvas.js";
 import {
@@ -64,17 +64,7 @@ const GROUND_PALETTES: Readonly<Record<GroundKind, TilePalette>> = {
   [GroundKind.InteriorVoid]: { base: "#06070a", mid: "#06070a", dark: "#06070a", highlight: "#06070a" },
 };
 
-const GROUND_KINDS: readonly GroundKind[] = [
-  GroundKind.DeepWater, GroundKind.ShallowWater, GroundKind.Sand, GroundKind.Grass,
-  GroundKind.MeadowGrass, GroundKind.ForestFloor, GroundKind.DirtPath, GroundKind.CliffStone, GroundKind.MossStone,
-  GroundKind.AutumnGrass, GroundKind.AutumnFloor, GroundKind.BogMud, GroundKind.BogMoss,
-  GroundKind.SlateRock, GroundKind.AshGround, GroundKind.RuinFlagstone, GroundKind.CursedMoss,
-  GroundKind.CityCobble, GroundKind.CityPlazaStone, GroundKind.CityWoodPlank, GroundKind.CityGardenGrass,
-  GroundKind.HighStreetCobble, GroundKind.LaneCobble, GroundKind.PlazaFlagstone, GroundKind.HerringboneBrick,
-  GroundKind.GardenGravel, GroundKind.PackedDirt, GroundKind.Boardwalk, GroundKind.IronGrate,
-  GroundKind.GardenLawn, GroundKind.FlowerBed, GroundKind.StairStone, GroundKind.Embankment,
-  GroundKind.BuildingRoof, GroundKind.TownWall, GroundKind.InteriorVoid,
-];
+const GROUND_KINDS: readonly GroundKind[] = GROUND_KIND_VALUES;
 
 function pickGrainColor(r: number, palette: TilePalette): string | null {
   if (r < 0.25) return palette.mid;

@@ -2,35 +2,28 @@
 import { AI_TUNING, TILE_PX, type CityNpcSnapshot, type CityProgressSnapshot, type GroundLootSnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache } from "@dc2d/engine";
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { isTouchInputActive } from "../../../input/inputMode.js";
-import { resolveWorldInteractPrompt, type WorldPromptKind } from "../../../ui/discovery/poiPromptHelper.js";
+import { resolveWorldInteractPrompt, type WorldPromptResult } from "../../../ui/discovery/poiPromptHelper.js";
 import { HD_PROP_SCALE } from "../../textures/propTextures.js";
 import { getLoadedSpriteAsset } from "../../textures/spriteManifest.js";
 import { ELEVATION_LIFT_PX } from "../../world/cliffStrips.js";
-import { createGroundLootView, syncGroundLootView, type LootView } from "./lootViewHelpers.js";
+import {
+  createGroundLootView, isWorldPointOnPromptTarget, promptHeadOffsetTiles, syncGroundLootView, type LootView,
+} from "./lootViewHelpers.js";
 
-const PROMPT_HEAD_LIFT_TILES: Readonly<Record<string, number>> = {
-  "city-npc": 2.15,
-  "enter-door": 1.55, "knock-door": 1.55, "exit-interior": 1.55,
-  poi: 1.55, "bounty-board": 1.55, housing: 1.55, stash: 1.55, guide: 1.55, merchant: 1.55, blacksmith: 1.55,
-  critter: 1.05,
-};
-
-export function promptHeadOffsetTiles(kind: WorldPromptKind): number {
-  return PROMPT_HEAD_LIFT_TILES[kind] ?? 1.1;
-}
+export { isWorldPointOnPromptTarget, promptHeadOffsetTiles };
 
 const PROMPT_CSS = `
 .ow-chest-prompt {
   position: fixed; left: 50%; top: auto; transform: translateX(-50%);
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--ow-slot-size, 44px) + 64px);
-  z-index: 41; padding: 7px 15px; border-radius: 999px;
+  z-index: 41; padding: 5px 12px; border-radius: 999px;
   background: rgba(15, 23, 42, 0.94); color: #fde047;
-  border: 2px solid rgba(250, 204, 21, 0.72); font-size: 13px; font-weight: 800;
+  border: 2px solid rgba(250, 204, 21, 0.72); font-size: clamp(11px, 1.55dvh, 13px); font-weight: 800;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); cursor: pointer; touch-action: manipulation; white-space: nowrap;
 }
 .ow-chest-prompt.ow-world-anchored::after {
-  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
-  border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid rgba(250, 204, 21, 0.75);
+  content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid rgba(250, 204, 21, 0.78);
 }
 .ow-chest-prompt[hidden] { display: none; }
 `;
@@ -111,6 +104,7 @@ export class WorldPickupsRenderer {
   private readonly promptBtn: HTMLButtonElement;
   private nearLootId: string | undefined;
   private hoveringPrompt = false;
+  private activePrompt: WorldPromptResult | null = null;
   private hdWoodChests: { readonly closed: Texture; readonly open: Texture } | undefined;
 
   constructor(host: HTMLElement, onInteract: (lootId?: string) => void) {
@@ -129,6 +123,10 @@ export class WorldPickupsRenderer {
 
   hasActivePrompt(): boolean { return !this.promptBtn.hidden; }
   isHoveringInteractable(): boolean { return this.hoveringPrompt; }
+  activeInteractPrompt(): WorldPromptResult | null { return this.activePrompt; }
+  hitsActivePromptTarget(world: { readonly x: number; readonly y: number } | undefined): boolean {
+    return Boolean(world && this.activePrompt && isWorldPointOnPromptTarget(world, this.activePrompt));
+  }
   setHdWoodChests(tex: { readonly closed: Texture; readonly open: Texture }): void { this.hdWoodChests = tex; }
 
   private ensurePromptStyle(): void {
@@ -158,10 +156,8 @@ export class WorldPickupsRenderer {
       nearestChest: nearChest, nearestLoot: nearLoot, local: opts.local, cache: opts.cache,
       cityNpcs: opts.cityNpcs, cityProgress: opts.cityProgress, touch: isTouchInputActive(), timeSec: opts.timeSec,
     });
-    this.hoveringPrompt = Boolean(
-      prompt?.worldPos && opts.cursorWorld
-      && Math.hypot(opts.cursorWorld.x - prompt.worldPos.x, opts.cursorWorld.y - (prompt.worldPos.y - 0.35)) <= 1.25,
-    );
+    this.activePrompt = prompt;
+    this.hoveringPrompt = Boolean(opts.cursorWorld && this.hitsActivePromptTarget(opts.cursorWorld));
     this.syncPromptOverlay(prompt, opts.projectWorld, opts.timeSec);
   }
 
@@ -182,7 +178,7 @@ export class WorldPickupsRenderer {
     if (!projectWorld) { this.resetPromptFallbackPos(); return; }
     const pt = projectWorld(prompt.worldPos.x, prompt.worldPos.y - promptHeadOffsetTiles(prompt.kind), prompt.worldPos.elevation ?? 0);
     const left = Math.max(88, Math.min(window.innerWidth - 88, pt.x));
-    const top = Math.max(46, Math.min(window.innerHeight - 104, pt.y - 12));
+    const top = Math.max(46, Math.min(window.innerHeight - 104, pt.y - 3));
     this.promptBtn.classList.add("ow-world-anchored");
     this.promptBtn.style.left = `${Math.round(left)}px`;
     this.promptBtn.style.top = `${Math.round(top)}px`;

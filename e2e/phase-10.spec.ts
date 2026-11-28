@@ -63,35 +63,39 @@ test("[REQ-P10-10][REQ-P10-11][REQ-P10-12][REQ-P10-13] Ironbound Warden Boss, Ph
   await enterOverworld(page, `P10Boss_${project}`);
   await authenticateAndGiveItems(page, [["sunforged-greatsword", 1]]);
   await runFloorAdmin(page, "reset");
-  await selectHotbarByItemTitle(page, "Sunforged Greatsword");
+  try {
+    await selectHotbarByItemTitle(page, "Sunforged Greatsword");
 
-  await runFloorAdmin(page, "boss");
-  await expect(page.locator(SEL_BOSS_BAR)).toBeVisible({ timeout: 8_000 });
-  await expect(page.locator(SEL_BOSS_BAR)).toContainText("The Ironbound Warden");
+    await runFloorAdmin(page, "boss");
+    await expect(page.locator(SEL_BOSS_BAR)).toBeVisible({ timeout: 8_000 });
+    await expect(page.locator(SEL_BOSS_BAR)).toContainText("The Ironbound Warden");
 
-  const st1 = await readFloorAdminState(page);
-  const sw = { x: st1.floorState!.stairwellX, y: st1.floorState!.stairwellY };
-  await teleportPlayer(page, { x: sw.x, y: sw.y + 2.2 });
+    const st1 = await readFloorAdminState(page);
+    const sw = { x: st1.floorState!.stairwellX, y: st1.floorState!.stairwellY };
+    await teleportPlayer(page, { x: sw.x, y: sw.y + 2.2 });
 
-  await attackBossUntil(page, {
-    project,
-    predicate: (s) => (s.bossHud?.phase ?? 1) === 2 || Boolean(s.floorState?.stairwellUnlocked),
-  });
-  if (project === "desktop") await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-10" });
+    await attackBossUntil(page, {
+      project,
+      predicate: (s) => (s.bossHud?.phase ?? 1) === 2 || Boolean(s.floorState?.stairwellUnlocked),
+    });
+    if (project === "desktop") await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-10" });
 
-  await attackBossUntil(page, {
-    project,
-    predicate: (s) => Boolean(s.floorState?.stairwellUnlocked),
-  });
-  await expect(page.locator(SEL_BOSS_BAR)).toBeHidden({ timeout: 5_000 });
-  if (project === "desktop") await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-11" });
+    await attackBossUntil(page, {
+      project,
+      predicate: (s) => Boolean(s.floorState?.stairwellUnlocked),
+    });
+    await expect(page.locator(SEL_BOSS_BAR)).toBeHidden({ timeout: 5_000 });
+    if (project === "desktop") await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-11" });
 
-  await teleportPlayer(page, { x: sw.x, y: sw.y });
-  await expect(page.locator(".ow-chest-prompt")).toContainText("Descend Floor Stairwell", { timeout: 5_000 });
-  await page.keyboard.press("KeyE");
-  await expect(page.locator(SEL_FLOOR_TIMER)).toContainText("FLOOR 2", { timeout: 6_000 });
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-12" });
-  await runFloorAdmin(page, "reset");
+    await teleportPlayer(page, { x: sw.x, y: sw.y });
+    await expect(page.locator(".ow-chest-prompt")).toContainText("Descend Floor Stairwell", { timeout: 5_000 });
+    await page.keyboard.press("KeyE");
+    await expect(page.locator(SEL_FLOOR_TIMER)).toContainText("FLOOR 2", { timeout: 6_000 });
+    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P10-12" });
+  } finally {
+    await runFloorAdmin(page, "reset");
+    await expect.poll(async () => (await readFloorAdminState(page)).floorState?.floorNumber, { timeout: 4_000 }).toBe(1).catch(() => {});
+  }
   guards.assertClean();
 });
 
@@ -119,6 +123,10 @@ test("[REQ-P10-08][REQ-P10-16] 3x Keystone Alternate Unlock, Hardcore Mode, and 
   await runFloorAdmin(page, "hardcore", "on");
   await expect(page.locator(`${SEL_FLOOR_TIMER} .ow-floor-hc`)).toBeVisible({ timeout: 4_000 });
   await runFloorAdmin(page, "reset");
+  await expect.poll(async () => {
+    const f = (await readFloorAdminState(page)).floorState;
+    return f ? { n: f.floorNumber, hc: f.hardcore } : null;
+  }, { timeout: 4_000 }).toEqual({ n: 1, hc: false });
 
   await enterOfflineOverworld(page, true);
   await expect(page.locator(SEL_FLOOR_TIMER)).toContainText("FLOOR 1", { timeout: 6_000 });

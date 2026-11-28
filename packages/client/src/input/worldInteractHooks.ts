@@ -9,9 +9,7 @@ import type { AtmosphereToolbar } from "../ui/atmosphereToolbar.js";
 import type { ChatOverlay } from "../ui/chat/chatOverlay.js";
 import type { DiscoveryOverlay } from "../ui/discovery/discoveryOverlay.js";
 import type { ReadableModal } from "../ui/discovery/readableModal.js";
-import {
-  findNearestDismantleableProp, resolveWorldInteractPrompt, sealedVaultHint,
-} from "../ui/discovery/poiPromptHelper.js";
+import { findNearestDismantleableProp, resolveWorldInteractPrompt, sealedVaultHint } from "../ui/discovery/poiPromptHelper.js";
 import type { HubModalController, HubStationKind } from "../ui/hubs/hubModalController.js";
 import type { HudRoot } from "../ui/hud/hudRoot.js";
 import type { ItemUseHoldController } from "../ui/hud/itemUseHold.js";
@@ -60,10 +58,13 @@ export function stepItemUseHoldFrame(opts: {
 function tryTapWorldInteract(opts: {
   readonly clientX: number; readonly clientY: number; readonly scene: WorldScene;
   readonly client: WorldClient; readonly hud: HudRoot; readonly discovery: DiscoveryOverlay; readonly audio: AudioEngine;
+  readonly onInteractWorld: (lootId?: string) => void;
 }): void {
+  const world = opts.scene.screenToWorldTile(opts.clientX, opts.clientY);
+  if (opts.scene.hitsActivePromptTarget(world)) { opts.onInteractWorld(); return; }
   const snap = opts.client.snapshot();
   const me = snap.players.find((p) => p.id === snap.localPlayerId);
-  const hit = resolveTapInteractTarget({ chests: snap.chests, groundLoot: snap.groundLoot, world: opts.scene.screenToWorldTile(opts.clientX, opts.clientY), me });
+  const hit = resolveTapInteractTarget({ chests: snap.chests, groundLoot: snap.groundLoot, world, me });
   if (!hit) return;
   if (hit.kind !== "chest") { opts.client.pickupLoot(hit.id); opts.audio.playUi("equip"); return; }
   const targetChest = snap.chests.find((c) => c.id === hit.id);
@@ -250,7 +251,7 @@ export function createClientInputHooks(opts: {
     onTryHoverInteract: () => { if (modals.isAnyOpen() || !scene.isHoveringInteractable()) return false; onInteractWorld(); return true; },
     onDismantle: () => handleWorldDismantle({ client, audio }),
     onRotateGhost: () => { scene.cyclePlacementRotation(); audio.playUi("click"); }, onPlaceGhost: () => handlePlaceGhost({ scene, client, discovery, audio }),
-    onOpenChat: () => modals.open("chat"), onWorldTap: (cx, cy) => tryTapWorldInteract({ clientX: cx, clientY: cy, scene, client, hud, discovery, audio }),
+    onOpenChat: () => modals.open("chat"), onWorldTap: (cx, cy) => tryTapWorldInteract({ clientX: cx, clientY: cy, scene, client, hud, discovery, audio, onInteractWorld }),
     onClosePanels: () => { if (!modals.closeAll()) { modals.toggle("settings"); audio.playUi("click"); } },
   });
 }

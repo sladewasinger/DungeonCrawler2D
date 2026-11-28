@@ -1,6 +1,6 @@
 /** Living animated 3D City NPC simulation with A* street pathing, job dwell schedules & avoidance [REQ-P14-24][REQ-P14-27]. */
 import {
-  createSimulatedCityNpcMap, stepSimulatedCityNpcs, toCityNpcSnapshot,
+  createSimulatedCityNpcMap, faceNpcToward, stepSimulatedCityNpcs, toCityNpcSnapshot,
   type CityNpcSnapshot, type SimulatedCityNpc,
 } from "@dc2d/engine";
 
@@ -41,16 +41,7 @@ export class CityNpcSim {
 
   turnNpcToward(npcId: string, speaker: { readonly x: number; readonly y: number }): void {
     const npc = this.npcs.get(npcId);
-    if (!npc) return;
-    const dx = speaker.x - npc.x;
-    const dy = speaker.y - npc.y;
-    const mag = Math.hypot(dx, dy);
-    if (mag > 0.05) {
-      npc.facingX = dx / mag;
-      npc.facingY = dy / mag;
-    }
-    npc.pauseFacingTimer = 8.0;
-    npc.moving = false;
+    if (npc) faceNpcToward(npc, speaker);
   }
 
   snapshotsForZone(zoneId: string, affinities: Readonly<Record<string, number>>): CityNpcSnapshot[] {

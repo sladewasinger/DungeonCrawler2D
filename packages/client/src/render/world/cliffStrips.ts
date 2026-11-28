@@ -150,8 +150,8 @@ function paintTileSurface(opts: {
   });
 }
 
-function paintRowCell(ctx: RowCellCtx): void {
-  const px = ctx.lx * TERRAIN_TEX_PX;
+function paintRowCell(ctx: RowCellCtx, pxOffset: number): void {
+  const px = (ctx.lx - pxOffset) * TERRAIN_TEX_PX;
   if (ctx.isStair) {
     const baseElev = ctx.elev - 1;
     const dir = detectStairAscentDir({ cache: ctx.cache, wx: ctx.wx, wy: ctx.wy, baseElev });
@@ -178,25 +178,40 @@ function tileVisualElevCap(opts: {
   return true;
 }
 
+function findRowElevSpan(opts: {
+  readonly cache: WorldChunkCache; readonly cx: number; readonly wy: number; readonly elev: number;
+}): { readonly minLx: number; readonly maxLx: number } | null {
+  let minLx = CHUNK_SIZE;
+  let maxLx = -1;
+  for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+    const wx = opts.cx * CHUNK_SIZE + lx;
+    const tile = opts.cache.tileAt(wx, opts.wy);
+    if (!tileVisualElevCap({ tile, wx, wy: opts.wy, elev: opts.elev })) continue;
+    if (lx < minLx) minLx = lx;
+    if (lx > maxLx) maxLx = lx;
+  }
+  return maxLx >= minLx ? { minLx, maxLx } : null;
+}
+
 function bakeSingleElevationRow(input: {
   readonly cache: WorldChunkCache; readonly atlas: TerrainTileAtlas; readonly variant: Uint8Array;
   readonly cx: number; readonly cy: number; readonly ly: number; readonly elev: number;
 }): ElevatedRowStrip | null {
   const wy = input.cy * CHUNK_SIZE + input.ly;
-  const stripArtW = CHUNK_SIZE * TERRAIN_TEX_PX;
-  let canvasData: ReturnType<typeof createPixelCanvas> | null = null;
-  for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+  const span = findRowElevSpan({ cache: input.cache, cx: input.cx, wy, elev: input.elev });
+  if (!span) return null;
+  const stripArtW = (span.maxLx - span.minLx + 1) * TERRAIN_TEX_PX;
+  const canvasData = createPixelCanvas(stripArtW, TERRAIN_TEX_PX + LIFT_TEX_PX, { willReadFrequently: false });
+  for (let lx = span.minLx; lx <= span.maxLx; lx++) {
     const wx = input.cx * CHUNK_SIZE + lx;
     const tile = input.cache.tileAt(wx, wy);
     const isStair = tile.stairs && input.elev === tile.elevation + 1;
     if (!tileVisualElevCap({ tile, wx, wy, elev: input.elev })) continue;
-    canvasData ??= createPixelCanvas(stripArtW, TERRAIN_TEX_PX + LIFT_TEX_PX, { willReadFrequently: false });
-    paintRowCell({ canvasData, cache: input.cache, atlas: input.atlas, variant: input.variant, wx, wy, lx, ly: input.ly, elev: input.elev, isStair });
+    paintRowCell({ canvasData, cache: input.cache, atlas: input.atlas, variant: input.variant, wx, wy, lx, ly: input.ly, elev: input.elev, isStair }, span.minLx);
   }
-  if (!canvasData) return null;
   return {
     texture: canvasToNearestTexture(canvasData.canvas),
-    x: input.cx * CHUNK_SIZE * TILE_PX,
+    x: (input.cx * CHUNK_SIZE + span.minLx) * TILE_PX,
     y: wy * TILE_PX - input.elev * ELEVATION_LIFT_PX,
     zIndex: wy * TILE_PX + (input.elev - 1) - 6,
     scale: STRIP_SCALE,
@@ -218,23 +233,38 @@ export function playerVisualElevation(input: {
   return { visualElev: tile.elevation + Math.max(0, Math.min(1, frac)), sortBoost: (tile.elevation + 1) * 2 };
 }
 
+export function findChunkMaxVisualElev(chunk: ReturnType<WorldChunkCache["getChunk"]>): number {
+  let maxElev = 0;
+  for (let i = 0; i < chunk.elevation.length; i++) {
+    const e = (chunk.elevation[i] ?? 0) + (chunk.stairs[i] ? 1 : 0);
+    if (e > maxElev) maxElev = Math.min(9, e);
+  }
+  return maxElev;
+}
+
+export function bakeElevatedChunkRowSlice(opts: {
+  readonly cache: WorldChunkCache; readonly atlas: TerrainTileAtlas;
+  readonly cx: number; readonly cy: number;
+  readonly startLy: number; readonly maxRows: number; readonly maxElev?: number | undefined;
+}): { readonly strips: readonly ElevatedRowStrip[]; readonly nextLy: number; readonly done: boolean } {
+  const chunk = opts.cache.getChunk(opts.cx, opts.cy);
+  const maxElev = opts.maxElev ?? findChunkMaxVisualElev(chunk);
+  if (maxElev <= 0 || opts.startLy >= CHUNK_SIZE) return { strips: [], nextLy: CHUNK_SIZE, done: true };
+  const endLy = Math.min(CHUNK_SIZE, opts.startLy + Math.max(1, opts.maxRows));
+  const strips: ElevatedRowStrip[] = [];
+  for (let ly = opts.startLy; ly < endLy; ly++) {
+    for (let elev = 1; elev <= maxElev; elev++) {
+      const row = bakeSingleElevationRow({ cache: opts.cache, atlas: opts.atlas, variant: chunk.variant, cx: opts.cx, cy: opts.cy, ly, elev });
+      if (row) strips.push(row);
+    }
+  }
+  return { strips, nextLy: endLy, done: endLy >= CHUNK_SIZE };
+}
+
 export function bakeElevatedChunkRows(
   cache: WorldChunkCache,
   atlas: TerrainTileAtlas,
   coords: { readonly cx: number; readonly cy: number },
 ): readonly ElevatedRowStrip[] {
-  const chunk = cache.getChunk(coords.cx, coords.cy);
-  let maxElev = 3;
-  for (let i = 0; i < chunk.elevation.length; i++) {
-    const e = chunk.elevation[i] ?? 0;
-    if (e > maxElev) maxElev = Math.min(9, e);
-  }
-  const strips: ElevatedRowStrip[] = [];
-  for (let ly = 0; ly < CHUNK_SIZE; ly++) {
-    for (let elev = 1; elev <= maxElev; elev++) {
-      const row = bakeSingleElevationRow({ cache, atlas, variant: chunk.variant, cx: coords.cx, cy: coords.cy, ly, elev });
-      if (row) strips.push(row);
-    }
-  }
-  return strips;
+  return bakeElevatedChunkRowSlice({ cache, atlas, cx: coords.cx, cy: coords.cy, startLy: 0, maxRows: CHUNK_SIZE }).strips;
 }

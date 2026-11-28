@@ -1,6 +1,6 @@
 /** Offline simulated NPC roster focus lock, facing turns, and per-tick stepping helpers. */
 import {
-  createSimulatedCityNpcMap, stepSimulatedCityNpcs, toCityNpcSnapshot,
+  createSimulatedCityNpcMap, faceNpcToward, stepSimulatedCityNpcs, toCityNpcSnapshot,
   type CityNpcSnapshot, type SimulatedCityNpc,
 } from "@dc2d/engine";
 import type { ClientHubState } from "../hubClientBridge.js";
@@ -19,16 +19,7 @@ function getOfflineNpcMap(hub: ClientHubState): Map<string, SimulatedCityNpc> {
 
 export function turnOfflineNpcToward(hub: ClientHubState, npcId: string, speaker: { readonly x: number; readonly y: number }): void {
   const npc = getOfflineNpcMap(hub).get(npcId);
-  if (!npc) return;
-  const dx = speaker.x - npc.x;
-  const dy = speaker.y - npc.y;
-  const mag = Math.hypot(dx, dy);
-  if (mag > 0.05) {
-    npc.facingX = dx / mag;
-    npc.facingY = dy / mag;
-  }
-  npc.pauseFacingTimer = 8.0;
-  npc.moving = false;
+  if (npc) faceNpcToward(npc, speaker);
 }
 
 function releaseOfflineFocus(npcs: Map<string, SimulatedCityNpc>, prevId: string | null | undefined, nextId: string | null): boolean {

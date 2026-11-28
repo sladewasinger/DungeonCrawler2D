@@ -75,4 +75,28 @@ function assertMinNpcPairwiseSpacing(npcs: ReturnType<typeof createSimulatedCity
     expect(traced.maxStep).toBeLessThan(2.0);
     assertMinNpcPairwiseSpacing(npcs, 0.85);
   });
+
+  it("clears head-on NPC street bottlenecks via steering and stuck pass-through without deadlocks", () => {
+    const npcs = createSimulatedCityNpcMap();
+    const list = [...npcs.values()].slice(0, 6);
+    const eastbound = list.slice(0, 3);
+    const westbound = list.slice(3, 6);
+    eastbound.forEach((n, idx) => {
+      (n as { def: typeof n.def }).def = { ...n.def, dayRoute: [{ zoneId: "overworld", x: 3, y: -24.5 }] };
+      n.routeKey = "day"; n.wpIdx = 0; n.zoneId = "overworld";
+      n.x = -5 + idx * 0.4; n.y = -24.5;
+      n.navPath = [{ x: 3, y: -24.5 }]; n.navIdx = 0; n.dwellTimer = 0;
+      n.zoneHoldTimer = 0; n.focusLockCount = 0;
+    });
+    westbound.forEach((n, idx) => {
+      (n as { def: typeof n.def }).def = { ...n.def, dayRoute: [{ zoneId: "overworld", x: -6, y: -24.5 }] };
+      n.routeKey = "day"; n.wpIdx = 0; n.zoneId = "overworld";
+      n.x = 2 - idx * 0.4; n.y = -24.5;
+      n.navPath = [{ x: -6, y: -24.5 }]; n.navIdx = 0; n.dwellTimer = 0;
+      n.zoneHoldTimer = 0; n.focusLockCount = 0;
+    });
+    for (let t = 0; t < 80; t++) stepSimulatedCityNpcs(npcs, 0.1, 0.5);
+    for (const n of eastbound) expect(n.x).toBeGreaterThan(-1);
+    for (const n of westbound) expect(n.x).toBeLessThan(0);
+  });
 });

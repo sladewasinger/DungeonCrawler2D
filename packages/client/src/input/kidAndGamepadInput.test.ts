@@ -53,8 +53,8 @@ describe("Milestone 2 Kid Mode, Cursor, Lantern Socket & Facing Prompts", () => 
       local,
       cache,
       cityNpcs: [
-        { id: "npc-behind", name: "BehindNpc", title: "Guard", role: "guard", x: 2.0, y: 12.6, facingX: 0, facingY: 1, moving: false, zoneId: "overworld", appearance: local.appearance!, voiceId: "npc-behind" },
-        { id: "npc-front", name: "FrontNpc", title: "Guide", role: "guide", x: 2.0, y: 15.8, facingX: 0, facingY: -1, moving: false, zoneId: "overworld", appearance: local.appearance!, voiceId: "npc-front" },
+        { id: "npc-behind", name: "BehindNpc", title: "Guard", role: "guard", x: 2.0, y: 13.15, facingX: 0, facingY: 1, moving: false, zoneId: "overworld", appearance: local.appearance!, voiceId: "npc-behind" },
+        { id: "npc-front", name: "FrontNpc", title: "Guide", role: "guide", x: 2.0, y: 15.1, facingX: 0, facingY: -1, moving: false, zoneId: "overworld", appearance: local.appearance!, voiceId: "npc-front" },
       ],
     });
     expect(hit?.cityNpc?.id).toBe("npc-front");

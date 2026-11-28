@@ -93,7 +93,11 @@ export class AtmosphereToolbar {
     this.fullscreenBtn = buildFullscreenBtn();
     this.settingsBtn = iconBtn({ svg: GEAR_SVG, label: "Settings", onClick: callbacks.onToggleSettings });
     const topRight = el("div", "ow-zoom-controls");
-    topRight.append(this.zoomOutBtn, this.zoomPctEl, this.zoomInBtn, this.online.el, this.fps.el, this.ping.el, this.compass.el, this.fullscreenBtn, this.settingsBtn);
+    const zoomGroup = el("div", "ow-zoom-group");
+    zoomGroup.append(this.zoomOutBtn, this.zoomPctEl, this.zoomInBtn);
+    const mainRight = el("div", "ow-topright-main");
+    mainRight.append(this.online.el, this.fps.el, this.ping.el, this.compass.el, this.fullscreenBtn, this.settingsBtn);
+    topRight.append(zoomGroup, mainRight);
     host.append(root, topRight);
     onFullscreenStateChange(() => this.syncFullscreenBtn()); this.syncFullscreenBtn();
   }

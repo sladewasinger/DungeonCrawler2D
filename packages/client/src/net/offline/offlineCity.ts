@@ -37,7 +37,7 @@ export function createInitialOfflineCityNpcs(): CityNpcSnapshot[] {
 
 export function findCitySecretNear(zoneId: string, x: number, y: number): string | null {
   for (const s of CITY_SECRETS) {
-    if (s.zoneId === zoneId && Math.hypot(s.x - x, s.y - y) <= 2.4) return s.id;
+    if (s.zoneId === zoneId && Math.hypot(s.x - x, s.y - y) <= 1.25) return s.id;
   }
   return null;
 }

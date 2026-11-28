@@ -1,4 +1,5 @@
 /** Real-browser Desktop, Mobile, and Visual verification suite for Phase 8 (REQ-P8-02..18). */
+import { cityAnchor } from "@dc2d/content";
 import { PropKind } from "@dc2d/engine";
 import { expect, test, type Page } from "@playwright/test";
 import { assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld } from "./helpers/gameHarness.js";
@@ -33,6 +34,7 @@ async function verifyStationAndGhostFlow(page: Page, project: string): Promise<v
   await expect(badge).toHaveAttribute("data-rot", "1");
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P8-09" });
   await placeHeldStructure(page, project);
+  await walkTowardPoint(page, { targetX: spot.x + 0.2, targetY: spot.y, project, tolerance: 0.9, maxSteps: 8 });
   await expect(page.locator(SEL_PROMPT)).toContainText("Workbench");
   await openCraftingFromToolbar(page);
   await expect(page.locator(`${SEL_CRAFT_MODAL} .ow-station-pill:has-text('Workbench')`)).toHaveAttribute(ATTR_ACTIVE, "true");
@@ -43,7 +45,8 @@ async function verifyBuffIconTrayAndWarming(page: Page, project: string): Promis
   await useItemViaInventory(page, "Cooked Meat");
   await page.waitForTimeout(520);
   await useItemViaInventory(page, "Herbal Tea");
-  await teleportPlayer(page, { x: 2.0, y: -0.6 });
+  const [hx, hy] = cityAnchor("hearth");
+  await teleportPlayer(page, { x: hx, y: hy + 1.1 });
   await expect(page.locator(".ow-warming-bar, .ow-buff-badge[data-buff='rested']").first()).toBeVisible({ timeout: 6_000 });
   await page.waitForTimeout(520);
   await useItemViaInventory(page, "Herbal Salve");
@@ -96,8 +99,11 @@ test("[REQ-P8-06][REQ-P8-18] bush forage prompt interaction and Reset Local Worl
   const project = testInfo.project.name;
   await verifyResetLocalWorldUi(page);
   await enterOverworld(page, `P8Forage_${project}`);
-  const bush = findNearestSeedProp({ kinds: [PropKind.Bush], maxDist: 45, origin: { x: -4.5, y: 10.5 } });
-  await walkTowardPoint(page, { targetX: bush.x, targetY: bush.y, project, tolerance: 1.75, maxSteps: 28 });
+  await authenticateAndGiveItems(page, []);
+  const start = findClearHalfPlaneSpots(-1, 1)[0]!;
+  const bush = findNearestSeedProp({ kinds: [PropKind.Bush], maxDist: 42, origin: start });
+  await teleportPlayer(page, start);
+  await walkTowardPoint(page, { targetX: bush.x, targetY: bush.y, project, tolerance: 0.95, maxSteps: 36 });
   await expect(page.locator(SEL_PROMPT)).toBeVisible({ timeout: 8_000 });
   if (project === "mobile") await expect(page.locator(SEL_PROMPT)).toHaveText("FORAGE");
   else await expect(page.locator(SEL_PROMPT)).toHaveText("[E] Forage");
@@ -126,7 +132,7 @@ async function verifyChestGuardAndGather(page: Page, project: string): Promise<v
   await teleportPlayer(page, { x: chestSpot.x - 1.5, y: chestSpot.y });
   await selectHotbarByItemTitle(page, NAME_STORAGE_CHEST);
   await placeHeldStructure(page, project);
-  await page.waitForTimeout(180);
+  await walkTowardPoint(page, { targetX: chestSpot.x + 0.2, targetY: chestSpot.y, project, tolerance: 0.9, maxSteps: 8 });
   await expect(page.locator(SEL_PROMPT)).toContainText(NAME_STORAGE_CHEST);
   await page.keyboard.press("KeyE");
   await expect(page.locator(".ow-chest-modal")).toBeVisible({ timeout: 5_000 });

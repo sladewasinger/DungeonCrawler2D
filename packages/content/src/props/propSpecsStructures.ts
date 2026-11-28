@@ -1,16 +1,16 @@
 /** Prop specifications for structures, lighting, ruins, shrines, and POI landmarks. */
 import { PropKind, type PropSpec } from "@dc2d/contracts";
 
+export const PROP_SHAPE = { circle: "circle", aabb: "aabb", none: "none" } as const;
+export const PROP_SURFACE = { none: "none", wood: "wood", stone: "stone" } as const;
+export const PROP_STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
+
 const CAT_STRUCT = "structure" as const;
 const CAT_LIGHT = "lighting" as const;
 const CAT_FURN = "furniture" as const;
-const SHAPE_CIRCLE = "circle" as const;
-const SHAPE_AABB = "aabb" as const;
-const SHAPE_NONE = "none" as const;
-const SURF_NONE = "none" as const;
-const SURF_WOOD = "wood" as const;
-const SURF_STONE = "stone" as const;
-const STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
+const { circle: SHAPE_CIRCLE, aabb: SHAPE_AABB, none: SHAPE_NONE } = PROP_SHAPE;
+const { none: SURF_NONE, wood: SURF_WOOD, stone: SURF_STONE } = PROP_SURFACE;
+const STEALTH_NONE = PROP_STEALTH_NONE;
 const STEALTH_WARM_GLOW = { groundCoverBonus: 0, canopyShadeBonus: 0, lightMaxRadius: 4.2, lightIntensity: 0.45 } as const;
 
 export const STRUCTURE_AND_POI_PROP_SPECS = {

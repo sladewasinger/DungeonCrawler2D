@@ -53,7 +53,6 @@ const hasPlayerCombatPose = (local?: PlayerSnapshot): boolean =>
   Boolean(local && ((local.swingProgress ?? 0) > 0 || (local.heavyCharge ?? 0) > 0 || (local.bowCharge ?? 0) > 0.001));
 const wantsCombatAim = (combat: CombatInputsFrame, local?: PlayerSnapshot): boolean =>
   combat.attack || combat.attackHold || combat.bowDraw || combat.bowRelease || hasPlayerCombatPose(local);
-
 function resolveTouchMeleeSnap(opts: {
   readonly combat: CombatInputsFrame; readonly move: { readonly x: number; readonly y: number };
   readonly local?: PlayerSnapshot | undefined; readonly entities: readonly WorldEntitySnapshot[];
@@ -62,7 +61,6 @@ function resolveTouchMeleeSnap(opts: {
   const facing = Math.hypot(opts.move.x, opts.move.y) > 0.05 ? opts.move : { x: opts.local.facingX, y: opts.local.facingY };
   return resolveMobileMeleeAutoAim({ local: opts.local, entities: opts.entities, facing });
 }
-
 function resolveDesktopOrKidAim(opts: {
   readonly ctx: AppCtx & { readonly nowMs: number }; readonly combat: CombatInputsFrame;
   readonly move: { readonly x: number; readonly y: number }; readonly local?: PlayerSnapshot | undefined;
@@ -97,11 +95,9 @@ const isAnyUiModalOpen = (ctx: AppCtx): boolean =>
   ctx.hud.activePanel() !== "none" || ctx.hud.isMapOpen() || ctx.hubs.isOpen() || ctx.readableModal.isOpen() || ctx.settings.isOpen() || ctx.chat.isOpen();
 
 function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewState; readonly events: WorldViewState["events"]; readonly chatMessages: NonNullable<WorldViewState["chatMessages"]>; readonly dt: number; readonly dists: { readonly campfireDist: number; readonly waterDist: number } }): void {
-  const { ctx, view, events, dists } = opts;
-  const local = view.players.find((p) => p.id === view.localPlayerId);
+  const { ctx, view, events, dists } = opts; const local = view.players.find((p) => p.id === view.localPlayerId);
   const lx = local?.x ?? 0; const ly = local?.y ?? 0;
-  ctx.audio.handleWorldEvents(events, { x: lx, y: ly });
-  ctx.audio.setDialogueDucked(ctx.hubs.dialogue.isOpen());
+  ctx.audio.handleWorldEvents(events, { x: lx, y: ly }); ctx.audio.setDialogueDucked(ctx.hubs.dialogue.isOpen());
   ctx.audio.stepFrame({ local, cache: view.cache, dt: opts.dt, dayPhase: view.dayPhase, ...dists });
   stepItemUseHoldFrame({ dt: opts.dt, useHold: ctx.useHold, client: ctx.client, hud: ctx.hud, scene: ctx.scene, audio: ctx.audio, modalOpen: isAnyUiModalOpen(ctx), local });
   ctx.hud.sync({ inventory: view.inventory, name: view.localName, appearance: view.localAppearance, localPlayer: local, cache: view.cache, players: view.players, entities: view.entities, chests: view.chests, discovery: view.discovery, fog: view.fog, fogVersion: view.fogVersion, gold: view.gold, progression: view.selfProgression, floorState: view.floorState, bossHud: view.bossHud });
@@ -122,6 +118,8 @@ function syncPlayableBuildState(ctx: AppCtx, pre: WorldViewState): PlayerSnapsho
   const heldId = preLocal?.heldItem ?? null;
   ctx.input.setGearState({ heldItem: heldId, offhandItem: pre.inventory.armor.offhand, hasShield: isShieldItem(pre.inventory.armor.offhand), selectedSlot: pre.inventory.selectedHotbar });
   ctx.input.setBuildContext({ hasPlaceable: Boolean(heldId && getItemDef(heldId)?.placeStructure), nearDismantle: Boolean(findNearestDismantleableProp(pre.cache, preLocal)) });
+  const hostile = Boolean(preLocal && pre.entities.some((e) => !e.corpse && e.hp > 0 && Math.hypot(e.x - preLocal.x, e.y - preLocal.y) <= 3.2));
+  ctx.input.setInteractPrompt(ctx.scene.activeInteractPrompt(), hostile);
   return preLocal;
 }
 
@@ -227,7 +225,6 @@ function mountUiControllers(opts: {
   inputRef.setCrouchMode(settings.currentPrefs().crouchMode);
   return { hud, hubs, chat, discovery, readableModal, feedback, connOverlay, input: inputRef, toolbar, settings, useHold, onInteractWorld };
 }
-
 async function mountOverworldApp(host: HTMLElement, opts: { readonly skipTitle: boolean; readonly offlineOnly: boolean }): Promise<AppCtx> {
   const scene = await WorldScene.mount(host);
   const client = new WorldClient(undefined, { autoConnect: opts.skipTitle && !opts.offlineOnly, offlineOnly: opts.offlineOnly });
@@ -240,7 +237,8 @@ async function mountOverworldApp(host: HTMLElement, opts: { readonly skipTitle: 
     initialName: client.snapshot().localName, initialAppearance: client.snapshot().localAppearance, onPreviewChange: saveCharacterPrefs,
     onResetLocalWorld: () => { client.resetLocalWorld(); ui.hubs.discoveryStore.reset(); audio.playUi("open"); },
     onEnterWorld: (req) => {
-      client.setCharacter(req); audio.playUi("open"); if (!client.isOfflineOnly()) client.connect();
+      client.setCharacter(req); audio.playUi("open");
+      if (!client.isOfflineOnly()) client.connect();
       ui.input.setEnabled(true); titleScreen.dismiss();
     },
   });
@@ -258,7 +256,7 @@ async function bootOverworldClient(): Promise<void> {
     onSandbox: async () => { const { bootAssetSandbox } = await import("./sandbox/sandboxMode.js"); await bootAssetSandbox(host); },
     onMountWorld: async () => {
       ctx = await mountOverworldApp(host, { skipTitle: params.get("skipTitle") === "1", offlineOnly: params.get("offline") === "1" });
-      return { appearance: ctx.client.snapshot().localAppearance, onBeforeReveal: () => renderTick({ ...ctx!, nowMs: performance.now(), dt: 0.016 }) };
+      return { appearance: ctx.client.snapshot().localAppearance, warmScene: (p) => ctx!.scene.warmTownAndGpu(ctx!.client.snapshot().cache, p), uploadCharacters: () => ctx!.scene.uploadCharacterTextures(), onBeforeReveal: () => renderTick({ ...ctx!, nowMs: performance.now(), dt: 0.016 }) };
     },
   });
   if (ctx) startRenderLoop(ctx);

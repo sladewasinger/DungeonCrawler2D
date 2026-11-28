@@ -177,7 +177,7 @@ export class TownViewport {
     const halfX = (this.app.screen.width * 0.5) / (this.zoom * TILE_PX);
     const halfY = (this.app.screen.height * 0.5) / (this.zoom * TILE_PX);
     const chunkRadius = Math.min(3, Math.max(2, Math.ceil(Math.max(halfX, halfY) / CHUNK_SIZE) + 1));
-    this.chunks.syncVisibleChunks(this.cache, { x: this.camX, y: this.camY, radius: chunkRadius });
+    this.chunks.syncVisibleChunks(this.cache, { x: this.camX, y: this.camY, radius: chunkRadius, immediate: true });
     const viewBounds = { minX: this.camX - halfX, maxX: this.camX + halfX, minY: this.camY - halfY, maxY: this.camY + halfY };
     const { lights, casters } = this.chunks.syncPlayersAndAtmosphere({
       cache: this.cache, players: [], viewBounds, timeSec, dayPhase: this.dayPhase, dt,

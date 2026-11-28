@@ -13,6 +13,7 @@ function compassSvg(): string {
 export class CompassBadge {
   readonly el: HTMLDivElement;
   private readonly textEl: HTMLSpanElement;
+  private readonly locEl: HTMLSpanElement;
   private lastKey = "";
 
   constructor() {
@@ -22,7 +23,9 @@ export class CompassBadge {
     this.textEl = document.createElement("span");
     this.textEl.className = "ow-compass-coords";
     this.textEl.textContent = "0, 0";
-    this.el.append(parseStaticSvg(compassSvg()), this.textEl);
+    this.locEl = document.createElement("span");
+    this.locEl.className = "ow-compass-loc";
+    this.el.append(parseStaticSvg(compassSvg()), this.textEl, this.locEl);
   }
 
   sync(x: number, y: number, biomeHint?: string): void {
@@ -31,6 +34,8 @@ export class CompassBadge {
     const key = `${ix},${iy}:${biomeHint ?? ""}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
-    this.textEl.textContent = biomeHint ? `${ix}, ${iy} · ${biomeHint}` : `${ix}, ${iy}`;
+    this.textEl.textContent = `${ix}, ${iy}`;
+    this.locEl.textContent = biomeHint ? ` · ${biomeHint}` : "";
+    this.locEl.hidden = !biomeHint;
   }
 }

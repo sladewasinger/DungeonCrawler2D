@@ -173,12 +173,12 @@ const ITEM_MAP = new Map<string, ItemDef>(ITEM_CATALOG.map((item) => [item.id, i
 
 export function getItemDef(itemId: string): ItemDef | undefined { return ITEM_MAP.get(itemId); }
 export function maxStackForItem(itemId: string): number { return ITEM_MAP.get(itemId)?.maxStack ?? 64; }
-/** Only weapons, weapon-archetype tools, and consumables may auto-populate hotbar slots 1..9. */
+/** Weapons, weapon-archetype tools, consumables, and placeable structures auto-populate hotbar slots 1..9. */
 export function isHotbarAutoEligible(itemId: string): boolean {
   const def = ITEM_MAP.get(itemId);
   if (!def) return true;
   if (def.category === CAT_WEAPON || def.category === CAT_CONSUMABLE) return true;
-  return Boolean(def.weaponArchetype);
+  return Boolean(def.weaponArchetype || def.placeStructure);
 }
 export function isMeleeItem(itemId: string | null | undefined): boolean {
   if (!itemId) return true;

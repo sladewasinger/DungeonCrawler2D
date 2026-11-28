@@ -1,6 +1,7 @@
 /** Merchant Supply Buy & Bag Sell Modal [REQ-P9-08][REQ-P9-09]. */
 import { computeSellPrice, getItemDef, resolveItemInstance, resolveMerchantCatalog } from "@dc2d/content";
 import type { InventorySnapshot, SlotItem } from "@dc2d/engine";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
@@ -16,46 +17,26 @@ export interface MerchantModalActions {
 export class MerchantModal {
   readonly el: HTMLElement;
   private readonly goldEl: HTMLSpanElement;
-  private readonly noticeEl: HTMLDivElement;
   private readonly buyBtn: HTMLButtonElement;
   private readonly sellBtn: HTMLButtonElement;
   private readonly bodyEl: HTMLDivElement;
+  readonly showNotice: (text: string) => void;
   private tab: "buy" | "sell" = "buy";
   private page = 0;
-  private noticeTimer: number | null = null;
   private lastFp = "";
   private lastSyncOpts: { readonly gold: number; readonly inv: InventorySnapshot; readonly worldSeed: number } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: MerchantModalActions) {
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-merchant-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Quartermaster Merchant";
-    const right = domNode("div"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
-    this.goldEl = domNode("span", "ow-gold-badge");
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", () => this.actions.onClose());
-    right.append(this.goldEl, close);
-    head.append(title, right);
-
-    const tabs = domNode("div", "ow-hub-tabs");
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-merchant-modal", title: "Quartermaster Merchant",
+      withGold: true, withTabs: true, withNotice: true, onClose: () => this.actions.onClose(),
+    });
+    this.el = chrome.el; this.goldEl = chrome.goldEl; this.bodyEl = chrome.bodyEl; this.showNotice = chrome.showNotice;
     this.buyBtn = domNode("button", "ow-pill ow-hub-tab"); this.buyBtn.type = "button"; this.buyBtn.textContent = "Buy";
     this.sellBtn = domNode("button", "ow-pill ow-hub-tab"); this.sellBtn.type = "button"; this.sellBtn.textContent = "Sell Bag";
     this.buyBtn.addEventListener("click", () => { this.tab = "buy"; this.page = 0; this.lastFp = ""; });
     this.sellBtn.addEventListener("click", () => { this.tab = "sell"; this.page = 0; this.lastFp = ""; });
-    tabs.append(this.buyBtn, this.sellBtn);
-
-    this.noticeEl = domNode("div", "ow-hub-notice"); this.noticeEl.hidden = true;
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, tabs, this.noticeEl, this.bodyEl);
-    host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text;
-    this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
+    chrome.tabsEl.append(this.buyBtn, this.sellBtn);
   }
 
   sync(opts: { readonly open: boolean; readonly gold: number; readonly inv: InventorySnapshot; readonly worldSeed: number }): void {

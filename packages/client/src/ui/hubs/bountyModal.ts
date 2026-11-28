@@ -1,6 +1,7 @@
 /** Full-screen illustrated AAA Guild Bounty & Contract Board Modal [REQ-P9-12][REQ-P14-48]. */
 import { getItemDef } from "@dc2d/content";
 import type { ActiveBountyState } from "@dc2d/engine";
+import { createTimedNotice } from "../dom/modalNotice.js";
 import { parseStaticSvg } from "../dom/staticSvg.js";
 import { domNode } from "../hud/slotRenderer.js";
 
@@ -84,7 +85,7 @@ export class BountyModal {
   readonly el: HTMLElement;
   private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
-  private noticeTimer: number | null = null;
+  readonly showNotice: (text: string) => void;
   private lastFp = "";
 
   constructor(host: HTMLElement, private readonly actions: BountyModalActions) {
@@ -106,18 +107,12 @@ export class BountyModal {
 
     this.noticeEl = domNode("div", "ow-hub-notice");
     this.noticeEl.hidden = true;
+    this.showNotice = createTimedNotice(this.noticeEl);
     this.bodyEl = domNode("div", "ow-bounty-grid");
     panel.append(head, this.noticeEl, this.bodyEl);
     this.el.append(panel);
     this.el.addEventListener("click", (ev) => { if (ev.target === this.el) this.actions.onClose(); });
     host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text;
-    this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
   }
 
   sync(opts: { readonly open: boolean; readonly bounties: readonly ActiveBountyState[] }): void {

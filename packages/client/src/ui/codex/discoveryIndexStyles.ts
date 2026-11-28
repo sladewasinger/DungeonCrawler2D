@@ -1,8 +1,8 @@
 /** Scoped styles for the Discovery Index / Codex [K] modal cards and statistics grid. */
 const CODEX_INDEX_CSS = `
 .ow-codex-card {
-  display: flex; align-items: center; gap: 10px; min-height: 64px;
-  padding: 10px 12px; border-radius: 6px;
+  display: flex; align-items: center; gap: clamp(6px, 1.2dvw, 10px); min-height: 0; height: 100%; box-sizing: border-box;
+  padding: clamp(4px, 1dvh, 10px) clamp(8px, 1.4dvw, 12px); border-radius: 6px;
   background: linear-gradient(90deg, rgba(44,32,22,0.92), rgba(24,17,12,0.94));
   border: 1px solid rgba(184,139,61,0.38); border-left: 3px solid #eab308;
 }

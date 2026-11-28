@@ -2,6 +2,9 @@
 import { CITY_NPC_ROSTER, getHavenholdRaster } from "@dc2d/content";
 import { BODY_STYLES, HAIR_STYLES, getGoldenBlockBuildings, type ArmorEquipment, type CharacterAppearance } from "@dc2d/engine";
 import { getCharacterPortraitUrl, getCharacterSpriteSet } from "../../render/character/characterSprites.js";
+import { resolveStyledLayerStack } from "../../render/character/atlas/playerPortraitBake.js";
+import { preloadPlayerLayers } from "../../render/character/playerAssets.js";
+import { armorForNpcPortrait } from "../dialogue/dialoguePortrait.js";
 import {
   getGrippingHandTexture, getInHandTorchFrames, getShieldTexture, getWaistLanternFrames,
 } from "../../render/character/heldWeapons.js";
@@ -69,26 +72,37 @@ function warmHeroSpritesAndPortraits(appearance: CharacterAppearance): void {
   }
 }
 
-function warmTownAndNpcs(): void {
+async function warmTownAndNpcs(): Promise<void> {
   getHavenholdRaster();
   getGoldenBlockBuildings();
   if (typeof document === "undefined") return;
-  for (const npc of CITY_NPC_ROSTER) getCharacterSpriteSet(npc.appearance, EMPTY_ARMOR);
+  const layerIds = CITY_NPC_ROSTER.flatMap((npc) =>
+    resolveStyledLayerStack(npc.appearance, armorForNpcPortrait(npc.role, npc.id), true).map((l) => l.id),
+  );
+  await preloadPlayerLayers(layerIds);
+  for (let i = 0; i < CITY_NPC_ROSTER.length; i++) {
+    const npc = CITY_NPC_ROSTER[i]!;
+    getCharacterSpriteSet(npc.appearance, armorForNpcPortrait(npc.role, npc.id));
+    if (i % 3 === 2) await yieldToPaint();
+  }
 }
 
 async function warmGameplayTexturesAndHero(opts: {
   readonly appearance: CharacterAppearance;
   readonly onProgress: BootProgressCallback;
+  readonly uploadCharacters?: (() => Promise<void>) | undefined;
 }): Promise<void> {
   opts.onProgress(0.76, "Baking combat & item textures...");
   await yieldToPaint();
   warmCombatAndGearTextures();
-  opts.onProgress(0.84, "Warming Newbury town & citizens...");
+  opts.onProgress(0.82, "Warming Newbury town & citizens...");
   await yieldToPaint();
-  warmTownAndNpcs();
-  opts.onProgress(0.92, "Baking hero sprites & portraits...");
+  await warmTownAndNpcs();
+  opts.onProgress(0.91, "Baking hero sprites & portraits...");
   await yieldToPaint();
   warmHeroSpritesAndPortraits(opts.appearance);
+  opts.onProgress(0.96, "Uploading character rigs to GPU...");
+  await opts.uploadCharacters?.();
   opts.onProgress(1, "Ready!");
   await yieldToPaint();
 }
@@ -97,7 +111,12 @@ export interface BootPreloadFlowOptions {
   readonly host: HTMLElement;
   readonly isSandbox: boolean;
   readonly onSandbox: () => Promise<void>;
-  readonly onMountWorld: () => Promise<{ readonly appearance: CharacterAppearance; readonly onBeforeReveal: () => void }>;
+  readonly onMountWorld: () => Promise<{
+    readonly appearance: CharacterAppearance;
+    readonly warmScene?: ((onProgress: (ratio: number) => void) => Promise<void>) | undefined;
+    readonly uploadCharacters?: (() => Promise<void>) | undefined;
+    readonly onBeforeReveal: () => void;
+  }>;
 }
 
 export async function runBootPreloadFlow(opts: BootPreloadFlowOptions): Promise<void> {
@@ -113,9 +132,14 @@ export async function runBootPreloadFlow(opts: BootPreloadFlowOptions): Promise<
   loading.setProgress(0.66, "Preparing terrain & shaders...");
   await yieldToPaint();
   const mounted = await opts.onMountWorld();
+  if (mounted.warmScene) {
+    loading.setProgress(0.68, "Uploading town textures & warming chunks...");
+    await mounted.warmScene((ratio) => loading.setProgress(computeWeightedProgress([0.68, 0.78], ratio), "Uploading town textures & warming chunks..."));
+  }
   await warmGameplayTexturesAndHero({
     appearance: mounted.appearance,
-    onProgress: (p, label) => loading.setProgress(p, label),
+    uploadCharacters: mounted.uploadCharacters,
+    onProgress: (p, label) => loading.setProgress(computeWeightedProgress([0.78, 1], (p - 0.76) / 0.24), label),
   });
   mounted.onBeforeReveal();
   await loading.dismiss();

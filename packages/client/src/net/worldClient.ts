@@ -169,7 +169,7 @@ export class WorldClient {
   }
   private applyWelcome(msg: Extract<ServerMessage, { t: "welcome" }>): void {
     clearAllManagedTimers(this.timers); this.mode = "server"; this.reconnectAttempt = 0; this.pingTimerSec = 0;
-    const w = applyWelcomeState({ msg, localPlayer: this.localPlayer, saveToken: writeStoredAuthToken });
+    const w = applyWelcomeState({ msg, localPlayer: this.localPlayer, saveToken: writeStoredAuthToken, existingCache: this.cache });
     this.localPlayerId = w.playerId; this.localPlayer = w.localPlayer; this.gates = w.gates; this.cache = w.cache;
     this.dayPhase = w.dayPhase; this.dayPaused = w.dayPaused; resetClientHubState(this.hub, msg.worldSeed); this.send({ t: "ping", t0: performance.now() });
     if (this.pendingServerReset) { this.pendingServerReset = false; this.send({ t: "admin", action: "resetWorld", seq: this.nextSeq() }); }

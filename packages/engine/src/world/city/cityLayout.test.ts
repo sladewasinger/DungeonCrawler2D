@@ -7,7 +7,7 @@ import { WorldChunkCache, resolveMovement } from "../collision.js";
 import { CITY_DISTRICTS, CITY_GATES, CITY_HERO_DOORS, getHavenholdSpawn, isInHavenholdCity } from "./cityLayout.js";
 
 describe("Havenhold 128x128 town worldgen", () => {
-  it("[REQ-P14-07] paints authored town ground kinds across Havenhold chunks", () => {
+  it("[REQ-P9-17][REQ-P14-07] paints authored town ground kinds across Havenhold chunks", () => {
     const cCenter = generateChunk(1337, -1, -1);
     const grounds = new Set(cCenter.ground);
     expect(grounds.has(GroundKind.PlazaFlagstone)).toBe(true);
@@ -17,7 +17,7 @@ describe("Havenhold 128x128 town worldgen", () => {
     expect(new Set(cNorth.ground).has(GroundKind.GardenLawn)).toBe(true);
   });
 
-  it("[REQ-P14-06][REQ-P14-39] defines 7 districts, clear spawn, and authored town outline", () => {
+  it("[REQ-P9-18][REQ-P14-06][REQ-P14-39] defines 7 districts, clear spawn, and authored town outline", () => {
     const uniqueDistricts = new Set(CITY_DISTRICTS.map((d) => d.name.includes("Gate") ? "gate-quarters" : d.id));
     expect(uniqueDistricts.size).toBe(7);
     const spawn = getHavenholdSpawn();
@@ -28,7 +28,7 @@ describe("Havenhold 128x128 town worldgen", () => {
     expect(blockers).toHaveLength(0);
   });
 
-  it("[REQ-P14-04] exposes 3 gate roads exiting into elevation-0 wilderness and re-entering smoothly", () => {
+  it("[REQ-P9-19][REQ-P14-04] exposes 3 gate roads exiting into elevation-0 wilderness and re-entering smoothly", () => {
     expect(CITY_GATES).toHaveLength(3);
     const cache = new WorldChunkCache(1337);
     const paths: readonly { readonly x: number; readonly startY: number; readonly dx: number; readonly dy: number; readonly exitCheck: (x: number, y: number) => boolean }[] = [
@@ -55,7 +55,7 @@ describe("Havenhold 128x128 town worldgen", () => {
     }
   });
 
-  it("[REQ-P14-15] stamps 6 hero shop doors and the Lantern Market clock fountain", () => {
+  it("[REQ-P9-22][REQ-P9-24][REQ-P14-15] stamps 6 hero shop doors and the Lantern Market clock fountain", () => {
     expect(CITY_HERO_DOORS).toHaveLength(6);
     const cache = new WorldChunkCache(1337);
     for (const door of CITY_HERO_DOORS) {

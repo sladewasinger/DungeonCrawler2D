@@ -2,127 +2,63 @@
 
 const TOOLBAR_CSS = `
 .ow-hud {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  left: max(10px, env(safe-area-inset-left));
-  width: max-content;
-  max-width: calc(100vw - 180px);
-  z-index: 20;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left));
+  width: max-content; max-width: calc(100vw - 180px); z-index: 20; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
 }
 .ow-bar {
-  pointer-events: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 7px;
-  border-radius: 14px;
-  background: rgba(12, 18, 26, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  backdrop-filter: blur(8px);
-  color: #f1f5f9;
-  font-size: 13px;
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 7px;
+  border-radius: 14px; background: rgba(12, 18, 26, 0.78); border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(8px); color: #f1f5f9; font-size: 13px;
 }
 .ow-top-left-hero { display: inline-flex; align-items: center; gap: 8px; }
 .ow-prog-slot { display: inline-flex; align-items: center; }
 .ow-bag-hero-btn {
   width: 54px; height: 54px; padding: 4px; flex-direction: column; justify-content: center; gap: 1px;
   border-radius: 12px; border: 2px solid rgba(251, 191, 36, 0.48);
-  background: linear-gradient(180deg, rgba(120, 53, 15, 0.65), rgba(30, 41, 59, 0.92));
-  color: #fde68a;
+  background: linear-gradient(180deg, rgba(120, 53, 15, 0.65), rgba(30, 41, 59, 0.92)); color: #fde68a;
 }
 .ow-bag-hero-btn:hover { border-color: #fbbf24; }
 .ow-bag-hero-lbl { font-size: 9px; font-weight: 900; letter-spacing: 0.06em; line-height: 1; }
 .ow-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(30, 41, 59, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+  background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc; font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.ow-pill[data-active="true"] {
-  border-color: #f59e0b;
-  background: rgba(120, 53, 15, 0.75);
-}
+.ow-pill[data-active="true"] { border-color: #f59e0b; background: rgba(120, 53, 15, 0.75); }
 .ow-pill[hidden] { display: none; }
 .ow-fs-pill {
-  gap: 5px;
-  padding: 5px 9px;
-  font-size: 12px;
-  white-space: nowrap;
-  border-color: rgba(251, 191, 36, 0.55);
-  background: rgba(120, 53, 15, 0.72);
-  color: #fef3c7;
+  gap: 5px; padding: 5px 9px; font-size: 12px; white-space: nowrap;
+  border-color: rgba(251, 191, 36, 0.55); background: rgba(120, 53, 15, 0.72); color: #fef3c7;
 }
-.ow-fs-pill:hover {
-  border-color: #f59e0b;
-  background: rgba(146, 64, 14, 0.85);
-}
-.ow-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #38bdf8;
-}
+.ow-fs-pill:hover { border-color: #f59e0b; background: rgba(146, 64, 14, 0.85); }
+.ow-dot { width: 8px; height: 8px; border-radius: 999px; background: #38bdf8; }
 .ow-dot[data-mode="server"] { background: #22c55e; }
 .ow-dot[data-mode="connecting"] { background: #f59e0b; }
 .ow-dot[data-mode="reconnecting"] { background: #ef4444; }
 .ow-drawer {
-  pointer-events: auto;
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(12, 18, 26, 0.86);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  backdrop-filter: blur(8px);
-  max-width: min(360px, 100%);
+  pointer-events: auto; display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(12, 18, 26, 0.86); border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(8px); max-width: min(360px, 100%);
 }
 .ow-drawer[data-open="true"] { display: flex; }
 .ow-presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .ow-slider { width: 100%; accent-color: #f59e0b; }
 .ow-joystick {
-  position: fixed;
-  display: none;
-  width: 104px;
-  height: 104px;
-  margin-left: -52px;
-  margin-top: -52px;
-  border-radius: 999px;
-  border: 2px solid rgba(248, 250, 252, 0.35);
-  background: rgba(15, 23, 42, 0.35);
-  pointer-events: none;
-  z-index: 15;
+  position: fixed; display: none; width: 104px; height: 104px; margin-left: -52px; margin-top: -52px;
+  border-radius: 999px; border: 2px solid rgba(248, 250, 252, 0.35); background: rgba(15, 23, 42, 0.35);
+  pointer-events: none; z-index: 15;
 }
 .ow-joystick__knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
-  background: rgba(248, 250, 252, 0.72);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; border-radius: 999px;
+  transform: translate(-50%, -50%); background: rgba(248, 250, 252, 0.72); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 .ow-zoom-controls {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
   z-index: 25;
-  display: inline-flex;
+  display: inline-flex; align-items: center;
   gap: 4px;
   padding: 5px;
   border-radius: 12px;
@@ -130,6 +66,7 @@ const TOOLBAR_CSS = `
   border: 1px solid rgba(148, 163, 184, 0.25);
   backdrop-filter: blur(8px);
 }
+.ow-zoom-group, .ow-topright-main { display: inline-flex; align-items: center; gap: 4px; }
 .ow-zoom-btn {
   min-width: 34px; min-height: 34px;
   justify-content: center;
@@ -142,11 +79,26 @@ const TOOLBAR_CSS = `
   min-width: 40px; text-align: center; font-size: 12px; font-weight: 800;
   color: #fde68a; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center;
 }
-@media (max-width: 640px) {
-  .ow-bag-hero-btn { width: 46px; height: 46px; }
-  .ow-zoom-controls { padding: 3px; gap: 3px; }
-  .ow-zoom-btn { min-width: 30px; min-height: 30px; padding: 4px 7px; font-size: 14px; }
-  .ow-zoom-pct { min-width: 34px; font-size: 11px; }
+@media (hover: none), (pointer: coarse), (max-width: 960px), (max-height: 520px) {
+  .ow-hud { top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); max-width: calc(100vw - 140px); }
+  .ow-bar { padding: 3px 5px; gap: 5px; border-radius: 11px; }
+  .ow-top-left-hero { gap: 5px; }
+  .ow-bag-hero-btn { width: 40px; height: 40px; padding: 2px; }
+  .ow-zoom-controls {
+    top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right));
+    flex-direction: column; align-items: flex-end; gap: 4px;
+    padding: 0; background: transparent; border: none; backdrop-filter: none;
+  }
+  .ow-topright-main, .ow-zoom-group {
+    padding: 3px; gap: 3px; border-radius: 10px;
+    background: rgba(12, 18, 26, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); backdrop-filter: blur(8px);
+  }
+  .ow-topright-main { order: 1; }
+  .ow-zoom-group { order: 2; }
+  .ow-zoom-controls .ow-pill { padding: 3px 7px; font-size: 11px; }
+  .ow-zoom-btn { min-width: 28px; min-height: 28px; padding: 3px 6px; font-size: 13px; }
+  .ow-zoom-pct { min-width: 30px; font-size: 10px; }
+  .ow-compass-loc, .ow-online-word { display: none; }
 }
 .ow-audio-popover {
   position: fixed;
@@ -195,7 +147,8 @@ const TOOLBAR_CSS = `
   cursor: pointer;
 }
 .ow-touch-btn[hidden] { display: none; }
-.ow-atk-btn { width: 58px; height: 58px; font-size: 13px; border-color: rgba(248, 113, 113, 0.55); }
+.ow-atk-btn { width: 58px; height: 58px; font-size: clamp(10px, 2.7dvw, 13px); letter-spacing: 0.02em; border-color: rgba(248, 113, 113, 0.55); }
+.ow-atk-btn[data-role="interact"] { border-color: rgba(250, 204, 21, 0.85); color: #fde68a; background: rgba(120, 53, 15, 0.72); }
 .ow-atk-btn[data-role="heal"] { border-color: rgba(74, 222, 128, 0.65); color: #bbf7d0; }
 .ow-atk-btn[data-role="bow"] { border-color: rgba(251, 191, 36, 0.65); color: #fef08a; }
 .ow-atk-btn[data-role="map"] { border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }

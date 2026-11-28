@@ -16,6 +16,7 @@ export class ArenaChallengeHud {
     this.el.style.transform = "translateX(-50%)";
     this.el.style.top = "56px";
     this.el.style.maxWidth = "440px";
+    this.el.style.zIndex = "43";
     this.el.style.pointerEvents = "auto";
     this.el.hidden = true;
     const head = domNode("div", "ow-bounty-hud-head");

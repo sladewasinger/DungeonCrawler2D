@@ -1,5 +1,6 @@
 /** Floor Guide Mentor Side-Quest Dialogue & Turn-in Modal [REQ-P9-13]. */
 import type { ActiveQuestState } from "@dc2d/engine";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 
@@ -29,32 +30,18 @@ function buildQuestAction(q: ActiveQuestState, actions: GuideModalActions): HTML
 
 export class GuideModal {
   readonly el: HTMLElement;
-  private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  readonly showNotice: (text: string) => void;
   private page = 0;
-  private noticeTimer: number | null = null;
   private lastFp = "";
   private lastQuests: readonly ActiveQuestState[] = [];
 
   constructor(host: HTMLElement, private readonly actions: GuideModalActions) {
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-guide-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Wayfarer Guide";
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", () => this.actions.onClose());
-    head.append(title, close);
-    this.noticeEl = domNode("div", "ow-hub-notice"); this.noticeEl.hidden = true;
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, this.noticeEl, this.bodyEl);
-    host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text;
-    this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-guide-modal", title: "Wayfarer Guide",
+      withNotice: true, onClose: () => this.actions.onClose(),
+    });
+    this.el = chrome.el; this.bodyEl = chrome.bodyEl; this.showNotice = chrome.showNotice;
   }
 
   sync(opts: { readonly open: boolean; readonly quests: readonly ActiveQuestState[] }): void {

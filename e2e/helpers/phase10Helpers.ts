@@ -82,6 +82,10 @@ export async function attackBossUntil(
   for (let i = 0; i < limit; i++) {
     const st = await readFloorAdminState(page);
     if (opts.predicate(st)) return;
+    if (opts.project === "mobile") {
+      const role = await page.locator(".ow-atk-btn").getAttribute("data-role").catch(() => null);
+      if (role === "interact") { await page.waitForTimeout(260); continue; }
+    }
     await swingOnce(page, opts.project, aim);
   }
   const finalState = await readFloorAdminState(page);

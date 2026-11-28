@@ -3,8 +3,13 @@ import { CITY_NPC_ROSTER, type CityNpcDef, type CityNpcWaypoint } from "@dc2d/co
 import type { InteriorId } from "@dc2d/contracts";
 import type { CityNpcSnapshot } from "../../../net/citySchemas.js";
 import { CITY_HERO_DOORS } from "../cityLayout.js";
-import { INTERIOR_NORTH_WALL_TILES, INTERIOR_SOUTH_WALL_TILES, INTERIOR_SPECS, INTERIOR_WALL_SIDE_TILES } from "../interiorLayouts.js";
+import { INTERIOR_NORTH_WALL_TILES, INTERIOR_SPECS } from "../interiorLayouts.js";
+import {
+  faceNpcToward, groupNpcsByZone, separateOverlappingNpcs, steerAroundNearbyNpcs, updateNpcStuckProgress,
+} from "./npcSeparation.js";
 import { findTownNavPath, resolveSafeNpcPosition, type NavCoord } from "./townNavigation.js";
+
+export { faceNpcToward };
 
 export interface SimulatedCityNpc {
   readonly def: CityNpcDef;
@@ -12,12 +17,12 @@ export interface SimulatedCityNpc {
   wpIdx: number; routeKey: "day" | "night"; navPath: readonly NavCoord[]; navIdx: number;
   dwellTimer: number; ambientTimer: number; ambientLine: string; lineIdx: number;
   pauseFacingTimer: number; zoneHoldTimer: number; focusLockCount: number;
+  stuckTimer: number; phaseThroughTimer: number; lastProgressX: number; lastProgressY: number;
 }
 
 const NPC_WALK_SPEED = 1.65;
 const RUNNER_WALK_SPEED = 2.65;
 const OVERWORLD = "overworld" as const;
-const MIN_NPC_SEPARATION = 0.88;
 const DOOR_REACH_TILES = 0.72;
 
 export const isCityNightPhase = (dayPhase: number, wakePhase = 0.22): boolean =>
@@ -50,12 +55,15 @@ function buildLegPath(npc: SimulatedCityNpc, goalPos: NavCoord): readonly NavCoo
   return path.length === 1 ? path : [];
 }
 
-function moveNpcStep(npc: SimulatedCityNpc, goal: NavCoord, maxStep: number): number {
+function moveNpcStep(opts: {
+  readonly npc: SimulatedCityNpc; readonly peers: readonly SimulatedCityNpc[]; readonly goal: NavCoord; readonly maxStep: number;
+}): number {
+  const { npc, peers, goal, maxStep } = opts;
   const dx = goal.x - npc.x; const dy = goal.y - npc.y;
   const dist = Math.hypot(dx, dy);
   if (dist > 0.02) { npc.facingX = dx / dist; npc.facingY = dy / dist; }
   const arrived = dist <= maxStep || dist < 0.08;
-  const next = arrived ? goal : { x: npc.x + npc.facingX * maxStep, y: npc.y + npc.facingY * maxStep };
+  const next = arrived ? goal : steerAroundNearbyNpcs({ npc, peers, ux: npc.facingX, uy: npc.facingY, stepLen: maxStep });
   const safe = npc.zoneId === OVERWORLD ? resolveSafeNpcPosition({ x: npc.x, y: npc.y }, next) : next;
   npc.x = safe.x; npc.y = safe.y; npc.moving = true;
   if (!arrived) return 0;
@@ -63,13 +71,13 @@ function moveNpcStep(npc: SimulatedCityNpc, goal: NavCoord, maxStep: number): nu
   return Math.max(0, maxStep - dist);
 }
 
-function advanceAlongNavPath(npc: SimulatedCityNpc, dt: number): boolean {
+function advanceAlongNavPath(npc: SimulatedCityNpc, peers: readonly SimulatedCityNpc[], dt: number): boolean {
   const speed = npc.def.id === "npc-pip" ? RUNNER_WALK_SPEED : NPC_WALK_SPEED;
   let remaining = speed * dt;
   while (remaining > 1e-4) {
     const goal = npc.navPath[npc.navIdx];
     if (!goal) break;
-    remaining = moveNpcStep(npc, goal, remaining);
+    remaining = moveNpcStep({ npc, peers, goal, maxStep: remaining });
   }
   return npc.navIdx >= npc.navPath.length;
 }
@@ -158,69 +166,25 @@ function ensureActiveLegPath(npc: SimulatedCityNpc, route: readonly CityNpcWaypo
   return false;
 }
 
-function stepSingleNpcState(npc: SimulatedCityNpc, dt: number, dayPhase: number): void {
+function stepSingleNpcState(opts: {
+  readonly npc: SimulatedCityNpc; readonly peers: readonly SimulatedCityNpc[]; readonly dt: number; readonly dayPhase: number;
+}): void {
+  const { npc, peers, dt, dayPhase } = opts;
   const night = isCityNightPhase(dayPhase, npc.def.wakePhase);
   tickAmbientLine(npc, dt, night);
   if (npc.focusLockCount > 0 || npc.pauseFacingTimer > 0) {
-    npc.pauseFacingTimer = Math.max(0, npc.pauseFacingTimer - dt); npc.moving = false; return;
+    npc.pauseFacingTimer = Math.max(0, npc.pauseFacingTimer - dt); npc.moving = false;
+    updateNpcStuckProgress(npc, dt); return;
   }
   const route = syncRouteSchedule(npc, night);
-  if (tryZoneHoldOrWait(npc, route, dt)) return;
+  if (tryZoneHoldOrWait(npc, route, dt)) { updateNpcStuckProgress(npc, dt); return; }
   const target = route[npc.wpIdx % route.length] ?? route[0];
-  if (!ensureActiveLegPath(npc, route, target) || !advanceAlongNavPath(npc, dt)) return;
-  finishLegArrival(npc, target, route.length);
+  if (!ensureActiveLegPath(npc, route, target)) { updateNpcStuckProgress(npc, dt); return; }
+  const arrived = advanceAlongNavPath(npc, peers, dt);
+  updateNpcStuckProgress(npc, dt);
+  if (arrived) finishLegArrival(npc, target, route.length);
 }
 
-function applyZoneClamp(npc: SimulatedCityNpc, cx: number, cy: number): void {
-  if (npc.zoneId === OVERWORLD) {
-    const safe = resolveSafeNpcPosition({ x: npc.x, y: npc.y }, { x: cx, y: cy });
-    npc.x = safe.x; npc.y = safe.y; return;
-  }
-  const spec = INTERIOR_SPECS[npc.zoneId as InteriorId];
-  if (!spec) { npc.x = cx; npc.y = cy; return; }
-  npc.x = Math.max(INTERIOR_WALL_SIDE_TILES + 0.6, Math.min(spec.width - INTERIOR_WALL_SIDE_TILES - 0.6, cx));
-  npc.y = Math.max(INTERIOR_NORTH_WALL_TILES + 0.6, Math.min(spec.height - INTERIOR_SOUTH_WALL_TILES - 0.6, cy));
-}
-
-function pairPushAxis(a: SimulatedCityNpc, b: SimulatedCityNpc): { readonly ux: number; readonly uy: number; readonly gap: number } | null {
-  const dx = b.x - a.x; const dy = b.y - a.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist >= MIN_NPC_SEPARATION) return null;
-  const ang = hashNpcSeed(a.def.id + b.def.id, 7) * Math.PI * 2;
-  return { ux: dist > 1e-4 ? dx / dist : Math.cos(ang), uy: dist > 1e-4 ? dy / dist : Math.sin(ang), gap: MIN_NPC_SEPARATION - dist + 0.01 };
-}
-
-function pushNpcPairApart(a: SimulatedCityNpc, b: SimulatedCityNpc): void {
-  const axis = pairPushAxis(a, b);
-  if (!axis) return;
-  const { ux, uy, gap } = axis;
-  const aLock = a.focusLockCount > 0; const bLock = b.focusLockCount > 0;
-  if (aLock && !bLock) applyZoneClamp(b, b.x + ux * gap, b.y + uy * gap);
-  else if (bLock && !aLock) applyZoneClamp(a, a.x - ux * gap, a.y - uy * gap);
-  else if (!aLock && !bLock) {
-    applyZoneClamp(a, a.x - ux * gap * 0.5, a.y - uy * gap * 0.5);
-    applyZoneClamp(b, b.x + ux * gap * 0.5, b.y + uy * gap * 0.5);
-  }
-}
-
-function relaxZoneGroupPass(group: readonly SimulatedCityNpc[]): void {
-  for (let i = 0; i < group.length; i++) {
-    const a = group[i]; if (!a) continue;
-    for (let j = i + 1; j < group.length; j++) {
-      const b = group[j]; if (b) pushNpcPairApart(a, b);
-    }
-  }
-}
-function separateOverlappingNpcs(npcs: Map<string, SimulatedCityNpc>): void {
-  const byZone = new Map<string, SimulatedCityNpc[]>();
-  for (const n of npcs.values()) {
-    const arr = byZone.get(n.zoneId);
-    if (arr) arr.push(n); else byZone.set(n.zoneId, [n]);
-  }
-  for (const group of byZone.values()) {
-    for (let pass = 0; pass < 3; pass++) relaxZoneGroupPass(group);
-  }
-}
 export function createSimulatedCityNpcMap(): Map<string, SimulatedCityNpc> {
   const npcs = new Map<string, SimulatedCityNpc>();
   for (const def of CITY_NPC_ROSTER) {
@@ -230,14 +194,18 @@ export function createSimulatedCityNpcMap(): Map<string, SimulatedCityNpc> {
       wpIdx: def.dayRoute.length > 1 ? 1 : 0, routeKey: "day", navPath: [], navIdx: 0, dwellTimer: 0,
       ambientTimer: 4 + (npcs.size % 5) * 1.4, ambientLine: def.ambientLines[0] ?? "", lineIdx: 0,
       pauseFacingTimer: 0, zoneHoldTimer: 0, focusLockCount: 0,
+      stuckTimer: 0, phaseThroughTimer: 0, lastProgressX: first.x, lastProgressY: first.y,
     });
   }
-  separateOverlappingNpcs(npcs);
+  separateOverlappingNpcs(groupNpcsByZone(npcs));
   return npcs;
 }
 export function stepSimulatedCityNpcs(npcs: Map<string, SimulatedCityNpc>, dtSeconds: number, dayPhase: number): void {
-  for (const npc of npcs.values()) stepSingleNpcState(npc, dtSeconds, dayPhase);
-  separateOverlappingNpcs(npcs);
+  const byZone = groupNpcsByZone(npcs);
+  for (const group of byZone.values()) {
+    for (const npc of group) stepSingleNpcState({ npc, peers: group, dt: dtSeconds, dayPhase });
+  }
+  separateOverlappingNpcs(groupNpcsByZone(npcs));
 }
 export function toCityNpcSnapshot(npc: SimulatedCityNpc, affinity: number): CityNpcSnapshot {
   return {

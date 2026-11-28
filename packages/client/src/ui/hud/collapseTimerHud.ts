@@ -14,6 +14,7 @@ function ensureStyles(): void {
     .ow-floor-hc { padding: 2px 6px; border-radius: 999px; background: #991b1b; color: #fee2e2; font-size: 10px; }
     @keyframes owPulseStorm { 0%,100% { box-shadow: 0 0 8px rgba(239,68,68,.5); } 50% { box-shadow: 0 0 18px rgba(239,68,68,.9); } }
     @media (max-width: 520px) { .ow-floor-timer { top: 48px; left: auto; right: 10px; transform: none; font-size: 11px; padding: 4px 10px; } }
+    @media (hover: none), (pointer: coarse), (max-width: 960px), (max-height: 520px) { .ow-floor-timer { display: none; } }
   `;
   document.head.append(s);
 }

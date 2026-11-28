@@ -30,35 +30,39 @@ function isNpcInView(npc: CityNpcSnapshot, bounds?: NpcViewBounds | undefined): 
   return npc.x >= bounds.minX - 4 && npc.x <= bounds.maxX + 4 && npc.y >= bounds.minY - 4 && npc.y <= bounds.maxY + 4;
 }
 
+function pruneMissingNpcViews(views: Map<string, PlayerView>, npcs: readonly CityNpcSnapshot[]): void {
+  const activeIds = new Set(npcs.map((n) => n.id));
+  for (const [id, view] of views) {
+    if (activeIds.has(id)) continue;
+    view.root.removeFromParent(); view.dispose(); views.delete(id);
+  }
+}
+
 export class CityNpcRenderer {
   private readonly views = new Map<string, PlayerView>();
 
   sync(opts: {
-    readonly ysortLayer: Container;
-    readonly cache: WorldChunkCache;
-    readonly npcs: readonly CityNpcSnapshot[];
-    readonly timeSec: number;
-    readonly viewBounds?: NpcViewBounds | undefined;
+    readonly ysortLayer: Container; readonly cache: WorldChunkCache;
+    readonly npcs: readonly CityNpcSnapshot[]; readonly timeSec: number; readonly viewBounds?: NpcViewBounds | undefined;
   }): void {
-    const visible = opts.npcs.filter((n) => isNpcInView(n, opts.viewBounds));
-    const activeIds = new Set(visible.map((n) => n.id));
-    for (const [id, view] of this.views) {
-      if (activeIds.has(id)) continue;
-      view.root.removeFromParent();
-      view.dispose();
-      this.views.delete(id);
+    pruneMissingNpcViews(this.views, opts.npcs);
+    for (const npc of opts.npcs) this.syncNpcEntry(npc, opts);
+  }
+
+  private syncNpcEntry(npc: CityNpcSnapshot, opts: {
+    readonly ysortLayer: Container; readonly cache: WorldChunkCache;
+    readonly timeSec: number; readonly viewBounds?: NpcViewBounds | undefined;
+  }): void {
+    let view = this.views.get(npc.id);
+    if (!isNpcInView(npc, opts.viewBounds)) {
+      if (view) view.root.visible = false;
+      return;
     }
-    for (const npc of visible) {
-      const baseElev = opts.cache.tileAt(Math.floor(npc.x), Math.floor(npc.y)).elevation;
-      const snap = toNpcPlayerSnapshot(npc, baseElev);
-      let view = this.views.get(npc.id);
-      if (!view) {
-        view = new PlayerView(snap, { showNameLabel: false });
-        this.views.set(npc.id, view);
-        opts.ysortLayer.addChild(view.root);
-      }
-      const { visualElev, sortBoost } = playerVisualElevation({ cache: opts.cache, x: snap.x, y: snap.y, baseElev });
-      view.sync({ snap, timeSec: opts.timeSec, visualElev, sortBoost });
-    }
+    const baseElev = opts.cache.tileAt(Math.floor(npc.x), Math.floor(npc.y)).elevation;
+    const snap = toNpcPlayerSnapshot(npc, baseElev);
+    if (!view) { view = new PlayerView(snap, { showNameLabel: false }); this.views.set(npc.id, view); opts.ysortLayer.addChild(view.root); }
+    view.root.visible = true;
+    const { visualElev, sortBoost } = playerVisualElevation({ cache: opts.cache, x: snap.x, y: snap.y, baseElev });
+    view.sync({ snap, timeSec: opts.timeSec, visualElev, sortBoost });
   }
 }

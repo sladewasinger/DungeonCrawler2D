@@ -1,6 +1,7 @@
 /** Adventurer's Journal [J] tracking Quests, Bounties, Mysteries, and Secrets with zero-scrollbar pagination. */
 import { CITY_MYSTERIES, CITY_SECRETS } from "@dc2d/content";
 import type { ActiveBountyState, ActiveQuestState, CityProgressSnapshot } from "@dc2d/engine";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 
@@ -23,17 +24,11 @@ export class CityCodexModal {
   private lastState: JournalSyncState | null = null;
 
   constructor(host: HTMLElement, onClose: () => void) {
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-codex-modal ow-journal-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Adventurer's Journal [J]";
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", onClose);
-    head.append(title, close);
-    this.tabsEl = domNode("div", "ow-hub-tabs");
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, this.tabsEl, this.bodyEl);
-    host.append(this.el);
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-codex-modal ow-journal-modal",
+      title: "Adventurer's Journal [J]", withTabs: true, onClose,
+    });
+    this.el = chrome.el; this.tabsEl = chrome.tabsEl; this.bodyEl = chrome.bodyEl;
   }
 
   private buildFingerprint(opts: JournalSyncState): string {

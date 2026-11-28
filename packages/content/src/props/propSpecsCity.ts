@@ -1,17 +1,14 @@
 /** Prop specifications for Havenhold city walls, hero facades, pocket interiors, and furnishings. */
 import { PropKind, type PropSpec } from "@dc2d/contracts";
+import { PROP_SHAPE, PROP_STEALTH_NONE, PROP_SURFACE } from "./propSpecsStructures.js";
 
 const CAT_STRUCT = "structure" as const;
 const CAT_LIGHT = "lighting" as const;
 const CAT_FURN = "furniture" as const;
 const CAT_PORTAL = "portal" as const;
-const SHAPE_CIRCLE = "circle" as const;
-const SHAPE_AABB = "aabb" as const;
-const SHAPE_NONE = "none" as const;
-const SURF_NONE = "none" as const;
-const SURF_WOOD = "wood" as const;
-const SURF_STONE = "stone" as const;
-const STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
+const { circle: SHAPE_CIRCLE, aabb: SHAPE_AABB, none: SHAPE_NONE } = PROP_SHAPE;
+const { none: SURF_NONE, wood: SURF_WOOD, stone: SURF_STONE } = PROP_SURFACE;
+const STEALTH_NONE = PROP_STEALTH_NONE;
 const STEALTH_WARM = { groundCoverBonus: 0, canopyShadeBonus: 0, lightMaxRadius: 4.5, lightIntensity: 0.45 } as const;
 
 const solidAabb = (halfX: number, halfY: number, offsetY = -0.15) => ({

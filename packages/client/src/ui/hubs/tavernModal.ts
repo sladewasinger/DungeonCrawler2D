@@ -1,5 +1,6 @@
 /** The Rusty Flagon Saloon bar menu, Hearth Rest, Frontier Rumors, and Tavern Dice launcher [REQ-P9-28][REQ-P9-29]. */
 import { FRONTIER_RUMORS, TAVERN_MENU, TAVERN_REST_COST, applyAffinityDiscount } from "@dc2d/content";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
@@ -18,34 +19,18 @@ export interface TavernModalActions {
 export class TavernModal {
   readonly el: HTMLElement;
   private readonly goldEl: HTMLSpanElement;
-  private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  readonly showNotice: (text: string) => void;
   private page = 0;
-  private noticeTimer: number | null = null;
   private lastFp = "";
   private lastState: { readonly gold: number; readonly barnabyAffinity: number } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: TavernModalActions) {
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-tavern-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "The Rusty Flagon Saloon";
-    const right = domNode("div"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
-    this.goldEl = domNode("span", "ow-gold-badge");
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", () => this.actions.onClose());
-    right.append(this.goldEl, close);
-    head.append(title, right);
-    this.noticeEl = domNode("div", "ow-hub-notice"); this.noticeEl.hidden = true;
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, this.noticeEl, this.bodyEl);
-    host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text; this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-tavern-modal", title: "The Rusty Flagon Saloon",
+      withGold: true, withNotice: true, onClose: () => this.actions.onClose(),
+    });
+    this.el = chrome.el; this.goldEl = chrome.goldEl; this.bodyEl = chrome.bodyEl; this.showNotice = chrome.showNotice;
   }
 
   sync(opts: { readonly open: boolean; readonly gold: number; readonly barnabyAffinity: number }): void {

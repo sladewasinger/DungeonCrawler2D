@@ -1,5 +1,5 @@
 /** Pure Havenhold 7-district soundscape, night beds, hourly bell chime, dialogue ducking & 12-surface footstep mapping [REQ-P14-37]. */
-import { HAVENHOLD_LAYOUT, TOWN_SURFACES, pointInPolygon } from "@dc2d/content";
+import { TOWN_SURFACES, getActiveTownLayout, pointInPolygon } from "@dc2d/content";
 
 export type TownSoundZone =
   | "lantern-market"
@@ -53,7 +53,7 @@ const DIRECT_SOUND_ZONES = new Set<TownSoundZone>([
 ]);
 
 function resolveTownSoundZone(x: number, y: number): TownSoundZone {
-  const z = HAVENHOLD_LAYOUT.zones.find((zone) => zone.id.startsWith("district-") && pointInPolygon(x, y, zone.polygon));
+  const z = getActiveTownLayout().zones.find((zone) => zone.id.startsWith("district-") && pointInPolygon(x, y, zone.polygon));
   const d = z?.id.replace(/^district-/, "");
   if (d && DIRECT_SOUND_ZONES.has(d as TownSoundZone)) return d as TownSoundZone;
   return d?.includes("garrison") || y <= -46 ? "garrison-gate" : "lantern-market";

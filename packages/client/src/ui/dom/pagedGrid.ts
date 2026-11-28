@@ -13,25 +13,25 @@ export interface PagedGridOptions<T> {
 
 const PAGED_CSS = `
 .ow-paged-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px; padding: 10px 14px; overflow: hidden;
+  flex: 1 1 0; min-height: 0; align-content: stretch;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(4px, 1.2dvh, 8px) clamp(6px, 1.4dvw, 10px); padding: clamp(6px, 1.2dvh, 10px) clamp(8px, 1.8dvw, 14px); overflow: hidden;
 }
 .ow-pager-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 14px 12px; border-top: 1px solid rgba(184, 139, 61, 0.25);
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: clamp(4px, 1dvh, 8px) clamp(8px, 1.8dvw, 14px); border-top: 1px solid rgba(184, 139, 61, 0.25);
 }
 .ow-pager-btn {
-  min-width: 96px; min-height: 44px; padding: 8px 14px; border-radius: 6px;
+  min-width: clamp(72px, 14dvw, 96px); min-height: clamp(26px, 6.2dvh, 40px);
+  padding: clamp(3px, 0.8dvh, 7px) clamp(8px, 1.4dvw, 14px); border-radius: 6px;
   border: 1.5px solid #a17c38; background: linear-gradient(180deg, #4b3520, #2c1e12);
-  color: #fde68a; font-size: 14px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  color: #fde68a; font-size: clamp(11px, 2.3dvh, 14px); font-weight: 800; cursor: pointer; touch-action: manipulation;
 }
 .ow-pager-btn:hover:not(:disabled) { border-color: #fde047; color: #fef9c3; }
 .ow-pager-btn:disabled { opacity: 0.35; cursor: default; }
-.ow-pager-info { font-size: 13px; font-weight: 700; color: #e7c67e; font-variant-numeric: tabular-nums; }
-@media (max-width: 680px) {
-  .ow-paged-grid { grid-template-columns: 1fr; padding: 8px 10px; gap: 6px; }
-  .ow-pager-bar { padding: 6px 10px 10px; }
-  .ow-pager-btn { min-width: 82px; min-height: 42px; font-size: 13px; }
+.ow-pager-info { font-size: clamp(11px, 2.2dvh, 13px); font-weight: 700; color: #e7c67e; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .ow-paged-grid { grid-template-columns: 1fr; padding: 6px 8px; gap: 5px; }
 }
 `;
 
@@ -44,7 +44,7 @@ function ensurePagedGridStyles(): void {
 }
 
 export function isCompactPaginationViewport(): boolean {
-  return typeof window !== "undefined" && (window.innerWidth <= 680 || window.innerHeight <= 760);
+  return typeof window !== "undefined" && (window.innerWidth <= 680 || window.innerHeight <= 560);
 }
 
 function clampPage(page: number, totalItems: number, pageSize: number): {

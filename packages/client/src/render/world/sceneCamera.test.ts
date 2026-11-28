@@ -11,11 +11,16 @@ describe("Scene Camera Snap & Prompt Offsets [REQ-P14-49][REQ-P14-67]", () => {
     expect(shouldSnapCamera({ initialized: true, prevZoneId: "overworld", nextZoneId: "overworld", camX: 0, camY: 0, targetX: 25, targetY: 10 })).toBe(true);
   });
 
-  it("offsets [E] world prompts cleanly above heads across NPCs, critters, doors & chests [REQ-P14-67]", () => {
-    expect(promptHeadOffsetTiles("city-npc")).toBeGreaterThanOrEqual(2.0);
-    expect(promptHeadOffsetTiles("enter-door")).toBeGreaterThanOrEqual(1.5);
-    expect(promptHeadOffsetTiles("knock-door")).toBeGreaterThanOrEqual(1.5);
-    expect(promptHeadOffsetTiles("critter")).toBeGreaterThanOrEqual(1.0);
-    expect(promptHeadOffsetTiles("chest")).toBeGreaterThanOrEqual(1.0);
+  it("offsets [E] world prompts tightly above heads across NPCs, critters, doors & chests [REQ-P14-67]", () => {
+    const enterDoor = "enter-door" as const;
+    expect(promptHeadOffsetTiles("city-npc")).toBeGreaterThanOrEqual(1.2);
+    expect(promptHeadOffsetTiles("city-npc")).toBeLessThanOrEqual(1.55);
+    expect(promptHeadOffsetTiles(enterDoor)).toBeGreaterThanOrEqual(1.0);
+    expect(promptHeadOffsetTiles("knock-door")).toBeGreaterThanOrEqual(1.0);
+    expect(promptHeadOffsetTiles("chest")).toBeGreaterThanOrEqual(0.6);
+    expect(promptHeadOffsetTiles("critter")).toBeGreaterThanOrEqual(0.35);
+    expect(promptHeadOffsetTiles("city-npc")).toBeGreaterThan(promptHeadOffsetTiles(enterDoor));
+    expect(promptHeadOffsetTiles(enterDoor)).toBeGreaterThan(promptHeadOffsetTiles("chest"));
+    expect(promptHeadOffsetTiles("chest")).toBeGreaterThan(promptHeadOffsetTiles("critter"));
   });
 });

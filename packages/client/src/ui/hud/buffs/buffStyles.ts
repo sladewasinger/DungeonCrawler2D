@@ -56,10 +56,10 @@ const BUFF_TRAY_CSS = `
   border: 1px solid rgba(148, 163, 184, 0.3); color: #94a3b8; background: rgba(15, 23, 42, 0.7);
 }
 .ow-station-pill[data-active="true"] { color: #fde68a; border-color: rgba(251, 191, 36, 0.7); background: rgba(120, 53, 15, 0.55); }
-@media (hover: none), (pointer: coarse), (max-width: 900px) {
-  .ow-buff-tray { top: calc(max(10px, env(safe-area-inset-top)) + 64px); gap: 4px; }
-  .ow-buff-badge { height: 32px; padding: 3px 8px 3px 5px; gap: 5px; }
-  .ow-buff-icon-wrap, .ow-buff-ring { width: 22px; height: 22px; }
+@media (hover: none), (pointer: coarse), (max-width: 960px), (max-height: 520px) {
+  .ow-buff-tray { top: calc(max(6px, env(safe-area-inset-top)) + 52px); left: max(6px, env(safe-area-inset-left)); gap: 4px; }
+  .ow-buff-badge { height: 30px; padding: 2px 7px 2px 5px; gap: 4px; }
+  .ow-buff-icon-wrap, .ow-buff-ring { width: 20px; height: 20px; }
   .ow-buff-name { font-size: 10px; }
 }
 `;

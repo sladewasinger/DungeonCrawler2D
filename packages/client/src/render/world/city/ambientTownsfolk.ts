@@ -3,7 +3,7 @@ import {
   TILE_PX, buildClosedTownNavLoop, getHavenholdElevationAt,
   type ArmorEquipment, type CharacterAppearance, type NavCoord, type PlayerSnapshot, type WorldChunkCache,
 } from "@dc2d/engine";
-import { Sprite, Texture, type Container } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { canvasToNearestTexture, createPixelCanvas } from "../../textures/pixelCanvas.js";
 import { ELEVATION_LIFT_PX, playerVisualElevation } from "../cliffStrips.js";
 import { PlayerView } from "../player/playerSprite.js";
@@ -115,18 +115,27 @@ function getCritterTexture(species: CritterSpecies): Texture {
   if (cached) return cached;
   const { canvas, ctx } = createPixelCanvas(16, 16);
   const [c1, c2, c3] = CRITTER_PALETTE[species];
-  ctx.fillStyle = "#141820"; ctx.fillRect(4, 6, 8, 6);
-  ctx.fillStyle = c1; ctx.fillRect(5, 7, 6, 4);
-  ctx.fillStyle = c2; ctx.fillRect(8, 5, 4, 3);
-  ctx.fillStyle = c3; ctx.fillRect(11, 5, 2, 2);
+  ctx.fillStyle = "#141820"; ctx.fillRect(4, 7, 8, 6);
+  ctx.fillStyle = c1; ctx.fillRect(5, 8, 6, 4);
+  ctx.fillStyle = c2; ctx.fillRect(8, 6, 4, 3);
+  ctx.fillStyle = c3; ctx.fillRect(11, 6, 2, 2);
+  if (species === "pigeon" || species === "chicken") {
+    ctx.fillStyle = c3; ctx.fillRect(6, 13, 1, 2); ctx.fillRect(9, 13, 1, 2);
+  }
   const tex = canvasToNearestTexture(canvas);
   critterTexCache.set(species, tex);
   return tex;
 }
 
+interface CritterVisual {
+  readonly root: Container;
+  readonly shadow: Graphics;
+  readonly sprite: Sprite;
+}
+
 export class AmbientTownsfolkLayer {
   private readonly walkers = new Map<string, PlayerView>();
-  private readonly critters = new Map<string, Sprite>();
+  private readonly critters = new Map<string, CritterVisual>();
 
   sync(opts: {
     readonly ysortLayer: Container;
@@ -137,7 +146,7 @@ export class AmbientTownsfolkLayer {
   }): void {
     if (!opts.inTown) {
       for (const v of this.walkers.values()) v.root.visible = false;
-      for (const s of this.critters.values()) s.visible = false;
+      for (const s of this.critters.values()) s.root.visible = false;
       return;
     }
     this.syncWalkers(opts);
@@ -165,25 +174,39 @@ export class AmbientTownsfolkLayer {
     }
   }
 
-  private syncCritters(opts: { readonly ysortLayer: Container; readonly localPlayer: PlayerSnapshot | undefined; readonly timeSec: number }): void {
+  private createCritterVisual(c: AmbientCritterSpec, ysortLayer: Container): CritterVisual {
+    const root = new Container();
+    const shadow = new Graphics();
+    shadow.ellipse(0, 0, 4.8, 1.9).fill({ color: 0x0c1018, alpha: 0.34 });
+    shadow.visible = c.species !== "duck";
+    const sprite = new Sprite(getCritterTexture(c.species));
+    sprite.anchor.set(0.5, 0.90);
+    root.addChild(shadow, sprite);
+    ysortLayer.addChild(root);
+    return { root, shadow, sprite };
+  }
+
+  private syncCritters(opts: {
+    readonly ysortLayer: Container; readonly cache: WorldChunkCache;
+    readonly localPlayer: PlayerSnapshot | undefined; readonly timeSec: number;
+  }): void {
     for (let i = 0; i < GOLDEN_AMBIENT_CRITTERS.length; i++) {
       const c = GOLDEN_AMBIENT_CRITTERS[i]!;
-      let sp = this.critters.get(c.id);
-      if (!sp) {
-        sp = new Sprite(getCritterTexture(c.species));
-        sp.anchor.set(0.5, 0.85);
-        this.critters.set(c.id, sp);
-        opts.ysortLayer.addChild(sp);
+      let vis = this.critters.get(c.id);
+      if (!vis) {
+        vis = this.createCritterVisual(c, opts.ysortLayer);
+        this.critters.set(c.id, vis);
       }
-      sp.visible = true;
-      const pos = sampleCritterPosition(c, i, opts.timeSec);
-      const wx = pos.x;
-      const wy = pos.y;
+      vis.root.visible = true;
+      const { x: wx, y: wy } = sampleCritterPosition(c, i, opts.timeSec);
+      const elev = c.species === "duck" ? 0 : opts.cache.tileAt(Math.floor(wx), Math.floor(wy)).elevation;
       const scatter = c.species === "pigeon" && opts.localPlayer && Math.hypot(opts.localPlayer.x - wx, opts.localPlayer.y - wy) < 3.0;
-      const elev = c.species === "duck" ? 0 : getHavenholdElevationAt(wx, wy);
-      sp.position.set(wx * TILE_PX, wy * TILE_PX - elev * ELEVATION_LIFT_PX - (scatter ? 6 : 0));
-      sp.scale.x = Math.cos(opts.timeSec * 0.7 + i * 1.9) >= 0 ? 1 : -1;
-      sp.zIndex = Math.round(wy * TILE_PX) + elev * 2;
+      const hopPx = scatter ? Math.abs(Math.sin(opts.timeSec * 14 + i)) * 2.4 : 0;
+      vis.root.position.set(wx * TILE_PX, wy * TILE_PX - elev * ELEVATION_LIFT_PX);
+      vis.sprite.position.y = -hopPx;
+      vis.sprite.scale.x = Math.cos(opts.timeSec * 0.7 + i * 1.9) >= 0 ? 1 : -1;
+      vis.shadow.scale.set(Math.max(0.7, 1 - hopPx * 0.08));
+      vis.root.zIndex = Math.round(wy * TILE_PX) + elev * 2;
     }
   }
 }

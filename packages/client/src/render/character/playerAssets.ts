@@ -35,7 +35,7 @@ export interface PlayerRigMeta {
 }
 
 const RIG_META_URL = "/assets/player/player-rig.json";
-const MAX_CACHED_LAYER_IMAGES = 64;
+const MAX_CACHED_LAYER_IMAGES = 128;
 
 let rigMeta: PlayerRigMeta | null = null;
 let rigBakeVersion = 0;
@@ -202,6 +202,13 @@ export function ensurePlayerLayersLoaded(layerIds: readonly string[], onReady: (
   void Promise.all(missing.map((id) => loadSingleLayer(id))).then((imgs) => {
     if (imgs.some(Boolean)) onReady();
   });
+}
+
+export async function preloadPlayerLayers(layerIds: readonly string[]): Promise<void> {
+  if (!rigMeta) return;
+  const allowed = new Set(rigMeta.layers);
+  const missing = [...new Set(layerIds)].filter((id) => !layerImages.has(id) && allowed.has(id));
+  if (missing.length > 0) await Promise.all(missing.map((id) => loadSingleLayer(id)));
 }
 
 export function isPlayer3dReady(): boolean {

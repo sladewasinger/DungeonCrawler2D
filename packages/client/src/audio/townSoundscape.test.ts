@@ -10,7 +10,7 @@ describe("Havenhold Town Soundscape [REQ-P14-37]", () => {
   it("resolves distinct day/night district beds across all 7 zones and ducks cleanly in dialogue", () => {
     const zones = new Set<string>();
     const samples: readonly [number, number][] = [
-      [-6, -5], [-42, -5], [25, -5], [-6, -42], [-42, -45], [-6, 25], [44, -54],
+      [-6, -5], [-42, -5], [25, -5], [-6, -42], [-42, -45], [-6, 38], [44, -54],
     ];
     for (const [x, y] of samples) {
       const day = resolveTownSoundscapeProfile({ x, y, dayPhase: 0.5, dialogueOpen: false });

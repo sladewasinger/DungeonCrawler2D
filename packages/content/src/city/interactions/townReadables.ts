@@ -6,9 +6,9 @@ export type { TownReadableDef };
 export { NOTICE_BOARD_POSTS };
 
 export const STATIC_TOWN_READABLES: readonly TownReadableDef[] = applyZonePointOverrides([
-  { id: "sign-plaza-fork", category: "signpost", title: "Central Fork Signpost", body: "North: Civic Heights & Guild Hall | West: Anvil Row & Mill Gate | East: Canalside Quays | South: The Sump", zoneId: "overworld", x: 3.2, y: 1.2 },
-  { id: "plaque-founder", category: "statue-plaque", title: "Founder Halvard Plaque", body: "Raised Year Zero upon the Three Terraces: \"So long as stone meets mortar, no traveler sleeps unsheltered.\"", zoneId: "overworld", x: -2.0, y: -35.5 },
-  { id: "plaque-knight", category: "statue-plaque", title: "Sentinel Knight Memorial", body: "In honor of the Seventh Watch who held Mill Gate against the First Collapse.", zoneId: "overworld", x: 14.5, y: -39.5 },
+  { id: "sign-plaza-fork", category: "signpost", title: "Central Fork Signpost", body: "North: Civic Heights & Guild Hall | West: Anvil Row & Mill Gate | East: Canalside Quays | South: The Sump", zoneId: "overworld", x: 3.2, y: 1.8 },
+  { id: "plaque-founder", category: "statue-plaque", title: "Founder Halvard Plaque", body: "Raised Year Zero upon the Three Terraces: \"So long as stone meets mortar, no traveler sleeps unsheltered.\"", zoneId: "overworld", x: -2.0, y: -33.5 },
+  { id: "plaque-knight", category: "statue-plaque", title: "Sentinel Knight Memorial", body: "In honor of the Seventh Watch who held Mill Gate against the First Collapse.", zoneId: "overworld", x: 14.5, y: -39.0 },
   { id: "menu-flagon", category: "shop-menu", title: "Rusty Flagon Taproom Slate", body: "Spiced Venison Stew 6g | Smoked Canalside Herring 4g | Hot Berry Cider 3g | Warm Bunk Rest 5g", zoneId: "overworld", x: 25.0, y: -6.8 },
   { id: "menu-bakery", category: "shop-menu", title: "Sera's Hearthstone Chalkboard", body: "Honey Bun 2g | Cinnamon Loaf 4g | Hardtack Delve Ration 5g — Baked daily at 04:30!", zoneId: "overworld", x: -17.5, y: 15.2 },
   { id: "menu-tea-house", category: "shop-menu", title: "Wren's Courtyard Menu", body: "Jasmine Steep 3g | Ginger-Root Tonic 5g | Rosewater Biscuit Plate 4g", zoneId: "overworld", x: 10.2, y: 18.8 },

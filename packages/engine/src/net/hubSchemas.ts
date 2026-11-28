@@ -10,11 +10,7 @@ export const FogChunkDeltaSchema = z.object({
 
 export type FogChunkDeltaSnapshot = z.infer<typeof FogChunkDeltaSchema>;
 
-export const ActiveBountyStateSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().min(1),
-  targetKind: z.string().min(1),
+const TASK_PROGRESS_FIELDS = {
   progress: z.number().int().nonnegative(),
   required: z.number().int().positive(),
   rewardGold: z.number().int().nonnegative(),
@@ -22,6 +18,14 @@ export const ActiveBountyStateSchema = z.object({
   rewardCount: z.number().int().positive().optional(),
   accepted: z.boolean(),
   claimed: z.boolean(),
+};
+
+export const ActiveBountyStateSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  targetKind: z.string().min(1),
+  ...TASK_PROGRESS_FIELDS,
 });
 
 export type ActiveBountyState = z.infer<typeof ActiveBountyStateSchema>;
@@ -32,13 +36,7 @@ export const ActiveQuestStateSchema = z.object({
   description: z.string().min(1),
   dialogue: z.string().min(1),
   hintText: z.string().min(1),
-  progress: z.number().int().nonnegative(),
-  required: z.number().int().positive(),
-  rewardGold: z.number().int().nonnegative(),
-  rewardItemId: z.string().min(1).optional(),
-  rewardCount: z.number().int().positive().optional(),
-  accepted: z.boolean(),
-  claimed: z.boolean(),
+  ...TASK_PROGRESS_FIELDS,
 });
 
 export type ActiveQuestState = z.infer<typeof ActiveQuestStateSchema>;

@@ -1,5 +1,5 @@
 /** Category-colored [M] Overworld Map pins, Waystone '?' beacons, and discovery counter formatting. */
-import { HAVENHOLD_LAYOUT, getBiomeEntry } from "@dc2d/content";
+import { getActiveTownLayout, getBiomeEntry, type TownLayoutSource } from "@dc2d/content";
 import type { InteriorId } from "@dc2d/contracts";
 import { drawShieldBadge } from "./fogOverlay.js";
 import {
@@ -7,7 +7,17 @@ import {
   type DiscoveryStateSnapshot, type PoiCategory, type PoiKind, type WorldChunkCache,
 } from "@dc2d/engine";
 
-const ENTERABLE_DOORS = HAVENHOLD_LAYOUT.buildings.flatMap((b) => (b.enterable && b.doors[0] ? [{ x: b.doors[0].x + 0.5, y: b.doors[0].y + 0.5 }] : []));
+interface EnterableDoorPin { readonly x: number; readonly y: number }
+let cachedDoorLayout: TownLayoutSource | null = null;
+let cachedEnterableDoors: readonly EnterableDoorPin[] = [];
+
+function getActiveEnterableDoors(): readonly EnterableDoorPin[] {
+  const layout = getActiveTownLayout();
+  if (layout === cachedDoorLayout) return cachedEnterableDoors;
+  cachedDoorLayout = layout;
+  cachedEnterableDoors = layout.buildings.flatMap((b) => (b.enterable && b.doors[0] ? [{ x: b.doors[0].x + 0.5, y: b.doors[0].y + 0.5 }] : []));
+  return cachedEnterableDoors;
+}
 
 const CATEGORY_PIN: Readonly<Record<PoiCategory, { readonly color: string; readonly shape: "diamond" | "star" | "square" | "cross" | "dot" }>> = {
   shrine: { color: "#38bdf8", shape: "diamond" },
@@ -173,7 +183,7 @@ function drawHavenholdOverlays(opts: {
     const py = center + (gate.y - opts.localY) * opts.zoom;
     if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#fbbf24", shape: "diamond" });
   }
-  for (const shop of ENTERABLE_DOORS) {
+  for (const shop of getActiveEnterableDoors()) {
     const px = center + (shop.x - opts.localX) * opts.zoom;
     const py = center + (shop.y - opts.localY) * opts.zoom;
     if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#4ade80", shape: "dot" });

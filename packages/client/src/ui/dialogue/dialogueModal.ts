@@ -44,7 +44,7 @@ export class DialogueModal {
   private readonly askedTopicIds = new Set<string>();
   private npcZoneId: string | undefined;
   private cachedMenuEntries: ReturnType<typeof buildDialogueChoiceEntries> = [];
-  private charIdx = 0; private stepAccMs = 0; private lastTickMs = 0; private lastProgressFp = "";
+  private charIdx = 0; private stepAccMs = 0; private lastTickMs = 0; private lastProgressFp = ""; private openedAtMs = 0;
   private readonly choiceCtrl = new DialogueChoiceController();
 
   private handleModalKey(ev: KeyboardEvent): boolean {
@@ -64,6 +64,7 @@ export class DialogueModal {
     this.barsEl.append(domNode("div", "ow-dlg-bar"), domNode("div", "ow-dlg-bar"));
     this.boxEl = domNode("section", "ow-dlg-box"); this.boxEl.hidden = true;
     this.boxEl.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") this.choiceCtrl.clearSelection(); });
+    this.boxEl.addEventListener("click", (e) => { if (performance.now() - this.openedAtMs < 240) { e.preventDefault(); e.stopPropagation(); } }, true);
     this.portrait = document.createElement("canvas");
     this.portrait.width = 96; this.portrait.height = 96; this.portrait.className = "ow-dlg-portrait";
     this.speakerEl = domNode("span", "ow-dlg-speaker");
@@ -112,7 +113,7 @@ export class DialogueModal {
     this.updateAffinityBar(score);
     this.rebuildChoices(npc, { choices, topics }, opts.inv);
     this.playLine(line, "neutral");
-    this.barsEl.hidden = false; this.boxEl.hidden = false;
+    this.barsEl.hidden = false; this.boxEl.hidden = false; this.openedAtMs = performance.now();
     window.addEventListener("keydown", this.onWindowKey, true);
     this.actions.onFocusChange(opts.pos, npc.id);
     return true;

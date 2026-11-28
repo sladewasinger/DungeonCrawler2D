@@ -1,6 +1,7 @@
 /** Discovery Index / Codex [K]: Bestiary (spotted vs >=1 kill), Wildlife, Townsfolk, Landmarks & Stats. */
 import { CITY_NPC_ROSTER, getAffinityTier } from "@dc2d/content";
 import { POI_CATALOG_LIST, type CityProgressSnapshot } from "@dc2d/engine";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 import type { DiscoveryIndexState } from "./discoveryIndexStore.js";
@@ -75,17 +76,11 @@ export class DiscoveryIndexModal {
 
   constructor(host: HTMLElement, onClose: () => void) {
     ensureDiscoveryIndexStyles();
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-discovery-index-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Discovery Index / Codex [K]";
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", onClose);
-    head.append(title, close);
-    this.tabsEl = domNode("div", "ow-hub-tabs");
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, this.tabsEl, this.bodyEl);
-    host.append(this.el);
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-discovery-index-modal",
+      title: "Discovery Index / Codex [K]", withTabs: true, onClose,
+    });
+    this.el = chrome.el; this.tabsEl = chrome.tabsEl; this.bodyEl = chrome.bodyEl;
   }
 
   isOpen(): boolean { return this.open; }

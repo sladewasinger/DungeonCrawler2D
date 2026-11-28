@@ -10,6 +10,7 @@ import type { SettingsPrefs } from "./settingsPrefs.js";
 export type SettingsViewId = "home" | "graphics" | "gameplay" | "audio" | "controls" | "confirmRespawn";
 
 const CLS_TILE = "ow-settings-tile";
+const CLS_NAV_GRID = "ow-settings-nav-grid";
 const CLS_ROW = "ow-settings-row";
 const CLS_ACTIONS = "ow-settings-actions";
 
@@ -60,13 +61,13 @@ export interface SettingsTabsHooks {
 export function buildHomePausePanel(hooks: SettingsTabsHooks): HTMLDivElement {
   const wrap = makeNode("div", "ow-settings-home");
   const resume = makePillBtn("Resume Adventure", hooks.onResume, "ow-settings-primary ow-settings-full");
-  const grid = makeNode("div", "ow-settings-nav-grid");
+  const grid = makeNode("div", CLS_NAV_GRID);
   for (const [id, lbl] of [["graphics", "Graphics"], ["gameplay", "Gameplay"], ["audio", "Audio"], ["controls", "Controls"]] as const) {
     const b = makePillBtn(lbl, () => hooks.onNavigate(id), CLS_TILE);
     b.dataset.testid = `settings-tab-${id}`;
     grid.append(b);
   }
-  const sessionRow = makeNode("div", "ow-settings-nav-grid");
+  const sessionRow = makeNode("div", CLS_NAV_GRID);
   const heroBtn = makePillBtn("Change Hero", () => { hooks.onResume(); hooks.onToggleCharacter(); }, CLS_TILE);
   const titleBtn = makePillBtn("Title Screen", () => { hooks.onResume(); hooks.onReturnToTitle(); }, CLS_TILE);
   sessionRow.append(heroBtn, titleBtn);
@@ -76,12 +77,12 @@ export function buildHomePausePanel(hooks: SettingsTabsHooks): HTMLDivElement {
   wrap.append(resume, grid, sessionRow, respawnBtn);
 
   if (hooks.isLocalDebug) {
-    const devSec = makeSection("Localhost Debug");
+    const devRow = makeNode("div", CLS_NAV_GRID);
     const hb = makeToggleRow("Debug Hitboxes", hooks.prefs().showHitboxes, (v) => hooks.onUpdatePrefs({ showHitboxes: v }));
-    const devRow = makeNode("div", CLS_ACTIONS);
-    if (hooks.resetBtn) devRow.append(hooks.resetBtn);
-    devSec.append(hb.row, devRow);
-    wrap.append(devSec);
+    hb.row.className = `ow-pill ${CLS_TILE}`;
+    if (hooks.resetBtn) hooks.resetBtn.classList.add(CLS_TILE);
+    devRow.append(hb.row, ...(hooks.resetBtn ? [hooks.resetBtn] : []));
+    wrap.append(devRow);
   }
   return wrap;
 }

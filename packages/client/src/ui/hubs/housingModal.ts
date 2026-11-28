@@ -1,6 +1,7 @@
 /** Player City Cottage Deed Purchase, Entry, and Interior Furniture Decorator Modal [REQ-P9-34]. */
 import { COTTAGE_DEED_COST, COTTAGE_FURNITURE_CATALOG, getCottageFurnitureDef } from "@dc2d/content";
 import type { PlacedFurnitureRecord } from "@dc2d/engine";
+import { buildHubModalChrome } from "../dom/modalNotice.js";
 import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
 import { domNode } from "../hud/slotRenderer.js";
 
@@ -21,13 +22,12 @@ export interface HousingModalActions {
 export class HousingModal {
   readonly el: HTMLElement;
   private readonly goldEl: HTMLSpanElement;
-  private readonly noticeEl: HTMLDivElement;
   private readonly bodyEl: HTMLDivElement;
+  readonly showNotice: (text: string) => void;
   private readonly cottageTabBtn: HTMLButtonElement;
   private readonly catalogTabBtn: HTMLButtonElement;
   private tab: "cottage" | "catalog" = "cottage";
   private page = 0;
-  private noticeTimer: number | null = null;
   private lastFp = "";
   private lastOpts: {
     readonly gold: number; readonly ownsCottage: boolean;
@@ -35,30 +35,14 @@ export class HousingModal {
   } | null = null;
 
   constructor(host: HTMLElement, private readonly actions: HousingModalActions) {
-    this.el = domNode("section", "ow-modal ow-hub-modal ow-housing-modal");
-    this.el.hidden = true;
-    const head = domNode("div", "ow-modal-head");
-    const title = domNode("span"); title.textContent = "Newbury Cottage & Estate";
-    const right = domNode("div"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
-    this.goldEl = domNode("span", "ow-gold-badge");
-    const close = domNode("button", "ow-pill"); close.type = "button"; close.textContent = "Close";
-    close.addEventListener("click", () => this.actions.onClose());
-    right.append(this.goldEl, close);
-    head.append(title, right);
-    const tabs = domNode("div", "ow-hub-tabs");
+    const chrome = buildHubModalChrome({
+      host, className: "ow-modal ow-hub-modal ow-housing-modal", title: "Newbury Cottage & Estate",
+      withGold: true, withTabs: true, withNotice: true, onClose: () => this.actions.onClose(),
+    });
+    this.el = chrome.el; this.goldEl = chrome.goldEl; this.bodyEl = chrome.bodyEl; this.showNotice = chrome.showNotice;
     this.cottageTabBtn = this.makeTabBtn("My Cottage", "cottage");
     this.catalogTabBtn = this.makeTabBtn("Furnish Catalog", "catalog");
-    tabs.append(this.cottageTabBtn, this.catalogTabBtn);
-    this.noticeEl = domNode("div", "ow-hub-notice"); this.noticeEl.hidden = true;
-    this.bodyEl = domNode("div", "ow-hub-scroll");
-    this.el.append(head, tabs, this.noticeEl, this.bodyEl);
-    host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text; this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; }, 2600);
+    chrome.tabsEl.append(this.cottageTabBtn, this.catalogTabBtn);
   }
 
   private makeTabBtn(label: string, target: "cottage" | "catalog"): HTMLButtonElement {
