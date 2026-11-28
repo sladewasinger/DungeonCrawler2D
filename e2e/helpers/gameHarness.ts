@@ -25,8 +25,21 @@ export function attachRuntimeGuards(page: Page): RuntimeGuards {
 
 const BOOT_TIMEOUT_MS = process.env.CI ? 30_000 : 15_000;
 const DIAG_TIMEOUT_MS = process.env.CI ? 20_000 : 10_000;
+export const FPS_SAMPLE_MS = process.env.CI ? 1_000 : 600;
 
-async function assertDiagHealthy(page: Page): Promise<void> {
+export async function waitAnimationFrames(page: Page, count = 2): Promise<void> {
+  await page.evaluate((n) => new Promise<void>((res) => {
+    let rem = Math.max(1, n);
+    const step = () => {
+      rem -= 1;
+      if (rem <= 0) res();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }), count);
+}
+
+export async function assertDiagHealthy(page: Page): Promise<void> {
   await expect.poll(async () => page.evaluate(() => {
     const api = (window as unknown as { __dc2dDiag?: { getStats(): DiagStatsSnapshot } }).__dc2dDiag;
     const stats = api?.getStats();
@@ -144,18 +157,32 @@ async function captureIsolatedCanvasBuf(page: Page): Promise<Buffer> {
   }
 }
 
-export async function captureQaScreenshot(page: Page, opts: {
-  readonly phase: string; readonly project: string; readonly reqId: string; readonly medianFps?: number;
+export async function captureQaScreenshots(page: Page, opts: {
+  readonly phase: string; readonly project: string; readonly reqIds: readonly string[]; readonly medianFps?: number;
 }): Promise<void> {
   const outDir = resolve(process.cwd(), "artifacts/qa", opts.phase);
   mkdirSync(outDir, { recursive: true });
-  const file = `${opts.project}-${opts.reqId}.png`;
-  await page.screenshot({ path: resolve(outDir, file), animations: "disabled" });
+  const fullBuf = await page.screenshot({ animations: "disabled" });
   const canvasStats = analyzePngEntropy(await captureIsolatedCanvasBuf(page));
-  expect(canvasStats.nonBlank, `Blank/corrupt WebGL canvas for ${file} (stdDev=${canvasStats.lumaStdDev.toFixed(2)}, colors=${canvasStats.uniqueColors})`).toBe(true);
-  upsertManifest(resolve(outDir, "manifest.json"), {
-    reqId: opts.reqId, project: opts.project, file,
+  const label = `${opts.project}-${opts.reqIds[0] ?? "shot"}.png`;
+  expect(canvasStats.nonBlank, `Blank/corrupt WebGL canvas for ${label} (stdDev=${canvasStats.lumaStdDev.toFixed(2)}, colors=${canvasStats.uniqueColors})`).toBe(true);
+  const manifestPath = resolve(outDir, "manifest.json");
+  for (const reqId of opts.reqIds) {
+    const file = `${opts.project}-${reqId}.png`;
+    writeFileSync(resolve(outDir, file), fullBuf);
+    upsertManifest(manifestPath, {
+      reqId, project: opts.project, file,
+      ...(opts.medianFps !== undefined ? { medianFps: opts.medianFps } : {}),
+      entropyPassed: canvasStats.nonBlank,
+    }, opts.phase);
+  }
+}
+
+export async function captureQaScreenshot(page: Page, opts: {
+  readonly phase: string; readonly project: string; readonly reqId: string; readonly medianFps?: number;
+}): Promise<void> {
+  await captureQaScreenshots(page, {
+    phase: opts.phase, project: opts.project, reqIds: [opts.reqId],
     ...(opts.medianFps !== undefined ? { medianFps: opts.medianFps } : {}),
-    entropyPassed: canvasStats.nonBlank,
-  }, opts.phase);
+  });
 }

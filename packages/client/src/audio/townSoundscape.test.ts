@@ -1,5 +1,5 @@
 /** Unit checks for Havenhold 7-district soundscape, night shift, bell chime, ducking & footstep timbres [REQ-P14-37]. */
-import { TOWN_SURFACES } from "@dc2d/content";
+import { TOWN_SURFACES, getActiveTownLayout } from "@dc2d/content";
 import { describe, expect, it } from "vitest";
 import {
   DIALOGUE_DUCK_FACTOR, allSurfaceTimbresMapped, detectHourlyBellChime,
@@ -9,9 +9,13 @@ import {
 describe("Havenhold Town Soundscape [REQ-P14-37]", () => {
   it("resolves distinct day/night district beds across all 7 zones and ducks cleanly in dialogue", () => {
     const zones = new Set<string>();
-    const samples: readonly [number, number][] = [
-      [-6, -5], [-42, -5], [25, -5], [-6, -42], [-42, -45], [-6, 38], [44, -54],
-    ];
+    const samples = getActiveTownLayout().zones
+      .filter((z) => z.kind === "district")
+      .map((z): readonly [number, number] => {
+        const xs = z.polygon.map((p) => p[0]);
+        const ys = z.polygon.map((p) => p[1]);
+        return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+      });
     for (const [x, y] of samples) {
       const day = resolveTownSoundscapeProfile({ x, y, dayPhase: 0.5, dialogueOpen: false });
       const night = resolveTownSoundscapeProfile({ x, y, dayPhase: 0.92, dialogueOpen: false });

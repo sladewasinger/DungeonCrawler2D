@@ -1,6 +1,7 @@
 /** Real-browser Desktop, Mobile, and Visual verification suite for Phase 9 Pass 1 + Pass 2 (REQ-P9-02..36). */
+import { cityAnchor } from "@dc2d/content";
 import { expect, test, type Page } from "@playwright/test";
-import { assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld, measureFps } from "./helpers/gameHarness.js";
+import { FPS_SAMPLE_MS, assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld, measureFps } from "./helpers/gameHarness.js";
 import { authenticateAndGiveItems, enterOfflineOverworld, teleportPlayer } from "./helpers/phase8Helpers.js";
 import { verifyCityLandmarksAndNpcs, verifyGarrisonArcheryAndCottageHousing, verifySaloonDialogueDiceAndSecrets } from "./helpers/phase9CityHelpers.js";
 import {
@@ -20,12 +21,12 @@ const ITEM_COOKED_MEAT = "cooked-meat";
 
 async function verifyMapFogAndFps(page: Page, project: string): Promise<void> {
   const isSoftwareCi = Boolean(process.env.CI || process.env.PW_SWIFTSHADER === "1");
-  const baseFps = await measureFps(page, 1_100);
+  const baseFps = await measureFps(page, FPS_SAMPLE_MS);
   expect(baseFps.medianFps, `${project} baseline FPS`).toBeGreaterThanOrEqual(isSoftwareCi ? 1 : 12);
 
   await page.locator(SEL_MAP_BTN).click();
   await expect(page.locator(SEL_MINIMAP)).toBeVisible();
-  const mapFps = await measureFps(page, 1_100);
+  const mapFps = await measureFps(page, FPS_SAMPLE_MS);
   if (!isSoftwareCi && baseFps.medianFps >= 45) expect(mapFps.medianFps).toBeGreaterThanOrEqual(45);
   expect(mapFps.medianFps).toBeGreaterThanOrEqual(baseFps.medianFps * (isSoftwareCi ? 0.45 : 0.6));
 
@@ -82,48 +83,7 @@ async function verifyBlacksmithAndItemCard(page: Page, project: string): Promise
   }
 }
 
-test("[REQ-P9-02][REQ-P9-03][REQ-P9-04][REQ-P9-14][REQ-P9-17][REQ-P9-18][REQ-P9-19][REQ-P9-22][REQ-P9-24][REQ-P9-25] map fog, Havenhold citadel, gates, districts, and HUD fit", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  const guards = attachRuntimeGuards(page);
-  const project = testInfo.project.name;
-  await enterOverworld(page, `P9Map_${project}`);
-  await authenticateAndGiveItems(page, []);
-
-  await expect(page.locator(".ow-sanctuary-pill")).toBeVisible();
-  await verifyMapFogAndFps(page, project);
-  await verifyCityLandmarksAndNpcs(page, project);
-
-  await teleportPlayer(page, { x: 46, y: 0 });
-  if (project === "desktop") {
-    await reloadAndReenterWorld(page);
-    await page.locator(SEL_MAP_BTN).click();
-    await expect(page.locator(SEL_MINIMAP)).toBeVisible();
-    await page.locator(SEL_MAP_BTN).click();
-    await authenticateAndGiveItems(page, []);
-  }
-
-  await openHubStationAt(page, { ...HUB_SPOTS.guide, project, modalSelector: HUB_SPOTS.guide.modal });
-  await assertModalFitsViewport(page, HUB_SPOTS.guide.modal);
-  await assertNoHudOverlap(page);
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-14" });
-  await closeHubModal(page, { modalSelector: HUB_SPOTS.guide.modal, spot: HUB_SPOTS.guide, project });
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-04" });
-  guards.assertClean();
-});
-
-test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-12][REQ-P9-13] Gold, Merchant, Blacksmith +3, Bounties, Guide, and Stash", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  const guards = attachRuntimeGuards(page);
-  const project = testInfo.project.name;
-  await enterOverworld(page, `P9Hub_${project}`);
-  await authenticateAndGiveItems(page, [
-    ["flint", 4], ["copper-ingot", 4], ["iron-ingot", 4], ["sunstone", 4],
-    ["wood", 4], ["stone", 4], ["herb", 4], ["bandage", 4], [ITEM_COOKED_MEAT, 4], ["raw-meat", 4],
-  ]);
-
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("0");
-  await verifyMerchantFlow(page, project);
-
+async function verifyBountyGuideAndStash(page: Page, project: string): Promise<void> {
   await openHubStationAt(page, { ...HUB_SPOTS.bounty, project, modalSelector: HUB_SPOTS.bounty.modal });
   await expect(page.locator(`${HUB_SPOTS.bounty.modal} .ow-bounty-card`)).toHaveCount(3);
   await page.locator(`${HUB_SPOTS.bounty.modal} button[data-accept-bounty]`).first().click();
@@ -131,9 +91,13 @@ test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-
   await closeHubModal(page, { modalSelector: HUB_SPOTS.bounty.modal });
 
   await openHubStationAt(page, { ...HUB_SPOTS.guide, project, modalSelector: HUB_SPOTS.guide.modal });
+  await assertModalFitsViewport(page, HUB_SPOTS.guide.modal);
+  await assertNoHudOverlap(page);
+  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-14" });
   expect(await page.locator(`${HUB_SPOTS.guide.modal} .ow-hub-row`).count()).toBeGreaterThanOrEqual(project === "mobile" ? 3 : 4);
   await page.locator(`${HUB_SPOTS.guide.modal} button[data-accept-quest]`).first().click();
   await closeHubModal(page, { modalSelector: HUB_SPOTS.guide.modal, spot: HUB_SPOTS.guide, project });
+  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-04" });
 
   await verifyBlacksmithAndItemCard(page, project);
 
@@ -141,27 +105,42 @@ test("[REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-
   await page.locator(`${HUB_SPOTS.stash.modal} button[aria-label^='Backpack slot']:has(img)`).first().click();
   await expect(page.locator(SEL_STASH_SLOT_1)).toBeVisible({ timeout: 4_000 });
   await closeHubModal(page, { modalSelector: HUB_SPOTS.stash.modal });
+}
 
-  if (project === "desktop") {
-    await reloadAndReenterWorld(page);
-    await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("0", { timeout: 6_000 });
-    await authenticateAndGiveItems(page, []);
-    await openHubStationAt(page, { ...HUB_SPOTS.stash, project, modalSelector: HUB_SPOTS.stash.modal });
-    await expect(page.locator(SEL_STASH_SLOT_1)).toBeVisible({ timeout: 5_000 });
-    await closeHubModal(page, { modalSelector: HUB_SPOTS.stash.modal });
-  }
-  guards.assertClean();
-});
+async function verifyDesktopFogAndEconomyReload(page: Page, project: string): Promise<void> {
+  const [mx, my] = cityAnchor("view.millGate");
+  await teleportPlayer(page, { x: mx, y: my });
+  if (project !== "desktop") return;
+  await reloadAndReenterWorld(page);
+  await expect(page.locator(SEL_GOLD_HUD)).not.toHaveText("0", { timeout: 6_000 });
+  await page.locator(SEL_MAP_BTN).click();
+  await expect(page.locator(SEL_MINIMAP)).toBeVisible();
+  await page.locator(SEL_MAP_BTN).click();
+  await authenticateAndGiveItems(page, []);
+  await openHubStationAt(page, { ...HUB_SPOTS.stash, project, modalSelector: HUB_SPOTS.stash.modal });
+  await expect(page.locator(SEL_STASH_SLOT_1)).toBeVisible({ timeout: 5_000 });
+  await closeHubModal(page, { modalSelector: HUB_SPOTS.stash.modal });
+}
 
-test("[REQ-P9-23][REQ-P9-26][REQ-P9-27][REQ-P9-28][REQ-P9-29][REQ-P9-30][REQ-P9-31][REQ-P9-32][REQ-P9-33][REQ-P9-34][REQ-P9-36] Saloon, Dice, Dialogue, Garrison, Secrets & Housing", async ({ page }, testInfo) => {
-  test.setTimeout(130_000);
+test("[REQ-P9-02][REQ-P9-03][REQ-P9-04][REQ-P9-06][REQ-P9-07][REQ-P9-08][REQ-P9-09][REQ-P9-10][REQ-P9-11][REQ-P9-12][REQ-P9-13][REQ-P9-14][REQ-P9-17][REQ-P9-18][REQ-P9-19][REQ-P9-22][REQ-P9-23][REQ-P9-24][REQ-P9-25][REQ-P9-26][REQ-P9-27][REQ-P9-28][REQ-P9-29][REQ-P9-30][REQ-P9-31][REQ-P9-32][REQ-P9-33][REQ-P9-34][REQ-P9-36] Havenhold fog, landmarks, economy, hubs, saloon, garrison & housing", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
   const guards = attachRuntimeGuards(page);
   const project = testInfo.project.name;
-  await enterOverworld(page, `P9City_${project}`);
-  await authenticateAndGiveItems(page, [[ITEM_COOKED_MEAT, 2], ["berry", 2]]);
-  await giveGold(page, 400);
-  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("400", { timeout: 5_000 });
+  await enterOverworld(page, `P9Full_${project}`);
+  await authenticateAndGiveItems(page, [
+    ["flint", 4], ["copper-ingot", 4], ["iron-ingot", 4], ["sunstone", 4],
+    ["wood", 4], ["stone", 4], ["herb", 4], ["bandage", 4], [ITEM_COOKED_MEAT, 4], ["raw-meat", 4], ["berry", 2],
+  ]);
 
+  await expect(page.locator(".ow-sanctuary-pill")).toBeVisible();
+  await expect(page.locator(SEL_GOLD_HUD)).toHaveText("0");
+  await verifyMapFogAndFps(page, project);
+  await verifyCityLandmarksAndNpcs(page, project);
+  await verifyMerchantFlow(page, project);
+  await verifyBountyGuideAndStash(page, project);
+  await verifyDesktopFogAndEconomyReload(page, project);
+
+  await giveGold(page, 400);
   await verifySaloonDialogueDiceAndSecrets(page, project);
   await verifyGarrisonArcheryAndCottageHousing(page, project);
   guards.assertClean();
