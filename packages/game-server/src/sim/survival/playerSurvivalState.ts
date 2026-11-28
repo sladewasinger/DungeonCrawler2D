@@ -1,5 +1,9 @@
 /** Player survival buff progression (Well-Fed & hearth-warmed Rested), stealth/snapshot helpers, and persistence hydration. */
-import { COMBAT_TUNING, SURVIVAL_BUFF_TUNING, clamp, computeSurvivalRegen, cloneInventoryState, sanitizeCharacterAppearance, type PlayerBubble, type PlayerSnapshot, type WorldChunkCache } from "@dc2d/engine";
+import {
+  COMBAT_TUNING, SURVIVAL_BUFF_TUNING, clamp, computeSurvivalRegen, cloneInventoryState, encodeFogMask, sanitizeCharacterAppearance,
+  type ActiveBountyState, type ActiveQuestState, type FogState, type InventorySlot, type PlayerBubble, type PlayerSnapshot, type WorldChunkCache,
+} from "@dc2d/engine";
+import type { PersistedCityProgress } from "../city/cityCoordinator.js";
 import { resolvePlayerGear } from "../combat/gearEffects.js";
 import type { CombatPlayerRef } from "../combatActions.js";
 import { playerCombatExtras } from "../combatSim.js";
@@ -26,7 +30,7 @@ export function computeDesiredPlayerDir(p: {
 
 function updateHearthWarmth(c: CombatPlayerRef["combat"], nearCampfire: boolean, dt: number): void {
   if (!nearCampfire || c.hitTimer > 0) { c.hearthWarmSec = Math.max(0, c.hearthWarmSec - dt * 2); return; }
-  c.hearthWarmSec += dt;
+  c.hearthWarmSec = Math.min(SURVIVAL_BUFF_TUNING.restedChargeSec, c.hearthWarmSec + dt);
   if (c.hearthWarmSec >= SURVIVAL_BUFF_TUNING.restedChargeSec) {
     c.restedTimer = Math.max(c.restedTimer, SURVIVAL_BUFF_TUNING.restedDurationSec);
   }
@@ -37,24 +41,36 @@ export function stepPlayerSurvivalBuffs(opts: {
 }): void {
   const c = opts.p.combat;
   c.wellFedTimer = Math.max(0, c.wellFedTimer - opts.dt);
+  c.invigoratedTimer = Math.max(0, c.invigoratedTimer - opts.dt);
   c.restedTimer = Math.max(0, c.restedTimer - opts.dt);
+  c.hotTimer = Math.max(0, c.hotTimer - opts.dt);
   updateHearthWarmth(c, opts.nearCampfire, opts.dt);
   if (c.respawnTimer > 0) return;
-  const regen = computeSurvivalRegen({ wellFedTimer: c.wellFedTimer, restedTimer: c.restedTimer, hitTimer: c.hitTimer });
+  const regen = computeSurvivalRegen({
+    wellFedTimer: c.wellFedTimer, restedTimer: c.restedTimer,
+    invigoratedTimer: c.invigoratedTimer, hotTimer: c.hotTimer, hitTimer: c.hitTimer,
+  });
   if (regen.hpPerSec > 0) c.hp = Math.min(c.maxHp, c.hp + regen.hpPerSec * opts.dt);
   if (regen.staminaBonusPerSec > 0 && c.swingTimer <= 0 && c.dodgeTimer <= 0) {
     c.stamina = Math.min(c.maxStamina, c.stamina + regen.staminaBonusPerSec * opts.dt);
   }
 }
 
-export function applySavedPlayerRecord(p: CombatPlayerRef & { x: number; y: number; elevation: number; appearance: PersistedPlayerRecord["appearance"] }, rec: PersistedPlayerRecord): void {
+export function applySavedPlayerRecord(
+  p: CombatPlayerRef & { x: number; y: number; elevation: number; gold: number; appearance: PersistedPlayerRecord["appearance"] },
+  rec: PersistedPlayerRecord,
+): void {
   p.x = rec.x;
   p.y = rec.y;
   p.elevation = rec.elevation;
+  p.gold = typeof rec.gold === "number" && Number.isFinite(rec.gold) ? Math.max(0, Math.floor(rec.gold)) : 0;
   p.appearance = sanitizeCharacterAppearance(rec.appearance);
   p.inventory = cloneInventoryState(rec.inventory);
+  if (rec.progression) p.progression = rec.progression;
   p.combat.wellFedTimer = rec.wellFedTimer ?? 0;
+  p.combat.invigoratedTimer = rec.invigoratedTimer ?? 0;
   p.combat.restedTimer = rec.restedTimer ?? 0;
+  p.combat.hotTimer = rec.hotTimer ?? 0;
 }
 
 export interface PersistablePlayerInput {
@@ -65,27 +81,47 @@ export interface PersistablePlayerInput {
   readonly x: number;
   readonly y: number;
   readonly elevation: number;
+  readonly gold: number;
+  readonly fog: FogState;
   readonly appearance: PersistedPlayerRecord["appearance"];
   readonly inventory: PersistedPlayerRecord["inventory"];
   readonly combat: CombatPlayerRef["combat"];
+  readonly progression?: PersistedPlayerRecord["progression"];
+}
+
+export interface PersistedHubExtras {
+  readonly stashSlots?: readonly InventorySlot[] | undefined;
+  readonly bounties?: readonly ActiveBountyState[] | undefined;
+  readonly quests?: readonly ActiveQuestState[] | undefined;
+  readonly cityProgress?: PersistedCityProgress | undefined;
+}
+
+function buildHubRecordFields(hubExtras: PersistedHubExtras | undefined) {
+  if (!hubExtras) return {};
+  return {
+    ...(hubExtras.stashSlots ? { stashSlots: hubExtras.stashSlots } : {}),
+    ...(hubExtras.bounties ? { bounties: hubExtras.bounties } : {}),
+    ...(hubExtras.quests ? { quests: hubExtras.quests } : {}),
+    ...(hubExtras.cityProgress ? { cityProgress: hubExtras.cityProgress } : {}),
+  };
 }
 
 export function toPersistedPlayerRecord(opts: {
   readonly p: PersistablePlayerInput;
   readonly normalizeName: (name: string) => string;
   readonly discovery?: PersistedPlayerRecord["discovery"];
+  readonly hubExtras?: PersistedHubExtras | undefined;
 }): PersistedPlayerRecord {
   const { p } = opts;
   return {
-    ownerKey: opts.normalizeName(p.name),
-    accountId: p.accountId,
-    ...(p.tokenHash ? { tokenHash: p.tokenHash } : {}),
-    x: p.x, y: p.y, elevation: p.elevation,
-    appearance: p.appearance,
-    inventory: cloneInventoryState(p.inventory),
-    wellFedTimer: p.combat.wellFedTimer,
-    restedTimer: p.combat.restedTimer,
+    ownerKey: opts.normalizeName(p.name), accountId: p.accountId, ...(p.tokenHash ? { tokenHash: p.tokenHash } : {}),
+    x: p.x, y: p.y, elevation: p.elevation, gold: p.gold, fogMask: encodeFogMask(p.fog),
+    appearance: p.appearance, inventory: cloneInventoryState(p.inventory),
+    wellFedTimer: p.combat.wellFedTimer, invigoratedTimer: p.combat.invigoratedTimer,
+    restedTimer: p.combat.restedTimer, hotTimer: p.combat.hotTimer,
+    ...(p.progression ? { progression: p.progression } : {}),
     ...(opts.discovery ? { discovery: opts.discovery } : {}),
+    ...buildHubRecordFields(opts.hubExtras),
   };
 }
 
@@ -94,10 +130,13 @@ export function buildPersistedPlayerList(opts: {
   readonly savedProfiles: Map<string, PersistedPlayerRecord>;
   readonly normalizeName: (name: string) => string;
   readonly discoveryFor?: ((playerId: string) => PersistedPlayerRecord["discovery"]) | undefined;
+  readonly hubExtrasFor?: ((accountId: string) => PersistedHubExtras | undefined) | undefined;
 }): readonly PersistedPlayerRecord[] {
   for (const p of opts.activePlayers) {
     opts.savedProfiles.set(p.accountId, toPersistedPlayerRecord({
-      p, normalizeName: opts.normalizeName, discovery: opts.discoveryFor?.(p.id),
+      p, normalizeName: opts.normalizeName,
+      discovery: opts.discoveryFor?.(p.id),
+      hubExtras: opts.hubExtrasFor?.(p.accountId),
     }));
   }
   return Array.from(opts.savedProfiles.values());
@@ -138,7 +177,10 @@ export function buildPlayerSnapshotRecord(
     readonly attackFlashTimer: number; readonly torchLit: boolean; readonly inWater: boolean;
     readonly inDeepWater: boolean; readonly lastAckSeq: number;
   },
-  extra: { readonly hasBedRespawn: boolean; readonly bubble: PlayerBubble | undefined; readonly cache?: WorldChunkCache | undefined },
+  extra: {
+    readonly hasBedRespawn: boolean; readonly respawnBedPos?: { readonly x: number; readonly y: number } | undefined;
+    readonly bubble: PlayerBubble | undefined; readonly cache?: WorldChunkCache | undefined; readonly gold?: number | undefined;
+  },
 ): PlayerSnapshot {
   return {
     id: p.id, name: p.name, x: p.x, y: p.y, elevation: p.elevation, facingX: p.facingX, facingY: p.facingY, aimX: p.aimX, aimY: p.aimY,
@@ -146,6 +188,8 @@ export function buildPlayerSnapshotRecord(
     stealthVis: p.stealthVis, inCover: p.inCover, attackFlash: p.attackFlashTimer > 0, torchLit: p.torchLit,
     inWater: p.inWater, inDeepWater: p.inDeepWater, lastAckSeq: p.lastAckSeq, heldItem: p.inventory.slots[p.selectedHotbar]?.itemId ?? null,
     appearance: p.appearance, armor: { ...p.inventory.armor }, hasBedRespawn: extra.hasBedRespawn,
+    ...(extra.gold !== undefined ? { gold: extra.gold } : {}),
+    ...(extra.respawnBedPos ? { respawnBedPos: extra.respawnBedPos } : {}),
     ...(extra.bubble ? { activeBubble: extra.bubble } : {}), ...playerCombatExtras(p, extra.cache),
   };
 }

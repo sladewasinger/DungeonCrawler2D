@@ -1,6 +1,7 @@
 /** World-space overhead pixel-framed speech bubble above PlayerView's name label. */
 import type { PlayerBubble } from "@dc2d/engine";
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, type Text } from "pixi.js";
+import { createCrispWorldText } from "../crispWorldText.js";
 
 const MAX_BUBBLE_TEXT_WIDTH = 280;
 const BUBBLE_SCALE = 0.22;
@@ -42,19 +43,18 @@ export class PlayerSpeechBubble {
       this.label.destroy(true);
       this.label = null;
     }
-    const txt = new Text({
+    const txt = createCrispWorldText({
       text: shout ? `! ${text}` : text,
-      resolution: 2,
-      roundPixels: false,
-      textureStyle: { scaleMode: "linear" },
-      style: {
-        fontSize: 28, fontWeight: "700", fill: shout ? 0xfef08a : 0xf8fafc,
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        wordWrap: true, wordWrapWidth: MAX_BUBBLE_TEXT_WIDTH, align: "center",
-      },
+      fill: shout ? 0xfef08a : 0xf8fafc,
+      worldSizePx: 28 * BUBBLE_SCALE,
+      fontWeight: "700",
+      strokeWidth: 0,
+      wordWrap: true,
+      wordWrapWidth: MAX_BUBBLE_TEXT_WIDTH,
+      align: "center",
+      anchorX: 0.5,
+      anchorY: 1,
     });
-    txt.anchor.set(0.5, 1);
-    txt.scale.set(BUBBLE_SCALE);
     txt.position.set(0, -PAD_Y - 3);
     this.label = txt;
     this.root.addChild(txt);

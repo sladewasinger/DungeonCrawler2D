@@ -7,7 +7,7 @@ import {
 } from "@dc2d/engine";
 import {
   forceRespawnPlayer, resolveDummyStrikeOnPlayer,
-  stepCombatTimers, stepPlayerBurnTimer, stepPlayerPoisonTimer, stepPlayerRespawn, tryHealConsumable,
+  stepCombatTimers, stepPlayerBurnTimer, stepPlayerPoisonTimer, stepPlayerRespawn,
   type CombatPlayerRef, type RespawnSpot,
 } from "./combatActions.js";
 import { applyAdminAction, type AdminActionRequest } from "./combat/adminActions.js";
@@ -26,8 +26,9 @@ import { ResourceHarvester } from "./survival/resourceHarvester.js";
 import { WorldWebNetwork } from "./webs/webNetwork.js";
 import { stepPlayerWebAndCocoonTimers } from "./webs/webCocoon.js";
 import { type WildlifeEntity } from "./wildlife/creatureSpecs.js";
-import { DiscoveryTracker } from "./frontier/discoveryTracker.js";
-import { PoiInteractionManager, tryExecutePlayerDodge } from "./frontier/poiInteractions.js";
+import { tryExecutePlayerDodge } from "./combat/dodgeRoll.js";
+import { DiscoveryTracker } from "./exploration/discoveryTracker.js";
+import { PoiInteractionManager } from "./exploration/poiInteractions.js";
 import {
   createPebbleProjectile, createWebProjectile, serializeProjectiles, stepProjectileList, type SimProjectile,
 } from "./wildlife/projectileSim.js";
@@ -64,6 +65,9 @@ export class CombatWorld {
   readonly webs = new WorldWebNetwork();
   readonly discovery = new DiscoveryTracker();
   readonly poiInteractions = new PoiInteractionManager();
+  onDiscoveryEvent?: ((opts: { readonly playerId: string; readonly kind: "discover" | "attune-waystone" }) => void) | undefined;
+  onArrowHitProp?: ((ownerId: string, prop: import("@dc2d/engine").ChunkProp) => void) | undefined;
+  onSparDummyDefeated?: ((actorId: string) => void) | undefined;
   private readonly projectiles: SimProjectile[] = [];
   private events: WorldEvent[] = [];
   private nextProjId = 1;
@@ -96,11 +100,19 @@ export class CombatWorld {
     this.stepOffense({ p, input, dt, playerName });
   }
 
+  private tryInteractPoiWithTracking(p: CombatPlayerRef): boolean {
+    const preIdx = this.events.length;
+    if (!this.poiInteractions.interactWithPoi({ player: p, cache: this.cache, loot: this.ecology.loot, discovery: this.discovery, simTimeSec: this.simTimeSec, events: this.events })) return false;
+    for (let i = preIdx; i < this.events.length; i++) {
+      if (this.events[i]?.kind === "waystoneAttune") this.onDiscoveryEvent?.({ playerId: p.id, kind: "attune-waystone" });
+    }
+    return true;
+  }
+
   private handleInteract(p: CombatPlayerRef, playerName: string): void {
-    if (this.ecology.openChest(p, undefined, this.events)) return;
-    if (this.ecology.pickupManualLoot(p, undefined, this.events)) return;
-    if (this.poiInteractions.interactWithPoi({ player: p, cache: this.cache, loot: this.ecology.loot, discovery: this.discovery, simTimeSec: this.simTimeSec, events: this.events })) return;
-    this.structures.bindNearestBed({ player: p, playerName, events: this.events });
+    if (this.ecology.openChest(p, undefined, this.events) || this.ecology.pickupManualLoot(p, undefined, this.events)) return;
+    if (this.harvester.forageNearestProp({ cache: this.cache, loot: this.ecology.loot, player: p, timeSec: this.simTimeSec, events: this.events })) return;
+    if (!this.tryInteractPoiWithTracking(p)) this.structures.bindNearestBed({ player: p, playerName, events: this.events });
   }
 
   pickupLoot(p: CombatPlayerRef, lootId?: string): boolean { return this.ecology.pickupManualLoot(p, lootId, this.events); }
@@ -111,34 +123,21 @@ export class CombatWorld {
     if (!res) return false;
     p.inventory = res.nextState; this.ecology.loot.spawnPlayerDrop(p, res.item); return true;
   }
-
   private handleDodgeOrBuffer(p: CombatPlayerRef, input: CombatInputFlags): void {
     if (!input.dodgeQueued || isTrappedOrDrowning(p)) return;
     const c = p.combat;
-    if (c.pendingSwing && canDodgeCancelSwing(c.pendingSwing)) {
-      clearSwingOnCancel(p);
-      this.startInputDodge(p, input);
-      return;
-    }
-    if (c.swingTimer > 0 || c.pendingSwing) {
-      c.bufferedAction = { kind: "dodge", expiresSec: this.simTimeSec + MELEE_FEEL_TUNING.inputBufferSec, dodgeDirX: input.dodgeDirX, dodgeDirY: input.dodgeDirY };
-      return;
-    }
+    if (c.pendingSwing && canDodgeCancelSwing(c.pendingSwing)) { clearSwingOnCancel(p); this.startInputDodge(p, input); return; }
+    if (c.swingTimer > 0 || c.pendingSwing) { c.bufferedAction = { kind: "dodge", expiresSec: this.simTimeSec + MELEE_FEEL_TUNING.inputBufferSec, dodgeDirX: input.dodgeDirX, dodgeDirY: input.dodgeDirY }; return; }
     this.startInputDodge(p, input);
   }
-
   private startInputDodge(p: CombatPlayerRef, input: Pick<CombatInputFlags, "moveX" | "moveY" | "dodgeDirX" | "dodgeDirY">): void {
     const hasDir = input.dodgeDirX !== undefined && input.dodgeDirY !== undefined;
     this.tryStartDodge(p, hasDir ? input.dodgeDirX! : input.moveX, hasDir ? input.dodgeDirY! : input.moveY);
   }
-
   respawnPlayerNow(p: CombatPlayerRef, spot?: RespawnSpot | null): void { forceRespawnPlayer(p, this.events, spot); }
-  placeStructure(opts: { readonly player: CombatPlayerRef; readonly playerName: string; readonly accountId?: string | undefined; readonly itemId: string; readonly x: number; readonly y: number }): boolean {
-    return Boolean(this.structures.placeStructure({ ...opts, cache: this.cache, loot: this.ecology.loot, events: this.events }));
-  }
-  setRespawnBed(opts: { readonly player: CombatPlayerRef; readonly playerName: string; readonly accountId?: string | undefined; readonly structureId: string }): boolean {
-    return this.structures.bindNearestBed({ ...opts, events: this.events });
-  }
+  placeStructure(opts: { readonly player: CombatPlayerRef; readonly playerName: string; readonly accountId?: string | undefined; readonly itemId: string; readonly x: number; readonly y: number; readonly rotation?: number | undefined }): boolean { return Boolean(this.structures.placeStructure({ ...opts, cache: this.cache, loot: this.ecology.loot, events: this.events })); }
+  dismantleStructure(opts: { readonly player: CombatPlayerRef; readonly playerName: string; readonly accountId?: string | undefined; readonly structureId: string }): boolean { return this.structures.dismantleStructure({ ...opts, cache: this.cache, loot: this.ecology.loot, events: this.events }); }
+  setRespawnBed(opts: { readonly player: CombatPlayerRef; readonly playerName: string; readonly accountId?: string | undefined; readonly structureId: string }): boolean { return this.structures.bindNearestBed({ ...opts, events: this.events }); }
 
   private stepActiveSwingTimeline(opts: {
     readonly p: CombatPlayerRef; readonly players: Map<string, CombatPlayerRef>; readonly input: CombatInputFlags; readonly dt: number;
@@ -198,8 +197,9 @@ export class CombatWorld {
   private tryItemAction(p: CombatPlayerRef, heldId: string | null, playerName: string): boolean {
     if (!heldId) return false;
     if (heldId === "stone") return this.throwPebble(p, true);
-    if (getItemDef(heldId)?.placeStructure) return this.placeStructure({ player: p, playerName, itemId: heldId, x: p.x + p.aimX * 1.5, y: p.y + p.aimY * 1.5 });
-    return tryHealConsumable(p, heldId, this.events);
+    const def = getItemDef(heldId);
+    if (def?.placeStructure) return this.placeStructure({ player: p, playerName, itemId: heldId, x: p.x + p.aimX * 1.5, y: p.y + p.aimY * 1.5 });
+    return Boolean(def && def.category === "consumable" && !def.weaponArchetype);
   }
 
   private throwPebble(p: CombatPlayerRef, consumeStone: boolean): boolean {
@@ -216,60 +216,55 @@ export class CombatWorld {
     const targets = Array.from(players.values());
     let discoveredAny = false;
     for (const pl of targets) {
-      if (this.discovery.trackNearbyPois({ playerId: pl.id, x: pl.x, y: pl.y, cache: this.cache, events: this.events })) discoveredAny = true;
+      if (this.discovery.trackNearbyPois({ playerId: pl.id, x: pl.x, y: pl.y, cache: this.cache, events: this.events })) {
+        discoveredAny = true;
+        this.onDiscoveryEvent?.({ playerId: pl.id, kind: "discover" });
+      }
     }
-    stepTrainingDummies({
-      dummies: this.dummies, dt, players: targets, events: this.events,
-      onStrike: (entity, target, dmg) => {
-        const hitPlayer = players.get(target.id);
-        if (hitPlayer) resolveDummyStrikeOnPlayer({ entity, target: hitPlayer, damage: dmg, events: this.events });
-      },
-    });
+    stepTrainingDummies({ dummies: this.dummies, dt, players: targets, events: this.events, onStrike: (entity, target, dmg) => { const hit = players.get(target.id); if (hit) resolveDummyStrikeOnPlayer({ entity, target: hit, damage: dmg, events: this.events }); } });
     this.webs.step({ cache: this.cache, players: targets, dt });
+    const preEcoEvents = this.events.length;
     this.ecology.step({
-      dt, timeSec, dayPhase,
+      dt, timeSec, dayPhase, events: this.events,
       players: targets.filter((p) => p.combat.respawnTimer <= 0).map((p) => Object.assign(p, { moving: Boolean(p.moving) })),
-      events: this.events,
       onStrike: (entity, target) => this.handleCreatureStrike(players, entity, target.id),
       spawnWeb: (spider, target) => this.projectiles.push(createWebProjectile({ id: `p${this.nextProjId++}`, spider, targetX: target.x, targetY: target.y })),
     });
-    stepProjectileList({ cache: this.cache, projectiles: this.projectiles, dummies: this.dummies, ecology: this.ecology, players, events: this.events, webs: this.webs, dt });
+    this.structures.damagePalisadesFromEvents({ events: this.events, fromIdx: preEcoEvents, cache: this.cache });
+    stepProjectileList({ cache: this.cache, projectiles: this.projectiles, dummies: this.dummies, ecology: this.ecology, players, events: this.events, webs: this.webs, onArrowHitProp: this.onArrowHitProp, dt });
+    emitSparDummyWins(this.events, preEcoEvents, this.onSparDummyDefeated);
     return discoveredAny;
   }
-
-  private handleCreatureStrike(players: Map<string, CombatPlayerRef>, entity: WildlifeEntity, targetId: string): void {
-    applyCreatureStrikeToPlayer({ hitPlayer: players.get(targetId), entity, cache: this.cache, events: this.events });
-  }
-
+  private handleCreatureStrike(players: Map<string, CombatPlayerRef>, entity: WildlifeEntity, targetId: string): void { applyCreatureStrikeToPlayer({ hitPlayer: players.get(targetId), entity, cache: this.cache, events: this.events }); }
   moveMultiplier(p: CombatPlayerRef): number { return computePlayerMoveMultiplier(p); }
   pushEvent(ev: WorldEvent): void { this.events.push(ev); }
-  snapshots() {
-    const eco = this.ecology.snapshots(); const webs = this.webs.snapshot();
-    return { entities: [...serializeDummies(this.dummies), ...eco.entities], projectiles: serializeProjectiles(this.projectiles), chests: eco.chests, groundLoot: eco.groundLoot, ...(webs ? { webs } : {}) };
-  }
+  snapshots(redactUnopened = false) { const eco = this.ecology.snapshots(redactUnopened); const webs = this.webs.snapshot(); return { entities: [...serializeDummies(this.dummies), ...eco.entities], projectiles: serializeProjectiles(this.projectiles), chests: eco.chests, groundLoot: eco.groundLoot, ...(webs ? { webs } : {}) }; }
   drainEvents(): WorldEvent[] { const out = this.events; this.events = []; return out; }
   debugSpawnNearPlayer(p: CombatPlayerRef, kind: Parameters<WorldEcology["debugSpawnNearPlayer"]>[1], count = 1): void { this.ecology.debugSpawnNearPlayer(p, kind, count); }
-  handleAdminAction(p: CombatPlayerRef, req: AdminActionRequest): boolean { return applyAdminAction({ player: p, webs: this.webs, events: this.events, req }); }
+  handleAdminAction(p: CombatPlayerRef, req: AdminActionRequest): boolean { return applyAdminAction({ player: p, cache: this.cache, webs: this.webs, events: this.events, req }); }
   handleChestRequest(p: CombatPlayerRef, req: { readonly t: "openChest" | "chestTransfer" | "chestTakeAll"; readonly chestId: string; readonly from?: "chest" | "inv"; readonly fromSlot?: number; readonly to?: "chest" | "inv"; readonly toSlot?: number; readonly quick?: boolean | undefined }): void {
     if (req.t === "openChest") this.ecology.openChest(p, req.chestId, this.events);
     else if (req.t === "chestTransfer") this.ecology.transferChest(p, req as Parameters<WorldEcology["transferChest"]>[1]);
     else this.ecology.takeAllChest(p, req.chestId, this.events);
   }
-
-  private tryStartDodge(p: CombatPlayerRef, moveX: number, moveY: number): void {
-    tryExecutePlayerDodge({ p, moveX, moveY, cost: DODGE_STAMINA_COST, durSec: DODGE_DURATION_SEC, iframeSec: DODGE_IFRAME_SEC, cdSec: DODGE_COOLDOWN_SEC, events: this.events });
-  }
-
+  private tryStartDodge(p: CombatPlayerRef, moveX: number, moveY: number): void { tryExecutePlayerDodge({ p, moveX, moveY, cost: DODGE_STAMINA_COST, durSec: DODGE_DURATION_SEC, iframeSec: DODGE_IFRAME_SEC, cdSec: DODGE_COOLDOWN_SEC, events: this.events }); }
   private fireArrowIfReady(p: CombatPlayerRef & { attackFlashTimer?: number }, chargeSec: number): void {
     if ((!p.combat.godMode && p.combat.stamina < 10) || !consumeItemFromSlots(p.inventory.slots, "arrow", 1)) return;
     spawnChargedBowArrow({ p, chargeSec, projId: `p${this.nextProjId++}`, projectiles: this.projectiles, ecology: this.ecology, events: this.events });
   }
-
   private stepBowAction(p: CombatPlayerRef & { attackFlashTimer?: number }, input: CombatInputFlags, dt: number): void {
     const c = p.combat;
     if (c.dodgeTimer > 0 || c.actionCooldown > 0) return;
     if (input.bowDrawing) { c.bowCharge = Math.min(COMBAT_TUNING.bow.maxChargeSec, c.bowCharge + dt * (1 + resolvePlayerGear(p).bowDrawSpeedMult)); return; }
     if (!input.bowReleaseQueued && c.bowCharge <= 0) return;
     const chargeSec = c.bowCharge; c.bowCharge = 0; this.fireArrowIfReady(p, chargeSec);
+  }
+}
+
+function emitSparDummyWins(events: readonly WorldEvent[], fromIdx: number, onWin?: (actorId: string) => void): void {
+  if (!onWin) return;
+  for (let i = fromIdx; i < events.length; i++) {
+    const ev = events[i];
+    if (ev?.kind === "hit" && ev.fatal && ev.targetId === "dummy-spar" && ev.actorId) onWin(ev.actorId);
   }
 }

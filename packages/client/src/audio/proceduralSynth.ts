@@ -200,7 +200,7 @@ export function computeTrackWindow(track: ProceduralTrackSpec, offsetSec: number
   };
 }
 
-function makeVoiceHandle(stopNode: (t: number) => void, gainNode: GainNode): ActiveTrackVoice {
+export function createVoiceStopHandle(stops: readonly ((t: number) => void)[], gainNode: GainNode): ActiveTrackVoice {
   let stopped = false;
   return {
     stop(atTime: number): void {
@@ -210,13 +210,14 @@ function makeVoiceHandle(stopNode: (t: number) => void, gainNode: GainNode): Act
         gainNode.gain.cancelScheduledValues(atTime);
         gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), atTime);
         gainNode.gain.exponentialRampToValueAtTime(0.0001, atTime + 0.012);
-        stopNode(atTime + 0.015);
-      } catch {
-        // Ignore voices that already finished cleanly.
-      }
+        for (const fn of stops) fn(atTime + 0.015);
+      } catch { /* voice finished cleanly */ }
     },
   };
 }
+
+const makeVoiceHandle = (stopNode: (t: number) => void, gainNode: GainNode): ActiveTrackVoice =>
+  createVoiceStopHandle([stopNode], gainNode);
 
 function scheduleToneTrack(opts: {
   readonly ctx: BaseAudioContext; readonly g: GainNode; readonly dst: AudioNode;
@@ -234,7 +235,7 @@ function scheduleToneTrack(opts: {
   return makeVoiceHandle((t) => osc.stop(t), opts.g);
 }
 
-export function scheduleProceduralTrack(opts: {
+function scheduleProceduralTrack(opts: {
   readonly ctx: BaseAudioContext; readonly dst: AudioNode; readonly track: ProceduralTrackSpec;
   readonly win: TrackWindow; readonly baseTime: number; readonly maxDur?: number | undefined;
 }): ActiveTrackVoice {

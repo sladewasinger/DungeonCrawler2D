@@ -1,6 +1,8 @@
 /** Dedicated crafting panel showing craftable recipes by default (optional Show Locked toggle). */
 import { RECIPE_CATALOG, getItemDef, maxStackForItem, type RecipeDef } from "@dc2d/content";
 import { canCraftRecipe, countItemInSlots, type InventorySnapshot } from "@dc2d/engine";
+import { isCompactPaginationViewport, renderPagedSection } from "../dom/pagedGrid.js";
+import { ensureBuffTrayStyles } from "./buffs/buffStyles.js";
 import { getItemIconUrl } from "../icons/itemIcons.js";
 import { domNode, slotsFingerprint } from "./slotRenderer.js";
 
@@ -8,29 +10,42 @@ const TAG_DIV = "div";
 const TAG_BTN = "button";
 const TAG_SPAN = "span";
 const CLS_PILL = "ow-pill";
+const CLS_STATION_PILL = "ow-station-pill";
 const CLS_SUB = "ow-craft-sub";
 
 export class CraftingPanel {
   readonly el: HTMLElement;
   private readonly listEl: HTMLDivElement;
+  private readonly stationsWrap: HTMLDivElement;
+  private readonly handBadge: HTMLSpanElement;
   private readonly campfireBadge: HTMLSpanElement;
+  private readonly workbenchBadge: HTMLSpanElement;
   private readonly lockedToggleBtn: HTMLButtonElement;
   private showLocked = false;
+  private page = 0;
   private lastFingerprint = "";
+  private lastInv: InventorySnapshot | null = null;
 
   constructor(
     host: HTMLElement,
     private readonly onCraft: (recipeId: string) => void,
     nav: { readonly onClose: () => void; readonly onOpenInventory: () => void },
   ) {
+    ensureBuffTrayStyles();
     this.el = domNode("section", "ow-modal ow-craft-modal");
     this.el.hidden = true;
-    this.campfireBadge = domNode(TAG_SPAN, CLS_SUB);
+    this.stationsWrap = domNode(TAG_DIV, "ow-craft-stations");
+    this.handBadge = domNode(TAG_SPAN, CLS_STATION_PILL); this.handBadge.textContent = "Hand"; this.handBadge.dataset.active = "true";
+    this.campfireBadge = domNode(TAG_SPAN, CLS_STATION_PILL); this.campfireBadge.textContent = "Campfire";
+    this.workbenchBadge = domNode(TAG_SPAN, CLS_STATION_PILL); this.workbenchBadge.textContent = "Workbench";
+    this.stationsWrap.append(this.handBadge, this.campfireBadge, this.workbenchBadge);
     this.lockedToggleBtn = domNode(TAG_BTN, CLS_PILL);
     this.lockedToggleBtn.type = TAG_BTN;
     this.lockedToggleBtn.addEventListener("click", () => {
       this.showLocked = !this.showLocked;
+      this.page = 0;
       this.lastFingerprint = "";
+      if (this.lastInv) this.sync(this.lastInv, true);
     });
 
     this.el.append(this.buildHeader(nav));
@@ -47,7 +62,7 @@ export class CraftingPanel {
     left.style.gap = "8px";
     const title = domNode(TAG_SPAN);
     title.textContent = "Crafting";
-    left.append(title, this.campfireBadge);
+    left.append(title, this.stationsWrap);
 
     const right = domNode(TAG_DIV);
     right.style.display = "flex";
@@ -68,20 +83,20 @@ export class CraftingPanel {
   sync(inv: InventorySnapshot, open: boolean): void {
     this.el.hidden = !open;
     if (!open) return;
-
-    const fp = `${slotsFingerprint(inv.slots, 0, inv.slots.length)}#${inv.nearCampfire}#${Boolean(inv.nearWorkbench)}#${this.showLocked}`;
+    this.lastInv = inv;
+    const fp = `${this.page}#${slotsFingerprint(inv.slots, 0, inv.slots.length)}#${inv.nearCampfire}#${Boolean(inv.nearWorkbench)}#${this.showLocked}`;
     if (fp === this.lastFingerprint) return;
     this.lastFingerprint = fp;
 
-    const stations = [inv.nearCampfire ? "Campfire" : "", inv.nearWorkbench ? "Workbench" : ""].filter(Boolean);
-    this.campfireBadge.textContent = stations.length > 0 ? `· ${stations.join(" + ")} Nearby` : "· Hand Crafting";
+    this.campfireBadge.dataset.active = String(inv.nearCampfire);
+    this.workbenchBadge.dataset.active = String(Boolean(inv.nearWorkbench));
     this.lockedToggleBtn.dataset.active = String(this.showLocked);
     this.lockedToggleBtn.textContent = this.showLocked ? "Show Locked: ON" : "Show Locked";
     this.renderRecipes(inv);
   }
 
   private renderRecipes(inv: InventorySnapshot): void {
-    const rows: HTMLElement[] = [];
+    const entries: { readonly recipe: RecipeDef; readonly craftable: boolean }[] = [];
     for (const recipe of RECIPE_CATALOG) {
       const craftable = canCraftRecipe({
         slots: inv.slots,
@@ -90,15 +105,15 @@ export class CraftingPanel {
         nearWorkbench: inv.nearWorkbench ?? false,
         maxStackFor: maxStackForItem,
       });
-      if (!craftable && !this.showLocked) continue;
-      rows.push(this.buildRecipeRow(inv, recipe, craftable));
+      if (craftable || this.showLocked) entries.push({ recipe, craftable });
     }
-    if (rows.length === 0) {
-      const empty = domNode(TAG_DIV, CLS_SUB);
-      empty.textContent = "No craftable recipes with current materials.";
-      rows.push(empty);
-    }
-    this.listEl.replaceChildren(...rows);
+    this.page = renderPagedSection({
+      container: this.listEl, items: entries, page: this.page,
+      pageSize: isCompactPaginationViewport() ? 4 : 6,
+      emptyText: "No craftable recipes with current materials.",
+      renderItem: ({ recipe, craftable }) => this.buildRecipeRow(inv, recipe, craftable),
+      onPageChange: (next) => { this.page = next; this.lastFingerprint = ""; if (this.lastInv) this.sync(this.lastInv, true); },
+    });
   }
 
   private buildRecipeRow(inv: InventorySnapshot, recipe: RecipeDef, craftable: boolean): HTMLDivElement {

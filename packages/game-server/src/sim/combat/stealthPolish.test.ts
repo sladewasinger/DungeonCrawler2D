@@ -31,10 +31,10 @@ describe("Phase 6 stealth polish & ecological AI refinements", () => {
 
   it("applies Spider venom Poison DoT on bite with no movement slow, and prevents injured wolf ?/<> flicker", () => {
     const cw = new CombatWorld(new FlatCache(1337));
-    const p = makePlayer("poison-victim", 20, 12);
+    const p = makePlayer("poison-victim", 160, 12);
     p.crouching = false;
     const map = new Map([[p.id, p]]);
-    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 21.0, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
+    const spider = cw.ecology.spawnEntity({ kind: "spider", x: 161.0, y: 12, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     spider.aiState = "chase"; spider.targetPlayerId = p.id; spider.attackCooldown = 0; spider.webShotCooldown = 99;
 
     const normalMult = computePlayerMoveMultiplier(p);
@@ -53,7 +53,7 @@ describe("Phase 6 stealth polish & ecological AI refinements", () => {
     expect(p.combat.hp).toBeLessThan(hpAfterBite);
 
     const wEco = new WorldEcology(new FlatCache(1337));
-    const wolf = wEco.spawnEntity({ kind: "wolf", x: 18, y: 12, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
+    const wolf = wEco.spawnEntity({ kind: "wolf", x: 158, y: 12, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
     wolf.hp = Math.floor(wolf.maxHp * 0.2);
     wolf.targetPlayerId = p.id; wolf.aiState = "chase"; wolf.investigateTimer = 4.0;
     const seenStates = new Set<string>();
@@ -67,10 +67,10 @@ describe("Phase 6 stealth polish & ecological AI refinements", () => {
 
   it("retreats injured Goblins toward nearby Orc allies and sweeps investigate facing angles", () => {
     const eco = new WorldEcology(new FlatCache(1337));
-    const p = makePlayer("hero", 16, 12);
+    const p = makePlayer("hero", 156, 12);
     p.crouching = false;
-    const goblin = eco.spawnEntity({ kind: "goblin", x: 18, y: 12, homeRadius: 12, poiId: "c1", packId: "c1", packSlot: 0 });
-    const orc = eco.spawnEntity({ kind: "orc", x: 24, y: 12, homeRadius: 12, poiId: "c1", packId: "c1", packSlot: 1 });
+    const goblin = eco.spawnEntity({ kind: "goblin", x: 158, y: 12, homeRadius: 12, poiId: "c1", packId: "c1", packSlot: 0 });
+    const orc = eco.spawnEntity({ kind: "orc", x: 164, y: 12, homeRadius: 12, poiId: "c1", packId: "c1", packSlot: 1 });
     goblin.hp = Math.max(1, Math.floor(goblin.maxHp * 0.2));
     goblin.targetPlayerId = p.id; goblin.aiState = "chase";
     orc.targetPlayerId = p.id; orc.aiState = "chase";
@@ -78,8 +78,8 @@ describe("Phase 6 stealth polish & ecological AI refinements", () => {
     for (let i = 0; i < 8; i++) eco.step({ dt: 0.05, timeSec: i * 0.05, dayPhase: 0.5, players: [p], events: [], onStrike: () => {} });
     expect(Math.hypot(orc.x - goblin.x, orc.y - goblin.y)).toBeLessThan(startDistToOrc);
 
-    const wolf = eco.spawnEntity({ kind: "wolf", x: 40, y: 20, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
-    wolf.aiState = "investigate"; wolf.investigateTimer = 5.0; wolf.lastKnownX = 40.1; wolf.lastKnownY = 20.0;
+    const wolf = eco.spawnEntity({ kind: "wolf", x: 180, y: 20, homeRadius: 10, poiId: null, packId: null, packSlot: 0 });
+    wolf.aiState = "investigate"; wolf.investigateTimer = 5.0; wolf.lastKnownX = 180.1; wolf.lastKnownY = 20.0;
     const angles = new Set<number>();
     for (let i = 0; i < 40; i++) {
       eco.step({ dt: 0.1, timeSec: i * 0.1, dayPhase: 0.5, players: [p], events: [], onStrike: () => {} });

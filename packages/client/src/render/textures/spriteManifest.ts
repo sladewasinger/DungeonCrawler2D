@@ -133,6 +133,8 @@ async function loadManifestEntry(
   registry.set(id, { ...entry, id, texture });
 }
 
+const MANIFEST_CONCURRENCY = 24;
+
 async function fetchAndLoadManifest(includePlayer: boolean): Promise<void> {
   if (typeof fetch !== "function") return;
   try {
@@ -144,9 +146,10 @@ async function fetchAndLoadManifest(includePlayer: boolean): Promise<void> {
     let done = 0;
     emitManifestProgress(0, total);
     const bump = (): void => emitManifestProgress(++done, total);
-    const jobs = entries.map(([id, entry]) => loadManifestEntry(id, entry, bump));
-    if (includePlayer) jobs.push(preloadPlayerAssets().then(bump));
-    await Promise.all(jobs);
+    for (let i = 0; i < entries.length; i += MANIFEST_CONCURRENCY) {
+      await Promise.all(entries.slice(i, i + MANIFEST_CONCURRENCY).map(([id, entry]) => loadManifestEntry(id, entry, bump)));
+    }
+    if (includePlayer) await preloadPlayerAssets().then(bump);
     loadedOnce = registry.size > 0;
   } catch (err) {
     console.warn("Sprite manifest preload skipped:", err);
@@ -179,4 +182,33 @@ export function getLoadedSpriteAsset(id: string): LoadedSpriteAsset | null {
 
 export function getLoadedSpriteIds(): readonly string[] {
   return [...registry.keys()];
+}
+
+export function getAllLoadedSpriteAssets(): readonly LoadedSpriteAsset[] {
+  return [...registry.values()];
+}
+
+function keysToReload(assets: Record<string, SpriteManifestEntry>, buildingIds?: readonly string[]): string[] {
+  if (buildingIds && buildingIds.length > 0) return buildingIds.flatMap((id) => [`kit/buildings/${id}`, `kit/buildings/${id}_emissive`]);
+  return Object.keys(assets).filter((k) => k.startsWith("kit/buildings/"));
+}
+
+export async function reloadSpriteAssets(buildingIds?: readonly string[]): Promise<readonly string[]> {
+  if (typeof fetch !== "function") return [];
+  const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) return [];
+  const data = (await res.json()) as ManifestFile;
+  const assets = data.assets ?? {};
+  const keys = keysToReload(assets, buildingIds);
+  const stamp = Date.now();
+  const reloaded: string[] = [];
+  for (let i = 0; i < keys.length; i += MANIFEST_CONCURRENCY) {
+    await Promise.all(keys.slice(i, i + MANIFEST_CONCURRENCY).map(async (key) => {
+      const entry = assets[key];
+      if (!entry?.path) return;
+      await loadManifestEntry(key, { ...entry, path: `${entry.path}?t=${stamp}` });
+      reloaded.push(key);
+    }));
+  }
+  return reloaded;
 }

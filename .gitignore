@@ -43,6 +43,7 @@ infra/tfplan
 __pycache__/
 *.pyc
 *.blend1
+tools/sprite-studio/.city-cache/
 
 # Verification & E2E artifacts
 artifacts/qa/

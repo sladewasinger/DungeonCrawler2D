@@ -1,8 +1,9 @@
 /** Local movement prediction and WebSocket reconciliation helpers. */
 import { STARTER_ARMOR, getItemDef, isBowItem } from "@dc2d/content";
 import {
-  BOW_MAX_CHARGE_SEC, COMBAT_TUNING, DEFAULT_APPEARANCE, ELEVATION_DROP_TO_JUMP_Z, MELEE_FEEL_TUNING, STEALTH_TUNING,
-  WorldChunkCache, getWeaponStepSpec, playerFootSegment, resolveMovement, resolveWeaponArchetype, stepJumpArc,
+  BOW_MAX_CHARGE_SEC, COMBAT_TUNING, DEFAULT_APPEARANCE, ELEVATION_DROP_TO_JUMP_Z,
+  SWIM_JUMP_STAMINA_COST, WorldChunkCache, canSwimJumpNow, computeCharacterMoveMultiplier, getHavenholdSpawn,
+  getWeaponStepSpec, playerFootSegment, resolveMovement, resolveWeaponArchetype, stepJumpArc,
   type CharacterAppearance, type PlayerSnapshot,
 } from "@dc2d/engine";
 
@@ -13,8 +14,9 @@ export function createDefaultPlayer(
   id: string,
   prefs?: { readonly name?: string; readonly appearance?: CharacterAppearance },
 ): PlayerSnapshot {
+  const spawn = getHavenholdSpawn();
   return {
-    id, name: prefs?.name ?? "Adventurer", x: 0.5, y: 0.5, elevation: 0,
+    id, name: prefs?.name ?? "Adventurer", x: spawn.x, y: spawn.y, elevation: spawn.elevation,
     facingX: 0, facingY: 1, aimX: 0, aimY: 1, jumpZ: 0, jumpVz: 0, moving: false, sprinting: false, torchLit: true, inWater: false, inDeepWater: false,
     lastAckSeq: 0, heldItem: null, appearance: prefs?.appearance ?? DEFAULT_APPEARANCE, armor: { ...STARTER_ARMOR },
   };
@@ -71,6 +73,11 @@ function serverCombatFields(serverMe: PlayerSnapshot): Partial<PlayerSnapshot> {
     webSlowTimer: serverMe.webSlowTimer, webStick: serverMe.webStick, cocoonProgress: serverMe.cocoonProgress, hitTimer: serverMe.hitTimer,
     respawnTimer: serverMe.respawnTimer, inSanctuary: serverMe.inSanctuary, godMode: serverMe.godMode,
     shrineBuff: serverMe.shrineBuff, glowRadiusBonus: serverMe.glowRadiusBonus, moveSpeedMult: serverMe.moveSpeedMult,
+    wellFedTimer: serverMe.wellFedTimer, restedTimer: serverMe.restedTimer,
+    invigoratedTimer: serverMe.invigoratedTimer, hotTimer: serverMe.hotTimer,
+    hearthWarmProgress: serverMe.hearthWarmProgress,
+    hasBedRespawn: serverMe.hasBedRespawn, respawnBedPos: serverMe.respawnBedPos,
+    gold: serverMe.gold,
     activeBubble: serverMe.activeBubble,
     stealthVis: serverMe.stealthVis, inCover: serverMe.inCover, attackFlash: serverMe.attackFlash,
     inWater: Boolean(serverMe.inWater), inDeepWater: Boolean(serverMe.inDeepWater),
@@ -107,41 +114,27 @@ export function reconcilePredictedPlayer(
   };
 }
 
-function swingSpeedMultiplier(player: PlayerSnapshot): number {
+function resolvePredictedSwing(player: PlayerSnapshot) {
   const def = player.heldItem ? getItemDef(player.heldItem) : undefined;
   const arch = resolveWeaponArchetype(player.heldItem, def?.weaponArchetype);
   const stepSpec = getWeaponStepSpec(arch, player.comboStep ?? 1);
-  if ((player.swingProgress ?? 0) > stepSpec.windupEnd) return COMBAT_TUNING.movementMults.swing;
-  if (stepSpec.weightTier === "light") return 0.85;
-  return stepSpec.weightTier === "heavy" ? 0.58 : 0.72;
-}
-
-function baseActionMultiplier(player: PlayerSnapshot): number {
-  const m = COMBAT_TUNING.movementMults;
-  if (player.dodging) return m.dodge;
-  if ((player.swingProgress ?? 0) > 0) return swingSpeedMultiplier(player);
-  if (player.blocking) return m.block;
-  if ((player.bowCharge ?? 0) > 0) return m.bowDraw;
-  return 1;
-}
-
-function waterSpeedMultiplier(player: PlayerSnapshot): number {
-  const m = COMBAT_TUNING.movementMults;
-  if (player.inDeepWater) return (player.stamina ?? 100) <= 1 ? m.exhaustedSwim : m.deepWater;
-  return player.inWater ? m.shallowWater : 1;
-}
-
-function webStickMultiplier(player: PlayerSnapshot): number {
-  const cocoon = player.cocoonProgress ?? 0;
-  const stick = player.webStick ?? 0;
-  if (cocoon >= 0.35 || stick >= MELEE_FEEL_TUNING.webStuckThreshold) return 0;
-  return stick > 0.05 ? 1 - stick * 0.65 : 1;
+  return { swingProgress: player.swingProgress ?? 0, swingWindupEnd: stepSpec.windupEnd, swingWeightTier: stepSpec.weightTier };
 }
 
 function movementMultiplier(player: PlayerSnapshot): number {
-  const crouchMult = player.crouching ? STEALTH_TUNING.crouchSpeedMult : 1;
-  const gearMult = Math.max(0.65, player.moveSpeedMult ?? 1);
-  return baseActionMultiplier(player) * waterSpeedMultiplier(player) * crouchMult * webStickMultiplier(player) * gearMult;
+  return computeCharacterMoveMultiplier({
+    dodging: Boolean(player.dodging),
+    ...resolvePredictedSwing(player),
+    blocking: Boolean(player.blocking),
+    bowCharge: player.bowCharge ?? 0,
+    inWater: Boolean(player.inWater),
+    inDeepWater: Boolean(player.inDeepWater),
+    stamina: player.stamina ?? 100,
+    crouching: Boolean(player.crouching),
+    webStick: player.webStick ?? 0,
+    cocoonProgress: player.cocoonProgress ?? 0,
+    gearAndBuffSpeedMult: player.moveSpeedMult ?? 1,
+  });
 }
 
 const isPlayerImmobilized = (p: PlayerSnapshot): boolean => (p.respawnTimer ?? 0) > 0 || (p.staggerTimer ?? 0) > 0;
@@ -212,6 +205,18 @@ function advanceMovingPrediction(opts: {
   };
 }
 
+const swimState = (p: PlayerSnapshot) => ({
+  inDeepWater: Boolean(p.inDeepWater), jumpZ: p.jumpZ ?? 0, jumpVz: p.jumpVz ?? 0, stamina: p.stamina ?? 100,
+});
+
+function resolvePredictedJumpAndStamina(curPlayer: PlayerSnapshot, jump: boolean | undefined, dt: number) {
+  const s = swimState(curPlayer);
+  const allow = Boolean(jump) && canSwimJumpNow(s);
+  const spendSwim = allow && s.inDeepWater && s.jumpZ <= 0 && s.jumpVz <= 0;
+  const player = spendSwim ? { ...curPlayer, stamina: Math.max(0, s.stamina - SWIM_JUMP_STAMINA_COST) } : curPlayer;
+  return { arc: stepJumpArc({ jumpZ: s.jumpZ, jumpVz: s.jumpVz }, allow, dt), player };
+}
+
 export function predictLocalPlayerMove(input: {
   readonly cache: WorldChunkCache; readonly player: PlayerSnapshot;
   readonly nx: number; readonly ny: number; readonly dt: number;
@@ -225,15 +230,15 @@ export function predictLocalPlayerMove(input: {
     player: input.player, bowDraw: input.bowDraw, crouch: input.crouch, dt: input.dt, bowDrawSpeedMult: input.bowDrawSpeedMult,
   });
   if (isPlayerImmobilized(curPlayer)) return { ...curPlayer, moving: false, sprinting: false };
-  const arc = stepJumpArc({ jumpZ: curPlayer.jumpZ ?? 0, jumpVz: curPlayer.jumpVz ?? 0 }, Boolean(input.jump) && !curPlayer.inDeepWater, input.dt);
-  const { moveX, moveY, mag } = resolveMoveVector({ nx: input.nx, ny: input.ny, player: curPlayer });
-  const aimVec = resolveAim({ ...input, player: curPlayer });
-  const seg = playerFootSegment({ ...curPlayer, ...aimVec });
+  const { arc, player: playerWithStam } = resolvePredictedJumpAndStamina(curPlayer, input.jump, input.dt);
+  const { moveX, moveY, mag } = resolveMoveVector({ nx: input.nx, ny: input.ny, player: playerWithStam });
+  const aimVec = resolveAim({ ...input, player: playerWithStam });
+  const seg = playerFootSegment({ ...playerWithStam, ...aimVec });
   if (mag <= 0.05) {
-    const turn = stationaryTurnPos({ cache: input.cache, player: curPlayer, seg, jumpZ: arc.jumpZ });
-    return { ...curPlayer, x: turn.x, y: turn.y, ...aimVec, jumpZ: arc.jumpZ, jumpVz: arc.jumpVz, moving: false, sprinting: false };
+    const turn = stationaryTurnPos({ cache: input.cache, player: playerWithStam, seg, jumpZ: arc.jumpZ });
+    return { ...playerWithStam, x: turn.x, y: turn.y, ...aimVec, jumpZ: arc.jumpZ, jumpVz: arc.jumpVz, moving: false, sprinting: false };
   }
-  return advanceMovingPrediction({ cache: input.cache, curPlayer, aimVec, seg, arc, moveX, moveY, mag, dt: input.dt });
+  return advanceMovingPrediction({ cache: input.cache, curPlayer: playerWithStam, aimVec, seg, arc, moveX, moveY, mag, dt: input.dt });
 }
 
 function isSprintingPrediction(opts: { readonly mag: number; readonly mult: number; readonly inWater: boolean; readonly dodging: boolean }): boolean {

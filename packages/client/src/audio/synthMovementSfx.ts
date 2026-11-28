@@ -1,12 +1,9 @@
 /** Procedural surface footsteps, layered water splash/plunge, and heavy dirt landing SFX. */
+import { F_BP as FILTER_BP, F_LP as FILTER_LP, W_SIN as WAVE_SINE } from "@dc2d/contracts";
 import { GroundKind } from "@dc2d/engine";
 import { AUDIO_TUNING } from "./audioTuning.js";
 import { playSavedStudioPreset } from "./studioOverrides.js";
 import { playNoiseBurst, playSweptNoise, playTone } from "./synthSfx.js";
-
-const FILTER_LP: BiquadFilterType = "lowpass";
-const FILTER_BP: BiquadFilterType = "bandpass";
-const WAVE_SINE: OscillatorType = "sine";
 
 const STEP_SPECS: Readonly<Record<number, { readonly freq: number; readonly q: number; readonly dur: number; readonly gain: number }>> = {
   [GroundKind.ShallowWater]: { freq: 720, q: 0.7, dur: 0.14, gain: 0.16 },

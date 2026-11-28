@@ -20,11 +20,11 @@ export interface CombatTarget extends CombatPlayerCandidate {
 
 export function factionOfKind(kind: WildlifeKind): CreatureFaction {
   if (kind === "goblin" || kind === "orc") return "bandit";
-  if (kind === "skeleton" || kind === "golem") return "ruins";
+  if (kind === "skeleton" || kind === "golem" || kind === "warden-boss") return "ruins";
   return kind;
 }
 
-export const areFactionsHostile = (a: CreatureFaction, b: CreatureFaction): boolean => a !== b;
+const areFactionsHostile = (a: CreatureFaction, b: CreatureFaction): boolean => a !== b;
 
 function hasTrackedSight(opts: {
   readonly cache: WorldChunkCache; readonly e: WildlifeEntity; readonly cand: CombatTarget; readonly dist: number;

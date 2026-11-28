@@ -1,7 +1,9 @@
 /** Shared network input builders, snapshots types, and local stealth flash helpers for WorldClient. */
 import {
-  sampleStealthExposure, isInWorldSanctuary, type CharacterAppearance, type ChatEntry, type ClientMessage, type DiscoveryStateSnapshot,
-  type GroundLootSnapshot, type InventorySnapshot, type PlayerSnapshot, type ProjectileSnapshot, type WorldChestSnapshot,
+  sampleStealthExposure, isInWorldSanctuary, type ActiveBountyState, type ActiveQuestState, type BossHudSnapshot,
+  type CharacterAppearance, type ChatEntry, type CityNpcSnapshot, type CityProgressSnapshot, type ClientMessage, type DiscoveryStateSnapshot,
+  type FloorClockSnapshot, type FogState, type GroundLootSnapshot, type InventorySlot, type InventorySnapshot,
+  type PlayerProgressionSnapshot, type PlayerSnapshot, type ProjectileSnapshot, type WorldChestSnapshot,
   type WorldChunkCache, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { normalizeDirection } from "./worldPrediction.js";
@@ -36,7 +38,20 @@ export interface WorldViewState {
   readonly groundLoot: readonly GroundLootSnapshot[]; readonly webs?: WorldWebSnapshot | undefined;
   readonly events: readonly WorldEvent[]; readonly chatMessages?: readonly ChatEntry[] | undefined;
   readonly discovery?: DiscoveryStateSnapshot | undefined;
+  readonly gold: number;
+  readonly fog: FogState;
+  readonly fogVersion: number;
+  readonly stash: readonly InventorySlot[];
+  readonly bounties: readonly ActiveBountyState[];
+  readonly quests: readonly ActiveQuestState[];
+  readonly zoneId: string;
+  readonly cityNpcs: readonly CityNpcSnapshot[];
+  readonly cityProgress: CityProgressSnapshot;
+  readonly floorState?: FloorClockSnapshot | undefined;
+  readonly selfProgression?: PlayerProgressionSnapshot | undefined;
+  readonly bossHud?: BossHudSnapshot | undefined;
   readonly selfAdmin?: boolean | undefined; readonly pingMs?: number | null | undefined;
+  readonly onlinePlayers: number;
 }
 
 export interface InputSendState {
@@ -190,23 +205,33 @@ function applyOfflineHeal(player: PlayerSnapshot): PlayerSnapshot {
   };
 }
 
-export function applyOfflineAdminPreview(player: PlayerSnapshot, req: { readonly action: string; readonly enabled?: boolean }): PlayerSnapshot {
+function applyOfflineTeleport(player: PlayerSnapshot, req: { readonly x?: number | undefined; readonly y?: number | undefined }): PlayerSnapshot {
+  if (req.x === undefined || req.y === undefined || !Number.isFinite(req.x) || !Number.isFinite(req.y)) return player;
+  return { ...player, x: req.x, y: req.y, jumpZ: 0, jumpVz: 0 };
+}
+
+function applyOfflineAdminPreview(player: PlayerSnapshot, req: AdminSendRequest): PlayerSnapshot {
   if (req.action === "godMode") return toggleOfflineGod(player, req.enabled);
   if (req.action === "heal") return applyOfflineHeal(player);
   if (req.action === "clearWebs") return { ...player, webStick: 0, cocoonProgress: 0, poisonLocked: false };
+  if (req.action === "teleport") return applyOfflineTeleport(player, req);
   return player;
 }
 
 export interface AdminSendRequest {
-  readonly action: "auth" | "godMode" | "heal" | "give" | "clearWebs";
+  readonly action: "auth" | "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor" | "resetWorld";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;
   readonly token?: string | undefined;
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
+  readonly subAction?: string | undefined;
+  readonly value?: number | undefined;
 }
 
 function shouldPreviewAdminAction(opts: { readonly action: AdminSendRequest["action"]; readonly isServer: boolean; readonly isAdmin: boolean }): boolean {
-  return !opts.isServer || (opts.action === "godMode" && opts.isAdmin);
+  return !opts.isServer || ((opts.action === "godMode" || opts.action === "teleport") && opts.isAdmin);
 }
 
 export function prepareAdminDispatch(opts: {
@@ -217,7 +242,7 @@ export function prepareAdminDispatch(opts: {
   if (req.action === "auth") return { nextPlayer: localPlayer, message: { t: "admin", ...req, seq } };
   const enabled = req.action === "godMode" ? (req.enabled ?? !localPlayer.godMode) : req.enabled;
   const flag = enabled !== undefined ? { enabled } : {};
-  const nextPlayer = shouldPreviewAdminAction({ action: req.action, isServer, isAdmin }) ? applyOfflineAdminPreview(localPlayer, { action: req.action, ...flag }) : localPlayer;
+  const nextPlayer = shouldPreviewAdminAction({ action: req.action, isServer, isAdmin }) ? applyOfflineAdminPreview(localPlayer, { ...req, ...flag }) : localPlayer;
   return { nextPlayer, message: { t: "admin", ...req, ...flag, seq } };
 }
 

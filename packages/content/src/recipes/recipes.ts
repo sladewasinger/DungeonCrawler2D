@@ -1,25 +1,10 @@
 /** Authoritative hand and campfire crafting recipes. */
-import { FRONTIER_RECIPES } from "./frontierRecipes.js";
+import { ITEM_HERB, ITEM_RAW_MEAT, ITEM_STONE, ITEM_WOOD, type RecipeDef, type RecipeIngredientDef } from "@dc2d/contracts";
+import { GEAR_RECIPES } from "./gearRecipes.js";
 
-export interface RecipeIngredientDef {
-  readonly itemId: string;
-  readonly count: number;
-}
+export type { RecipeDef, RecipeIngredientDef };
 
-export interface RecipeDef {
-  readonly id: string;
-  readonly outputItemId: string;
-  readonly outputCount: number;
-  readonly requiresCampfire?: boolean;
-  readonly requiresWorkbench?: boolean;
-  readonly ingredients: readonly RecipeIngredientDef[];
-}
-
-const ITEM_WOOD = "wood";
-const ITEM_STONE = "stone";
 const ITEM_FLINT = "flint";
-const ITEM_RAW_MEAT = "raw-meat";
-const ITEM_HERB = "herb";
 
 const BASE_RECIPES: readonly RecipeDef[] = [
   {
@@ -53,7 +38,7 @@ const BASE_RECIPES: readonly RecipeDef[] = [
     id: "craft-iron-greatsword",
     outputItemId: "iron-greatsword",
     outputCount: 1,
-    requiresCampfire: true,
+    requiresWorkbench: true,
     ingredients: [
       { itemId: ITEM_WOOD, count: 2 },
       { itemId: "iron-ore", count: 4 },
@@ -82,7 +67,6 @@ const BASE_RECIPES: readonly RecipeDef[] = [
     id: "craft-torch",
     outputItemId: "torch",
     outputCount: 2,
-    requiresCampfire: true,
     ingredients: [
       { itemId: ITEM_WOOD, count: 2 },
       { itemId: ITEM_FLINT, count: 1 },
@@ -170,23 +154,26 @@ const BASE_RECIPES: readonly RecipeDef[] = [
     id: "craft-storage-chest",
     outputItemId: "storage-chest",
     outputCount: 1,
+    requiresWorkbench: true,
     ingredients: [{ itemId: ITEM_WOOD, count: 6 }],
   },
   {
     id: "craft-camp-bed",
     outputItemId: "camp-bed",
     outputCount: 1,
+    requiresWorkbench: true,
     ingredients: [{ itemId: ITEM_WOOD, count: 6 }, { itemId: ITEM_HERB, count: 3 }],
   },
   {
     id: "craft-wood-palisade",
     outputItemId: "wood-palisade",
     outputCount: 2,
+    requiresWorkbench: true,
     ingredients: [{ itemId: ITEM_WOOD, count: 4 }],
   },
 ];
 
-export const RECIPE_CATALOG: readonly RecipeDef[] = [...BASE_RECIPES, ...FRONTIER_RECIPES];
+export const RECIPE_CATALOG: readonly RecipeDef[] = [...BASE_RECIPES, ...GEAR_RECIPES];
 
 const RECIPE_MAP = new Map<string, RecipeDef>(RECIPE_CATALOG.map((recipe) => [recipe.id, recipe]));
 

@@ -1,11 +1,12 @@
 /** Pure local player movement, jump arc, melee sector cleave, and projectile step helpers for SandboxSim. */
 import { getItemDef, isMeleeItem } from "@dc2d/content";
+import { STYLE_CHUNK, STYLE_DRIP } from "@dc2d/contracts";
 import { BLEED_DURATION_SEC, COMBO_SWING_SEC, COMBAT_TUNING, DODGE_DURATION_SEC, DODGE_IFRAME_SEC, DODGE_SPEED_MULT, HIT_IFRAME_SEC, JUMP_GRAVITY_TILES_PER_SEC2, MAX_PLAYER_HP, MAX_PLAYER_STAMINA, STAMINA_REGEN_PER_SEC, attackHitboxHitsHurtbox, buildPlayerAttackHitbox, clamp, entityHurtbox, evaluateBowShot, playerFootSegment, projectileHitsHurtbox, resolveMovement, resolveWeaponArchetype, resolveWeaponAttackStep, type GoreStyle, type GoreSubstance, type PlayerSnapshot, type ProjectileSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
 import { isDummyKind, type SandboxActor } from "./sandboxAi.js";
 
 export interface SandboxProjectile { readonly snap: ProjectileSnapshot; readonly ttlSec: number }
 export interface PlayerMoveTimers { dodgeTimer: number; swingTimer: number; swingDuration?: number; comboResetTimer: number; bowChargeSec: number; invulnTimer: number; }
-const STYLE_DRIP: GoreStyle = "drip"; const STYLE_CHUNK: GoreStyle = "chunk-spray"; const STYLE_SPLATTER: GoreStyle = "splatter";
+const STYLE_SPLATTER: GoreStyle = "splatter";
 const BLEED_SUBSTANCES = new Set<GoreSubstance>(["blood", "slime", "ichor"]);
 
 export interface SandboxPlayerInput {
@@ -142,7 +143,7 @@ function nextActorBleedTimer(opts: { readonly actor: SandboxActor; readonly next
   return opts.nextHp <= opts.actor.snap.maxHp * 0.5 ? Math.max(opts.actor.snap.bleedTimer, BLEED_DURATION_SEC * 0.85) : opts.actor.snap.bleedTimer;
 }
 
-export function applyActorDamage(opts: {
+function applyActorDamage(opts: {
   readonly actor: SandboxActor; readonly dmg: number; readonly attackerId: string;
   readonly dirX: number; readonly dirY: number; readonly goreStyle?: GoreStyle;
   readonly comboStep?: number | undefined; readonly sweepDir?: number | undefined;

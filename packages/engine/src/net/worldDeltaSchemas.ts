@@ -1,17 +1,9 @@
 /** Zod wire schemas for Phase 8 persistent world deltas and camp structure placement requests. */
+import { PROP_KIND_VALUES } from "@dc2d/contracts";
 import { z } from "zod";
 import { STRUCTURE_KINDS } from "../survival/campBuilding.js";
-import type { PropKind } from "../world/types.js";
 
-const RUNTIME_PROP_KINDS = [
-  "oak-tree", "pine-tree", "birch-tree", "maple-tree", "dead-tree", "giant-mushroom", "bog-reed", "cursed-crystal",
-  "bush", "tall-grass", "boulder", "wildflower", "campfire", "torch",
-  "stump", "palisade", "tent", "ruin-pillar", "copper-vein", "iron-vein", "workbench", "bed", "wood-chest",
-  "shrine-altar", "waystone", "gravestone", "broken-cart", "great-stump", "sunken-boat", "lore-sign",
-  "bone-totem", "runic-forge", "cursed-obelisk", "brazier-unlit", "brazier-lit", "hermit-hut", "fairy-ring",
-] as const;
-
-const PropKindSchema = z.enum(RUNTIME_PROP_KINDS) as unknown as z.ZodType<PropKind>;
+const PropKindSchema = z.enum(PROP_KIND_VALUES);
 
 export const DepletedPropSchema = z.object({
   propId: z.string().min(1),
@@ -29,12 +21,31 @@ export const PlacedStructureSchema = z.object({
   y: z.number(),
   elevation: z.number(),
   ownerName: z.string().min(1),
+  rotation: z.number().int().min(0).max(3).optional(),
+  hp: z.number().optional(),
 });
 
 export const WorldDeltaSnapshotSchema = z.object({
   depleted: z.array(DepletedPropSchema).readonly(),
   structures: z.array(PlacedStructureSchema).readonly(),
   litBraziers: z.array(z.string().min(1)).readonly().optional(),
+  stairwellUnlocked: z.boolean().optional(),
+  pedestalsLit: z.number().int().min(0).max(3).optional(),
+});
+
+export const ChunkWorldDeltaSchema = z.object({
+  cx: z.number().int(),
+  cy: z.number().int(),
+  depleted: z.array(DepletedPropSchema).readonly(),
+  structures: z.array(PlacedStructureSchema).readonly(),
+  litBraziers: z.array(z.string().min(1)).readonly().optional(),
+});
+
+export const WorldDeltaPatchSchema = z.object({
+  reset: z.boolean().optional(),
+  chunks: z.array(ChunkWorldDeltaSchema).readonly(),
+  stairwellUnlocked: z.boolean().optional(),
+  pedestalsLit: z.number().int().min(0).max(3).optional(),
 });
 
 const WorldCoordSchema = z.number().finite().min(-1_000_000).max(1_000_000);
@@ -45,6 +56,13 @@ export const ClientPlaceStructureSchema = z.object({
   itemId: z.string().min(1).max(32),
   x: WorldCoordSchema,
   y: WorldCoordSchema,
+  rotation: z.number().int().min(0).max(3).optional(),
+  seq: DeltaSeqSchema,
+});
+
+export const ClientDismantleStructureSchema = z.object({
+  t: z.literal("dismantleStructure"),
+  structureId: z.string().min(1).max(64),
   seq: DeltaSeqSchema,
 });
 

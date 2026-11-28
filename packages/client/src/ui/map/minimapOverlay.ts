@@ -1,34 +1,16 @@
 /** Centered parchment Overworld Map (toggled with [M] or hotbar [M] button) showing terrain, POIs, and players. */
 import {
-  GroundKind, PropKind, type DiscoveryStateSnapshot, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache, type WorldEntitySnapshot,
+  PropKind, isFogTileRevealed,
+  type DiscoveryStateSnapshot, type FogState, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache, type WorldEntitySnapshot,
 } from "@dc2d/engine";
-import { drawFrontierMapPins, formatMapFooterSummary } from "./mapPinRenderer.js";
+import { FogMapOverlay, drawSanctuaryAndStairHints } from "./fogOverlay.js";
+import { drawMapPins, formatMapFooterSummary } from "./mapPinRenderer.js";
+import { MinimapTileCache } from "./minimapTileCache.js";
 
 const MAP_PX = 480;
 const COLOR_ENEMY = "#ef4444";
 const COLOR_PLAYER_REMOTE = "#a855f7";
 const COLOR_CAMPFIRE = "#fb923c";
-
-const DEFAULT_RGB: readonly [number, number, number] = [63, 125, 58];
-const GROUND_RGB: Readonly<Record<number, readonly [number, number, number]>> = {
-  [GroundKind.DeepWater]: [29, 78, 216],
-  [GroundKind.ShallowWater]: [59, 130, 246],
-  [GroundKind.Sand]: [212, 163, 89],
-  [GroundKind.Grass]: [63, 125, 58],
-  [GroundKind.MeadowGrass]: [83, 154, 72],
-  [GroundKind.ForestFloor]: [45, 90, 43],
-  [GroundKind.DirtPath]: [140, 91, 54],
-  [GroundKind.CliffStone]: [100, 116, 139],
-  [GroundKind.MossStone]: [71, 105, 79],
-  [GroundKind.AutumnGrass]: [140, 148, 62],
-  [GroundKind.AutumnFloor]: [140, 74, 39],
-  [GroundKind.BogMud]: [71, 59, 50],
-  [GroundKind.BogMoss]: [55, 104, 80],
-  [GroundKind.SlateRock]: [87, 96, 107],
-  [GroundKind.AshGround]: [112, 107, 104],
-  [GroundKind.RuinFlagstone]: [71, 70, 87],
-  [GroundKind.CursedMoss]: [58, 46, 84],
-};
 
 function drawDot(ctx: CanvasRenderingContext2D, opts: { readonly px: number; readonly py: number; readonly size: number; readonly color: string }): void {
   const half = opts.size * 0.5;
@@ -57,38 +39,12 @@ function drawPlayerArrow(ctx: CanvasRenderingContext2D, fx: number, fy: number):
   ctx.restore();
 }
 
-function fillTerrainBlock(data: Uint8ClampedArray, opts: {
-  readonly rgb: readonly [number, number, number]; readonly lift: number;
-  readonly px: number; readonly py: number; readonly step: number;
-}): void {
-  const r = Math.min(255, opts.rgb[0] + opts.lift);
-  const g = Math.min(255, opts.rgb[1] + opts.lift);
-  const b = Math.min(255, opts.rgb[2] + opts.lift);
-  const y0 = Math.max(0, opts.py);
-  const y1 = Math.min(MAP_PX, opts.py + opts.step);
-  const x0 = Math.max(0, opts.px);
-  const x1 = Math.min(MAP_PX, opts.px + opts.step);
-  for (let py = y0; py < y1; py++) {
-    for (let px = x0; px < x1; px++) {
-      const off = (py * MAP_PX + px) * 4;
-      data[off] = r; data[off + 1] = g; data[off + 2] = b; data[off + 3] = 255;
-    }
-  }
-}
-
-function paintTileBlock(data: Uint8ClampedArray, opts: {
-  readonly cache: WorldChunkCache; readonly wx: number; readonly wy: number; readonly px: number; readonly py: number; readonly step: number;
-}): void {
-  const tile = opts.cache.tileAt(opts.wx, opts.wy);
-  const rgb = GROUND_RGB[tile.ground] ?? DEFAULT_RGB;
-  const lift = tile.elevation > 0 ? Math.min(48, tile.elevation * 22) : 0;
-  fillTerrainBlock(data, { rgb, lift, px: opts.px, py: opts.py, step: opts.step });
-}
-
 export class MinimapOverlay {
   readonly el: HTMLDivElement;
   private readonly canvas: HTMLCanvasElement;
   private readonly terrainBuf: HTMLCanvasElement;
+  private readonly fogOverlay = new FogMapOverlay(MAP_PX);
+  private readonly tileCache = new MinimapTileCache();
   private readonly zoomBtn: HTMLButtonElement;
   private readonly coordsEl: HTMLSpanElement;
   private zoom = 2;
@@ -147,60 +103,92 @@ export class MinimapOverlay {
     readonly visible: boolean; readonly cache: WorldChunkCache; readonly local: PlayerSnapshot | undefined;
     readonly players: readonly PlayerSnapshot[]; readonly entities: readonly WorldEntitySnapshot[];
     readonly chests: readonly WorldChestSnapshot[]; readonly discovery?: DiscoveryStateSnapshot | undefined;
+    readonly fog?: FogState | undefined; readonly fogVersion?: number | undefined;
   }): void {
     const wasHidden = this.el.hidden;
-    this.el.hidden = !opts.visible || !opts.local;
-    if (this.el.hidden || !opts.local) { this.lastDrawMs = 0; return; }
+    const show = opts.visible && Boolean(opts.local);
+    this.el.hidden = !show;
+    if (!show || !opts.local) { this.lastDrawMs = 0; return; }
     const { local } = opts;
     const nowMs = performance.now();
     const tx0 = Math.floor(local.x); const ty0 = Math.floor(local.y);
-    const cacheKey = `${opts.cache.worldSeed}:${tx0}:${ty0}:${this.zoom}`;
-    if (!wasHidden && cacheKey === this.terrainCacheKey && nowMs - this.lastDrawMs < 95) return;
+    if (!wasHidden && this.skipFrame(opts, { tx0, ty0, nowMs })) return;
     this.lastDrawMs = nowMs;
     const summary = formatMapFooterSummary({ worldSeed: opts.cache.worldSeed, x: local.x, y: local.y, discovery: opts.discovery });
     this.coordsEl.textContent = `${summary} · (${tx0}, ${ty0})`;
     this.refreshTerrainLayer(opts.cache, tx0, ty0);
     const ctx = this.canvas.getContext("2d");
-    if (!ctx) return;
+    if (ctx) this.renderMapLayers(ctx, { ...opts, local, tx0, ty0, nowMs });
+  }
+
+  private skipFrame(
+    opts: { readonly cache: WorldChunkCache; readonly fogVersion?: number | undefined },
+    v: { readonly tx0: number; readonly ty0: number; readonly nowMs: number },
+  ): boolean {
+    const zone = opts.cache.zoneId ?? "overworld";
+    const cacheKey = `${opts.cache.worldSeed}:${zone}:${v.tx0}:${v.ty0}:${this.zoom}:${opts.fogVersion ?? 0}`;
+    return cacheKey === this.terrainCacheKey && v.nowMs - this.lastDrawMs < 95;
+  }
+
+  private renderMapLayers(ctx: CanvasRenderingContext2D, opts: {
+    readonly cache: WorldChunkCache; readonly local: PlayerSnapshot; readonly players: readonly PlayerSnapshot[];
+    readonly entities: readonly WorldEntitySnapshot[]; readonly chests: readonly WorldChestSnapshot[];
+    readonly discovery?: DiscoveryStateSnapshot | undefined; readonly fog?: FogState | undefined;
+    readonly fogVersion?: number | undefined; readonly tx0: number; readonly ty0: number; readonly nowMs: number;
+  }): void {
+    const { local } = opts;
     ctx.drawImage(this.terrainBuf, 0, 0);
-    drawFrontierMapPins({ ctx, cache: opts.cache, localX: local.x, localY: local.y, zoom: this.zoom, mapPx: MAP_PX, discovery: opts.discovery, nowMs });
-    this.drawMarkers(ctx, { ...opts, local });
+    this.drawWorldLayer(ctx, opts);
+    if (opts.fog) this.fogOverlay.draw(ctx, { fog: opts.fog, fogVersion: opts.fogVersion ?? 0, worldSeed: opts.cache.worldSeed, tx0: opts.tx0, ty0: opts.ty0, localX: local.x, localY: local.y, zoom: this.zoom, mapPx: MAP_PX });
+    drawSanctuaryAndStairHints({ ctx, localX: local.x, localY: local.y, zoom: this.zoom, mapPx: MAP_PX });
+    drawMapPins({ ctx, cache: opts.cache, localX: local.x, localY: local.y, zoom: this.zoom, mapPx: MAP_PX, discovery: opts.discovery, nowMs: opts.nowMs });
+    drawHomeBedPin(ctx, { cx: MAP_PX * 0.5, cy: MAP_PX * 0.5, zoom: this.zoom, local });
     drawPlayerArrow(ctx, local.facingX, local.facingY);
   }
 
   private refreshTerrainLayer(cache: WorldChunkCache, tx0: number, ty0: number): void {
-    const key = `${cache.worldSeed}:${tx0}:${ty0}:${this.zoom}`;
+    const zone = cache.zoneId ?? "overworld";
+    const key = `${cache.worldSeed}:${zone}:${tx0}:${ty0}:${this.zoom}`;
     if (key === this.terrainCacheKey) return;
     this.terrainCacheKey = key;
     const ctx = this.terrainBuf.getContext("2d");
     if (!ctx) return;
-    const img = ctx.createImageData(MAP_PX, MAP_PX);
-    const paintStep = this.zoom < 2 ? 2 : this.zoom;
-    const tileStep = this.zoom < 2 ? 2 : 1;
-    const half = Math.floor(MAP_PX / (2 * this.zoom));
-    for (let dy = -half; dy < half; dy += tileStep) {
-      for (let dx = -half; dx < half; dx += tileStep) {
-        paintTileBlock(img.data, { cache, wx: tx0 + dx, wy: ty0 + dy, px: (dx + half) * this.zoom, py: (dy + half) * this.zoom, step: paintStep });
-      }
-    }
-    ctx.putImageData(img, 0, 0);
+    this.tileCache.paintViewport({ ctx, cache, tx0, ty0, zoom: this.zoom, mapPx: MAP_PX });
   }
 
-  private drawMarkers(ctx: CanvasRenderingContext2D, opts: {
+  private drawWorldLayer(ctx: CanvasRenderingContext2D, opts: {
     readonly cache: WorldChunkCache; readonly local: PlayerSnapshot;
     readonly players: readonly PlayerSnapshot[]; readonly entities: readonly WorldEntitySnapshot[];
-    readonly chests: readonly WorldChestSnapshot[];
+    readonly chests: readonly WorldChestSnapshot[]; readonly fog?: FogState | undefined;
   }): void {
     const view = { cx: MAP_PX * 0.5, cy: MAP_PX * 0.5, zoom: this.zoom, local: opts.local };
     drawCampfireMarkers(ctx, view, opts.cache);
     drawChestMarkers(ctx, view, opts.chests);
-    drawEntityMarkers(ctx, view, opts.entities);
-    drawRemotePlayerMarkers(ctx, view, opts.players);
+    drawEntityMarkers(ctx, view, { entities: opts.entities, fog: opts.fog });
+    drawRemotePlayerMarkers(ctx, view, { players: opts.players, fog: opts.fog });
   }
 }
 
 interface MarkerView {
   readonly cx: number; readonly cy: number; readonly zoom: number; readonly local: PlayerSnapshot;
+}
+
+function drawHomeBedPin(ctx: CanvasRenderingContext2D, v: MarkerView): void {
+  const bed = v.local.respawnBedPos;
+  if (!bed) return;
+  const px = v.cx + (bed.x - v.local.x) * v.zoom;
+  const py = v.cy + (bed.y - v.local.y) * v.zoom;
+  if (px < -6 || py < -6 || px > MAP_PX + 6 || py > MAP_PX + 6) return;
+  ctx.save();
+  ctx.fillStyle = "#090d14";
+  ctx.fillRect(Math.round(px - 6), Math.round(py - 5), 12, 10);
+  ctx.fillStyle = "#4ade80";
+  ctx.fillRect(Math.round(px - 5), Math.round(py - 4), 10, 8);
+  ctx.fillStyle = "#dc2626";
+  ctx.fillRect(Math.round(px - 4), Math.round(py - 2), 8, 5);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(Math.round(px - 4), Math.round(py - 3), 3, 2);
+  ctx.restore();
 }
 
 function drawCampfireMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, cache: WorldChunkCache): void {
@@ -217,18 +205,25 @@ function drawChestMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, chests: 
   }
 }
 
-function drawEntityMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, entities: readonly WorldEntitySnapshot[]): void {
-  for (const e of entities) {
-    if (e.corpse || e.hp <= 0) continue;
-    const alert = Boolean(e.aiState && e.aiState !== "idle");
-    if (!alert && Math.hypot(e.x - v.local.x, e.y - v.local.y) > 18) continue;
-    drawDot(ctx, { px: v.cx + (e.x - v.local.x) * v.zoom, py: v.cy + (e.y - v.local.y) * v.zoom, size: 5, color: COLOR_ENEMY });
+function shouldDrawEntityPin(e: WorldEntitySnapshot, local: PlayerSnapshot): boolean {
+  if (e.corpse || e.hp <= 0) return false;
+  const aggro = e.aiState === "chase" || e.aiState === "flank" || e.aiState === "charge" || e.aiState === "alert";
+  return aggro || Math.hypot(e.x - local.x, e.y - local.y) <= 12;
+}
+
+function drawEntityMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, opts: { readonly entities: readonly WorldEntitySnapshot[]; readonly fog?: FogState | undefined }): void {
+  for (const e of opts.entities) {
+    if (opts.fog && !isFogTileRevealed(opts.fog, e.x, e.y)) continue;
+    if (shouldDrawEntityPin(e, v.local)) {
+      drawDot(ctx, { px: v.cx + (e.x - v.local.x) * v.zoom, py: v.cy + (e.y - v.local.y) * v.zoom, size: 5, color: COLOR_ENEMY });
+    }
   }
 }
 
-function drawRemotePlayerMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, players: readonly PlayerSnapshot[]): void {
-  for (const p of players) {
+function drawRemotePlayerMarkers(ctx: CanvasRenderingContext2D, v: MarkerView, opts: { readonly players: readonly PlayerSnapshot[]; readonly fog?: FogState | undefined }): void {
+  for (const p of opts.players) {
     if (p.id === v.local.id || (p.crouching && !p.attackFlash)) continue;
+    if (opts.fog && !isFogTileRevealed(opts.fog, p.x, p.y)) continue;
     drawDot(ctx, { px: v.cx + (p.x - v.local.x) * v.zoom, py: v.cy + (p.y - v.local.y) * v.zoom, size: 6, color: COLOR_PLAYER_REMOTE });
   }
 }

@@ -39,8 +39,8 @@ const CHAT_CSS = `
 .ow-chat-toggle-btn { align-self: flex-start; }
 @media (hover: none), (pointer: coarse), (max-width: 900px) {
   .ow-chat-ui {
-    left: max(26px, env(safe-area-inset-left));
-    bottom: calc(env(safe-area-inset-bottom) + var(--ow-slot-size) + 46px);
+    left: max(8px, env(safe-area-inset-left));
+    bottom: calc(env(safe-area-inset-bottom) + var(--ow-slot-size) + 84px);
   }
 }
 `;

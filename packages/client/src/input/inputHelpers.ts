@@ -2,12 +2,23 @@
 
 export interface InputCallbacks {
   readonly onToggleTorch: () => void;
+  readonly onUseHeldItem?: () => void;
+  readonly onUseHeldStart?: () => boolean;
+  readonly onUseHeldEnd?: () => void;
+  readonly onToggleSettings?: () => void;
+  readonly onKidCtrlForage?: () => boolean;
   readonly onZoom: (factor: number) => void;
   readonly onSelectHotbar: (slot: number) => void;
   readonly onToggleInventory: () => void;
   readonly onToggleCharacter: () => void;
   readonly onToggleMap?: () => void;
+  readonly onToggleCodex?: () => void;
+  readonly onToggleDiscoveryIndex?: () => void;
   readonly onInteract?: () => void;
+  readonly onTryHoverInteract?: () => boolean;
+  readonly onDismantle?: () => void;
+  readonly onRotateGhost?: () => void;
+  readonly onPlaceGhost?: () => boolean;
   readonly onDropItem?: () => void;
   readonly onWorldTap?: (clientX: number, clientY: number) => void;
   readonly onOpenChat?: () => void;
@@ -33,10 +44,10 @@ const GUARDED_BROWSER_COMBOS = new Set([
 ]);
 const GUARDED_ALWAYS_COMBOS = new Set(["KeyS", "KeyO", "KeyP"]);
 
-export const UI_OVERLAY_SELECTOR =
-  ".ow-hud, .ow-hotbar, .ow-modal, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui";
+const UI_OVERLAY_SELECTOR =
+  ".ow-hud, .ow-hotbar, .ow-use-held-btn, .ow-modal, .ow-readable-backdrop, .ow-bounty-backdrop, .ow-bounty-hud, .ow-arena-hud, .ow-dlg-box, .ow-settings-modal, .ow-stamina-rail, .ow-zoom-controls, .ow-jump-btn, .ow-combat-cluster, .ow-vitals, .ow-item-card, .ow-chat-ui, .ow-chest-prompt";
 
-export const HOTBAR_DIGIT_MAP: Readonly<Record<string, number>> = {
+const HOTBAR_DIGIT_MAP: Readonly<Record<string, number>> = {
   Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4,
   Digit6: 5, Digit7: 6, Digit8: 7, Digit9: 8,
 };
@@ -55,6 +66,71 @@ export function isUiTarget(target: EventTarget | null): boolean {
   return Boolean((target as HTMLElement | null)?.closest(UI_OVERLAY_SELECTOR));
 }
 
+export function computeTouchStickVector(opts: {
+  readonly dx: number; readonly dy: number; readonly maxRadius: number; readonly deadzone: number;
+}): { readonly vector: { readonly x: number; readonly y: number }; readonly dist: number; readonly kx: number; readonly ky: number } {
+  const dist = Math.hypot(opts.dx, opts.dy);
+  const clamped = Math.min(dist, opts.maxRadius);
+  const nx = dist > 2 ? opts.dx / dist : 0;
+  const ny = dist > 2 ? opts.dy / dist : 0;
+  const strength = clamped / opts.maxRadius;
+  const speed = strength > opts.deadzone ? 0.22 + ((strength - opts.deadzone) / (1 - opts.deadzone)) * 0.78 : 0;
+  return {
+    dist, kx: nx * clamped, ky: ny * clamped,
+    vector: speed > 0 ? { x: nx * speed, y: ny * speed } : { x: 0, y: 0 },
+  };
+}
+
+export function applyPriorityKeyboardAction(opts: {
+  readonly e: KeyboardEvent; readonly callbacks: InputCallbacks; readonly onJump: () => void; readonly onDodge: () => void;
+  readonly kidMode?: boolean | undefined; readonly onKidAction?: () => void;
+}): boolean {
+  const { e, callbacks, onJump, onDodge, kidMode, onKidAction } = opts;
+  const hotbarIdx = HOTBAR_DIGIT_MAP[e.code];
+  if (hotbarIdx !== undefined) { callbacks.onSelectHotbar(hotbarIdx); return true; }
+  const handleCtrl = () => { if (kidMode && onKidAction) onKidAction(); else onDodge(); };
+  const handleMeta = () => { if (kidMode && onKidAction) onKidAction(); };
+  const special: Readonly<Record<string, () => void>> = {
+    Tab: () => { e.preventDefault(); callbacks.onToggleInventory(); },
+    Slash: () => { e.preventDefault(); callbacks.onOpenChat?.(); },
+    Enter: () => { e.preventDefault(); callbacks.onInteract?.(); },
+    NumpadEnter: () => { e.preventDefault(); callbacks.onInteract?.(); },
+    Space: () => { e.preventDefault(); onJump(); },
+    ControlLeft: handleCtrl,
+    ControlRight: handleCtrl,
+    MetaLeft: handleMeta,
+    MetaRight: handleMeta,
+  };
+  const fn = special[e.code];
+  if (!fn) return false;
+  fn();
+  return true;
+}
+
+export function applyControllerKeyboardAction(opts: {
+  readonly code: string; readonly e: KeyboardEvent; readonly callbacks: InputCallbacks; readonly crouch: { readonly mode: "toggle" | "hold"; readonly value: boolean };
+  readonly onInteractHoldStart: () => void; readonly onThrowPebble: () => void; readonly onSyncCrouch: (next: boolean) => void;
+}): void {
+  const { code, callbacks, crouch } = opts;
+  const actions: Readonly<Record<string, () => void>> = {
+    KeyE: opts.onInteractHoldStart,
+    KeyR: () => { callbacks.onRotateGhost?.(); },
+    KeyZ: () => { callbacks.onDismantle?.(); },
+    KeyC: () => opts.onSyncCrouch(nextCrouchState(crouch.mode, crouch.value, "press")),
+    KeyQ: () => { callbacks.onDropItem?.(); },
+    Delete: () => { callbacks.onDropItem?.(); },
+    Backspace: () => { callbacks.onDropItem?.(); },
+    KeyX: opts.onThrowPebble,
+    KeyH: callbacks.onToggleCharacter,
+    KeyT: callbacks.onToggleTorch,
+    KeyF: () => { if (callbacks.onUseHeldStart) callbacks.onUseHeldStart(); else callbacks.onUseHeldItem?.(); },
+    KeyM: () => { callbacks.onToggleMap?.(); },
+    KeyJ: () => { callbacks.onToggleCodex?.(); },
+    KeyK: () => { callbacks.onToggleDiscoveryIndex?.(); },
+    Escape: callbacks.onClosePanels,
+  };
+  actions[code]?.();
+}
 export function createJoystickDom(): { readonly ring: HTMLDivElement; readonly knob: HTMLDivElement } {
   const ring = document.createElement("div");
   ring.className = "ow-joystick";

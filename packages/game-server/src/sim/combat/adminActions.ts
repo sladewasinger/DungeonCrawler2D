@@ -1,14 +1,18 @@
 /** Dev/admin cheat actions for live combat, web, and item testing. */
 import { getItemDef, maxStackForItem } from "@dc2d/content";
-import { insertIntoSlots, type WorldEvent } from "@dc2d/engine";
+import { WorldChunkCache, insertIntoSlots, type WorldEvent } from "@dc2d/engine";
 import type { CombatPlayerRef } from "../combatActions.js";
 import type { WorldWebNetwork } from "../webs/webNetwork.js";
 
 export interface AdminActionRequest {
-  readonly action: "godMode" | "heal" | "give" | "clearWebs";
+  readonly action: "godMode" | "heal" | "give" | "giveGold" | "clearWebs" | "teleport" | "floor" | "resetWorld";
   readonly enabled?: boolean | undefined;
   readonly itemId?: string | undefined;
   readonly count?: number | undefined;
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
+  readonly subAction?: string | undefined;
+  readonly value?: number | undefined;
 }
 
 function clearPlayerStatusAndVitals(p: CombatPlayerRef): void {
@@ -40,10 +44,25 @@ function applyGiveItem(p: CombatPlayerRef, itemId?: string, count = 1): boolean 
   return insertIntoSlots(p.inventory.slots, { itemId, count }, maxStackForItem) > 0;
 }
 
+function applyTeleport(p: CombatPlayerRef, cache: WorldChunkCache, req: AdminActionRequest): boolean {
+  if (req.x === undefined || req.y === undefined || !Number.isFinite(req.x) || !Number.isFinite(req.y)) return false;
+  p.x = req.x;
+  p.y = req.y;
+  p.elevation = cache.tileAt(Math.floor(req.x), Math.floor(req.y)).elevation;
+  return true;
+}
+
+function applyGiveGold(p: CombatPlayerRef & { gold?: number; hubRev?: number }, amount = 100): boolean {
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  p.gold = Math.max(0, (p.gold ?? 0) + Math.floor(amount));
+  p.hubRev = (p.hubRev ?? 1) + 1;
+  return true;
+}
+
 export function applyAdminAction(opts: {
-  readonly player: CombatPlayerRef; readonly webs: WorldWebNetwork; readonly events: WorldEvent[]; readonly req: AdminActionRequest;
+  readonly player: CombatPlayerRef; readonly cache: WorldChunkCache; readonly webs: WorldWebNetwork; readonly events: WorldEvent[]; readonly req: AdminActionRequest;
 }): boolean {
-  const { player, webs, events, req } = opts;
+  const { player, cache, webs, events, req } = opts;
   if (req.action === "godMode") return applyGodToggle(player, req.enabled);
   if (req.action === "heal") {
     clearPlayerStatusAndVitals(player);
@@ -51,5 +70,7 @@ export function applyAdminAction(opts: {
     return false;
   }
   if (req.action === "clearWebs") { clearPlayerWebsOnly(player, webs); return false; }
+  if (req.action === "teleport") return applyTeleport(player, cache, req);
+  if (req.action === "giveGold") return applyGiveGold(player as CombatPlayerRef & { gold?: number; hubRev?: number }, req.count);
   return req.action === "give" && applyGiveItem(player, req.itemId, req.count);
 }

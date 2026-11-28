@@ -1,15 +1,15 @@
 /** Procedural Web Audio API SFX synthesis with shared noise/tone envelope builders. */
+import { F_BP as FILTER_BP, W_SIN as WAVE_SINE, W_TRI as WAVE_TRI } from "@dc2d/contracts";
 import type { GoreSubstance, WeaponArchetype } from "@dc2d/engine";
 import { AUDIO_TUNING } from "./audioTuning.js";
 import { playSavedStudioPreset } from "./studioOverrides.js";
 import { synthWeaponSwingByArchetype } from "./weapons/synthWeaponSfx.js";
 import { EXTENDED_SIMPLE_CUES } from "./weapons/synthCombatCues.js";
 import {
-  applyTrackEnvelope, connectWithPan, detachAudioNodesOnEnded, getColoredNoiseBuffer, playProceduralTracks,
-  type NoiseColor, type ProceduralTrackSpec,
+  applyTrackEnvelope, connectWithPan, detachAudioNodesOnEnded, getColoredNoiseBuffer, type NoiseColor,
 } from "./proceduralSynth.js";
 
-export { playProceduralTracks, type NoiseColor, type ProceduralTrackSpec };
+export { type NoiseColor };
 
 interface NoiseBurstOpts {
   readonly ctx: AudioContext;
@@ -53,10 +53,6 @@ export interface SweptNoiseOpts {
   readonly pan?: number;
   readonly delay?: number;
 }
-
-const WAVE_TRI: OscillatorType = "triangle";
-const WAVE_SINE: OscillatorType = "sine";
-const FILTER_BP: BiquadFilterType = "bandpass";
 
 export function getSharedNoiseBuffer(ctx: AudioContext, color: NoiseColor = "white"): AudioBuffer {
   return getColoredNoiseBuffer(ctx, color);

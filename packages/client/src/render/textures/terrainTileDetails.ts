@@ -22,9 +22,17 @@ export { TERRAIN_TEX_PX, type TilePalette } from "./terrainTileMotifs.js";
 const GRASS_SET = new Set<GroundKind>([
   GroundKind.Grass, GroundKind.MeadowGrass, GroundKind.ForestFloor,
   GroundKind.AutumnGrass, GroundKind.AutumnFloor, GroundKind.BogMoss, GroundKind.CursedMoss,
+  GroundKind.CityGardenGrass, GroundKind.GardenLawn, GroundKind.FlowerBed,
 ]);
-const EARTH_SET = new Set<GroundKind>([GroundKind.Sand, GroundKind.DirtPath, GroundKind.BogMud, GroundKind.AshGround]);
+const EARTH_SET = new Set<GroundKind>([GroundKind.Sand, GroundKind.DirtPath, GroundKind.BogMud, GroundKind.AshGround, GroundKind.PackedDirt, GroundKind.GardenGravel]);
 const STONE_SET = new Set<GroundKind>([GroundKind.CliffStone, GroundKind.MossStone, GroundKind.SlateRock, GroundKind.RuinFlagstone]);
+const CITY_ARCH_SET = new Set<GroundKind>([
+  GroundKind.CityCobble, GroundKind.CityPlazaStone, GroundKind.CityWoodPlank,
+  GroundKind.HighStreetCobble, GroundKind.LaneCobble, GroundKind.PlazaFlagstone, GroundKind.HerringboneBrick,
+  GroundKind.Boardwalk, GroundKind.IronGrate, GroundKind.StairStone, GroundKind.Embankment,
+  GroundKind.BuildingRoof, GroundKind.TownWall,
+]);
+const LARGE_STONE_KINDS = new Set<GroundKind>([GroundKind.CityPlazaStone, GroundKind.PlazaFlagstone, GroundKind.Embankment, GroundKind.TownWall]);
 
 export interface DetailPaintInput {
   readonly ctx: CanvasRenderingContext2D;
@@ -34,10 +42,110 @@ export interface DetailPaintInput {
 }
 
 export function paintOrganicDetails(input: DetailPaintInput): void {
-  if (GRASS_SET.has(input.kind)) paintFoliageOverlay(input);
+  if (input.kind === GroundKind.InteriorVoid) return;
+  if (CITY_ARCH_SET.has(input.kind)) paintCityArchOverlay(input);
+  else if (GRASS_SET.has(input.kind)) paintFoliageOverlay(input);
   else if (EARTH_SET.has(input.kind)) paintEarthOverlay(input);
   else if (STONE_SET.has(input.kind)) paintStoneOverlay(input);
   else paintWaterRipples(input.ctx, input.variant, input.palette);
+}
+
+function paintHerringbone(ctx: CanvasRenderingContext2D, p: TilePalette, variant: number): void {
+  for (let row = 0; row < TERRAIN_TEX_PX; row += 8) {
+    const shift = ((row / 8) & 1) * 4;
+    for (let col = 0; col < TERRAIN_TEX_PX; col += 8) {
+      const bx = (col + shift) % TERRAIN_TEX_PX;
+      const shade = (row + col + variant) % 3 === 0 ? p.mid : p.base;
+      px(ctx, p.dark, [bx, row, 8, 8]);
+      px(ctx, shade, [bx + 1, row + 1, 6, 6]);
+      px(ctx, p.highlight, [bx + 1, row + 1, 5, 1]);
+      if ((row + col + variant * 2) % 7 === 0 && p.accent) px(ctx, p.accent, [bx + 3, row + 3, 2, 2]);
+    }
+  }
+}
+
+function paintIronGrate(ctx: CanvasRenderingContext2D, p: TilePalette): void {
+  px(ctx, p.dark, [0, 0, TERRAIN_TEX_PX, TERRAIN_TEX_PX]);
+  for (let x = 2; x < TERRAIN_TEX_PX; x += 6) {
+    px(ctx, p.mid, [x, 1, 3, TERRAIN_TEX_PX - 2]);
+    px(ctx, p.highlight, [x, 1, 1, TERRAIN_TEX_PX - 2]);
+  }
+  px(ctx, p.mid, [0, 0, TERRAIN_TEX_PX, 2]);
+  px(ctx, p.mid, [0, TERRAIN_TEX_PX - 2, TERRAIN_TEX_PX, 2]);
+  px(ctx, p.accent ?? p.highlight, [2, 2, 2, 2]);
+  px(ctx, p.accent ?? p.highlight, [TERRAIN_TEX_PX - 4, TERRAIN_TEX_PX - 4, 2, 2]);
+}
+
+function paintCobbleStone(ctx: CanvasRenderingContext2D, p: TilePalette, box: { readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly tone: string }): void {
+  const { x, y, w, h, tone } = box;
+  px(ctx, p.dark, [x + 1, y, w - 2, h]);
+  px(ctx, p.dark, [x, y + 1, w, h - 2]);
+  px(ctx, tone, [x + 1, y + 1, w - 2, h - 2]);
+  px(ctx, p.highlight, [x + 2, y + 1, Math.max(1, w - 4), 1]);
+}
+
+function paintCobbleRow(input: { readonly ctx: CanvasRenderingContext2D; readonly p: TilePalette; readonly y: number; readonly step: number; readonly variant: number }): void {
+  const { ctx, p, y, step, variant } = input;
+  const off = (Math.floor(y / step) & 1) * Math.floor(step / 2);
+  for (let x = -off; x < TERRAIN_TEX_PX; x += step) {
+    const w = Math.min(step, TERRAIN_TEX_PX - x);
+    const h = Math.min(step, TERRAIN_TEX_PX - y);
+    if (w < 4 || h < 4) continue;
+    const tone = (x + y + variant) % 3 === 0 ? p.mid : p.base;
+    paintCobbleStone(ctx, p, { x, y, w, h, tone });
+  }
+}
+
+function paintCobbleTile(input: DetailPaintInput): void {
+  const { ctx, variant, palette: p } = input;
+  const step = 8;
+  for (let y = 0; y < TERRAIN_TEX_PX; y += step) paintCobbleRow({ ctx, p, y, step, variant });
+  if (p.accent && (variant & 1) === 0) {
+    px(ctx, p.accent, [7 + (variant * 5) % 16, 14, 3, 2]);
+    px(ctx, p.accent, [18 + (variant * 3) % 10, 4, 2, 2]);
+  }
+}
+
+function paintPlankOverlay(input: DetailPaintInput): void {
+  const { ctx, variant, palette: p } = input;
+  for (let y = 0; y < TERRAIN_TEX_PX; y += 8) {
+    const seamX = (8 + (y / 8) * 11 + variant * 5) % 28;
+    px(ctx, p.dark, [0, y, TERRAIN_TEX_PX, 1]);
+    px(ctx, p.highlight, [0, y + 1, TERRAIN_TEX_PX, 1]);
+    px(ctx, p.mid, [2, y + 4, 9, 1]);
+    px(ctx, p.dark, [seamX, y, 1, 8]);
+    px(ctx, "#2c2824", [(seamX + 2) % 30, y + 3, 1, 1]);
+  }
+}
+
+const CITY_ARCH_PAINTERS: Readonly<Partial<Record<GroundKind, (i: DetailPaintInput) => void>>> = {
+  [GroundKind.CityWoodPlank]: (i) => paintPlankOverlay(i),
+  [GroundKind.Boardwalk]: (i) => paintPlankOverlay(i),
+  [GroundKind.HerringboneBrick]: (i) => paintHerringbone(i.ctx, i.palette, i.variant),
+  [GroundKind.IronGrate]: (i) => paintIronGrate(i.ctx, i.palette),
+  [GroundKind.HighStreetCobble]: (i) => paintCobbleTile(i),
+  [GroundKind.LaneCobble]: (i) => paintCobbleTile(i),
+};
+
+function paintAshlarRow(opts: { readonly ctx: CanvasRenderingContext2D; readonly p: TilePalette; readonly step: number; readonly variant: number; readonly row: number }): void {
+  const { ctx, p, step, variant, row } = opts;
+  const stagger = (row / step) % 2 === 1 ? Math.floor(step / 2) : 0;
+  for (let x = -stagger; x < TERRAIN_TEX_PX; x += step) {
+    const rx = Math.max(0, x);
+    const rw = Math.min(step, TERRAIN_TEX_PX - rx);
+    if (rw >= 4) paintCobbleStone(ctx, p, { x: rx, y: row, w: rw, h: Math.min(step, TERRAIN_TEX_PX - row), tone: (rx + row + variant) % 3 === 0 ? p.mid : p.base });
+  }
+}
+
+function paintAshlarGrid(opts: { readonly ctx: CanvasRenderingContext2D; readonly p: TilePalette; readonly step: number; readonly variant: number }): void {
+  for (let row = 0; row < TERRAIN_TEX_PX; row += opts.step) paintAshlarRow({ ...opts, row });
+  if (opts.p.accent) px(opts.ctx, opts.p.accent, [5 + opts.variant * 4, 15, 2, 2]);
+}
+
+function paintCityArchOverlay(input: DetailPaintInput): void {
+  const custom = CITY_ARCH_PAINTERS[input.kind];
+  if (custom) { custom(input); return; }
+  paintAshlarGrid({ ctx: input.ctx, p: input.palette, step: LARGE_STONE_KINDS.has(input.kind) ? 16 : 8, variant: input.variant });
 }
 
 function paintClovers(ctx: CanvasRenderingContext2D, variant: number, p: TilePalette): void {

@@ -11,13 +11,13 @@ export interface SentinelPalettes {
   readonly hairTip?: TriadRgbSet | undefined;
 }
 
-function hexToRgb(hex: string): RgbTriad {
+export function parseHexRgb(hex: string): RgbTriad {
   const c = hex.startsWith("#") ? hex.slice(1) : hex;
   return [Number.parseInt(c.slice(0, 2), 16), Number.parseInt(c.slice(2, 4), 16), Number.parseInt(c.slice(4, 6), 16)];
 }
 
-export function toTriadRgb(triad: ToneTriad): TriadRgbSet {
-  return { base: hexToRgb(triad.base), shade: hexToRgb(triad.shade), highlight: hexToRgb(triad.highlight) };
+function toTriadRgb(triad: ToneTriad): TriadRgbSet {
+  return { base: parseHexRgb(triad.base), shade: parseHexRgb(triad.shade), highlight: parseHexRgb(triad.highlight) };
 }
 
 export function resolveSentinelPalettes(appearance: CharacterAppearance): SentinelPalettes {

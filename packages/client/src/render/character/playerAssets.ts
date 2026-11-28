@@ -35,11 +35,10 @@ export interface PlayerRigMeta {
 }
 
 const RIG_META_URL = "/assets/player/player-rig.json";
-const MAX_CACHED_LAYER_IMAGES = 64;
+const MAX_CACHED_LAYER_IMAGES = 128;
 
 let rigMeta: PlayerRigMeta | null = null;
 let rigBakeVersion = 0;
-let maxCachedLayers = MAX_CACHED_LAYER_IMAGES;
 const layerImages = new Map<string, HTMLImageElement>();
 const portraitLayerCanvases = new Map<string, HTMLCanvasElement>();
 const inflightLayers = new Map<string, Promise<HTMLImageElement | null>>();
@@ -62,7 +61,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 function storeLayerLru(id: string, img: HTMLImageElement): void {
   layerImages.delete(id);
   layerImages.set(id, img);
-  while (layerImages.size > maxCachedLayers) {
+  while (layerImages.size > MAX_CACHED_LAYER_IMAGES) {
     const oldest = layerImages.keys().next().value;
     if (oldest !== undefined) layerImages.delete(oldest);
   }
@@ -136,12 +135,18 @@ async function fetchBowOverlay(meta: PlayerRigMeta): Promise<void> {
   if (img) bowOverlayFrames = sliceBowOverlayFrames(img, meta.bowOverlay);
 }
 
-async function fetchAllPlayerAssets(meta: PlayerRigMeta): Promise<boolean> {
-  const total = meta.layers.length + (meta.bowOverlay ? 1 : 0);
+function isStarterBootLayer(id: string): boolean {
+  return id.startsWith("body-") || id.startsWith("hair-") || id.includes("-leather-");
+}
+
+async function fetchStarterPlayerAssets(meta: PlayerRigMeta): Promise<boolean> {
+  const starterLayers = meta.layers.filter(isStarterBootLayer);
+  const bootLayers = starterLayers.length > 0 ? starterLayers : meta.layers;
+  const total = bootLayers.length + (meta.bowOverlay ? 1 : 0);
   let done = 0;
   emitPlayerProgress(0, total);
   const bump = (): void => emitPlayerProgress(++done, total);
-  const layerPromises = meta.layers.map(async (id) => {
+  const layerPromises = bootLayers.map(async (id) => {
     const img = await loadSingleLayer(id, meta);
     bump();
     return img;
@@ -158,8 +163,7 @@ async function fetchPlayerAssets(): Promise<void> {
     if (!res.ok) return;
     const meta = (await res.json()) as PlayerRigMeta;
     rigBakeVersion = meta.bakeVersion ?? 0;
-    maxCachedLayers = Math.max(MAX_CACHED_LAYER_IMAGES, meta.layers.length + 16);
-    if (!(await fetchAllPlayerAssets(meta))) return;
+    if (!(await fetchStarterPlayerAssets(meta))) return;
     rigMeta = meta;
     loadedReady = true;
   } catch (err) {
@@ -198,6 +202,13 @@ export function ensurePlayerLayersLoaded(layerIds: readonly string[], onReady: (
   void Promise.all(missing.map((id) => loadSingleLayer(id))).then((imgs) => {
     if (imgs.some(Boolean)) onReady();
   });
+}
+
+export async function preloadPlayerLayers(layerIds: readonly string[]): Promise<void> {
+  if (!rigMeta) return;
+  const allowed = new Set(rigMeta.layers);
+  const missing = [...new Set(layerIds)].filter((id) => !layerImages.has(id) && allowed.has(id));
+  if (missing.length > 0) await Promise.all(missing.map((id) => loadSingleLayer(id)));
 }
 
 export function isPlayer3dReady(): boolean {

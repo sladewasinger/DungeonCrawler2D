@@ -16,6 +16,16 @@ const FRINGE_CODE: Partial<Record<GroundKind, number>> = {
   [GroundKind.AutumnGrass]: 5,
   [GroundKind.BogMoss]: 6,
   [GroundKind.CursedMoss]: 7,
+  [GroundKind.GardenLawn]: 3,
+  [GroundKind.CityGardenGrass]: 4,
+  [GroundKind.FlowerBed]: 8,
+  [GroundKind.GardenGravel]: 9,
+  [GroundKind.PackedDirt]: 10,
+  [GroundKind.Embankment]: 11,
+  [GroundKind.HighStreetCobble]: 12,
+  [GroundKind.LaneCobble]: 13,
+  [GroundKind.PlazaFlagstone]: 14,
+  [GroundKind.HerringboneBrick]: 15,
 };
 
 function isWater(kind: GroundKind): boolean {
@@ -61,25 +71,38 @@ function computeShoreCornerMask(opts: { readonly cache: WorldChunkCache; readonl
   return cornerBit(n, w, 1) | cornerBit(n, e, 2) | cornerBit(s, w, 4) | cornerBit(s, e, 8);
 }
 
+function packGroundFringes(opts: {
+  readonly cache: WorldChunkCache; readonly ground: GroundKind; readonly wx: number; readonly wy: number;
+}): readonly [number, number] {
+  const { cache, ground, wx, wy } = opts;
+  const nf = fringeCodeFor(ground, cache.tileAt(wx, wy - 1).ground);
+  const wf = fringeCodeFor(ground, cache.tileAt(wx - 1, wy).ground);
+  const sf = fringeCodeFor(ground, cache.tileAt(wx, wy + 1).ground);
+  const ef = fringeCodeFor(ground, cache.tileAt(wx + 1, wy).ground);
+  return [(nf & 15) | ((wf & 15) << 4), (sf & 15) | ((ef & 15) << 4)];
+}
+
+function computeLandMask(opts: { readonly cache: WorldChunkCache; readonly wx: number; readonly wy: number }): number {
+  const { cache, wx, wy } = opts;
+  return (landNeighbor(cache, wx, wy - 1) ? 1 : 0)
+    | (landNeighbor(cache, wx - 1, wy) ? 2 : 0)
+    | (landNeighbor(cache, wx, wy + 1) ? 4 : 0)
+    | (landNeighbor(cache, wx + 1, wy) ? 8 : 0);
+}
+
 function packCellBytes(input: {
-  readonly groundOut: Uint8Array;
-  readonly waterOut: Uint8Array;
-  readonly cache: WorldChunkCache;
-  readonly wx: number;
-  readonly wy: number;
-  readonly offset: number;
-  readonly variant: number;
+  readonly groundOut: Uint8Array; readonly waterOut: Uint8Array; readonly cache: WorldChunkCache;
+  readonly wx: number; readonly wy: number; readonly offset: number; readonly variant: number;
 }): boolean {
   const { groundOut, waterOut, cache, wx, wy, offset, variant } = input;
   const tile = cache.tileAt(wx, wy);
   const water = isWater(tile.ground);
   const aoMask = water || tile.stairs ? 0 : computeCliffAoMask({ cache, wx, wy, elev: tile.elevation });
-  const nf = water ? 0 : fringeCodeFor(tile.ground, cache.tileAt(wx, wy - 1).ground);
-  const wf = water ? 0 : fringeCodeFor(tile.ground, cache.tileAt(wx - 1, wy).ground);
+  const [bFringe, aFringe] = water ? [0, 255] : packGroundFringes({ cache, ground: tile.ground, wx, wy });
   groundOut[offset] = water ? Number(GroundKind.Sand) : Number(tile.ground);
   groundOut[offset + 1] = (variant & 3) | ((aoMask & 15) << 2);
-  groundOut[offset + 2] = (nf & 7) | ((wf & 7) << 3);
-  groundOut[offset + 3] = 255;
+  groundOut[offset + 2] = bFringe;
+  groundOut[offset + 3] = aFringe;
 
   if (!water) {
     waterOut[offset] = 0;
@@ -89,12 +112,12 @@ function packCellBytes(input: {
   const corners = computeShoreCornerMask({ cache, wx, wy });
   waterOut[offset] = tile.ground === GroundKind.ShallowWater ? 1 : 2;
   waterOut[offset + 1] = (variant & 3) | ((corners & 15) << 2);
-  waterOut[offset + 2] = 0;
+  waterOut[offset + 2] = computeLandMask({ cache, wx, wy });
   waterOut[offset + 3] = 255;
   return true;
 }
 
-export function packChunkTilemapBuffers(
+function packChunkTilemapBuffers(
   cache: WorldChunkCache,
   coords: { readonly cx: number; readonly cy: number },
 ): { readonly groundData: Uint8Array; readonly waterData: Uint8Array; readonly hasWater: boolean } {

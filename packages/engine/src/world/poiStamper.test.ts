@@ -22,8 +22,8 @@ function assertClearingDry(camp: NonNullable<ReturnType<typeof findChunkPoi>>): 
 
 function countOuterPoiRow(cy: number, layouts: Set<string>): number {
   let count = 0;
-  for (let cx = -6; cx <= 6; cx++) {
-    if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) continue;
+  for (let cx = -10; cx <= 10; cx++) {
+    if (cx >= -4 && cx <= 4 && cy >= -4 && cy <= 4) continue;
     const poi = findChunkPoi(1337, cx, cy);
     if (poi) { count++; layouts.add(poi.layout); }
   }
@@ -33,16 +33,16 @@ function countOuterPoiRow(cy: number, layouts: Set<string>): number {
 function countOuterPois(): { readonly count: number; readonly layouts: Set<string> } {
   let count = 0;
   const layouts = new Set<string>();
-  for (let cy = -6; cy <= 6; cy++) count += countOuterPoiRow(cy, layouts);
+  for (let cy = -10; cy <= 10; cy++) count += countOuterPoiRow(cy, layouts);
   return { count, layouts };
 }
 
 describe("poiStamper", () => {
   it("keeps the spawn chunk free of POIs and deterministically guarantees varied nearby landmarks", () => {
     expect(findChunkPoi(1337, 0, 0)).toBeNull();
-    const campA = findChunkPoi(1337, 1, 0);
-    const campB = findChunkPoi(1337, 1, 0);
-    const ruins = findChunkPoi(1337, -1, 0);
+    const campA = findChunkPoi(1337, 5, 0);
+    const campB = findChunkPoi(1337, 5, 0);
+    const ruins = findChunkPoi(1337, -6, 0);
     expect(campA?.kind).toBe("bandit-camp");
     expect(campA).toEqual(campB);
     expect(ruins?.kind).toBe("ancient-ruins");
@@ -51,12 +51,12 @@ describe("poiStamper", () => {
   });
 
   it("places POIs cleanly on flat dry masked clearings and spreads outer world landmarks sparsely", () => {
-    const camp = findChunkPoi(1337, 1, 0);
+    const camp = findChunkPoi(1337, 5, 0);
     expect(camp).not.toBeNull();
     if (camp) assertClearingDry(camp);
     const outer = countOuterPois();
     expect(outer.count).toBeGreaterThan(2);
-    expect(outer.count).toBeLessThan(28);
+    expect(outer.count).toBeLessThan(64);
     expect(outer.layouts.size).toBeGreaterThanOrEqual(2);
   });
 });

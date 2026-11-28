@@ -14,25 +14,16 @@ import { resolveArmorDefenseFor } from "./gearEffects.js";
 import { igniteBurnable, inflictPoison } from "./statusEffects.js";
 
 export interface IncomingHit {
-  readonly cache?: WorldChunkCache | undefined;
-  readonly target: CombatPlayerRef;
-  readonly attackerOrigin: { readonly x: number; readonly y: number };
-  readonly attackerId: string;
-  readonly rawDamage: number;
-  readonly goreStyle: GoreStyle;
-  readonly comboStep?: number | undefined;
-  readonly sweepDir?: number | undefined;
-  readonly attackerIsPlayer: boolean;
-  readonly events: WorldEvent[];
-  readonly ignites?: boolean | undefined;
-  readonly heavy?: boolean | undefined;
-  readonly weaponArchetype?: WeaponArchetype | undefined;
-  readonly hitstopSec?: number | undefined;
-  readonly shakePx?: number | undefined;
-  readonly appliesPoison?: boolean | undefined;
+  readonly cache?: WorldChunkCache | undefined; readonly target: CombatPlayerRef;
+  readonly attackerOrigin: { readonly x: number; readonly y: number }; readonly attackerId: string;
+  readonly rawDamage: number; readonly goreStyle: GoreStyle;
+  readonly comboStep?: number | undefined; readonly sweepDir?: number | undefined;
+  readonly attackerIsPlayer: boolean; readonly events: WorldEvent[];
+  readonly ignites?: boolean | undefined; readonly heavy?: boolean | undefined;
+  readonly weaponArchetype?: WeaponArchetype | undefined; readonly hitstopSec?: number | undefined;
+  readonly shakePx?: number | undefined; readonly appliesPoison?: boolean | undefined;
   readonly webs?: WorldWebNetwork | undefined;
-  readonly onParry?: () => void;
-  readonly onBlockedOrParried?: () => void;
+  readonly onParry?: () => void; readonly onBlockedOrParried?: () => void;
 }
 
 function isBlockedFromFront(target: CombatPlayerRef, attackerOrigin: { readonly x: number; readonly y: number }): boolean {
@@ -94,7 +85,7 @@ function resolveBlockedHit(hit: IncomingHit): void {
   const baseDrain = hit.heavy ? 22 : Math.max(8, Math.round(hit.rawDamage * 0.6));
   if (!target.combat.godMode) target.combat.stamina = Math.max(0, target.combat.stamina - Math.round(baseDrain * bp.stamMult));
   const def = resolveArmorDefenseFor(target);
-  const blockedDmg = target.combat.godMode ? 0 : Math.max(1, Math.round(computeMitigatedDamage(hit.rawDamage, def) * (1 - bp.mit)));
+  const blockedDmg = target.combat.godMode || hit.rawDamage <= 0 ? 0 : Math.max(1, Math.round(computeMitigatedDamage(hit.rawDamage, def) * (1 - bp.mit)));
   applyRegularOrBrokenBlock(hit, blockedDmg);
   hit.onBlockedOrParried?.();
 }
@@ -166,21 +157,23 @@ function tryRescueCocoonTarget(hit: IncomingHit): boolean {
   }).handled;
 }
 
+function resolveMitigatedPlayerDmg(hit: IncomingHit): number {
+  const rawPost = applyPlayerRiposteAndBurn(hit, computeMitigatedDamage(hit.rawDamage, resolveArmorDefenseFor(hit.target)));
+  return hit.target.combat.godMode ? 0 : rawPost;
+}
+
 export function applyIncomingPlayerHit(hit: IncomingHit): void {
   const { target, events } = hit;
   if (tryRescueCocoonTarget(hit) || shouldIgnoreIncomingHit(hit)) return;
   if (isBlockedFromFront(target, hit.attackerOrigin)) { resolveBlockedHit(hit); return; }
-  const mitigated = computeMitigatedDamage(hit.rawDamage, resolveArmorDefenseFor(target));
-  const rawPost = applyPlayerRiposteAndBurn(hit, mitigated);
-  const dmg = target.combat.godMode ? 0 : rawPost;
-  target.combat.hp = Math.max(0, target.combat.hp - dmg);
-  target.combat.hitTimer = 0.28;
+  if (hit.rawDamage <= 0) { target.combat.hitTimer = 0.22; events.push({ ...buildPlayerHitEvent(hit, 0, false), substance: "straw" }); return; }
+  const dmg = resolveMitigatedPlayerDmg(hit);
+  target.combat.hp = Math.max(0, target.combat.hp - dmg); target.combat.hitTimer = 0.28;
   if (hit.goreStyle === "drip") target.combat.bleedTimer = BLEED_DURATION_SEC;
   if (hit.appliesPoison) inflictPoison(target.combat);
   const fatal = target.combat.hp <= 0;
   events.push(buildPlayerHitEvent(hit, dmg, fatal));
-  if (fatal) clearPlayerCombatOnFatal(target);
-  else target.combat.invulnTimer = Math.max(target.combat.invulnTimer, HIT_IFRAME_SEC);
+  if (fatal) clearPlayerCombatOnFatal(target); else target.combat.invulnTimer = Math.max(target.combat.invulnTimer, HIT_IFRAME_SEC);
 }
 
 export interface MeleePassInput {

@@ -1,14 +1,15 @@
 /** Pure combat math, sanctuary protection, bow ballistics, hurtbox geometry, and gore definitions. */
+import { GORE_STYLES, GORE_SUBSTANCES, type GoreStyle, type GoreSubstance } from "@dc2d/contracts";
 import type { EntityKind } from "./aiSensing.js";
 
-export const GORE_SUBSTANCES = ["blood", "slime", "ichor", "straw", "bone", "stone"] as const;
-export type GoreSubstance = (typeof GORE_SUBSTANCES)[number];
+export { GORE_STYLES, GORE_SUBSTANCES };
+export type { GoreStyle, GoreSubstance };
 
-export const GORE_STYLES = ["splatter", "thin-streak", "drip", "chunk-spray", "explode-away"] as const;
-export type GoreStyle = (typeof GORE_STYLES)[number];
+/** Half-extent of the Havenhold town box (`x, y ∈ [-64, 63]`); the whole box is a no-combat sanctuary. */
+export const SANCTUARY_CITY_HALF_SIZE = 64;
 
 export const COMBAT_TUNING = {
-  sanctuary: { centerX: 0.5, centerY: 0.5, radiusTiles: 7.5 },
+  sanctuary: { centerX: 0.5, centerY: 0.5, radiusTiles: SANCTUARY_CITY_HALF_SIZE },
   vitals: { maxHp: 100, maxStamina: 100, staminaRegenPerSec: 24, blockStaminaRegenMult: 0.45 },
   movement: {
     runSpeedTilesPerSec: 5.6,
@@ -53,15 +54,16 @@ export interface Vec2Like {
 }
 
 export interface SanctuaryPoiSource {
+  readonly zoneId?: string | undefined;
   poisNear(x: number, y: number): readonly { readonly centerX: number; readonly centerY: number; readonly radiusX: number; readonly radiusY: number; readonly isSanctuary?: boolean | undefined }[];
 }
 
 export function isInSanctuary(x: number, y: number): boolean {
-  return Math.hypot(x - SANCTUARY_CENTER.x, y - SANCTUARY_CENTER.y) <= SANCTUARY_RADIUS;
+  return Math.abs(x) <= SANCTUARY_CITY_HALF_SIZE && Math.abs(y) <= SANCTUARY_CITY_HALF_SIZE;
 }
 
 export function isInWorldSanctuary(cache: SanctuaryPoiSource, x: number, y: number): boolean {
-  if (isInSanctuary(x, y)) return true;
+  if (cache.zoneId?.startsWith("interior:") || isInSanctuary(x, y)) return true;
   return cache.poisNear(x, y).some(
     (poi) => Boolean(poi.isSanctuary) && Math.hypot(x - poi.centerX, y - poi.centerY) <= Math.max(poi.radiusX, poi.radiusY) + 1.5,
   );
@@ -128,6 +130,7 @@ const FOOT_RADIUS_BY_KIND: Readonly<Record<EntityKind, number>> = {
   orc: 0.48,
   skeleton: 0.36,
   golem: 0.62,
+  "warden-boss": 0.92,
 };
 
 export function entityFootRadius(kind?: EntityKind): number {

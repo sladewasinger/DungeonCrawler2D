@@ -1,6 +1,18 @@
 /** Persistent client preferences for FPS/ping overlays, camera zoom, mobile auto-aim, quality, and hitboxes. */
 import type { QualityPresetId } from "@dc2d/content";
+import { z } from "zod";
 import { BASE_CAMERA_ZOOM, sanitizeCameraZoom } from "./cameraZoom.js";
+
+const StoredSettingsSchema = z.object({
+  showFps: z.boolean().optional(),
+  showPing: z.boolean().optional(),
+  cameraZoom: z.number().finite().optional(),
+  autoAim: z.boolean().optional(),
+  showHitboxes: z.boolean().optional(),
+  crouchMode: z.enum(["toggle", "hold"]).optional(),
+  quality: z.enum(["high", "balanced", "performance"]).optional(),
+  censorNudity: z.boolean().optional(),
+});
 
 export interface SettingsPrefs {
   readonly showFps: boolean;
@@ -10,6 +22,7 @@ export interface SettingsPrefs {
   readonly showHitboxes: boolean;
   readonly crouchMode: "toggle" | "hold";
   readonly quality: QualityPresetId;
+  readonly censorNudity: boolean;
 }
 
 const STORAGE_KEY = "dc2d_settings_prefs_v1";
@@ -33,26 +46,38 @@ function sanitizeQuality(raw: unknown, fallback: QualityPresetId): QualityPreset
   return raw === "high" || raw === "balanced" || raw === "performance" ? raw : fallback;
 }
 
+function applyParsedSettings(
+  parsed: z.infer<typeof StoredSettingsSchema>,
+  defaults: SettingsPrefs,
+): SettingsPrefs {
+  return {
+    showFps: parsed.showFps ?? defaults.showFps,
+    showPing: parsed.showPing ?? defaults.showPing,
+    cameraZoom: sanitizeCameraZoom(parsed.cameraZoom),
+    autoAim: parsed.autoAim ?? defaults.autoAim,
+    showHitboxes: parsed.showHitboxes ?? defaults.showHitboxes,
+    crouchMode: parsed.crouchMode ?? defaults.crouchMode,
+    quality: sanitizeQuality(parsed.quality, defaults.quality),
+    censorNudity: parsed.censorNudity ?? defaults.censorNudity,
+  };
+}
+
+function defaultCameraZoom(): number {
+  return isCoarseMobileDefault() ? BASE_CAMERA_ZOOM * 0.75 : BASE_CAMERA_ZOOM;
+}
+
 export function loadSettingsPrefs(): SettingsPrefs {
   const defaultMetric = !isCoarseMobileDefault();
   const defQuality = defaultQualityPreset();
   const defaults: SettingsPrefs = {
-    showFps: defaultMetric, showPing: defaultMetric, cameraZoom: BASE_CAMERA_ZOOM,
-    autoAim: true, showHitboxes: false, crouchMode: "toggle", quality: defQuality,
+    showFps: defaultMetric, showPing: defaultMetric, cameraZoom: defaultCameraZoom(),
+    autoAim: true, showHitboxes: false, crouchMode: "toggle", quality: defQuality, censorNudity: true,
   };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<SettingsPrefs>;
-    return {
-      showFps: typeof parsed.showFps === "boolean" ? parsed.showFps : defaultMetric,
-      showPing: typeof parsed.showPing === "boolean" ? parsed.showPing : defaultMetric,
-      cameraZoom: sanitizeCameraZoom(parsed.cameraZoom),
-      autoAim: typeof parsed.autoAim === "boolean" ? parsed.autoAim : true,
-      showHitboxes: typeof parsed.showHitboxes === "boolean" ? parsed.showHitboxes : false,
-      crouchMode: parsed.crouchMode === "hold" ? "hold" : "toggle",
-      quality: sanitizeQuality(parsed.quality, defQuality),
-    };
+    if (!raw || raw.length > 2048) return defaults;
+    const res = StoredSettingsSchema.safeParse(JSON.parse(raw));
+    return res.success ? applyParsedSettings(res.data, defaults) : defaults;
   } catch {
     return defaults;
   }

@@ -1,6 +1,9 @@
 /** Chunk-keyed world delta overlay composing depleted resources and placed camp structures. */
 import { PropKind, chunkKey, worldToChunkCoord, type ChunkProp, type PointLightSpec, type WorldChunk } from "../world/types.js";
 import { structureToChunkProp, structureToPointLight, type PlacedStructureRecord } from "./campBuilding.js";
+import { applyChunkPatchToState, extractChunkDelta, keyFromBrazierId, keyFromPropIdOrPos, type ChunkWorldDelta, type WorldDeltaPatch } from "./worldDeltaPatch.js";
+
+export type { ChunkWorldDelta, WorldDeltaPatch };
 
 export interface DepletedPropDelta {
   readonly propId: string;
@@ -14,34 +17,8 @@ export interface WorldDeltaSnapshot {
   readonly depleted: readonly DepletedPropDelta[];
   readonly structures: readonly PlacedStructureRecord[];
   readonly litBraziers?: readonly string[] | undefined;
-}
-
-function parseChunkCoordToken(part: string): string | null {
-  if (!part.includes(",")) return null;
-  const [cxStr, cyStr] = part.split(",");
-  const cx = Number(cxStr);
-  const cy = Number(cyStr);
-  return Number.isFinite(cx) && Number.isFinite(cy) ? chunkKey(cx, cy) : null;
-}
-
-function keyFromBrazierId(brazierId: string, x?: number, y?: number): string | null {
-  if (x !== undefined && y !== undefined) return chunkKey(worldToChunkCoord(Math.floor(x)), worldToChunkCoord(Math.floor(y)));
-  for (const part of brazierId.split(":").slice(1)) {
-    const parsed = parseChunkCoordToken(part);
-    if (parsed) return parsed;
-  }
-  return null;
-}
-
-function keyFromPropIdOrPos(propId: string, delta?: { readonly cx?: number | undefined; readonly cy?: number | undefined }): string | null {
-  if (delta?.cx !== undefined && delta?.cy !== undefined) return chunkKey(delta.cx, delta.cy);
-  const colon = propId.indexOf(":");
-  if (colon < 0) return null;
-  const parts = propId.slice(colon + 1).split(",");
-  const px = Number(parts[0]);
-  const py = Number(parts[1]);
-  if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
-  return chunkKey(worldToChunkCoord(Math.floor(px / 10)), worldToChunkCoord(Math.floor(py / 10)));
+  readonly stairwellUnlocked?: boolean | undefined;
+  readonly pedestalsLit?: number | undefined;
 }
 
 function bumpKey(map: Map<string, number>, key: string): void {
@@ -50,10 +27,13 @@ function bumpKey(map: Map<string, number>, key: string): void {
 
 export class WorldDeltaOverlay {
   private readonly depleted = new Map<string, DepletedPropDelta>();
+  private readonly propIdToChunkKey = new Map<string, string>();
   private readonly structures = new Map<string, PlacedStructureRecord>();
   private readonly structureChunks = new Map<string, PlacedStructureRecord[]>();
   private readonly litBraziers = new Set<string>();
   private readonly chunkRevs = new Map<string, number>();
+  private stairwellUnlocked = false;
+  private pedestalsLit = 0;
   revision = 0;
 
   chunkRevision(cx: number, cy: number): number {
@@ -61,6 +41,10 @@ export class WorldDeltaOverlay {
   }
 
   private mapPropWithDelta(prop: ChunkProp, outProps: ChunkProp[], lights: PointLightSpec[]): void {
+    if (prop.kind === PropKind.StairwellSealed && this.stairwellUnlocked) {
+      outProps.push({ ...prop, kind: PropKind.StairwellOpen, radius: 0, blocksMovement: false });
+      return;
+    }
     if (prop.kind === PropKind.BrazierUnlit && this.litBraziers.has(prop.id)) {
       outProps.push({ ...prop, kind: PropKind.BrazierLit });
       lights.push({ id: `${prop.id}-light`, kind: "torch", x: prop.x, y: prop.y, color: 0xffb357, radiusPx: 185, intensity: 1.15 });
@@ -68,6 +52,10 @@ export class WorldDeltaOverlay {
     }
     const delta = this.depleted.get(prop.id);
     if (!delta) { outProps.push(prop); return; }
+    if (delta.replacementKind === prop.kind) {
+      outProps.push({ ...prop, depleted: true });
+      return;
+    }
     if (delta.replacementKind !== null) {
       outProps.push({ ...prop, kind: delta.replacementKind, radius: 0.3, blocksMovement: true });
     }
@@ -81,17 +69,41 @@ export class WorldDeltaOverlay {
     }
   }
 
+  private needsChunkDelta(base: WorldChunk, localStructs: readonly PlacedStructureRecord[]): boolean {
+    if (localStructs.length > 0) return true;
+    if (this.depleted.size > 0 && base.props.some((p) => this.depleted.has(p.id))) return true;
+    if (this.litBraziers.size > 0 && base.props.some((p) => p.kind === PropKind.BrazierUnlit && this.litBraziers.has(p.id))) return true;
+    return this.stairwellUnlocked && base.props.some((p) => p.kind === PropKind.StairwellSealed);
+  }
+
   applyChunkDeltas(base: WorldChunk): WorldChunk {
     const localStructs = this.structureChunks.get(chunkKey(base.cx, base.cy)) ?? [];
-    const hasDepletedHit = this.depleted.size > 0 && base.props.some((p) => this.depleted.has(p.id));
-    const hasLitBrazier = this.litBraziers.size > 0 && base.props.some((p) => p.kind === PropKind.BrazierUnlit && this.litBraziers.has(p.id));
-    if (!hasDepletedHit && !hasLitBrazier && localStructs.length === 0) return base;
+    if (!this.needsChunkDelta(base, localStructs)) return base;
 
     const props: ChunkProp[] = [];
     const lights: PointLightSpec[] = [...base.lights];
     for (const prop of base.props) this.mapPropWithDelta(prop, props, lights);
     this.appendStructuresToChunk(localStructs, props, lights);
     return { ...base, props, lights };
+  }
+
+  isStairwellUnlocked(): boolean { return this.stairwellUnlocked; }
+  pedestalsLitCount(): number { return this.pedestalsLit; }
+
+  setStairwellUnlocked(unlocked: boolean, pos?: { readonly x: number; readonly y: number }): string | null {
+    if (this.stairwellUnlocked === unlocked) return null;
+    this.stairwellUnlocked = unlocked;
+    this.revision += 1;
+    const key = pos ? chunkKey(worldToChunkCoord(Math.floor(pos.x)), worldToChunkCoord(Math.floor(pos.y))) : null;
+    if (key) bumpKey(this.chunkRevs, key);
+    return key;
+  }
+
+  setPedestalsLit(count: number): void {
+    const next = Math.max(0, Math.min(3, Math.floor(count)));
+    if (this.pedestalsLit === next) return;
+    this.pedestalsLit = next;
+    this.revision += 1;
   }
 
   lightBrazier(brazierId: string, pos?: { readonly x: number; readonly y: number }): string | null {
@@ -111,15 +123,20 @@ export class WorldDeltaOverlay {
     this.depleted.set(delta.propId, delta);
     this.revision += 1;
     const key = keyFromPropIdOrPos(delta.propId, delta);
-    if (key) bumpKey(this.chunkRevs, key);
+    if (key) {
+      this.propIdToChunkKey.set(delta.propId, key);
+      bumpKey(this.chunkRevs, key);
+    }
     return key;
   }
 
   restoreProp(propId: string): string | null {
     const prev = this.depleted.get(propId);
+    const mappedKey = this.propIdToChunkKey.get(propId);
+    this.propIdToChunkKey.delete(propId);
     if (!this.depleted.delete(propId)) return null;
     this.revision += 1;
-    const key = keyFromPropIdOrPos(propId, prev);
+    const key = mappedKey ?? keyFromPropIdOrPos(propId, prev);
     if (key) bumpKey(this.chunkRevs, key);
     return key;
   }
@@ -149,6 +166,12 @@ export class WorldDeltaOverlay {
     return key;
   }
 
+  private rememberDepletedChunk(d: DepletedPropDelta): string | null {
+    const k = this.propIdToChunkKey.get(d.propId) ?? keyFromPropIdOrPos(d.propId, d);
+    if (k) this.propIdToChunkKey.set(d.propId, k);
+    return k;
+  }
+
   private collectChunkFingerprints(): Map<string, string> {
     const sigs = new Map<string, string[]>();
     const add = (key: string | null, token: string): void => {
@@ -157,7 +180,7 @@ export class WorldDeltaOverlay {
       list.push(token);
       sigs.set(key, list);
     };
-    for (const d of this.depleted.values()) add(keyFromPropIdOrPos(d.propId, d), `d:${d.propId}:${d.replacementKind ?? "null"}`);
+    for (const d of this.depleted.values()) add(this.rememberDepletedChunk(d), `d:${d.propId}:${d.replacementKind ?? "null"}`);
     for (const [k, list] of this.structureChunks) for (const s of list) add(k, `s:${s.id}:${s.x},${s.y}`);
     for (const id of this.litBraziers) add(keyFromBrazierId(id), `b:${id}`);
     const out = new Map<string, string>();
@@ -168,10 +191,16 @@ export class WorldDeltaOverlay {
   replaceFromSnapshot(snap: WorldDeltaSnapshot): readonly string[] {
     const before = this.collectChunkFingerprints();
     this.depleted.clear();
+    this.propIdToChunkKey.clear();
     this.structures.clear();
     this.structureChunks.clear();
     this.litBraziers.clear();
-    for (const d of snap.depleted) this.depleted.set(d.propId, d);
+    this.stairwellUnlocked = Boolean(snap.stairwellUnlocked);
+    this.pedestalsLit = Math.max(0, Math.min(3, Math.floor(snap.pedestalsLit ?? 0)));
+    for (const d of snap.depleted) {
+      this.depleted.set(d.propId, d);
+      this.rememberDepletedChunk(d);
+    }
     for (const b of snap.litBraziers ?? []) this.litBraziers.add(b);
     for (const s of snap.structures) this.addStructureWithoutRev(s);
     const after = this.collectChunkFingerprints();
@@ -200,7 +229,30 @@ export class WorldDeltaOverlay {
       depleted: Array.from(this.depleted.values()),
       structures: Array.from(this.structures.values()),
       ...(braziers.length > 0 ? { litBraziers: braziers } : {}),
+      ...(this.stairwellUnlocked ? { stairwellUnlocked: true } : {}),
+      ...(this.pedestalsLit > 0 ? { pedestalsLit: this.pedestalsLit } : {}),
     };
+  }
+
+  chunkDeltaFor(cx: number, cy: number): ChunkWorldDelta {
+    const key = chunkKey(cx, cy);
+    return extractChunkDelta({
+      key, cx, cy, depleted: this.depleted, propKeys: this.propIdToChunkKey,
+      structures: this.structureChunks.get(key) ?? [], litBraziers: this.litBraziers,
+    });
+  }
+
+  applyChunkPatch(patch: WorldDeltaPatch): readonly string[] {
+    const dirty = applyChunkPatchToState({
+      patch, depleted: this.depleted, propKeys: this.propIdToChunkKey,
+      structures: this.structures, structureChunks: this.structureChunks,
+      litBraziers: this.litBraziers, chunkRevs: this.chunkRevs,
+      onAddStructure: (s) => this.addStructureWithoutRev(s),
+    });
+    if (patch.stairwellUnlocked !== undefined) this.stairwellUnlocked = patch.stairwellUnlocked;
+    if (patch.pedestalsLit !== undefined) this.pedestalsLit = Math.max(0, Math.min(3, Math.floor(patch.pedestalsLit)));
+    this.revision += 1;
+    return dirty;
   }
 
   allStructures(): readonly PlacedStructureRecord[] {

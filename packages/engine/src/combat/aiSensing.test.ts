@@ -3,9 +3,20 @@ import { WorldChunkCache } from "../world/collision.js";
 import { GroundKind, PropKind, type ChunkProp } from "../world/types.js";
 import { canHearTarget, canPerceiveTarget, computeFlankRingSlot, computeLineOfSightClarity, hasClearChargeLane, hasElevationLineOfSight } from "./aiSensing.js";
 
+function makePlateauCache(): WorldChunkCache {
+  return new (class extends WorldChunkCache {
+    override tileAt(wx: number, wy: number) {
+      const tx = Math.floor(wx); const ty = Math.floor(wy);
+      const onPlateau = tx >= -13 && tx <= -7 && ty >= -13 && ty <= -7;
+      return { ground: GroundKind.MossStone, elevation: onPlateau ? 1 : 0, stairs: false };
+    }
+    override propsNear() { return []; }
+  })(1337);
+}
+
 describe("aiSensing", () => {
   it("blocks line of sight across higher cliff ridges", () => {
-    const cache = new WorldChunkCache(1337);
+    const cache = makePlateauCache();
     const losAcrossPlateau = hasElevationLineOfSight({
       cache,
       fromX: -5, fromY: -10, fromElev: 0,
@@ -21,7 +32,7 @@ describe("aiSensing", () => {
   });
 
   it("rejects distant targets behind the observer vision cone while detecting nearby walkers", () => {
-    const cache = new WorldChunkCache(1337);
+    const cache = makePlateauCache();
     const observer = { x: 0.5, y: 0.5, elevation: 0, facingX: 1, facingY: 0 };
     const behindFar = { x: -4.5, y: 0.5, elevation: 0, moving: true };
     const aheadFar = { x: 5.5, y: 0.5, elevation: 0, moving: true };
@@ -37,7 +48,7 @@ describe("aiSensing", () => {
   });
 
   it("requires same elevation and unobstructed terrain/props for boar charge lanes", () => {
-    const cache = new WorldChunkCache(1337);
+    const cache = makePlateauCache();
     expect(hasClearChargeLane({
       cache,
       from: { x: -5, y: -10, elevation: 0 },

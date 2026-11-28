@@ -1,16 +1,14 @@
 /** Authoritative item definitions with rarity, descriptions, stack limits, and full RPG stats. */
-import { FRONTIER_ARMOR } from "./frontierArmor.js";
-import { FRONTIER_MATERIALS } from "./frontierMaterials.js";
-import { FRONTIER_WEAPONS } from "./frontierWeapons.js";
-import type { ItemPerkKind } from "./prefixes.js";
-import type { ItemRarity } from "./rarities.js";
+import {
+  CAT_ARMOR, CAT_TOOL, CAT_WEAPON, STYLE_CHUNK as GORE_CHUNK_SPRAY, STYLE_DRIP as GORE_DRIP,
+  type ArmorSlot, type CosmeticLayerSlot, type GoreStyle, type ItemCategory, type ItemPerkKind,
+  type ItemRarity, type ItemWeaponArchetype, type PlaceableStructureKind,
+} from "@dc2d/contracts";
+import { TIER_ARMOR } from "./tierArmor.js";
+import { TIER_MATERIALS } from "./tierMaterials.js";
+import { TIER_WEAPONS } from "./tierWeapons.js";
 
-export type ItemCategory = "weapon" | "tool" | "armor" | "consumable" | "material";
-export type ItemWeaponArchetype = "sword" | "axe" | "pickaxe" | "torch" | "spear" | "dagger" | "greatsword" | "bow";
-export type PlaceableStructureKind = "campfire" | "torch" | "wood-chest" | "workbench" | "bed" | "palisade";
-export type ArmorSlot = "head" | "chest" | "legs" | "feet" | "offhand";
-export type GoreStyle = "splatter" | "thin-streak" | "drip" | "chunk-spray" | "explode-away";
-export type CosmeticLayerSlot = "head" | "face" | "chest" | "sleeves" | "gloves" | "legs" | "feet" | "cape" | "offhand";
+export type { ArmorSlot, CosmeticLayerSlot, GoreStyle, ItemCategory, ItemWeaponArchetype, PlaceableStructureKind };
 
 export interface ItemVisualLayerSpec {
   readonly slot: CosmeticLayerSlot;
@@ -60,6 +58,9 @@ export interface ItemDef {
   readonly placeStructure?: PlaceableStructureKind;
   readonly healHp?: number;
   readonly wellFedSec?: number;
+  readonly invigoratedSec?: number;
+  readonly hotHp?: number;
+  readonly hotDurationSec?: number;
   readonly goreStyle?: GoreStyle;
   readonly twoHanded?: boolean;
   readonly visualLayer?: ItemVisualLayerSpec;
@@ -72,14 +73,9 @@ export const STARTER_ARMOR: StarterArmorLoadout = {
   head: null, chest: "leather-tunic", legs: "leather-leggings", feet: "leather-boots", offhand: null,
 };
 
-const CAT_WEAPON: ItemCategory = "weapon";
-const CAT_TOOL: ItemCategory = "tool";
-const CAT_ARMOR: ItemCategory = "armor";
 const CAT_CONSUMABLE: ItemCategory = "consumable";
 const CAT_MATERIAL: ItemCategory = "material";
 const GORE_THIN_STREAK: GoreStyle = "thin-streak";
-const GORE_CHUNK_SPRAY: GoreStyle = "chunk-spray";
-const GORE_DRIP: GoreStyle = "drip";
 const STACK_LIMIT = 64;
 
 const BASE_ITEMS: readonly ItemDef[] = [
@@ -149,10 +145,10 @@ const BASE_ITEMS: readonly ItemDef[] = [
     description: "Pitch-soaked firebrand that ignites foes, burns spiderwebs, and lights ancient braziers.",
   },
   { id: "bandage", name: "Bandage", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "common", healHp: 25, description: "Clean linen wrap restoring 25 HP." },
-  { id: "cooked-meat", name: "Cooked Meat", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "common", healHp: 40, wellFedSec: 180, description: "Seared campfire cut restoring 40 HP and granting Well-Fed." },
+  { id: "cooked-meat", name: "Cooked Meat", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "common", healHp: 40, wellFedSec: 240, description: "Seared campfire cut restoring 40 HP and granting Well-Fed." },
   { id: "berry", name: "Wild Berries", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "common", healHp: 12, wellFedSec: 45, description: "Sweet forest berries offering quick nourishment." },
-  { id: "herb-tea", name: "Herbal Tea", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "uncommon", healHp: 22, wellFedSec: 150, description: "Warm steeped tea refreshing health and endurance." },
-  { id: "healing-salve", name: "Herbal Salve", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "uncommon", healHp: 50, description: "Concentrated green poultice restoring 50 HP." },
+  { id: "herb-tea", name: "Herbal Tea", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "uncommon", healHp: 22, invigoratedSec: 180, description: "Warm steeped tea refreshing health and granting Invigorated stamina recovery." },
+  { id: "healing-salve", name: "Herbal Salve", category: CAT_CONSUMABLE, maxStack: STACK_LIMIT, rarity: "uncommon", hotHp: 55, hotDurationSec: 4, description: "Concentrated green poultice healing 55 HP over 4 seconds." },
   { id: "camp-campfire", name: "Campfire Kit", category: CAT_TOOL, maxStack: STACK_LIMIT, rarity: "common", placeStructure: "campfire", description: "Placeable stone hearth for cooking, smelting, and Rested warmth." },
   { id: "standing-torch", name: "Standing Torch", category: CAT_TOOL, maxStack: STACK_LIMIT, rarity: "common", placeStructure: "torch", description: "Tall camp post illuminating dark clearings and keeping wolves wary." },
   { id: "storage-chest", name: "Storage Chest", category: CAT_TOOL, maxStack: STACK_LIMIT, rarity: "common", placeStructure: "wood-chest", description: "27-slot timber coffer for stashing frontier hauls." },
@@ -169,7 +165,7 @@ const BASE_ITEMS: readonly ItemDef[] = [
   { id: "herb", name: "Forest Herb", category: CAT_MATERIAL, maxStack: STACK_LIMIT, rarity: "uncommon", description: "Aromatic wildflower sprig used in bandages, teas, and elixirs." },
 ];
 
-export const ITEM_CATALOG: readonly ItemDef[] = [...BASE_ITEMS, ...FRONTIER_WEAPONS, ...FRONTIER_ARMOR, ...FRONTIER_MATERIALS];
+export const ITEM_CATALOG: readonly ItemDef[] = [...BASE_ITEMS, ...TIER_WEAPONS, ...TIER_ARMOR, ...TIER_MATERIALS];
 
 export const STARTER_LOADOUT: readonly StarterLoadoutEntry[] = [{ slot: 0, itemId: "wooden-spear", count: 1 }];
 export type BlockMode = "none" | "shield" | "twoHanded";
@@ -177,10 +173,19 @@ const ITEM_MAP = new Map<string, ItemDef>(ITEM_CATALOG.map((item) => [item.id, i
 
 export function getItemDef(itemId: string): ItemDef | undefined { return ITEM_MAP.get(itemId); }
 export function maxStackForItem(itemId: string): number { return ITEM_MAP.get(itemId)?.maxStack ?? 64; }
+/** Weapons, weapon-archetype tools, consumables, and placeable structures auto-populate hotbar slots 1..9. */
+export function isHotbarAutoEligible(itemId: string): boolean {
+  const def = ITEM_MAP.get(itemId);
+  if (!def) return true;
+  if (def.category === CAT_WEAPON || def.category === CAT_CONSUMABLE) return true;
+  return Boolean(def.weaponArchetype || def.placeStructure);
+}
 export function isMeleeItem(itemId: string | null | undefined): boolean {
   if (!itemId) return true;
-  const arch = ITEM_MAP.get(itemId)?.weaponArchetype;
-  return Boolean(arch && arch !== "bow");
+  const def = ITEM_MAP.get(itemId);
+  if (!def) return false;
+  if (def.weaponArchetype) return def.weaponArchetype !== "bow";
+  return def.category === CAT_MATERIAL && itemId !== "stone";
 }
 export function isBowItem(itemId: string | null | undefined): boolean {
   return Boolean(itemId && ITEM_MAP.get(itemId)?.weaponArchetype === "bow");

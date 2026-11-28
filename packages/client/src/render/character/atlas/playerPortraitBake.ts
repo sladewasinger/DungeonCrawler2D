@@ -1,11 +1,11 @@
 /** Equipment layer stack resolver & 3D character portrait extractor/baker. */
-import { ACTIVE_OUTLINE_STYLE, getItemDef } from "@dc2d/content";
+import { getItemDef, outlineTexelsForScale } from "@dc2d/content";
 import type { ArmorEquipment, CharacterAppearance } from "@dc2d/engine";
 import { createPixelCanvas } from "../../textures/pixelCanvas.js";
 import { getPlayerLayerImage, getPlayerPortraitLayer, getPlayerRigMeta, resolvePortraitCell, type PlayerRigMeta } from "../playerAssets.js";
 import { applyRecolorPass, applyUnifiedSelOut, resolveSentinelPalettes } from "../playerRecolor.js";
+import { isNudityCensorEnabled } from "../characterSprites.js";
 import { drawRecoloredCell, type StyledLayerEntry } from "./armorLayerRecolor.js";
-import { CORE_CLIP_NAMES, findSlotInPlan, type PackedTierAtlas } from "./playerAtlasPacker.js";
 
 const BODY_FEMALE = "female";
 
@@ -62,11 +62,27 @@ function pushEquipmentLayers(opts: {
   return hidesHair;
 }
 
+function pushCensorDefaults(opts: {
+  readonly armor: ArmorEquipment; readonly gTag: string; readonly includeArms: boolean; readonly list: OrderedLayer[];
+}): void {
+  if (!isNudityCensorEnabled()) return;
+  if (!opts.armor.legs) {
+    opts.list.push({ id: `armor-legs-leather-leggings-${opts.gTag}`, zOrder: 20, recolorPrimary: "#475569", recolorTrim: "#334155" });
+  }
+  if (!opts.armor.chest) {
+    opts.list.push({ id: `armor-chest-leather-tunic-${opts.gTag}`, zOrder: 30, recolorPrimary: "#e8dfd0", recolorTrim: "#b5a68e" });
+    if (opts.includeArms) {
+      opts.list.push({ id: `armor-chest-sleeves-${opts.gTag}`, zOrder: 35, recolorPrimary: "#e8dfd0", recolorTrim: "#b5a68e" });
+    }
+  }
+}
+
 export function resolveStyledLayerStack(appearance: CharacterAppearance, armor: ArmorEquipment, includeArms = true): StyledLayerEntry[] {
   const gTag = appearance.body === BODY_FEMALE ? BODY_FEMALE : "male";
   const list: OrderedLayer[] = [{ id: `body-${gTag}`, zOrder: 0 }];
   if (includeArms) list.push({ id: `body-${gTag}-arms`, zOrder: 5 });
   const hidesHair = pushEquipmentLayers({ armor, gTag, includeArms, list });
+  pushCensorDefaults({ armor, gTag, includeArms, list });
   if (!hidesHair && appearance.hairStyle !== "bald") list.push({ id: `hair-${appearance.hairStyle}`, zOrder: 45 });
   list.sort((a, b) => a.zOrder - b.zOrder);
   return list.map(({ id, recolorPrimary, recolorTrim }) => ({
@@ -127,27 +143,11 @@ export function build3dCharacterPortraitUrl(
   applyRecolorPass({
     data: imgData.data, width: fw, height: fh, palettes: resolveSentinelPalettes(appearance), cellW: fw, cellH: fh,
   });
-  const solidRadiusPx = ACTIVE_OUTLINE_STYLE.actorSolidPx * Math.min(1.65, (1 / 3) / meta.scale);
+  const solidRadiusPx = outlineTexelsForScale(meta.scale);
   applyUnifiedSelOut({ data: imgData.data, width: fw, height: fh, solidRadiusPx });
   portraitCellScratch.ctx.putImageData(imgData, 0, 0);
   const crop = computePortraitCropRect(meta);
   portraitCropScratch = acquireScratch(portraitCropScratch, crop.cw, crop.ch);
   portraitCropScratch.ctx.drawImage(portraitCellScratch.canvas, crop.localX, crop.localY, crop.cw, crop.ch, 0, 0, crop.cw, crop.ch);
   return portraitCropScratch.canvas.toDataURL();
-}
-
-export function extractPortraitUrlFromCore(opts: {
-  readonly coreCanvas: HTMLCanvasElement; readonly meta: PlayerRigMeta;
-  readonly corePlan: PackedTierAtlas; readonly appearance: CharacterAppearance; readonly armor: ArmorEquipment;
-}): string {
-  const seIdx = opts.meta.directions.indexOf("se");
-  const slot = seIdx >= 0 ? findSlotInPlan(opts.corePlan, { clip: CORE_CLIP_NAMES[0], dirIdx: seIdx, col: 0 }) : null;
-  if (!slot) return build3dCharacterPortraitUrl(opts.appearance, opts.armor) ?? "";
-  const crop = computePortraitCropRect(opts.meta);
-  const { canvas, ctx } = createPixelCanvas(crop.cw, crop.ch);
-  ctx.drawImage(
-    opts.coreCanvas, slot.dstX, slot.dstY, slot.w, slot.h,
-    slot.trimX - crop.localX, slot.trimY - crop.localY, slot.w, slot.h,
-  );
-  return canvas.toDataURL();
 }

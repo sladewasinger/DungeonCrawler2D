@@ -1,52 +1,65 @@
 /** Authoritative multiplayer WebSocket wire protocol schemas. */
 import { z } from "zod";
 import { CharacterAppearanceSchema } from "../character/appearance.js";
-import { AI_STATES, ENTITY_KINDS } from "../combat/aiSensing.js";
+import { ENTITY_KINDS } from "../combat/aiSensing.js";
 import { ChatEntrySchema, ClientChatSchema, PlayerBubbleSchema, type ChatEntry, type PlayerBubble } from "./chatSchemas.js";
+import {
+  CITY_CLIENT_MESSAGE_SCHEMAS, CityNpcSnapshotSchema, CityProgressSnapshotSchema,
+  type CityNpcSnapshot, type CityProgressSnapshot,
+} from "./citySchemas.js";
 import { DiscoveryStateSchema, type DiscoveryStateSnapshot, type RevealedBeacon } from "./discoverySchemas.js";
+import {
+  GroundLootSnapshotSchema, ProjectileSnapshotSchema, WorldChestSnapshotSchema,
+  WorldEntitySnapshotSchema, WorldWebSnapshotSchema,
+} from "./entitySnapshotSchemas.js";
+import {
+  ActiveBountyStateSchema, ActiveQuestStateSchema, ClientBlacksmithReforgeSchema, ClientBlacksmithUpgradeSchema,
+  ClientBountyAcceptSchema, ClientBountyClaimSchema, ClientInteractNpcSchema, ClientMerchantBuySchema,
+  ClientMerchantSellSchema, ClientQuestAcceptSchema, ClientQuestClaimSchema, ClientStashQuickMoveSchema,
+  ClientStashTakeAllSchema, ClientStashTransferSchema, FogChunkDeltaSchema,
+  type ActiveBountyState, type ActiveQuestState, type FogChunkDeltaSnapshot,
+} from "./hubSchemas.js";
+import {
+  ArmorEquipmentSchema, ArmorPrefixesSchema, ArmorSlotKeySchema, ArmorUpgradesSchema,
+  InventorySnapshotSchema, SlotItemSchema, type InventorySnapshot,
+} from "./inventorySchemas.js";
+import {
+  BossHudSnapshotSchema, FloorClockSnapshotSchema, PlayerProgressionSnapshotSchema,
+  PROGRESSION_CLIENT_MESSAGE_SCHEMAS, type BossHudSnapshot, type FloorClockSnapshot,
+  type MasteryEntrySnapshot, type PlayerProgressionSnapshot,
+} from "./progressionSchemas.js";
 import { ClientDropItemSchema, ClientPingSchema, ClientUseItemSchema, ServerPongSchema, type DropItemRequest } from "./sessionActionSchemas.js";
-import { ClientPickupLootSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema, WorldDeltaSnapshotSchema } from "./worldDeltaSchemas.js";
+import {
+  ClientDismantleStructureSchema, ClientPickupLootSchema, ClientPlaceStructureSchema,
+  ClientSetRespawnBedSchema, WorldDeltaPatchSchema, WorldDeltaSnapshotSchema,
+} from "./worldDeltaSchemas.js";
 import { GoreStyleSchema, GoreSubstanceSchema, WorldEventSchema, type CreatureVocalKind, type WorldEvent } from "./worldEventSchemas.js";
 
 export {
-  ChatEntrySchema, ClientChatSchema, ClientDropItemSchema, ClientPingSchema, ClientUseItemSchema,
-  DiscoveryStateSchema, GoreStyleSchema, GoreSubstanceSchema, PlayerBubbleSchema, ServerPongSchema, WorldEventSchema,
+  ActiveBountyStateSchema, ActiveQuestStateSchema, ArmorEquipmentSchema, ArmorPrefixesSchema,
+  ArmorSlotKeySchema, ArmorUpgradesSchema, ChatEntrySchema, CityNpcSnapshotSchema, CityProgressSnapshotSchema,
+  ClientBlacksmithReforgeSchema, ClientBlacksmithUpgradeSchema, ClientBountyAcceptSchema, ClientBountyClaimSchema,
+  ClientChatSchema, ClientDropItemSchema, ClientInteractNpcSchema, ClientMerchantBuySchema, ClientMerchantSellSchema,
+  ClientPingSchema, ClientQuestAcceptSchema, ClientQuestClaimSchema, ClientStashQuickMoveSchema,
+  ClientStashTakeAllSchema, ClientStashTransferSchema, ClientUseItemSchema, DiscoveryStateSchema,
+  FogChunkDeltaSchema, GoreStyleSchema, GoreSubstanceSchema, InventorySnapshotSchema, PlayerBubbleSchema,
+  ServerPongSchema, SlotItemSchema, WorldEventSchema,
 };
-export type { ChatEntry, CreatureVocalKind, DiscoveryStateSnapshot, DropItemRequest, PlayerBubble, RevealedBeacon, WorldEvent };
+export * from "./citySchemas.js";
+export * from "./entitySnapshotSchemas.js";
+export * from "./progressionSchemas.js";
+export type {
+  ActiveBountyState, ActiveQuestState, BossHudSnapshot, ChatEntry, CityNpcSnapshot, CityProgressSnapshot,
+  CreatureVocalKind, DiscoveryStateSnapshot,
+  DropItemRequest, FloorClockSnapshot, FogChunkDeltaSnapshot, InventorySnapshot,
+  MasteryEntrySnapshot, PlayerBubble, PlayerProgressionSnapshot, RevealedBeacon, WorldEvent,
+};
 
 export const PROTOCOL_VERSION = 1;
 
 const SlotIndexSchema = z.number().int().min(0).max(35);
-const HotbarIndexSchema = z.number().int().min(0).max(8);
+const HotbarIndexSchema = z.number().int().min(-1).max(8);
 const SeqSchema = z.number().int().nonnegative().max(2_147_483_647).optional();
-
-export const ArmorSlotKeySchema = z.enum(["head", "chest", "legs", "feet", "offhand"]);
-export const SlotItemSchema = z.object({
-  itemId: z.string().min(1),
-  count: z.number().int().min(1),
-  prefixId: z.string().min(1).max(32).optional(),
-});
-
-export const ArmorEquipmentSchema = z.object({
-  head: z.string().nullable(), chest: z.string().nullable(), legs: z.string().nullable(),
-  feet: z.string().nullable(), offhand: z.string().nullable().default(null),
-});
-
-export const ArmorPrefixesSchema = z.object({
-  head: z.string(), chest: z.string(), legs: z.string(), feet: z.string(), offhand: z.string(),
-}).partial();
-
-export const InventorySnapshotSchema = z.object({
-  slots: z.array(SlotItemSchema.nullable()).length(36),
-  armor: ArmorEquipmentSchema,
-  armorPrefixes: ArmorPrefixesSchema.optional(),
-  selectedHotbar: HotbarIndexSchema,
-  nearCampfire: z.boolean(),
-  nearWorkbench: z.boolean().optional(),
-  ackSeq: SeqSchema,
-});
-
-export type InventorySnapshot = z.infer<typeof InventorySnapshotSchema>;
 
 export const ClientHelloSchema = z.object({
   t: z.literal("hello"),
@@ -66,7 +79,7 @@ export const ClientSetAppearanceSchema = z.object({
 
 export const ClientInputSchema = z.object({
   t: z.literal("input"),
-  seq: z.number().int().nonnegative(),
+  seq: z.number().int().nonnegative().max(2_147_483_647),
   moveX: z.number().min(-1).max(1),
   moveY: z.number().min(-1).max(1),
   aimX: z.number().min(-1).max(1).optional(),
@@ -107,17 +120,29 @@ export const ClientChestTransferSchema = z.object({
 export const ClientChestTakeAllSchema = z.object({ t: z.literal("chestTakeAll"), chestId: z.string().min(1).max(64), seq: SeqSchema });
 export const ClientDebugSpawnSchema = z.object({ t: z.literal("debugSpawn"), kind: z.enum(ENTITY_KINDS), count: z.number().int().min(1).max(10).optional(), seq: SeqSchema });
 export const ClientAdminSchema = z.object({
-  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "clearWebs"]),
+  t: z.literal("admin"), action: z.enum(["auth", "godMode", "heal", "give", "giveGold", "clearWebs", "teleport", "floor", "resetWorld"]),
   enabled: z.boolean().optional(), itemId: z.string().min(1).max(48).optional(),
-  count: z.number().int().min(1).max(99).optional(), token: z.string().min(1).max(256).optional(), seq: SeqSchema,
+  count: z.number().int().min(1).max(100_000).optional(), token: z.string().min(1).max(256).optional(),
+  x: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
+  y: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
+  subAction: z.string().min(1).max(32).optional(),
+  value: z.number().finite().optional(),
+  seq: SeqSchema,
 });
 
 export const ClientMessageSchema = z.discriminatedUnion("t", [
   ClientHelloSchema, ClientSetAppearanceSchema, ClientInputSchema, ClientRespawnSchema, ClientTorchToggleSchema,
   ClientSetDayPhaseSchema, ClientMoveSlotSchema, ClientEquipArmorSchema, ClientUnequipArmorSchema,
   ClientSelectHotbarSchema, ClientCraftSchema, ClientOpenChestSchema, ClientChestTransferSchema,
-  ClientChestTakeAllSchema, ClientDebugSpawnSchema, ClientAdminSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema,
-  ClientPickupLootSchema, ClientDropItemSchema, ClientUseItemSchema, ClientChatSchema, ClientPingSchema,
+  ClientChestTakeAllSchema, ClientDebugSpawnSchema, ClientAdminSchema, ClientPlaceStructureSchema,
+  ClientDismantleStructureSchema, ClientSetRespawnBedSchema, ClientPickupLootSchema, ClientDropItemSchema,
+  ClientUseItemSchema, ClientChatSchema, ClientPingSchema,
+  ClientInteractNpcSchema, ClientMerchantBuySchema, ClientMerchantSellSchema,
+  ClientBlacksmithReforgeSchema, ClientBlacksmithUpgradeSchema, ClientBountyAcceptSchema,
+  ClientBountyClaimSchema, ClientQuestAcceptSchema, ClientQuestClaimSchema,
+  ClientStashTransferSchema, ClientStashQuickMoveSchema, ClientStashTakeAllSchema,
+  ...CITY_CLIENT_MESSAGE_SCHEMAS,
+  ...PROGRESSION_CLIENT_MESSAGE_SCHEMAS,
 ]);
 
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
@@ -138,96 +163,15 @@ export const PlayerSnapshotSchema = z.object({
   webStick: z.number().optional(), cocoonProgress: z.number().optional(), hitTimer: z.number().optional(),
   respawnTimer: z.number().optional(), inSanctuary: z.boolean().optional(), crouching: z.boolean().optional(),
   stealthVis: z.number().optional(), inCover: z.boolean().optional(), attackFlash: z.boolean().optional(),
-  wellFedTimer: z.number().optional(), restedTimer: z.number().optional(),
-  hasBedRespawn: z.boolean().optional(), godMode: z.boolean().optional(),
-  activeBubble: PlayerBubbleSchema.optional(), moveSpeedMult: z.number().optional(),
+  wellFedTimer: z.number().optional(), invigoratedTimer: z.number().optional(), restedTimer: z.number().optional(),
+  hotTimer: z.number().optional(), hearthWarmProgress: z.number().min(0).max(1).optional(),
+  hasBedRespawn: z.boolean().optional(), respawnBedPos: z.object({ x: z.number(), y: z.number() }).optional(),
+  godMode: z.boolean().optional(), activeBubble: PlayerBubbleSchema.optional(), moveSpeedMult: z.number().optional(),
   glowRadiusBonus: z.number().optional(), shrineBuff: z.object({ kind: z.string(), remainingSec: z.number() }).optional(),
+  gold: z.number().int().nonnegative().optional(),
 });
 
 export type PlayerSnapshot = z.infer<typeof PlayerSnapshotSchema>;
-
-export const ProjectileSnapshotSchema = z.object({
-  id: z.string(),
-  ownerId: z.string(),
-  kind: z.enum(["arrow", "pebble", "web"]),
-  x: z.number(),
-  y: z.number(),
-  z: z.number().optional(),
-  vx: z.number(),
-  vy: z.number(),
-  elevation: z.number(),
-  charge: z.number(),
-  element: z.enum(["none", "fire", "frost", "poison"]).optional(),
-});
-
-export type ProjectileSnapshot = z.infer<typeof ProjectileSnapshotSchema>;
-
-export const WorldEntitySnapshotSchema = z.object({
-  id: z.string(),
-  kind: z.enum(ENTITY_KINDS),
-  substance: GoreSubstanceSchema,
-  x: z.number(),
-  y: z.number(),
-  elevation: z.number(),
-  jumpZ: z.number().optional(),
-  facingX: z.number(),
-  facingY: z.number(),
-  hp: z.number(),
-  maxHp: z.number(),
-  hitTimer: z.number(),
-  staggerTimer: z.number(),
-  bleedTimer: z.number(),
-  telegraphProgress: z.number(),
-  attackProgress: z.number().optional(),
-  aiState: z.enum(AI_STATES).optional(),
-  suspicion: z.number().optional(),
-  stunned: z.boolean().optional(),
-  howling: z.boolean().optional(),
-  bluffing: z.boolean().optional(),
-  spottedPop: z.boolean().optional(),
-  sniffing: z.boolean().optional(),
-  burning: z.boolean().optional(),
-  parried: z.boolean().optional(),
-  corpse: z.boolean().optional(),
-  inWater: z.boolean().optional(),
-  inDeepWater: z.boolean().optional(),
-  isElite: z.boolean().optional(),
-  title: z.string().max(40).optional(),
-  dangerTier: z.number().int().min(1).max(5).optional(),
-});
-
-export type WorldEntitySnapshot = z.infer<typeof WorldEntitySnapshotSchema>;
-
-export const WorldChestSnapshotSchema = z.object({
-  id: z.string(),
-  poiKind: z.string().min(1),
-  x: z.number(),
-  y: z.number(),
-  elevation: z.number(),
-  opened: z.boolean(),
-  sealed: z.boolean().optional(),
-  braziersLit: z.number().int().nonnegative().optional(),
-  braziersTotal: z.number().int().nonnegative().optional(),
-  slots: z.array(SlotItemSchema.nullable()).length(27),
-});
-
-export type WorldChestSnapshot = z.infer<typeof WorldChestSnapshotSchema>;
-
-export const GroundLootSnapshotSchema = z.object({
-  id: z.string(),
-  itemId: z.string(),
-  count: z.number().int().min(1),
-  prefixId: z.string().min(1).max(32).optional(),
-  x: z.number(),
-  y: z.number(),
-  elevation: z.number(),
-  ageSec: z.number(),
-  manualPickup: z.boolean().optional(),
-  angle: z.number().optional(),
-  stuck: z.boolean().optional(),
-});
-
-export type GroundLootSnapshot = z.infer<typeof GroundLootSnapshotSchema>;
 
 export const ServerWelcomeSchema = z.object({
   t: z.literal("welcome"), playerId: z.string(), worldSeed: z.number().int(),
@@ -235,17 +179,13 @@ export const ServerWelcomeSchema = z.object({
   accountId: z.string().optional(), resumeToken: z.string().optional(),
 });
 
-const WebNodeSnapshotSchema = z.object({ id: z.number().int(), x: z.number(), y: z.number(), pinned: z.boolean(), fire: z.number().optional() });
-const WebStrandSnapshotSchema = z.object({ a: z.number().int(), b: z.number().int(), fire: z.number().optional() });
-export const WorldWebSnapshotSchema = z.object({ nodes: z.array(WebNodeSnapshotSchema), strands: z.array(WebStrandSnapshotSchema) });
-export type WorldWebSnapshot = z.infer<typeof WorldWebSnapshotSchema>;
-
 export const ServerSnapshotSchema = z.object({
   t: z.literal("snapshot"),
   tick: z.number().int().nonnegative(),
   dayPhase: z.number(),
   dayPaused: z.boolean(),
   actionAckSeq: SeqSchema,
+  onlinePlayers: z.number().int().nonnegative().optional(),
   players: z.array(PlayerSnapshotSchema),
   selfInventory: InventorySnapshotSchema.optional(),
   selfAdmin: z.boolean().optional(),
@@ -257,7 +197,18 @@ export const ServerSnapshotSchema = z.object({
   events: z.array(WorldEventSchema).optional(),
   chatMessages: z.array(ChatEntrySchema).optional(),
   worldDeltas: WorldDeltaSnapshotSchema.optional(),
+  worldDeltaPatch: WorldDeltaPatchSchema.optional(),
   selfDiscovery: DiscoveryStateSchema.optional(),
+  selfStash: z.array(SlotItemSchema.nullable()).length(27).optional(),
+  selfBounties: z.array(ActiveBountyStateSchema).optional(),
+  selfQuests: z.array(ActiveQuestStateSchema).optional(),
+  selfFogDelta: z.array(FogChunkDeltaSchema).optional(),
+  zoneId: z.string().optional(),
+  cityNpcs: z.array(CityNpcSnapshotSchema).optional(),
+  selfCityProgress: CityProgressSnapshotSchema.optional(),
+  floorState: FloorClockSnapshotSchema.optional(),
+  selfProgression: PlayerProgressionSnapshotSchema.optional(),
+  bossHud: BossHudSnapshotSchema.optional(),
 });
 
 export const ServerMessageSchema = z.discriminatedUnion("t", [ServerWelcomeSchema, ServerSnapshotSchema, ServerPongSchema]);

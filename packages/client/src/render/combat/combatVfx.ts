@@ -3,10 +3,11 @@ import {
   TILE_PX, resolveWeaponArchetype, type AttackMotionKind, type PlayerSnapshot, type ProjectileSnapshot,
   type WeaponArchetype, type WorldEvent,
 } from "@dc2d/engine";
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, type Text } from "pixi.js";
 import { ELEVATION_LIFT_PX } from "../world/cliffStrips.js";
+import { createCrispWorldText } from "../world/crispWorldText.js";
 import { MELEE_SWING_TUNING, type SmearSpec } from "./combatVisualTuning.js";
-import { drawUnifiedArrowGraphic } from "./lootViewHelpers.js";
+import { drawUnifiedArrowGraphic } from "./pickups/lootViewHelpers.js";
 import { resolveFeedbackEventCue } from "./weapons/combatFeedbackSpecs.js";
 import { drawImpactClash, drawWeaponSmear, resolveWeaponSmearSpec } from "./weapons/weaponSmearDraw.js";
 
@@ -164,16 +165,7 @@ export class CombatVfxLayer {
   }
 
   private spawnPopup(opts: { readonly x: number; readonly y: number; readonly label: string; readonly color: number }): void {
-    const text = new Text({
-      text: opts.label, resolution: 2, roundPixels: false, textureStyle: { scaleMode: "linear" },
-      style: {
-        fontSize: 28, fontWeight: "800", fill: opts.color,
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        stroke: { color: 0x090d14, width: 6, join: "round" },
-      },
-    });
-    text.anchor.set(0.5, 0.5);
-    text.scale.set(0.24);
+    const text = createCrispWorldText({ text: opts.label, fill: opts.color, worldSizePx: 6.72, anchorX: 0.5, anchorY: 0.5, strokeColor: 0x090d14 });
     text.position.set(opts.x * TILE_PX, opts.y * TILE_PX);
     this.container.addChild(text);
     this.popups.push({ text, age: 0, ttl: 0.65, vy: -18 });

@@ -6,7 +6,7 @@ import { TICK_RATE, WorldSim } from "../sim/worldSim.js";
 import { resolveAdminAuthConfig, type AdminAuthConfig } from "./adminAuth.js";
 import {
   HANDSHAKE_TIMEOUT_MS, IpConnectionLimiter, MAX_WS_PAYLOAD_BYTES,
-  PacketRateLimiter, extractClientIp, isAllowedWsOrigin,
+  PacketRateLimiter, extractClientIp, isAllowedOriginVerify, isAllowedWsOrigin, parseWorldSeed,
 } from "./wsSecurity.js";
 import {
   broadcastTickSnapshots, buildMessageHandlers, completeHelloHandshake, sendJson,
@@ -35,11 +35,28 @@ function resolveSavePath(explicit?: string): string | undefined {
   return process.env.WORLD_SAVE_PATH === "none" ? undefined : process.env.WORLD_SAVE_PATH;
 }
 
-function resolveServerConfig(options: { readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined }) {
-  const port = options.port ?? Number(process.env.GAME_PORT ?? process.env.PORT ?? 4000);
-  const host = process.env.GAME_HOST ?? "0.0.0.0";
-  const worldSeed = options.worldSeed ?? (Number(process.env.WORLD_SEED) || 1337);
-  return { port, host, worldSeed, savePath: resolveSavePath(options.savePath) };
+function parsePositiveEnvInt(raw: string | undefined): number | undefined {
+  const v = Number(raw);
+  return Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+function pickEnvPort(explicit?: number): number {
+  if (explicit !== undefined) return explicit;
+  return parsePositiveEnvInt(process.env.GAME_PORT) ?? parsePositiveEnvInt(process.env.PORT) ?? 4000;
+}
+
+function resolveServerConfig(options: {
+  readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined;
+  readonly floorDurationSec?: number | undefined; readonly hardcore?: boolean | undefined;
+}) {
+  return {
+    port: pickEnvPort(options.port),
+    host: process.env.GAME_HOST ?? "0.0.0.0",
+    worldSeed: options.worldSeed ?? parseWorldSeed(process.env.WORLD_SEED),
+    savePath: resolveSavePath(options.savePath),
+    floorDurationSec: options.floorDurationSec ?? parsePositiveEnvInt(process.env.DC2D_FLOOR_DURATION_SEC),
+    hardcore: options.hardcore ?? process.env.DC2D_HARDCORE === "1",
+  };
 }
 
 function sweepDeadClients(clients: Map<WebSocket, ClientSession>): void {
@@ -52,22 +69,29 @@ function sweepDeadClients(clients: Map<WebSocket, ClientSession>): void {
   }
 }
 
-export async function startGameServer(
-  options: { readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined; readonly adminAuth?: AdminAuthConfig | undefined } = {},
-): Promise<RunningGameServer> {
-  const { port, host, worldSeed, savePath } = resolveServerConfig(options);
-  const authConfig = options.adminAuth ?? resolveAdminAuthConfig();
-  const sim = new WorldSim(worldSeed, { persistencePath: savePath });
-  const httpServer = createServer(handleHealthRequest);
-  const limiter = new IpConnectionLimiter();
-  const wss = new WebSocketServer({
+function createBoundWss(httpServer: ReturnType<typeof createServer>, limiter: IpConnectionLimiter): WebSocketServer {
+  return new WebSocketServer({
     server: httpServer, maxPayload: MAX_WS_PAYLOAD_BYTES, perMessageDeflate: false,
     verifyClient: (info, cb) => {
       const ip = extractClientIp(info.req);
-      if (!isAllowedWsOrigin(info.origin)) { cb(false, 403, "Forbidden origin"); return; }
+      if (!isAllowedOriginVerify(info.req) || !isAllowedWsOrigin(info.origin)) { cb(false, 403, "Forbidden origin"); return; }
       cb(limiter.canAccept(ip), 429, "Too many connections");
     },
   });
+}
+
+export async function startGameServer(
+  options: {
+    readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined;
+    readonly adminAuth?: AdminAuthConfig | undefined; readonly floorDurationSec?: number | undefined; readonly hardcore?: boolean | undefined;
+  } = {},
+): Promise<RunningGameServer> {
+  const { port, host, worldSeed, savePath, floorDurationSec, hardcore } = resolveServerConfig(options);
+  const authConfig = options.adminAuth ?? resolveAdminAuthConfig();
+  const sim = new WorldSim(worldSeed, { persistencePath: savePath, floorDurationSec, hardcore });
+  const httpServer = createServer(handleHealthRequest);
+  const limiter = new IpConnectionLimiter();
+  const wss = createBoundWss(httpServer, limiter);
   const clients = new Map<WebSocket, ClientSession>();
   wss.on("connection", (ws, req) => {
     const ip = extractClientIp(req);
@@ -83,7 +107,12 @@ export async function startGameServer(
   console.log(`[game-server] listening on http://${host}:${actualPort}`);
   return {
     port: actualPort,
-    close: () => new Promise((resolve) => { clearInterval(timer); clearInterval(heartbeat); sim.savePersistenceNow(); wss.close(() => httpServer.close(() => resolve())); }),
+    close: () => new Promise((resolve) => {
+      clearInterval(timer);
+      clearInterval(heartbeat);
+      sim.savePersistenceNow(); sim.closePersistence();
+      wss.close(() => httpServer.close(() => resolve()));
+    }),
   };
 }
 
@@ -98,8 +127,15 @@ function dispatchSessionMessage(opts: {
   readonly msg: ClientMessage; readonly session: ClientSession; readonly sim: WorldSim; readonly authConfig: AdminAuthConfig;
 }): void {
   opts.session.alive = true;
-  if ("seq" in opts.msg && opts.msg.t !== "input") opts.sim.ackActionSeq(opts.session.playerId, opts.msg.seq);
-  buildMessageHandlers(opts)[opts.msg.t]();
+  if (opts.msg.t === "admin" && opts.msg.action === "auth") {
+    buildMessageHandlers(opts).admin();
+    return;
+  }
+  opts.sim.enqueueCommand(() => {
+    if (!opts.sim.getPlayer(opts.session.playerId)) return;
+    if ("seq" in opts.msg && opts.msg.t !== "input") opts.sim.ackActionSeq(opts.session.playerId, opts.msg.seq);
+    buildMessageHandlers(opts)[opts.msg.t]();
+  });
 }
 
 export function attachClient(ctx: {

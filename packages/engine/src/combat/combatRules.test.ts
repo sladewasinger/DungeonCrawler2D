@@ -9,15 +9,15 @@ import {
   isWithinSector,
   segmentHitsEllipse,
 } from "../index.js";
-import { projectileHurtbox } from "./hitboxes/combatShapes.js";
+import { entityHurtbox } from "./hitboxes/combatShapes.js";
 
 describe("combatRules", () => {
   it("detects safe spawn campfire sanctuary and scales defense mitigation", () => {
     expect(isInSanctuary(0.5, 0.5)).toBe(true);
-    expect(isInSanctuary(6.5, 0.5)).toBe(true);
-    expect(isInSanctuary(9.5, 0.5)).toBe(false);
-    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 50, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: true }] }, 54.5, 50)).toBe(true);
-    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 50, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: false }] }, 51, 50)).toBe(false);
+    expect(isInSanctuary(60, 0)).toBe(true);
+    expect(isInSanctuary(70, 0)).toBe(false);
+    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 180, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: true }] }, 184.5, 50)).toBe(true);
+    expect(isInWorldSanctuary({ poisNear: () => [{ centerX: 180, centerY: 50, radiusX: 4, radiusY: 4, isSanctuary: false }] }, 181, 50)).toBe(false);
     expect(computeMitigatedDamage(20, 0)).toBe(20);
     expect(computeMitigatedDamage(20, 13)).toBeLessThan(15);
     expect(computeMitigatedDamage(1, 50)).toBe(1);
@@ -38,7 +38,7 @@ describe("combatRules", () => {
   });
 
   it("detects swept projectile segment intersections across elliptical entity hurtboxes without tunneling", () => {
-    const box = projectileHurtbox({ x: 5, y: 5 }, "goblin");
+    const box = entityHurtbox({ x: 5, y: 5 }, "goblin");
     expect(segmentHitsEllipse({ x0: 4.1, y0: 5, x1: 6.1, y1: 5, box })).not.toBeNull();
     expect(segmentHitsEllipse({ x0: 3.5, y0: 4.4, x1: 6.5, y1: 4.4, box })).not.toBeNull();
     expect(segmentHitsEllipse({ x0: 3.5, y0: 7.2, x1: 6.5, y1: 7.2, box })).toBeNull();

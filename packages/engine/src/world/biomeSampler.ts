@@ -1,6 +1,7 @@
 /** Deterministic infinite biome, terrain, elevation, and river sampling. */
 import { clamp, fbm2d, hashUnit2d, ridgeNoise2d } from "../math/noise.js";
 import { sampleMacroBiome } from "./biomes/macroBiome.js";
+import { classifyTownEdgeTile } from "./city/layout/townEdgeContracts.js";
 import { GroundKind, type BiomeKind } from "./types.js";
 
 const BIOME_VERDANT: BiomeKind = "verdant-forest";
@@ -111,9 +112,25 @@ function sampleDryGround(input: {
   return BIOME_FLAT_SAMPLERS[input.biome](input.biome, input.moisture);
 }
 
+function gateApronSample(seed: number, wx: number, wy: number): TileSample | null {
+  const edge = classifyTownEdgeTile(wx, wy);
+  if (!edge) return null;
+  const groundByEdge = { river: GroundKind.DeepWater, road: GroundKind.DirtPath, shoulder: GroundKind.MeadowGrass } as const;
+  return {
+    ground: groundByEdge[edge],
+    elevation: 0,
+    stairs: false,
+    biome: sampleMacroBiome(seed, wx, wy),
+    forestDensity: edge === "shoulder" ? 0.18 : 0.04,
+    variant: hashVariant(wx, wy),
+  };
+}
+
 export function sampleWorldTile(seed: number, wx: number, wy: number): TileSample {
   const spawnOverride = spawnClearingSample(wx, wy);
   if (spawnOverride) return spawnOverride;
+  const apron = gateApronSample(seed, wx, wy);
+  if (apron) return apron;
   const river = riverMetric(seed, wx, wy);
   const variant = Math.floor(hashUnit2d(seed + 5, wx, wy) * 4);
   const macroBiome = sampleMacroBiome(seed, wx, wy);

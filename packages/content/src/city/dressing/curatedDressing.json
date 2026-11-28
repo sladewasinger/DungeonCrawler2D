@@ -1,0 +1,1054 @@
+{
+  "version": 1,
+  "townId": "newbury",
+  "suppressProcedural": {
+    "northRoofOverhangs": false,
+    "zones": []
+  },
+  "golden": [
+    {
+      "id": "sera-outdoor-stall",
+      "kitPath": "kit/props/prop-stall-bakery",
+      "x": -20.5,
+      "y": -3.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "sera-outdoor-cart",
+      "kitPath": "kit/props/prop-cart-wood",
+      "x": -22.8,
+      "y": -3.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "posy-outdoor-stall",
+      "kitPath": "kit/props/prop-stall-florist",
+      "x": -20.8,
+      "y": 10.6,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "posy-outdoor-cart",
+      "kitPath": "kit/props/prop-cart-florist",
+      "x": -16,
+      "y": 9.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-bakery-1",
+      "kitPath": "kit/props/prop-stall-bakery",
+      "x": -4.8,
+      "y": -12,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-florist-1",
+      "kitPath": "kit/props/prop-stall-florist",
+      "x": -0.6,
+      "y": -13.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-cloth-1",
+      "kitPath": "kit/props/prop-stall-cloth",
+      "x": -4.6,
+      "y": -16.8,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-books-1",
+      "kitPath": "kit/props/prop-stall-books",
+      "x": 0.5,
+      "y": -19.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-spices-1",
+      "kitPath": "kit/props/prop-stall-spices",
+      "x": -4.6,
+      "y": -14.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-hardware-1",
+      "kitPath": "kit/props/prop-stall-hardware",
+      "x": 9.2,
+      "y": -15.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-bakery-2",
+      "kitPath": "kit/props/prop-stall-bakery",
+      "x": 8,
+      "y": -21.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-florist-2",
+      "kitPath": "kit/props/prop-stall-florist",
+      "x": 9.4,
+      "y": -20.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-cloth-2",
+      "kitPath": "kit/props/prop-stall-cloth",
+      "x": -9,
+      "y": -6.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "stall-spices-2",
+      "kitPath": "kit/props/prop-stall-spices",
+      "x": 0.8,
+      "y": -6.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "cart-florist-1",
+      "kitPath": "kit/props/prop-cart-florist",
+      "x": -10.2,
+      "y": -2.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "cart-covered-1",
+      "kitPath": "kit/props/prop-cart-covered",
+      "x": 2.6,
+      "y": -3.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "crate-apples-m1",
+      "kitPath": "kit/props/prop-crate-apples",
+      "x": -6.2,
+      "y": -11.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "crate-bread-m1",
+      "kitPath": "kit/props/prop-crate-bread",
+      "x": -15.2,
+      "y": -3.4,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flower-daisy-m1",
+      "kitPath": "kit/props/prop-flower-bucket-daisy",
+      "x": -19.2,
+      "y": -0.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flower-lav-m1",
+      "kitPath": "kit/props/prop-flower-bucket-lavender",
+      "x": -15.2,
+      "y": -0.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flower-rose-m1",
+      "kitPath": "kit/props/prop-flower-bucket-rose",
+      "x": -1.5,
+      "y": -12.8,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "bunting-stall-1",
+      "kitPath": "kit/props/prop-bunting-festive",
+      "x": -8,
+      "y": -13.5,
+      "elevation": 1,
+      "layer": "canopy",
+      "anim": "sway",
+      "span": {
+        "x1": 1,
+        "y1": -13.5,
+        "needsPosts": false,
+        "palette": "festive"
+      }
+    },
+    {
+      "id": "bunting-stall-2",
+      "kitPath": "kit/props/prop-bunting-lanterns",
+      "x": -8,
+      "y": -18.5,
+      "elevation": 1,
+      "layer": "canopy",
+      "anim": "sway",
+      "span": {
+        "x1": -3,
+        "y1": -18.5,
+        "needsPosts": false,
+        "palette": "lantern"
+      }
+    },
+    {
+      "id": "bunting-east-1",
+      "kitPath": "kit/props/prop-bunting-market",
+      "x": 8,
+      "y": -14,
+      "elevation": 1,
+      "layer": "canopy",
+      "anim": "sway",
+      "span": {
+        "x1": 13,
+        "y1": -14,
+        "needsPosts": false,
+        "palette": "market"
+      }
+    },
+    {
+      "id": "bunting-plaza-1",
+      "kitPath": "kit/props/prop-bunting-festive",
+      "x": -9,
+      "y": -7,
+      "elevation": 1,
+      "layer": "canopy",
+      "anim": "sway",
+      "span": {
+        "x1": 2.2,
+        "y1": -7,
+        "needsPosts": true,
+        "palette": "festive"
+      }
+    },
+    {
+      "id": "bench-plaza-nw",
+      "kitPath": "kit/props/prop-bench-iron-scroll",
+      "x": -7.5,
+      "y": -5.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "bench-plaza-ne",
+      "kitPath": "kit/props/prop-bench-iron-scroll",
+      "x": -1.2,
+      "y": -5.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "bench-plaza-sw",
+      "kitPath": "kit/props/prop-bench-oak",
+      "x": -7.6,
+      "y": 1.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "tree-plaza-cherry-nw",
+      "kitPath": "kit/foliage/foliage-cherry-tree-small",
+      "x": -8.8,
+      "y": -5.8,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "tree-plaza-cherry-ne",
+      "kitPath": "kit/foliage/foliage-cherry-tree-small",
+      "x": 0.6,
+      "y": -5.5,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "tree-plaza-linden-se",
+      "kitPath": "kit/foliage/foliage-linden-large",
+      "x": 0.8,
+      "y": 3.8,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "tree-tea-cherry",
+      "kitPath": "kit/foliage/foliage-cherry-tree-large",
+      "x": 16,
+      "y": 11.5,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "arbor-tea-1",
+      "kitPath": "kit/props/prop-arbor-wisteria",
+      "x": 15.8,
+      "y": 9.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "signpost-plaza",
+      "kitPath": "kit/props/prop-signpost-fork",
+      "x": 3.2,
+      "y": 1.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "lamp-plaza-nw",
+      "kitPath": "kit/props/prop-lamp-brass-double",
+      "x": -8.6,
+      "y": -0.5,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-plaza-ne",
+      "kitPath": "kit/props/prop-lamp-brass-double",
+      "x": 1.4,
+      "y": -0.5,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-stall-mid",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": -2.5,
+      "y": -11,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-high-w1",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": -19.5,
+      "y": -1.8,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-high-e1",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": 10.8,
+      "y": 1.2,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-quay-flagon",
+      "kitPath": "kit/props/prop-lamp-harbor",
+      "x": 27.5,
+      "y": -9.2,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-quay-east",
+      "kitPath": "kit/props/prop-lamp-harbor",
+      "x": 35.5,
+      "y": -9.2,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "lamp-dock-south",
+      "kitPath": "kit/props/prop-lamp-harbor",
+      "x": 29.5,
+      "y": 6.8,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "flagon-bench-1",
+      "kitPath": "kit/props/prop-bench-oak",
+      "x": 26.2,
+      "y": -9.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flagon-bench-2",
+      "kitPath": "kit/props/prop-bench-oak",
+      "x": 33.5,
+      "y": -9.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flagon-barrel-1",
+      "kitPath": "kit/props/prop-barrel-ale",
+      "x": 29,
+      "y": -10.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flagon-barrel-2",
+      "kitPath": "kit/props/prop-barrel-oak",
+      "x": 34.8,
+      "y": -10.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "flagon-sign-notice",
+      "kitPath": "kit/props/prop-notice-board",
+      "x": 25.6,
+      "y": -8.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "boat-harbor-skiff",
+      "kitPath": "kit/props/prop-boat-skiff",
+      "x": 29.5,
+      "y": -5,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "bob"
+    },
+    {
+      "id": "boat-harbor-launch",
+      "kitPath": "kit/props/prop-boat-launch",
+      "x": 35.8,
+      "y": -4.5,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "bob"
+    },
+    {
+      "id": "boat-harbor-barge",
+      "kitPath": "kit/props/prop-boat-barge",
+      "x": 30,
+      "y": 2.8,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "bob"
+    },
+    {
+      "id": "boat-harbor-drift",
+      "kitPath": "kit/props/prop-boat-drifting",
+      "x": 36.5,
+      "y": 0.2,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "drift"
+    },
+    {
+      "id": "mooring-1",
+      "kitPath": "kit/props/prop-mooring-post-wood",
+      "x": 26.5,
+      "y": -10.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "mooring-2",
+      "kitPath": "kit/props/prop-mooring-post-wood",
+      "x": 34.5,
+      "y": -10.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "mooring-3",
+      "kitPath": "kit/props/prop-mooring-post-iron",
+      "x": 39.5,
+      "y": -9.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "rope-coil-1",
+      "kitPath": "kit/props/prop-rope-coil",
+      "x": 39.5,
+      "y": -10.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "fish-net-1",
+      "kitPath": "kit/props/prop-fishing-net",
+      "x": 40.5,
+      "y": 3.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "buoy-brass-1",
+      "kitPath": "kit/props/prop-buoy-brass",
+      "x": 44.5,
+      "y": 0,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "bob"
+    },
+    {
+      "id": "willow-canal-1",
+      "kitPath": "kit/foliage/foliage-willow-large",
+      "x": 12.5,
+      "y": -23,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "willow-canal-2",
+      "kitPath": "kit/foliage/foliage-willow-small",
+      "x": 23.5,
+      "y": -23,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "linden-canal-arch",
+      "kitPath": "kit/foliage/foliage-wisteria-plane-large",
+      "x": 3,
+      "y": -23.2,
+      "elevation": 1,
+      "layer": "ysort",
+      "anim": "sway"
+    }
+  ],
+  "outer": [
+    {
+      "id": "anvil-yard-1",
+      "kitPath": "kit/props/prop-anvil-iron",
+      "x": -30,
+      "y": 11.2,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-grind-1",
+      "kitPath": "kit/props/prop-grindstone",
+      "x": -28.2,
+      "y": 11.8,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-lumber-1",
+      "kitPath": "kit/props/prop-lumber-stack-a",
+      "x": -32,
+      "y": 13.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-gears-1",
+      "kitPath": "kit/props/prop-gear-pile-brass",
+      "x": -32,
+      "y": -1.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-dye-1",
+      "kitPath": "kit/props/prop-dye-rack-plum",
+      "x": -43,
+      "y": 9,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-dye-2",
+      "kitPath": "kit/props/prop-dye-rack-teal",
+      "x": -39.5,
+      "y": 14.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "anvil-lamp-1",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": -37,
+      "y": -5,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "anvil-lamp-2",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": -47,
+      "y": -7,
+      "elevation": 1,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "mill-cart-1",
+      "kitPath": "kit/props/prop-cart-wood",
+      "x": -53.5,
+      "y": -5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "mill-sacks-1",
+      "kitPath": "kit/props/prop-spice-sacks",
+      "x": -52.5,
+      "y": -3.5,
+      "elevation": 1,
+      "layer": "ysort"
+    },
+    {
+      "id": "elara-herb-stall",
+      "kitPath": "kit/props/prop-stall-spices",
+      "x": 11,
+      "y": -39.5,
+      "elevation": 3,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-statue-1",
+      "kitPath": "kit/props/prop-statue-founder",
+      "x": -2,
+      "y": -41,
+      "elevation": 3,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-statue-2",
+      "kitPath": "kit/props/prop-statue-knight",
+      "x": 14.5,
+      "y": -39.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-fountain-1",
+      "kitPath": "kit/props/prop-fountain-garden",
+      "x": -16,
+      "y": -44.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-urn-1",
+      "kitPath": "kit/foliage/foliage-pot-olive-urn",
+      "x": -5.5,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-urn-2",
+      "kitPath": "kit/foliage/foliage-pot-olive-urn",
+      "x": 1.5,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-topiary-1",
+      "kitPath": "kit/props/prop-topiary-sphere",
+      "x": 21.5,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-topiary-2",
+      "kitPath": "kit/props/prop-topiary-spiral",
+      "x": 27.5,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-topiary-3",
+      "kitPath": "kit/props/prop-topiary-cone",
+      "x": 23.5,
+      "y": -50.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-sundial-1",
+      "kitPath": "kit/props/prop-sundial",
+      "x": 25,
+      "y": -42,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-scope-1",
+      "kitPath": "kit/props/prop-telescope-brass",
+      "x": 7.5,
+      "y": -36.5,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-gazebo-1",
+      "kitPath": "kit/props/prop-gazebo-copper",
+      "x": 22,
+      "y": -51,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "civic-tree-1",
+      "kitPath": "kit/foliage/foliage-cypress-large",
+      "x": 21.5,
+      "y": -49.5,
+      "elevation": 2,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "civic-tree-2",
+      "kitPath": "kit/foliage/foliage-olive-large",
+      "x": -9,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "civic-lamp-1",
+      "kitPath": "kit/props/prop-lamp-brass-double",
+      "x": -2,
+      "y": -37.2,
+      "elevation": 2,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "civic-lamp-2",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": 12,
+      "y": -38.5,
+      "elevation": 2,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "hearth-laundry-1",
+      "kitPath": "kit/props/prop-laundry-line-a",
+      "x": -59,
+      "y": -36.5,
+      "elevation": 2,
+      "layer": "canopy",
+      "anim": "sway"
+    },
+    {
+      "id": "hearth-laundry-2",
+      "kitPath": "kit/props/prop-laundry-line-b",
+      "x": -33.5,
+      "y": -36,
+      "elevation": 2,
+      "layer": "canopy",
+      "anim": "sway"
+    },
+    {
+      "id": "hearth-tree-1",
+      "kitPath": "kit/foliage/foliage-apple-tree-large",
+      "x": -44.5,
+      "y": -44,
+      "elevation": 2,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "hearth-tree-2",
+      "kitPath": "kit/foliage/foliage-cherry-tree-large",
+      "x": -29,
+      "y": -44.5,
+      "elevation": 2,
+      "layer": "ysort",
+      "anim": "sway"
+    },
+    {
+      "id": "hearth-bench-1",
+      "kitPath": "kit/props/prop-bench-oak",
+      "x": -38.5,
+      "y": -36,
+      "elevation": 2,
+      "layer": "ysort"
+    },
+    {
+      "id": "hearth-lamp-1",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": -36,
+      "y": -45.5,
+      "elevation": 2,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "garrison-lamp-1",
+      "kitPath": "kit/props/prop-lamp-brass-tall",
+      "x": 41.5,
+      "y": -45,
+      "elevation": 2,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "sump-chem-1",
+      "kitPath": "kit/props/prop-lamp-chem-post",
+      "x": -22,
+      "y": 26.5,
+      "elevation": 0,
+      "layer": "ysort",
+      "light": {
+        "color": 3073720,
+        "radiusPx": 138,
+        "intensity": 0.92,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "sump-chem-2",
+      "kitPath": "kit/props/prop-lamp-chem-post",
+      "x": -2,
+      "y": 27,
+      "elevation": 0,
+      "layer": "ysort",
+      "light": {
+        "color": 3073720,
+        "radiusPx": 138,
+        "intensity": 0.92,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "sump-chem-3",
+      "kitPath": "kit/props/prop-lamp-chem-post",
+      "x": 16,
+      "y": 26.5,
+      "elevation": 0,
+      "layer": "ysort",
+      "light": {
+        "color": 3073720,
+        "radiusPx": 138,
+        "intensity": 0.92,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "sump-barrel-1",
+      "kitPath": "kit/props/prop-chem-barrel-teal",
+      "x": 10,
+      "y": 26.2,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-barrel-2",
+      "kitPath": "kit/props/prop-chem-barrel-rusted",
+      "x": -35,
+      "y": 24.5,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-vent-1",
+      "kitPath": "kit/props/prop-steam-vent-stack",
+      "x": -33,
+      "y": 26,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-vent-2",
+      "kitPath": "kit/props/prop-steam-vent-grate",
+      "x": -15,
+      "y": 27,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-pipe-1",
+      "kitPath": "kit/props/prop-pipe-arched",
+      "x": -43,
+      "y": 28.5,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-laundry-1",
+      "kitPath": "kit/props/prop-laundry-line-c",
+      "x": -33,
+      "y": 32,
+      "elevation": 0,
+      "layer": "canopy",
+      "anim": "sway"
+    },
+    {
+      "id": "sump-crates-1",
+      "kitPath": "kit/props/prop-sump-crates-a",
+      "x": -3.5,
+      "y": 39.2,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-cart-1",
+      "kitPath": "kit/props/prop-broken-cart",
+      "x": -24,
+      "y": 33,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-boat-1",
+      "kitPath": "kit/props/prop-boat-skiff",
+      "x": 8,
+      "y": 42.5,
+      "elevation": 0,
+      "layer": "ysort",
+      "anim": "bob"
+    },
+    {
+      "id": "sump-baywalk-post-1",
+      "kitPath": "kit/props/prop-mooring-post-wood",
+      "x": -40,
+      "y": 44.5,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-baywalk-post-2",
+      "kitPath": "kit/props/prop-mooring-post-wood",
+      "x": -28,
+      "y": 45.2,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-baywalk-post-3",
+      "kitPath": "kit/props/prop-mooring-post-wood",
+      "x": 0,
+      "y": 44.8,
+      "elevation": 0,
+      "layer": "ysort"
+    },
+    {
+      "id": "sump-baywalk-lamp-w",
+      "kitPath": "kit/props/prop-lamp-harbor",
+      "x": -35,
+      "y": 44.5,
+      "elevation": 0,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    },
+    {
+      "id": "sump-baywalk-lamp-e",
+      "kitPath": "kit/props/prop-lamp-harbor",
+      "x": 14,
+      "y": 42.2,
+      "elevation": 0,
+      "layer": "ysort",
+      "light": {
+        "color": 16762480,
+        "radiusPx": 148,
+        "intensity": 0.96,
+        "nightOnly": true
+      }
+    }
+  ]
+}

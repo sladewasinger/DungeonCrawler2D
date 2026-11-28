@@ -1,7 +1,11 @@
-/** Always-visible bottom hotbar (slots 1..9 plus permanent Map [M] and Lantern [F] buttons). */
+/** Always-visible bottom hotbar (slots 1..9 plus permanent Map [M], Lantern [T], and Use Held [F] pill). */
+import { getItemDef } from "@dc2d/content";
 import { HOTBAR_SLOT_COUNT, type InventorySlot, type InventorySnapshot } from "@dc2d/engine";
+import { isUsableHeldItem } from "../dom/gameCursor.js";
+import { parseStaticSvg } from "../dom/staticSvg.js";
 import { makeMapUiIconUrl } from "../icons/itemIcons.js";
-import type { SlotDragManager } from "./slotDragManager.js";
+import type { SlotDragManager } from "./inventory/slotDragManager.js";
+import { resolveItemUseSpec } from "./itemUseHold.js";
 import { domNode, renderSlotContent, slotsFingerprint } from "./slotRenderer.js";
 
 const TAG_BTN = "button";
@@ -10,10 +14,12 @@ const ATTR_ARIA_LABEL = "aria-label";
 export interface HotbarActionCallbacks {
   readonly onToggleTorch: () => void;
   readonly onToggleMap: () => void;
+  readonly onUseHoldStart?: () => void;
+  readonly onUseHoldEnd?: () => void;
 }
 
 function slotItemKey(item: InventorySlot): string {
-  return item ? `${item.itemId}:${item.count}:${item.prefixId ?? ""}` : "-";
+  return item ? `${item.itemId}:${item.count}:${item.prefixId ?? ""}:${item.upgradeLevel ?? 0}` : "-";
 }
 
 function createLanternIconSvg(): string {
@@ -46,7 +52,14 @@ function buildMapHotbarButton(onToggleMap: () => void): HTMLButtonElement {
   btn.type = TAG_BTN;
   btn.title = "Overworld Map (M)";
   btn.setAttribute(ATTR_ARIA_LABEL, "Toggle Overworld Map (M)");
-  btn.innerHTML = `<span class="ow-slot-key">M</span><img class="ow-slot-img" src="${makeMapUiIconUrl()}" alt="Overworld Map" draggable="false" />`;
+  const key = domNode("span", "ow-slot-key");
+  key.textContent = "M";
+  const img = document.createElement("img");
+  img.className = "ow-slot-img";
+  img.src = makeMapUiIconUrl();
+  img.alt = "Overworld Map";
+  img.draggable = false;
+  btn.append(key, img);
   bindHotbarActionButton(btn, onToggleMap);
   return btn;
 }
@@ -54,15 +67,18 @@ function buildMapHotbarButton(onToggleMap: () => void): HTMLButtonElement {
 function buildLanternHotbarButton(onToggleTorch: () => void): HTMLButtonElement {
   const btn = domNode(TAG_BTN, "ow-slot ow-lantern-btn");
   btn.type = TAG_BTN;
-  btn.title = "Toggle Lantern (F)";
-  btn.setAttribute(ATTR_ARIA_LABEL, "Toggle lantern (F)");
-  btn.innerHTML = `<span class="ow-slot-key">F</span>${createLanternIconSvg()}`;
+  btn.title = "Toggle Lantern (T)";
+  btn.setAttribute(ATTR_ARIA_LABEL, "Toggle lantern (T)");
+  const key = domNode("span", "ow-slot-key");
+  key.textContent = "T";
+  btn.append(key, parseStaticSvg(createLanternIconSvg()));
   bindHotbarActionButton(btn, onToggleTorch);
   return btn;
 }
 
 export class BottomHotbar {
   readonly el: HTMLDivElement;
+  private readonly useItemBtn: HTMLButtonElement;
   private readonly buttons: HTMLButtonElement[] = [];
   private readonly mapBtn: HTMLButtonElement;
   private readonly lanternBtn: HTMLButtonElement;
@@ -70,6 +86,7 @@ export class BottomHotbar {
   private lastFingerprint = "";
   private lastTorchLit: boolean | null = null;
   private lastMapOpen: boolean | null = null;
+  private lastUseLabel = "";
 
   constructor(host: HTMLElement, drag: SlotDragManager, callbacks: HotbarActionCallbacks) {
     this.el = domNode("div", "ow-hotbar");
@@ -86,16 +103,51 @@ export class BottomHotbar {
     }
     this.mapBtn = buildMapHotbarButton(callbacks.onToggleMap);
     this.lanternBtn = buildLanternHotbarButton(callbacks.onToggleTorch);
+    this.useItemBtn = domNode(TAG_BTN, "ow-use-held-btn");
+    this.useItemBtn.type = TAG_BTN;
+    this.useItemBtn.hidden = true;
+    this.bindUseHoldButton(callbacks);
     this.el.append(this.mapBtn, this.lanternBtn);
-    host.append(this.el);
+    host.append(this.el, this.useItemBtn);
+  }
+
+  private bindUseHoldButton(callbacks: HotbarActionCallbacks): void {
+    const start = (e: PointerEvent) => { e.stopPropagation(); e.preventDefault(); callbacks.onUseHoldStart?.(); };
+    const end = (e: PointerEvent) => { e.stopPropagation(); callbacks.onUseHoldEnd?.(); };
+    this.useItemBtn.addEventListener("pointerdown", start);
+    this.useItemBtn.addEventListener("pointerup", end);
+    this.useItemBtn.addEventListener("pointercancel", end);
+    this.useItemBtn.addEventListener("pointerleave", end);
+  }
+
+  setUseProgress(slot: number, progress: number): void {
+    for (let i = 0; i < this.buttons.length; i++) {
+      const btn = this.buttons[i]!;
+      const active = i === slot && progress > 0;
+      btn.classList.toggle("ow-slot--using", active);
+      btn.style.setProperty("--use-pct", active ? progress.toFixed(3) : "0");
+    }
   }
 
   sync(inv: InventorySnapshot, opts: { readonly torchLit?: boolean; readonly mapOpen?: boolean } = {}): void {
     this.syncActionButtons(opts);
+    this.syncUseButton(inv);
     const fp = `${slotsFingerprint(inv.slots, 0, HOTBAR_SLOT_COUNT)}#${inv.selectedHotbar}`;
     if (fp === this.lastFingerprint) return;
     this.lastFingerprint = fp;
     for (let i = 0; i < HOTBAR_SLOT_COUNT; i++) this.syncSlot(i, inv);
+  }
+
+  private syncUseButton(inv: InventorySnapshot): void {
+    const heldId = inv.slots[inv.selectedHotbar]?.itemId;
+    const usable = isUsableHeldItem(heldId);
+    const spec = resolveItemUseSpec(heldId);
+    const durTag = spec ? ` (${spec.durationSec.toFixed(1)}s)` : "";
+    const label = usable && heldId ? `Hold [F] ${getItemDef(heldId)?.name ?? heldId}${durTag}` : "";
+    if (label === this.lastUseLabel) return;
+    this.lastUseLabel = label;
+    this.useItemBtn.hidden = !usable;
+    this.useItemBtn.textContent = label;
   }
 
   private syncActionButtons(opts: { readonly torchLit?: boolean; readonly mapOpen?: boolean }): void {

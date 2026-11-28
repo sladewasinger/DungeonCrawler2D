@@ -1,10 +1,17 @@
 /** Prop mounting with elevation lift, foliage rustling, canopy fading, and animated fire helpers. */
-import { PropKind, TILE_PX, type ChunkProp, type PlayerSnapshot, type PointLightSpec } from "@dc2d/engine";
+import { PropKind, TILE_PX, isInGoldenBlock, type ChunkProp, type PlayerSnapshot, type PointLightSpec, type WorldChunkCache } from "@dc2d/engine";
 import { Container, Sprite, type Texture } from "pixi.js";
 import { shadowCasterForProp, type ShadowCaster } from "../shaders/castShadows.js";
 import type { TilemapLayerHandle } from "../shaders/tilemapMesh.js";
+import { getCityPropSpriteSpec } from "../textures/city/citySpriteRegistry.js";
 import { getPoiPropSpriteSpec, type PoiPropSpriteSpec } from "../textures/poiPropTextures.js";
-import { HD_PROP_SCALE, isTreeProp, type PropTextureSet } from "../textures/propTextures.js";
+import { HD_PROP_SCALE, isTreeProp, resolvePropTexture, resolveTreeTextures, type PropTextureSet } from "../textures/propTextures.js";
+import { getLoadedSpriteAsset } from "../textures/spriteManifest.js";
+import type { MountedGoldenBuilding } from "./city/cityBuildingLayer.js";
+import type { ChunkDressingMount } from "./city/cityDressingLayer.js";
+import { createFountainWaterFx, type FountainFxEntry } from "./city/fountainWaterFx.js";
+import type { InteriorFurnishingsMount } from "./city/interiorFurnishingLayer.js";
+import type { InteriorShellMount } from "./city/interiorShellLayer.js";
 
 const grassBendState = new WeakMap<Sprite, number>();
 import { ELEVATION_LIFT_PX } from "./cliffStrips.js";
@@ -15,37 +22,51 @@ export interface WorldLayers {
   readonly grass: Container;
   readonly ysort: Container;
   readonly canopy: Container;
+  readonly ceiling?: Container | undefined;
+}
+
+export interface MountedPropEntry {
+  readonly sprite: Sprite;
+  readonly canopy?: Sprite | undefined;
+  readonly kind: PropKind;
+  readonly baseX: number;
+  readonly baseY: number;
+  readonly elevation: number;
 }
 
 export interface MountedChunk {
-  readonly key: string;
-  readonly cx: number;
-  readonly cy: number;
-  readonly revision?: number;
-  readonly ground: TilemapLayerHandle;
-  readonly water?: TilemapLayerHandle | undefined;
+  readonly key: string; readonly cx: number; readonly cy: number; readonly revision?: number;
+  readonly ground: TilemapLayerHandle; readonly water?: TilemapLayerHandle | undefined;
   readonly grassSprites: readonly { sprite: Sprite; wx: number; wy: number }[];
   readonly ysortSprites: readonly Sprite[];
-  readonly canopySprites: readonly { sprite: Sprite; wx: number; wy: number }[];
+  readonly canopySprites: readonly { sprite: Sprite; wx: number; wy: number; isRoof?: boolean }[];
   readonly animatedProps: readonly { sprite: Sprite; kind: PropKind; phase: number }[];
-  readonly lights: readonly PointLightSpec[];
-  readonly casters: readonly ShadowCaster[];
+  readonly fountainFx?: readonly FountainFxEntry[] | undefined;
+  readonly propSprites: ReadonlyMap<string, MountedPropEntry>;
+  readonly lights: readonly PointLightSpec[]; readonly casters: readonly ShadowCaster[];
+  readonly goldenBuildings?: readonly MountedGoldenBuilding[] | undefined;
+  readonly goldenDressing?: ChunkDressingMount | undefined;
+  readonly interiorShell?: InteriorShellMount | undefined;
+  readonly interiorFurnishings?: InteriorFurnishingsMount | undefined;
 }
 
 interface MountTarget {
-  readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[];
-  readonly ysortSprites: Sprite[];
-  readonly canopySprites: { sprite: Sprite; wx: number; wy: number }[];
+  readonly grassSprites: { sprite: Sprite; wx: number; wy: number }[]; readonly ysortSprites: Sprite[];
+  readonly canopySprites: { sprite: Sprite; wx: number; wy: number; isRoof?: boolean }[];
   readonly animatedProps: { sprite: Sprite; kind: PropKind; phase: number }[];
-  readonly casters: ShadowCaster[];
+  readonly fountainFx?: FountainFxEntry[];
+  readonly propSprites: Map<string, MountedPropEntry>; readonly casters: ShadowCaster[];
 }
 
 function resolvePoiSpec(kind: PropKind | undefined, tex: Texture): PoiPropSpriteSpec | null {
-  if (kind === undefined || tex.width < 48) return null;
+  if (kind === undefined) return null;
+  const citySpec = getCityPropSpriteSpec(kind);
+  if (citySpec) return citySpec;
+  if (tex.width < 48) return null;
   return getPoiPropSpriteSpec(kind);
 }
 
-export function addPropSprite(
+function addPropSprite(
   parent: Container,
   tex: Texture,
   prop: { readonly x: number; readonly y: number; readonly elevation?: number; readonly kind?: PropKind },
@@ -63,47 +84,7 @@ export function addPropSprite(
   return sprite;
 }
 
-const PROP_TEX_BY_KIND: Partial<Record<PropKind, (p: PropTextureSet, v: number) => Texture>> = {
-  [PropKind.Boulder]: (p, v) => p.boulder[v % p.boulder.length]!,
-  [PropKind.Bush]: (p, v) => p.bush[v % p.bush.length]!,
-  [PropKind.Campfire]: (p) => p.campfireFrames[0]!,
-  [PropKind.Torch]: (p) => p.torchFrames[0]!,
-  [PropKind.Palisade]: (p) => p.palisade,
-  [PropKind.Tent]: (p) => p.tent,
-  [PropKind.RuinPillar]: (p) => p.ruinPillar,
-  [PropKind.CopperVein]: (p) => p.copperVein,
-  [PropKind.IronVein]: (p) => p.ironVein,
-  [PropKind.Workbench]: (p) => p.workbench,
-  [PropKind.Bed]: (p) => p.bed,
-  [PropKind.DeadTree]: (p) => p.deadTree,
-  [PropKind.GiantMushroom]: (p) => p.giantMushroom,
-  [PropKind.BogReed]: (p) => p.bogReed,
-  [PropKind.CursedCrystal]: (p) => p.cursedCrystal,
-  [PropKind.ShrineAltar]: (p) => p.shrineAltar,
-  [PropKind.Waystone]: (p) => p.waystone,
-  [PropKind.Gravestone]: (p) => p.gravestone,
-  [PropKind.BrokenCart]: (p) => p.brokenCart,
-  [PropKind.GreatStump]: (p) => p.greatStump,
-  [PropKind.SunkenBoat]: (p) => p.sunkenBoat,
-  [PropKind.LoreSign]: (p) => p.loreSign,
-  [PropKind.BoneTotem]: (p) => p.boneTotem,
-  [PropKind.RunicForge]: (p) => p.runicForge,
-  [PropKind.CursedObelisk]: (p) => p.cursedObelisk,
-  [PropKind.BrazierUnlit]: (p) => p.brazierUnlit,
-  [PropKind.BrazierLit]: (p) => p.brazierLit,
-  [PropKind.HermitHut]: (p) => p.hermitHut,
-  [PropKind.FairyRing]: (p) => p.fairyRing,
-};
-
-const TREE_TEXTURES: Partial<Record<PropKind, (p: PropTextureSet) => readonly [Texture, Texture]>> = {
-  [PropKind.PineTree]: (p) => [p.pineTrunk, p.pineCanopy],
-  [PropKind.BirchTree]: (p) => [p.birchTrunk, p.birchCanopy],
-  [PropKind.MapleTree]: (p) => [p.mapleTrunk, p.mapleCanopy],
-};
-
-function propTextureFor(prop: ChunkProp, p: PropTextureSet): Texture {
-  return PROP_TEX_BY_KIND[prop.kind]?.(p, prop.variant) ?? p.stump;
-}
+export { REGISTERED_PROP_RENDER_KINDS } from "../textures/propTextures.js";
 
 function mountTreeProp(input: {
   readonly prop: ChunkProp;
@@ -112,12 +93,14 @@ function mountTreeProp(input: {
   readonly target: MountTarget;
 }): void {
   const { prop, layers, propsAtlas, target } = input;
-  const [trunkTex, canopyTex] = TREE_TEXTURES[prop.kind]?.(propsAtlas) ?? [propsAtlas.oakTrunk, propsAtlas.oakCanopy];
-  target.ysortSprites.push(addPropSprite(layers.ysort, trunkTex, prop));
+  const [trunkTex, canopyTex] = resolveTreeTextures(prop.kind, propsAtlas);
+  const trunk = addPropSprite(layers.ysort, trunkTex, prop);
+  target.ysortSprites.push(trunk);
   const crown = addPropSprite(layers.canopy, canopyTex, {
     x: prop.x, y: prop.y - 0.38, elevation: prop.elevation,
   });
   target.canopySprites.push({ sprite: crown, wx: prop.x, wy: prop.y });
+  target.propSprites.set(prop.id, { sprite: trunk, canopy: crown, kind: prop.kind, baseX: trunk.x, baseY: trunk.y, elevation: prop.elevation });
 }
 
 function mountFoliageProp(input: {
@@ -129,26 +112,100 @@ function mountFoliageProp(input: {
   const { prop, layers, propsAtlas, target } = input;
   const list = prop.kind === PropKind.TallGrass ? propsAtlas.tallGrass : propsAtlas.wildflower;
   const parent = prop.elevation > 0 ? layers.ysort : layers.grass;
-  target.grassSprites.push({ sprite: addPropSprite(parent, list[prop.variant % list.length]!, prop), wx: prop.x, wy: prop.y });
+  const sp = addPropSprite(parent, list[prop.variant % list.length]!, prop);
+  target.grassSprites.push({ sprite: sp, wx: prop.x, wy: prop.y });
+  target.propSprites.set(prop.id, { sprite: sp, kind: prop.kind, baseX: sp.x, baseY: sp.y, elevation: prop.elevation });
 }
 
-export function mountChunkProp(input: {
-  readonly prop: ChunkProp;
-  readonly layers: WorldLayers;
-  readonly propsAtlas: PropTextureSet;
-  readonly target: MountTarget;
+function applyBedRotation(sprite: Sprite, prop: ChunkProp): void {
+  if (!prop.rotation || prop.kind !== PropKind.Bed) return;
+  if (prop.rotation >= 2) sprite.scale.x = -Math.abs(sprite.scale.x);
+  if (prop.rotation % 2 === 1) sprite.rotation = 0.14;
+}
+
+function applyMountedPropBehavior(input: {
+  readonly prop: ChunkProp; readonly sprite: Sprite; readonly cache?: WorldChunkCache | undefined;
+  readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet; readonly target: MountTarget;
 }): void {
-  const { prop, layers, propsAtlas, target } = input;
-  const caster = shadowCasterForProp(prop);
-  if (caster) target.casters.push(caster);
-  if (prop.kind === PropKind.TallGrass || prop.kind === PropKind.Wildflower) { mountFoliageProp(input); return; }
-  if (isTreeProp(prop.kind)) { mountTreeProp(input); return; }
-  if (prop.kind === PropKind.WoodChest) return;
-  const sprite = addPropSprite(layers.ysort, propTextureFor(prop, propsAtlas), prop);
+  const { prop, sprite, cache, layers, propsAtlas, target } = input;
+  applyBedRotation(sprite, prop);
   target.ysortSprites.push(sprite);
+  target.propSprites.set(prop.id, { sprite, kind: prop.kind, baseX: sprite.x, baseY: sprite.y, elevation: prop.elevation });
+  if (prop.kind === PropKind.Palisade && cache) mountPalisadeRails({ prop, cache, layers, propsAtlas, target });
   if (prop.kind === PropKind.Campfire || prop.kind === PropKind.Torch) {
     target.animatedProps.push({ sprite, kind: prop.kind, phase: prop.variant });
   }
+  if (prop.kind === PropKind.CityFountain) {
+    const fx = createFountainWaterFx({ wx: prop.x, wy: prop.y, elevation: prop.elevation });
+    layers.ysort.addChild(fx.gfx);
+    target.fountainFx?.push(fx);
+  }
+}
+
+function isOrderedAdjacentPalisade(prop: ChunkProp, n: ChunkProp): boolean {
+  if (n.kind !== PropKind.Palisade || n.id === prop.id) return false;
+  const ordered = prop.x < n.x || (prop.x === n.x && prop.y < n.y);
+  return ordered && Math.hypot(n.x - prop.x, n.y - prop.y) <= 1.2;
+}
+
+function mountPalisadeRails(opts: {
+  readonly prop: ChunkProp; readonly cache: WorldChunkCache; readonly layers: WorldLayers;
+  readonly propsAtlas: PropTextureSet; readonly target: MountTarget;
+}): void {
+  const { prop, cache, layers, propsAtlas, target } = opts;
+  for (const n of cache.propsNear(prop.x, prop.y)) {
+    if (!isOrderedAdjacentPalisade(prop, n)) continue;
+    const horiz = Math.abs(n.x - prop.x) >= Math.abs(n.y - prop.y);
+    const tex = horiz ? propsAtlas.palisadeRailH : propsAtlas.palisadeRailV;
+    const rail = addPropSprite(layers.ysort, tex, { x: (prop.x + n.x) * 0.5, y: (prop.y + n.y) * 0.5, elevation: prop.elevation });
+    rail.anchor.set(0.5, 0.72);
+    target.ysortSprites.push(rail);
+  }
+}
+
+function mountCottageRoof(input: {
+  readonly prop: ChunkProp; readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet; readonly target: MountTarget;
+}): void {
+  const roof = addPropSprite(input.layers.canopy, resolvePropTexture(input.prop, input.propsAtlas), input.prop);
+  input.target.canopySprites.push({ sprite: roof, wx: input.prop.x, wy: input.prop.y, isRoof: true });
+  input.target.propSprites.set(input.prop.id, { sprite: roof, kind: input.prop.kind, baseX: roof.x, baseY: roof.y, elevation: input.prop.elevation });
+}
+
+function resolveMountedPropTex(prop: ChunkProp, propsAtlas: PropTextureSet): Texture {
+  if (prop.kind === PropKind.CityFountain && isInGoldenBlock(prop.x, prop.y)) {
+    const clock = getLoadedSpriteAsset("kit/props/prop-fountain-clock-tower");
+    if (clock) return clock.texture;
+  }
+  return resolvePropTexture(prop, propsAtlas);
+}
+
+function mountStandardProp(input: {
+  readonly prop: ChunkProp; readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet;
+  readonly target: MountTarget; readonly cache?: WorldChunkCache | undefined;
+}): void {
+  const { prop, layers, propsAtlas, cache } = input;
+  const isFloor = prop.kind === PropKind.CottageRug || prop.kind === PropKind.InteriorDoor;
+  const parent = isFloor ? layers.ground : layers.ysort;
+  const sprite = addPropSprite(parent, resolveMountedPropTex(prop, propsAtlas), prop);
+  if (prop.kind === PropKind.StashChest && cache?.zoneId?.startsWith("interior:guild")) {
+    sprite.scale.set(sprite.scale.x * 1.6, sprite.scale.y * 1.15);
+  }
+  if (isFloor) sprite.zIndex = -1000;
+  applyMountedPropBehavior({ ...input, sprite });
+}
+
+export function mountChunkProp(input: {
+  readonly prop: ChunkProp; readonly layers: WorldLayers; readonly propsAtlas: PropTextureSet;
+  readonly target: MountTarget; readonly cache?: WorldChunkCache | undefined;
+}): void {
+  const { prop } = input;
+  const caster = shadowCasterForProp(prop);
+  if (caster) input.target.casters.push(caster);
+  if (prop.kind === PropKind.TallGrass || prop.kind === PropKind.Wildflower) { mountFoliageProp(input); return; }
+  if (isTreeProp(prop.kind)) { mountTreeProp(input); return; }
+  if (prop.kind === PropKind.WoodChest) return;
+  if (prop.kind === PropKind.CottageRoof) { mountCottageRoof(input); return; }
+  mountStandardProp(input);
 }
 
 function animateFireSprite(anim: { sprite: Sprite; kind: PropKind; phase: number }, propsAtlas: PropTextureSet, timeSec: number): void {
@@ -157,7 +214,12 @@ function animateFireSprite(anim: { sprite: Sprite; kind: PropKind; phase: number
   if (tex) anim.sprite.texture = tex;
 }
 
-function updateCanopyAlpha(canopy: { sprite: Sprite; wx: number; wy: number }, players: readonly PlayerSnapshot[]): void {
+function updateCanopyAlpha(canopy: { sprite: Sprite; wx: number; wy: number; isRoof?: boolean }, players: readonly PlayerSnapshot[]): void {
+  if (canopy.isRoof) {
+    const inside = players.some((p) => Math.abs(p.x - canopy.wx) < 4.8 && p.y > canopy.wy - 4.5 && p.y < canopy.wy + 3.8);
+    canopy.sprite.alpha += ((inside ? 0.12 : 1) - canopy.sprite.alpha) * 0.22;
+    return;
+  }
   const behind = players.some((p) => Math.abs(p.x - canopy.wx) < 1.35 && p.y < canopy.wy - 0.05 && p.y > canopy.wy - 2.6);
   canopy.sprite.alpha += ((behind ? 0.42 : 1) - canopy.sprite.alpha) * 0.2;
 }
@@ -191,26 +253,23 @@ function updateGrassRustle(
 }
 
 export function animateChunkPropsAndFoliage(input: {
-  readonly chunk: MountedChunk;
-  readonly players: readonly PlayerSnapshot[];
-  readonly propsAtlas: PropTextureSet;
-  readonly viewBounds?: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number } | undefined;
-  readonly timeSec: number;
+  readonly chunk: MountedChunk; readonly players: readonly PlayerSnapshot[]; readonly propsAtlas: PropTextureSet;
+  readonly viewBounds?: ViewBounds | undefined; readonly timeSec: number;
 }): void {
-  const vb = input.viewBounds;
   for (const anim of input.chunk.animatedProps) animateFireSprite(anim, input.propsAtlas, input.timeSec);
-  for (const canopy of input.chunk.canopySprites) {
-    if (!vb || inView({ x: canopy.wx, y: canopy.wy, b: vb, pad: 3 })) updateCanopyAlpha(canopy, input.players);
-  }
-  for (const grass of input.chunk.grassSprites) {
-    if (!vb || inView({ x: grass.wx, y: grass.wy, b: vb, pad: 1.5 })) updateGrassRustle(grass, input.players, input.timeSec);
-  }
+  if (input.chunk.fountainFx) for (const fx of input.chunk.fountainFx) fx.step(input.timeSec);
+  stepCanopyAndGrass(input);
 }
 
-function inView(q: {
-  readonly x: number; readonly y: number;
-  readonly b: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number };
-  readonly pad: number;
-}): boolean {
-  return q.x >= q.b.minX - q.pad && q.x <= q.b.maxX + q.pad && q.y >= q.b.minY - q.pad && q.y <= q.b.maxY + q.pad;
+function stepCanopyAndGrass(input: {
+  readonly chunk: MountedChunk; readonly players: readonly PlayerSnapshot[];
+  readonly viewBounds?: ViewBounds | undefined; readonly timeSec: number;
+}): void {
+  const vb = input.viewBounds;
+  for (const c of input.chunk.canopySprites) if (!vb || inView(c.wx, c.wy, { b: vb, pad: 3 })) updateCanopyAlpha(c, input.players);
+  for (const g of input.chunk.grassSprites) if (!vb || inView(g.wx, g.wy, { b: vb, pad: 1.5 })) updateGrassRustle(g, input.players, input.timeSec);
 }
+
+type ViewBounds = { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number };
+const inView = (x: number, y: number, q: { readonly b: ViewBounds; readonly pad: number }): boolean =>
+  x >= q.b.minX - q.pad && x <= q.b.maxX + q.pad && y >= q.b.minY - q.pad && y <= q.b.maxY + q.pad;

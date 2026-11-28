@@ -8,8 +8,11 @@ function mustSlotIndex(sim: WorldSim, playerId: string, itemId: string): number 
 }
 
 function advanceEastToDummy(sim: WorldSim, id: string): number {
+  const dummy = sim.combatSnapshots().entities.find((e) => e.id === "dummy-straw");
+  const p = sim.getPlayer(id);
+  if (dummy && p) { p.x = dummy.x - 3.5; p.y = dummy.y; p.elevation = dummy.elevation; }
   sim.queueInput(id, { seq: 1, moveX: 1, moveY: 0 });
-  for (let i = 0; i < 30; i++) sim.step();
+  for (let i = 0; i < 12; i++) sim.step();
   return 2;
 }
 

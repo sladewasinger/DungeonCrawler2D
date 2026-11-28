@@ -1,4 +1,5 @@
-/** Complete catalog of all 20 frontier POI types with biome weights, categories, and discovery metadata. */
+/** Complete catalog of all 20 biome POI types with biome weights, categories, and discovery metadata. */
+import { B_AUTUMN, B_BOG, B_CURSED, B_VERDANT } from "@dc2d/contracts";
 import { hashUnit2d } from "../../math/noise.js";
 import type { BiomeKind, DangerTier, PoiCategory, PoiKind } from "../types.js";
 
@@ -13,16 +14,12 @@ export interface PoiCatalogEntry {
   readonly minTier?: DangerTier | undefined;
   readonly isSanctuary?: boolean | undefined;
   readonly shrineKind?: "swiftness" | "vigor" | "shadow" | "waystone" | undefined;
-  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | undefined;
+  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | "warden-boss" | undefined;
   readonly eliteTitle?: string | undefined;
   readonly loreText?: string | undefined;
 }
 
-const B_VERDANT: BiomeKind = "verdant-forest";
-const B_AUTUMN: BiomeKind = "autumn-woods";
-const B_BOG: BiomeKind = "misty-bog";
 const B_HIGHLANDS: BiomeKind = "craggy-highlands";
-const B_CURSED: BiomeKind = "cursed-ruinlands";
 
 const ALL_BIOMES: readonly BiomeKind[] = [B_VERDANT, B_AUTUMN, B_BOG, B_HIGHLANDS, B_CURSED];
 const MILD_BIOMES: readonly BiomeKind[] = [B_VERDANT, B_AUTUMN, B_HIGHLANDS];
@@ -48,6 +45,8 @@ export const POI_CATALOG: Readonly<Record<PoiKind, PoiCatalogEntry>> = {
   "sun-dial-ruin": { kind: "sun-dial-ruin", displayName: "Sundial Sanctum", flavor: "Ignite twin sun-braziers to claim its relic", category: "puzzle", biomes: MILD_BIOMES, weight: 0.8, hasChest: true, minTier: 2 },
   "hermits-hut": { kind: "hermits-hut", displayName: "Hermit's Sanctuary", flavor: "Safe refuge hearth & herbalist bench", category: "friendly", biomes: [B_VERDANT, B_AUTUMN, B_BOG], weight: 0.85, hasChest: true, isSanctuary: true, loreText: "Hermit's Note: Rest beside my fire, traveler. Ancient cores forge blades that burn the dark." },
   "tinker-camp": { kind: "tinker-camp", displayName: "Tinker's Roadside Camp", flavor: "Friendly wayside workbench & supplies", category: "friendly", biomes: ALL_BIOMES, weight: 0.85, hasChest: true, isSanctuary: true, loreText: "Tinker's Journal: Tap any item slot to inspect stats & prefixes before smelting new ingots!" },
+  "safe-room": { kind: "safe-room", displayName: "Frontier Safe Room", flavor: "Sanctuary outpost with hearth, stash, and wayfarer merchant", category: "friendly", biomes: [B_VERDANT, B_AUTUMN, B_BOG, B_HIGHLANDS], weight: 0.75, hasChest: false, minTier: 2, isSanctuary: true, loreText: "Wayfarer Charter: Stash valuables safely and restack arrows before pushing deeper." },
+  "floor-stairwell": { kind: "floor-stairwell", displayName: "Floor Stairwell", flavor: "Sealed arcane descent guarded by The Ironbound Warden", category: "lair", biomes: ALL_BIOMES, weight: 0, hasChest: false, eliteKind: "warden-boss", eliteTitle: "The Ironbound Warden" },
 };
 
 export const POI_CATALOG_LIST: readonly PoiCatalogEntry[] = Object.values(POI_CATALOG);

@@ -1,10 +1,11 @@
 /** WebSocket Origin allowlist, Fly proxy IP extraction, connection caps, and packet rate limiter. */
+import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 
 export const MAX_WS_PAYLOAD_BYTES = 16 * 1024;
 export const MAX_WS_BUFFERED_BYTES = 512 * 1024;
-export const MAX_CLIENTS = 64;
-export const MAX_CONNS_PER_IP = 4;
+const MAX_CLIENTS = 64;
+const MAX_CONNS_PER_IP = 4;
 export const HANDSHAKE_TIMEOUT_MS = 5_000;
 const MAX_PACKETS_PER_SEC = 90;
 const PACKET_BURST = 120;
@@ -75,4 +76,27 @@ export class PacketRateLimiter {
     this.tokens -= 1;
     return true;
   }
+}
+
+export function isAllowedOriginVerify(req: Pick<IncomingMessage, "headers">, env: NodeJS.ProcessEnv = process.env): boolean {
+  const expected = env.ORIGIN_VERIFY_SECRET?.trim();
+  if (!expected) return true;
+  const raw = req.headers["x-origin-verify"];
+  const provided = Array.isArray(raw) ? raw[0] ?? "" : (raw ?? "");
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function parseWorldSeed(raw: string | undefined, fallback = 1337): number {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number(trimmed);
+  if (Number.isInteger(parsed) && parsed > 0) return parsed;
+  let h = 2166136261;
+  for (let i = 0; i < trimmed.length; i++) {
+    h ^= trimmed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) || fallback;
 }

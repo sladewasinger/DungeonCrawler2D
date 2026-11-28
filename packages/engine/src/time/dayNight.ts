@@ -37,14 +37,14 @@ interface PhaseKeyframe {
 }
 
 const KEYFRAMES: readonly PhaseKeyframe[] = [
-  { phase: 0.0, ambient: [0.22, 0.27, 0.48], sun: [0.35, 0.44, 0.72], fog: [0.16, 0.22, 0.38], bloom: 0.52, beams: 0.0, fireflies: 0.95, clouds: 0.12, night: 0.92 },
-  { phase: 0.18, ambient: [0.26, 0.31, 0.52], sun: [0.55, 0.5, 0.68], fog: [0.24, 0.26, 0.42], bloom: 0.48, beams: 0.08, fireflies: 0.8, clouds: 0.15, night: 0.78 },
-  { phase: 0.27, ambient: [0.84, 0.66, 0.56], sun: [1.0, 0.76, 0.54], fog: [0.92, 0.74, 0.58], bloom: 0.38, beams: 0.85, fireflies: 0.18, clouds: 0.24, night: 0.22 },
-  { phase: 0.46, ambient: [0.95, 0.96, 0.92], sun: [1.0, 0.97, 0.88], fog: [0.82, 0.91, 0.84], bloom: 0.22, beams: 0.72, fireflies: 0.0, clouds: 0.32, night: 0.0 },
-  { phase: 0.68, ambient: [0.96, 0.78, 0.58], sun: [1.0, 0.7, 0.4], fog: [0.95, 0.68, 0.46], bloom: 0.42, beams: 0.95, fireflies: 0.15, clouds: 0.26, night: 0.16 },
-  { phase: 0.79, ambient: [0.52, 0.42, 0.62], sun: [0.86, 0.48, 0.42], fog: [0.42, 0.34, 0.54], bloom: 0.5, beams: 0.2, fireflies: 0.78, clouds: 0.16, night: 0.68 },
-  { phase: 0.9, ambient: [0.23, 0.28, 0.5], sun: [0.38, 0.46, 0.75], fog: [0.16, 0.22, 0.38], bloom: 0.54, beams: 0.0, fireflies: 1.0, clouds: 0.12, night: 0.92 },
-  { phase: 1.0, ambient: [0.22, 0.27, 0.48], sun: [0.35, 0.44, 0.72], fog: [0.16, 0.22, 0.38], bloom: 0.52, beams: 0.0, fireflies: 0.95, clouds: 0.12, night: 0.92 },
+  { phase: 0.0, ambient: [0.11, 0.14, 0.28], sun: [0.22, 0.28, 0.48], fog: [0.09, 0.12, 0.24], bloom: 0.56, beams: 0.0, fireflies: 0.95, clouds: 0.1, night: 0.96 },
+  { phase: 0.21, ambient: [0.22, 0.26, 0.42], sun: [0.52, 0.48, 0.64], fog: [0.2, 0.23, 0.36], bloom: 0.46, beams: 0.08, fireflies: 0.72, clouds: 0.14, night: 0.68 },
+  { phase: 0.29, ambient: [0.92, 0.8, 0.68], sun: [1.0, 0.86, 0.68], fog: [0.92, 0.84, 0.72], bloom: 0.32, beams: 0.82, fireflies: 0.08, clouds: 0.22, night: 0.08 },
+  { phase: 0.5, ambient: [1.0, 1.0, 0.97], sun: [1.0, 0.99, 0.94], fog: [0.88, 0.94, 0.9], bloom: 0.18, beams: 0.65, fireflies: 0.0, clouds: 0.28, night: 0.0 },
+  { phase: 0.68, ambient: [0.96, 0.78, 0.56], sun: [1.0, 0.72, 0.42], fog: [0.95, 0.68, 0.46], bloom: 0.42, beams: 0.92, fireflies: 0.15, clouds: 0.24, night: 0.16 },
+  { phase: 0.77, ambient: [0.46, 0.34, 0.5], sun: [0.88, 0.44, 0.32], fog: [0.4, 0.28, 0.44], bloom: 0.52, beams: 0.24, fireflies: 0.75, clouds: 0.16, night: 0.72 },
+  { phase: 0.89, ambient: [0.12, 0.15, 0.3], sun: [0.24, 0.3, 0.52], fog: [0.1, 0.13, 0.25], bloom: 0.56, beams: 0.0, fireflies: 1.0, clouds: 0.1, night: 0.96 },
+  { phase: 1.0, ambient: [0.11, 0.14, 0.28], sun: [0.22, 0.28, 0.48], fog: [0.09, 0.12, 0.24], bloom: 0.56, beams: 0.0, fireflies: 0.95, clouds: 0.1, night: 0.96 },
 ];
 
 export function wrapDayPhase(phase: number): number {
@@ -53,10 +53,10 @@ export function wrapDayPhase(phase: number): number {
 }
 
 export function periodForPhase(phase: number): TimeOfDayPeriod {
-  if (phase < 0.2 || phase >= 0.83) return "Night";
-  if (phase < 0.32) return "Dawn";
-  if (phase < 0.62) return "Day";
-  if (phase < 0.74) return "Golden Hour";
+  if (phase < 0.22 || phase >= 0.84) return "Night";
+  if (phase < 0.35) return "Dawn";
+  if (phase < 0.64) return "Day";
+  if (phase < 0.73) return "Golden Hour";
   return "Dusk";
 }
 

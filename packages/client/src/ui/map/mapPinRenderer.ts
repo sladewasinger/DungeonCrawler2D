@@ -1,9 +1,23 @@
 /** Category-colored [M] Overworld Map pins, Waystone '?' beacons, and discovery counter formatting. */
-import { getBiomeEntry } from "@dc2d/content";
+import { getActiveTownLayout, getBiomeEntry, type TownLayoutSource } from "@dc2d/content";
+import type { InteriorId } from "@dc2d/contracts";
+import { drawShieldBadge } from "./fogOverlay.js";
 import {
-  TOTAL_POI_TYPES, computeDangerTier, getPoiCatalogEntry, sampleMacroBiome,
+  CITY_DISTRICTS, CITY_GATES, TOTAL_POI_TYPES, computeDangerTier, getInteriorSpec, getPoiCatalogEntry, isInHavenholdCity, sampleMacroBiome,
   type DiscoveryStateSnapshot, type PoiCategory, type PoiKind, type WorldChunkCache,
 } from "@dc2d/engine";
+
+interface EnterableDoorPin { readonly x: number; readonly y: number }
+let cachedDoorLayout: TownLayoutSource | null = null;
+let cachedEnterableDoors: readonly EnterableDoorPin[] = [];
+
+function getActiveEnterableDoors(): readonly EnterableDoorPin[] {
+  const layout = getActiveTownLayout();
+  if (layout === cachedDoorLayout) return cachedEnterableDoors;
+  cachedDoorLayout = layout;
+  cachedEnterableDoors = layout.buildings.flatMap((b) => (b.enterable && b.doors[0] ? [{ x: b.doors[0].x + 0.5, y: b.doors[0].y + 0.5 }] : []));
+  return cachedEnterableDoors;
+}
 
 const CATEGORY_PIN: Readonly<Record<PoiCategory, { readonly color: string; readonly shape: "diamond" | "star" | "square" | "cross" | "dot" }>> = {
   shrine: { color: "#38bdf8", shape: "diamond" },
@@ -75,7 +89,7 @@ function inBounds(px: number, py: number, mapPx: number): boolean {
 interface PinEntry {
   readonly cx: number; readonly cy: number;
   readonly x: number; readonly y: number;
-  readonly id: string; readonly color: string; readonly shape: string;
+  readonly id: string; readonly kind: PoiKind; readonly color: string; readonly shape: string;
 }
 
 let cachedPinKey = "";
@@ -91,7 +105,7 @@ function getWindowPins(opts: { readonly cache: WorldChunkCache; readonly pcx: nu
     for (let ox = -halfChunks; ox <= halfChunks; ox++) {
       for (const poi of cache.getChunk(pcx + ox, pcy + oy).pois) {
         const pin = CATEGORY_PIN[getPoiCatalogEntry(poi.kind).category];
-        out.push({ cx: pcx + ox, cy: pcy + oy, x: poi.centerX, y: poi.centerY, id: poi.id, ...pin });
+        out.push({ cx: pcx + ox, cy: pcy + oy, x: poi.centerX, y: poi.centerY, id: poi.id, kind: poi.kind, ...pin });
       }
     }
   }
@@ -99,20 +113,29 @@ function getWindowPins(opts: { readonly cache: WorldChunkCache; readonly pcx: nu
   return out;
 }
 
+function drawSinglePoiPin(opts: {
+  readonly ctx: CanvasRenderingContext2D; readonly poi: PinEntry;
+  readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
+}): void {
+  const center = opts.mapPx * 0.5;
+  const px = center + (opts.poi.x - opts.localX) * opts.zoom;
+  const py = center + (opts.poi.y - opts.localY) * opts.zoom;
+  if (!inBounds(px, py, opts.mapPx)) return;
+  if (opts.poi.kind === "safe-room") drawShieldBadge(opts.ctx, { px, py, fill: "#2563eb", rim: "#bae6fd" });
+  else if (opts.poi.kind === "floor-stairwell") drawBeaconMarker(opts.ctx, { px, py, pulse: 1.5 });
+  else drawPinGlyph(opts.ctx, { px, py, color: opts.poi.color, shape: opts.poi.shape });
+}
+
 function drawWindowPoiPins(opts: {
   readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
   readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
   readonly discovered: ReadonlySet<string>;
 }): void {
-  const halfChunks = Math.min(4, Math.ceil(opts.mapPx / (2 * opts.zoom * 32)) + 1);
+  const halfChunks = Math.min(8, Math.ceil(opts.mapPx / (2 * opts.zoom * 32)) + 1);
   const pcx = Math.floor(opts.localX / 32);
   const pcy = Math.floor(opts.localY / 32);
-  const center = opts.mapPx * 0.5;
   for (const poi of getWindowPins({ cache: opts.cache, pcx, pcy, halfChunks })) {
-    if (!opts.discovered.has(poi.id)) continue;
-    const px = center + (poi.x - opts.localX) * opts.zoom;
-    const py = center + (poi.y - opts.localY) * opts.zoom;
-    if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: poi.color, shape: poi.shape });
+    if (opts.discovered.has(poi.id)) drawSinglePoiPin({ ...opts, poi });
   }
 }
 
@@ -129,22 +152,81 @@ function drawRevealedBeacons(opts: {
   }
 }
 
-export function drawFrontierMapPins(opts: {
+function drawDistrictPins(opts: {
+  readonly ctx: CanvasRenderingContext2D; readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
+}): void {
+  const center = opts.mapPx * 0.5;
+  opts.ctx.save();
+  opts.ctx.font = "bold 10px Georgia, serif";
+  opts.ctx.strokeStyle = "rgba(12, 10, 8, 0.9)";
+  opts.ctx.lineWidth = 3;
+  opts.ctx.fillStyle = "rgba(254, 240, 138, 0.95)";
+  opts.ctx.textAlign = "center";
+  for (const d of CITY_DISTRICTS) {
+    const px = center + (d.pinX - opts.localX) * opts.zoom;
+    const py = center + (d.pinY - opts.localY) * opts.zoom;
+    if (!inBounds(px, py, opts.mapPx)) continue;
+    opts.ctx.strokeText(d.name, px, py);
+    opts.ctx.fillText(d.name, px, py);
+  }
+  opts.ctx.restore();
+}
+
+function drawHavenholdOverlays(opts: {
+  readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
+  readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
+}): void {
+  if ((opts.cache.zoneId ?? "overworld") !== "overworld") return;
+  const center = opts.mapPx * 0.5;
+  for (const gate of CITY_GATES) {
+    const px = center + (gate.x - opts.localX) * opts.zoom;
+    const py = center + (gate.y - opts.localY) * opts.zoom;
+    if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#fbbf24", shape: "diamond" });
+  }
+  for (const shop of getActiveEnterableDoors()) {
+    const px = center + (shop.x - opts.localX) * opts.zoom;
+    const py = center + (shop.y - opts.localY) * opts.zoom;
+    if (inBounds(px, py, opts.mapPx)) drawPinGlyph(opts.ctx, { px, py, color: "#4ade80", shape: "dot" });
+  }
+  drawDistrictPins(opts);
+}
+
+export function drawMapPins(opts: {
   readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
   readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
   readonly discovery?: DiscoveryStateSnapshot | undefined; readonly nowMs: number;
 }): void {
+  drawHavenholdOverlays(opts);
   const discovered = new Set(opts.discovery?.discoveredPoiIds ?? []);
   drawWindowPoiPins({ ...opts, discovered });
   drawRevealedBeacons({ ...opts, beacons: opts.discovery?.revealedBeacons ?? [] });
 }
 
-export function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
+function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
+  if (isInHavenholdCity(x, y)) return `Newbury · ${Math.round(Math.hypot(x, y))}m`;
   const biome = sampleMacroBiome(worldSeed, x, y);
   const entry = getBiomeEntry(biome);
   const tier = computeDangerTier(biome, x, y);
   const dist = Math.round(Math.hypot(x, y));
   return `${entry.displayName} · T${ROMAN[tier] ?? tier} · ${dist}m`;
+}
+
+function interiorBaseZoneId(zoneId: string): InteriorId | null {
+  const parts = zoneId.split(":");
+  if (parts.length < 2 || parts[0] !== "interior") return null;
+  return `interior:${parts[1]}` as InteriorId;
+}
+
+export function formatLocationCompassHint(cache: WorldChunkCache, x: number, y: number): string {
+  if (cache.zoneId?.startsWith("interior:")) {
+    const id = interiorBaseZoneId(cache.zoneId);
+    if (id) {
+      const spec = getInteriorSpec(id);
+      if (spec?.title) return spec.title;
+    }
+    return "Interior";
+  }
+  return formatCompassBiomeHint(cache.worldSeed, x, y);
 }
 
 export function formatMapFooterSummary(opts: {

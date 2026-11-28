@@ -1,12 +1,9 @@
 /** Editable multi-track presets mirroring DungeonCrawler 2D's procedural Web Audio layers. */
+import { F_BP, F_LP, W_SIN as WAVE_SINE, W_TRI as WAVE_TRI } from "@dc2d/contracts";
 import { CREATURE_VOCAL_KINDS, CREATURE_VOICE_KINDS, getCreatureVoiceSpec } from "../audio/creatures/synthCreatureSfx.js";
 import type { VoiceLayer } from "../audio/creatures/creatureVoiceTypes.js";
 import type { NoiseColor, SoundPreset, SoundTrackSpec } from "./studioTypes.js";
 
-const WAVE_SINE: OscillatorType = "sine";
-const WAVE_TRI: OscillatorType = "triangle";
-const F_LP: BiquadFilterType = "lowpass";
-const F_BP: BiquadFilterType = "bandpass";
 const T_NOISE = "noise" as const;
 const T_SWEPT = "sweptNoise" as const;
 const T_TONE = "tone" as const;

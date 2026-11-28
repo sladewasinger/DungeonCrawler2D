@@ -1,4 +1,5 @@
 /** Patch-only DAW track card UI builder with synced sliders + numeric inputs (zero stale closures). */
+import { makeStudioBtn } from "./studioPresetBar.js";
 import type { NoiseColor, SoundTrackSpec, TrackKind } from "./studioTypes.js";
 
 export interface TrackRowCallbacks {
@@ -34,15 +35,6 @@ const RANGE_DESCRIPTORS: readonly RangeDescriptor[] = [
   { label: "Gain", field: "gain", min: 0.01, max: 0.85, step: 0.01, scale: 1, decimals: 2 },
   { label: "Pan", field: "pan", min: -1, max: 1, step: 0.05, scale: 1, decimals: 2 },
 ];
-
-function makeBtn(label: string, cls: string, onClick: () => void): HTMLButtonElement {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = cls;
-  b.textContent = label;
-  b.addEventListener("click", () => { b.blur(); onClick(); });
-  return b;
-}
 
 function createBoundInput(type: "range" | "number", desc: RangeDescriptor, uiInit: number): HTMLInputElement {
   const inp = document.createElement("input");
@@ -118,14 +110,14 @@ function buildHeader(t: SoundTrackSpec, cb: TrackRowCallbacks): HTMLDivElement {
 
   const actions = document.createElement("div");
   actions.className = "st-bar";
-  const muteBtn = makeBtn(t.enabled ? "Active" : "Muted", "st-btn", () => cb.onToggle(t.id, "enabled"));
+  const muteBtn = makeStudioBtn(t.enabled ? "Active" : "Muted", () => cb.onToggle(t.id, "enabled"), "st-btn");
   muteBtn.dataset.active = String(!t.enabled);
-  const soloBtn = makeBtn("Solo", "st-btn", () => cb.onToggle(t.id, "solo"));
+  const soloBtn = makeStudioBtn("Solo", () => cb.onToggle(t.id, "solo"), "st-btn");
   soloBtn.dataset.active = String(t.solo);
   actions.append(
     muteBtn, soloBtn,
-    makeBtn("Clone", "st-btn", () => cb.onClone(t.id)),
-    makeBtn("Delete", "st-btn st-btn-danger", () => cb.onDelete(t.id)),
+    makeStudioBtn("Clone", () => cb.onClone(t.id), "st-btn"),
+    makeStudioBtn("Delete", () => cb.onDelete(t.id), "st-btn st-btn-danger"),
   );
   head.append(nameInput, actions);
   return head;
@@ -182,7 +174,7 @@ export function renderTrackInspectorList(host: HTMLElement, opts: {
   }
 }
 
-export function renderTrackCard(track: SoundTrackSpec, callbacks: TrackRowCallbacks, selected: boolean): HTMLDivElement {
+function renderTrackCard(track: SoundTrackSpec, callbacks: TrackRowCallbacks, selected: boolean): HTMLDivElement {
   const card = document.createElement("div");
   card.className = "st-track";
   card.dataset.trackId = track.id;
