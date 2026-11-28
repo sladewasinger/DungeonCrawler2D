@@ -31,10 +31,13 @@ describe("Havenhold 128x128 town worldgen", () => {
   it("[REQ-P9-19][REQ-P14-04] exposes 3 gate roads exiting into elevation-0 wilderness and re-entering smoothly", () => {
     expect(CITY_GATES).toHaveLength(3);
     const cache = new WorldChunkCache(1337);
+    const [bridgeX, bridgeY] = cityAnchor("gateBridge");
+    const [garrisonX, garrisonY] = cityAnchor("gateGarrison");
+    const [millX, millY] = cityAnchor("gateMill");
     const paths: readonly { readonly x: number; readonly startY: number; readonly dx: number; readonly dy: number; readonly exitCheck: (x: number, y: number) => boolean }[] = [
-      { x: cityAnchor("gateBridge")[0], startY: cityAnchor("gateBridge")[1] - 2, dx: 0, dy: 0.25, exitCheck: (_x, y) => y > 64 },
-      { x: cityAnchor("gateGarrison")[0], startY: -56, dx: 0, dy: -0.25, exitCheck: (_x, y) => y < -64 },
-      { x: -57, startY: cityAnchor("gateMill")[1], dx: -0.25, dy: 0, exitCheck: (x) => x < -64 },
+      { x: bridgeX, startY: bridgeY - 2, dx: 0, dy: 0.25, exitCheck: (_x, y) => y > 64 },
+      { x: garrisonX, startY: garrisonY + 7, dx: 0, dy: -0.25, exitCheck: (_x, y) => y < -64 },
+      { x: millX + 6, startY: millY, dx: -0.25, dy: 0, exitCheck: (x) => x < -64 },
     ];
     for (const p of paths) {
       let x = p.x;

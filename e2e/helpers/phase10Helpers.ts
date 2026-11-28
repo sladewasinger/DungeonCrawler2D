@@ -70,21 +70,21 @@ async function swingOnce(page: Page, project: string, aim: { x: number; y: numbe
   } else {
     await page.mouse.click(aim.x, aim.y);
   }
-  await page.waitForTimeout(260);
+  await page.waitForTimeout(150);
 }
 
 export async function attackBossUntil(
   page: Page,
   opts: { readonly project: string; readonly predicate: (s: Awaited<ReturnType<typeof readFloorAdminState>>) => boolean; readonly maxSwings?: number },
 ): Promise<void> {
-  const limit = opts.maxSwings ?? 34;
+  const limit = opts.maxSwings ?? 55;
   const aim = await computeCanvasAimPoint(page);
   for (let i = 0; i < limit; i++) {
     const st = await readFloorAdminState(page);
     if (opts.predicate(st)) return;
     if (opts.project === "mobile") {
       const role = await page.locator(".ow-atk-btn").getAttribute("data-role").catch(() => null);
-      if (role === "interact") { await page.waitForTimeout(260); continue; }
+      if (role === "interact") { await page.waitForTimeout(150); continue; }
     }
     await swingOnce(page, opts.project, aim);
   }

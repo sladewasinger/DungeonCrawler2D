@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { CITY_VIEWPOINT_IDS, cityAnchor } from "@dc2d/content";
 import { expect, test, type Page } from "@playwright/test";
-import { attachRuntimeGuards, enterOverworld } from "./helpers/gameHarness.js";
+import { attachRuntimeGuards, enterOverworld, waitAnimationFrames } from "./helpers/gameHarness.js";
 import { authenticateAndGiveItems, teleportPlayer } from "./helpers/phase8Helpers.js";
 import { analyzePngEntropy } from "./helpers/pngEntropy.js";
 
@@ -34,7 +34,7 @@ async function setWorldTime(page: Page, val: string | number): Promise<void> {
   await page.evaluate((t) => {
     (window as unknown as { admin?: { time(v: string | number, p?: boolean): void } }).admin?.time(t, true);
   }, val);
-  await page.waitForTimeout(120);
+  await waitAnimationFrames(page, 2);
 }
 
 async function captureViewpointTime(opts: {
@@ -69,7 +69,7 @@ test("capture Havenhold town gate viewpoints", async ({ page }, testInfo) => {
     const [x, y] = cityAnchor(id);
     const vCode = `V${String(i + 1).padStart(2, "0")}`;
     await teleportPlayer(page, { x, y });
-    await page.waitForTimeout(240);
+    await waitAnimationFrames(page, 2);
     for (const time of TIME_PASSES) {
       await captureViewpointTime({ page, outDir, prefix: `${project}-${vCode}`, time });
     }

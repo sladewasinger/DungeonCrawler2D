@@ -1,4 +1,5 @@
 /** Mounts & animates Havenhold kit dressing props, foliage, boats, lamps, and wear decals [REQ-P14-08][REQ-P14-14][REQ-P14-26]. */
+import { getActiveTownLayout, pointInPolygon } from "@dc2d/content";
 import {
   TILE_PX, generateChunkGroundDecals, generateChunkKitDressing,
   type DecalKind, type KitPlacement, type PointLightSpec,
@@ -118,11 +119,17 @@ function mountKitSprite(p: KitPlacement, layers: WorldLayers): { readonly sprite
   return { sprite: sp, anim: { sprite: sp, spec: p, baseX: bx, baseY: by, phase } };
 }
 
+function isPointInTownDistrict(x: number, y: number, districtId: string): boolean {
+  return getActiveTownLayout().zones.some(
+    (z) => z.kind === "district" && z.district === districtId && pointInPolygon(x, y, z.polygon),
+  );
+}
+
 const isCanalLamp = (p: KitPlacement): boolean =>
-  Boolean(p.light) && p.x >= 14 && p.x <= 50 && p.y >= -30 && p.y <= 14;
+  Boolean(p.light) && isPointInTownDistrict(p.x, p.y, "canalside");
 
 const isSumpVent = (p: KitPlacement): boolean =>
-  p.y >= 16 && (p.kitPath.includes("grate") || p.kitPath.includes("sump"));
+  isPointInTownDistrict(p.x, p.y, "the-sump") && (p.kitPath.includes("grate") || p.kitPath.includes("sump"));
 
 function mountCanalOrSumpEffect(p: KitPlacement, layers: WorldLayers, out: { sprites: Sprite[]; animated: AnimatedKitEntry[] }): void {
   const phase = (Math.abs(Math.round(p.x * 13 + p.y * 7)) % 17) * 0.37;

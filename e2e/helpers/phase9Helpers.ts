@@ -3,6 +3,7 @@ import { cityAnchor, getCityNpcDef } from "@dc2d/content";
 import type { InteriorId } from "@dc2d/contracts";
 import { CITY_HERO_DOORS, INTERIOR_SPECS } from "@dc2d/engine";
 import { expect, type Page } from "@playwright/test";
+import { assertDiagHealthy, waitAnimationFrames } from "./gameHarness.js";
 import { teleportPlayer } from "./phase8Helpers.js";
 
 export interface AdminCityWindow {
@@ -61,12 +62,20 @@ export const HUB_SPOTS: Readonly<Record<"guide" | "merchant" | "blacksmith" | "t
 };
 
 export async function skipDialogueTypewriter(page: Page): Promise<void> {
-  await page.waitForTimeout(280);
   const skipBtn = page.locator(".ow-dlg-btn-continue");
   if (await skipBtn.isVisible().catch(() => false)) {
-    await skipBtn.click();
-    await page.waitForTimeout(90);
+    await page.keyboard.press("KeyF");
+    await expect(skipBtn).toBeHidden({ timeout: 2_000 }).catch(() => {});
   }
+  await expect(page.locator(".ow-dlg-choices button").first()).toBeVisible({ timeout: 3_000 });
+}
+
+export async function clickDialogueChoiceUntil(page: Page, choiceSelector: string, check: () => Promise<void>): Promise<void> {
+  await expect(async () => {
+    const btn = page.locator(choiceSelector);
+    if (await btn.isVisible().catch(() => false)) await btn.click();
+    await check();
+  }).toPass({ timeout: 5_000, intervals: [80, 120, 180] });
 }
 
 function isTalkPrompt(txt: string, npcName: string | undefined): boolean {
@@ -92,9 +101,15 @@ async function readLiveNpcPos(page: Page, npcId: string): Promise<{ readonly x: 
 
 async function tryTeleportForTalk(page: Page, pt: { readonly x: number; readonly y: number }, npcName: string | undefined): Promise<boolean> {
   await teleportPlayer(page, pt);
-  await page.waitForTimeout(160);
-  const txt = ((await page.locator(SEL_PROMPT).textContent().catch(() => "")) ?? "").trim();
-  return isTalkPrompt(txt, npcName);
+  try {
+    await expect.poll(async () => {
+      const txt = ((await page.locator(SEL_PROMPT).textContent().catch(() => "")) ?? "").trim();
+      return isTalkPrompt(txt, npcName);
+    }, { timeout: 260, intervals: [40, 80] }).toBe(true);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function teleportToPatrolNpc(page: Page, npcId: string): Promise<void> {
@@ -115,8 +130,9 @@ async function openNpcChoiceModal(page: Page, opts: {
   await triggerPromptInteract(page, opts.project);
   await expect(page.locator(SEL_DLG_BOX)).toBeVisible({ timeout: 5_000 });
   await skipDialogueTypewriter(page);
-  await page.locator(`.ow-dlg-choices button:has-text('${opts.choiceText}')`).click();
-  await expect(page.locator(opts.modalSelector)).toBeVisible({ timeout: 5_000 });
+  await clickDialogueChoiceUntil(page, `.ow-dlg-choices button:has-text('${opts.choiceText}')`, async () => {
+    await expect(page.locator(opts.modalSelector)).toBeVisible({ timeout: 300 });
+  });
 }
 
 export async function giveGold(page: Page, amount: number): Promise<void> {
@@ -139,12 +155,14 @@ export async function triggerPromptInteract(page: Page, project: string): Promis
 export async function exitInteriorIfActive(page: Page, spot: Pick<HubStationSpot, "exitPos">, project: string): Promise<void> {
   const st = await readAdminCityState(page);
   if (!st.zoneId || st.zoneId === OVERWORLD_ZONE) return;
-  const exit = spot.exitPos ?? { x: 9.5, y: 11.8 };
+  const spec = INTERIOR_SPECS[st.zoneId as InteriorId];
+  const exit = spot.exitPos ?? (spec ? { x: spec.exitX, y: spec.exitY } : undefined);
+  if (!exit) throw new Error(`Missing exit coordinates for interior zone '${st.zoneId}'`);
   const promptTxt = (await page.locator(SEL_PROMPT).textContent().catch(() => "")) ?? "";
   if (!/exit/i.test(promptTxt)) await teleportPlayer(page, exit);
   await triggerPromptInteract(page, project);
   await expect.poll(async () => (await readAdminCityState(page)).zoneId, { timeout: 6_000 }).toBe(OVERWORLD_ZONE);
-  await page.waitForTimeout(260);
+  await waitAnimationFrames(page, 2);
 }
 
 export async function enterHeroInterior(page: Page, spot: HubStationSpot, project: string): Promise<void> {
@@ -155,7 +173,7 @@ export async function enterHeroInterior(page: Page, spot: HubStationSpot, projec
   await teleportPlayer(page, { x: spot.x, y: spot.y });
   await triggerPromptInteract(page, project);
   await expect.poll(async () => (await readAdminCityState(page)).zoneId, { timeout: 6_000 }).toBe(spot.interiorId);
-  await page.waitForTimeout(260);
+  await waitAnimationFrames(page, 2);
 }
 
 export async function openHubStationAt(page: Page, opts: {
@@ -216,7 +234,8 @@ export async function reloadAndReenterWorld(page: Page): Promise<void> {
   await page.locator(".ow-title-enter").click();
   await expect(backdrop).toBeHidden({ timeout: RELOAD_TIMEOUT_MS });
   await expect(page.locator("#app canvas").first()).toBeVisible({ timeout: RELOAD_TIMEOUT_MS });
-  await page.waitForTimeout(300);
+  await assertDiagHealthy(page);
+  await waitAnimationFrames(page, 2);
 }
 
 export async function sampleMinimapFogContrast(page: Page): Promise<{
