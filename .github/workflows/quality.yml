@@ -45,4 +45,5 @@ jobs:
           path: |
             artifacts/qa/
             .verify-reports/
+            test-results/
           if-no-files-found: ignore

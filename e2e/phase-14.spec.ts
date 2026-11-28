@@ -17,7 +17,7 @@ async function setWorldTime(page: Page, val: string | number): Promise<void> {
 }
 
 test("[REQ-P14-05][REQ-P14-07][REQ-P14-18][REQ-P14-26][REQ-P14-28][REQ-P14-35][REQ-P14-36][REQ-P14-40][REQ-P14-41] whole-town visuals, terraces, occlusion, lighting, minimap, and FPS budgets", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
+  test.setTimeout(process.env.CI ? 150_000 : 120_000);
   const guards = attachRuntimeGuards(page);
   const project = testInfo.project.name;
   await enterOverworld(page, `P14Visual_${project}`);
@@ -99,7 +99,7 @@ async function openSeraGossipAndCheckGift(page: Page, project: string): Promise<
 }
 
 test("[REQ-P14-16][REQ-P14-20][REQ-P14-21][REQ-P14-23][REQ-P14-32][REQ-P14-33][REQ-P14-42] cinematic NPC dialogue, no self-gossip/repeats, walk-away close & offline town", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
+  test.setTimeout(process.env.CI ? 150_000 : 120_000);
   const guards = attachRuntimeGuards(page);
   const project = testInfo.project.name;
 

@@ -11,7 +11,7 @@ vi.mock("../textures/pixelCanvas.js", async (importOriginal) => ({
 }));
 
 import { ChunkRenderer } from "./chunkRenderer.js";
-import { isSoftwareRendererName, resolveEffectiveResolution, resolveEffectiveScenePreset } from "./sceneCamera.js";
+import { isSoftwareRendererName, resolveEffectiveResolution, resolveEffectiveScenePreset, shouldRunLightingComposite } from "./sceneCamera.js";
 import { bakeElevatedChunkRowSlice, bakeElevatedChunkRows } from "./cliffStrips.js";
 
 function makeTestCanvas(width = 32, height = 32) {
@@ -152,5 +152,8 @@ describe("Cliff strip optimization & ChunkRenderer streaming budget", () => {
     expect(resolveEffectiveScenePreset(false, "high").id).toBe("high");
     expect(resolveEffectiveResolution(true, 2)).toBe(0.5);
     expect(resolveEffectiveResolution(false, 1.5)).toBe(1);
+    expect(shouldRunLightingComposite(true, 0)).toBe(false);
+    expect(shouldRunLightingComposite(true, 0.5)).toBe(true);
+    expect(shouldRunLightingComposite(false, 0)).toBe(true);
   });
 });

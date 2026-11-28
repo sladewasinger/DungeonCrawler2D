@@ -36,8 +36,8 @@ import { CityNpcRenderer } from "./npcs/cityNpcRenderer.js";
 import { HubNpcOverlay } from "./npcs/hubNpcOverlay.js";
 import {
   ZoneTransitionCurtain, buildSceneCameraRig, initSceneRendererScale, projectScreenToWorldTile, projectWorldTileToScreen,
-  reportWorldSceneShaders, resolveEffectiveResolution, resolveEffectiveScenePreset, shouldSnapCamera,
-  stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
+  reportWorldSceneShaders, resolveEffectiveResolution, resolveEffectiveScenePreset, shouldRunLightingComposite,
+  shouldSnapCamera, stepCameraFollow, syncWorldCameraContainers, updateWorldSceneShaders,
 } from "./sceneCamera.js";
 import {
   applyWorldEventsBatch, bindSceneContextAndViewport, buildSceneFxSinks, collectActorParticleEmitters,
@@ -97,7 +97,7 @@ export class WorldScene {
 
   private constructor(private readonly app: Application, host: HTMLElement) {
     this.softwareRenderer = initSceneRendererScale(app);
-    this.lighting = new LightingSystem(app.screen.width, app.screen.height);
+    this.lighting = new LightingSystem(app.screen.width, app.screen.height, resolveEffectiveResolution(this.softwareRenderer, 1));
     const rig = buildSceneCameraRig({
       app, waterFilter: this.waterEffect.filter, grassFilter: this.grassWind.filter,
       canopyFilter: this.canopyWind.filter, lightFilter: this.lighting.filter, grassWindStrength: CAMERA_TUNING.grassWindStrength,
@@ -213,7 +213,7 @@ export class WorldScene {
     this.castShadows.update(casters, dayNight);
     updateWorldSceneShaders({ app: this.app, camX: this.camX, camY: this.camY, zoom: z, timeSec: input.timeSec, dayNight, preset, waterEffect: this.waterEffect, grassWind: this.grassWind, canopyWind: this.canopyWind, grassWindStrength: CAMERA_TUNING.grassWindStrength, canopyWindStrength: CAMERA_TUNING.canopyWindStrength });
     this.stepSceneParticlesAndGore({ input, local, simDt, lights, campfires, dayNight, preset, entities: input.entities ?? [] });
-    this.lighting.renderPass({ renderer: this.app.renderer, width: this.app.screen.width, height: this.app.screen.height, lightmapScale: preset.lightmapScale, timeSec: input.timeSec, dayNight, camera: { x: this.camX, y: this.camY, zoom: z }, lights, godRaysEnabled: preset.godRays });
+    this.lighting.renderPass({ renderer: this.app.renderer, width: this.app.screen.width, height: this.app.screen.height, lightmapScale: preset.lightmapScale, timeSec: input.timeSec, dayNight, camera: { x: this.camX, y: this.camY, zoom: z }, lights, godRaysEnabled: preset.godRays, enabled: shouldRunLightingComposite(this.softwareRenderer, dayNight.nightFactor) });
   }
   private stepSceneParticlesAndGore(opts: {
     readonly input: SceneFrameInput; readonly local: PlayerSnapshot | undefined; readonly simDt: number;

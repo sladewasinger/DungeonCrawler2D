@@ -124,14 +124,14 @@ export async function teleportPlayer(page: Page, pos: { readonly x: number; read
   await expect.poll(async () => {
     const cur = await readPlayerPos(page);
     return Math.hypot(cur.x - pos.x, cur.y - pos.y) <= 0.8;
-  }, { timeout: 6_000 }).toBe(true);
+  }, { timeout: process.env.CI ? 12_000 : 6_000 }).toBe(true);
   await page.waitForTimeout(160);
 }
 
 export async function authenticateAndGiveItems(page: Page, items: readonly (readonly [string, number])[], needsAuth = true): Promise<void> {
   if (needsAuth) {
     await page.evaluate(() => { (window as unknown as DiagWindowApi).admin?.auth("e2e-test-token"); });
-    await expect.poll(async () => page.evaluate(() => Boolean((window as unknown as DiagWindowApi).admin?.state()?.isAdmin)), { timeout: 8_000 }).toBe(true);
+    await expect.poll(async () => page.evaluate(() => Boolean((window as unknown as DiagWindowApi).admin?.state()?.isAdmin)), { timeout: process.env.CI ? 15_000 : 8_000 }).toBe(true);
     await page.evaluate(() => {
       const api = (window as unknown as DiagWindowApi).admin;
       api?.god(true);

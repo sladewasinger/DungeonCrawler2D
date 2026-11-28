@@ -35,6 +35,10 @@ export function resolveEffectiveResolution(software: boolean, maxDpr: number): n
   return Math.min(maxDpr, typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1);
 }
 
+export function shouldRunLightingComposite(software: boolean, nightFactor: number): boolean {
+  return !software || nightFactor > 0.08;
+}
+
 export function initSceneRendererScale(app: Application): boolean {
   const software = isSoftwareWebGlRenderer(app);
   if (software) {
