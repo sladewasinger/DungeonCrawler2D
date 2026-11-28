@@ -49,14 +49,14 @@ const SURFACE_TO_TIMBRE: Readonly<Record<string, FootstepTimbre>> = {
 };
 
 const DIRECT_SOUND_ZONES = new Set<TownSoundZone>([
-  "anvil-row", "canalside", "civic-heights", "hearthstone-row", "the-sump",
+  "anvil-row", "canalside", "civic-heights", "hearthstone-row", "the-sump", "garrison-gate",
 ]);
 
 function resolveTownSoundZone(x: number, y: number): TownSoundZone {
   const z = getActiveTownLayout().zones.find((zone) => zone.id.startsWith("district-") && pointInPolygon(x, y, zone.polygon));
   const d = z?.id.replace(/^district-/, "");
   if (d && DIRECT_SOUND_ZONES.has(d as TownSoundZone)) return d as TownSoundZone;
-  return d?.includes("garrison") || y <= -46 ? "garrison-gate" : "lantern-market";
+  return z?.district === "gate-quarters" ? "garrison-gate" : "lantern-market";
 }
 
 export function resolveTownSoundscapeProfile(opts: {

@@ -1,6 +1,6 @@
 /** Baseline real-browser smoke & FPS-cliff check for Desktop and Mobile viewports. */
 import { expect, test } from "@playwright/test";
-import { assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld, measureFps } from "./helpers/gameHarness.js";
+import { FPS_SAMPLE_MS, assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld, measureFps } from "./helpers/gameHarness.js";
 
 test("baseline overworld gameplay, map FPS cliff, inventory & visual check", async ({ page }, testInfo) => {
   const guards = attachRuntimeGuards(page);
@@ -12,7 +12,7 @@ test("baseline overworld gameplay, map FPS cliff, inventory & visual check", asy
     await page.touchscreen.tap(110, 520);
   } else {
     await page.keyboard.down("KeyD");
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(200);
     await page.keyboard.up("KeyD");
   }
 
@@ -20,7 +20,7 @@ test("baseline overworld gameplay, map FPS cliff, inventory & visual check", asy
   const minBaseFps = isSoftwareCi ? 1 : 12;
   const minMapRatio = isSoftwareCi ? 0.45 : 0.55;
 
-  const baseFps = await measureFps(page, 1_400);
+  const baseFps = await measureFps(page, FPS_SAMPLE_MS);
   expect(baseFps.medianFps, `${project} baseline FPS too low: ${baseFps.medianFps}`).toBeGreaterThanOrEqual(minBaseFps);
   await assertNoHudOverlap(page);
   await captureQaScreenshot(page, { phase: "baseline", project, reqId: "gameplay", medianFps: baseFps.medianFps });
@@ -28,7 +28,7 @@ test("baseline overworld gameplay, map FPS cliff, inventory & visual check", asy
   await page.locator(".ow-map-btn").click();
   const minimap = page.locator(".ow-minimap");
   await expect(minimap).toBeVisible();
-  const mapFps = await measureFps(page, 1_200);
+  const mapFps = await measureFps(page, FPS_SAMPLE_MS);
   expect(mapFps.medianFps, `Map FPS cliff detected (${baseFps.medianFps} -> ${mapFps.medianFps})`).toBeGreaterThanOrEqual(baseFps.medianFps * minMapRatio);
   await captureQaScreenshot(page, { phase: "baseline", project, reqId: "map", medianFps: mapFps.medianFps });
   await page.locator(".ow-map-btn").click();

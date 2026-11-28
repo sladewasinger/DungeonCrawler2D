@@ -1,6 +1,7 @@
 /** Deterministic client-side ambient townsfolk on A* street loops & critters inside Havenhold [REQ-P14-20][REQ-P14-25]. */
+import { TOWN_SURFACES, cityAnchor, getHavenholdRaster, rasterIndexOf, type TownRaster } from "@dc2d/content";
 import {
-  TILE_PX, buildClosedTownNavLoop, getHavenholdElevationAt,
+  TILE_PX, buildClosedTownNavLoop, getHavenholdElevationAt, isInHavenholdCity, isTownNavWalkable,
   type ArmorEquipment, type CharacterAppearance, type NavCoord, type PlayerSnapshot, type WorldChunkCache,
 } from "@dc2d/engine";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
@@ -30,18 +31,63 @@ export interface AmbientCritterSpec {
 
 export const GOLDEN_AMBIENT_WALKERS: readonly AmbientWalkerSpec[] = [];
 
-export const GOLDEN_AMBIENT_CRITTERS: readonly AmbientCritterSpec[] = [
-  { id: "pigeon-1", species: "pigeon", homeX: -5.5, homeY: -1.8, roamRadius: 1.4 },
-  { id: "pigeon-2", species: "pigeon", homeX: -3.2, homeY: -2.4, roamRadius: 1.2 },
-  { id: "pigeon-3", species: "pigeon", homeX: -6.2, homeY: 0.4, roamRadius: 1.3 },
-  { id: "duck-1", species: "duck", homeX: 31.5, homeY: 10.5, roamRadius: 2.0 },
-  { id: "duck-2", species: "duck", homeX: 36.5, homeY: 13.5, roamRadius: 1.8 },
-  { id: "cat-1", species: "cat", homeX: -35.5, homeY: -37.2, roamRadius: 0.6 },
-  { id: "cat-2", species: "cat", homeX: 21.5, homeY: -6.5, roamRadius: 0.7 },
-  { id: "butterfly-1", species: "butterfly", homeX: 16.0, homeY: -35.0, roamRadius: 2.0 },
-  { id: "butterfly-2", species: "butterfly", homeX: 24.0, homeY: -40.0, roamRadius: 1.8 },
-  { id: "chicken-1", species: "chicken", homeX: -44.0, homeY: 20.5, roamRadius: 1.4 },
+interface CritterAnchorSeed {
+  readonly id: string;
+  readonly species: CritterSpecies;
+  readonly anchor: string;
+  readonly dx: number;
+  readonly dy: number;
+  readonly roamRadius: number;
+}
+
+const CRITTER_SEEDS: readonly CritterAnchorSeed[] = [
+  { id: "pigeon-1", species: "pigeon", anchor: "clockFountain", dx: -3, dy: 0, roamRadius: 1.4 },
+  { id: "pigeon-2", species: "pigeon", anchor: "clockFountain", dx: -1, dy: -1, roamRadius: 1.2 },
+  { id: "pigeon-3", species: "pigeon", anchor: "clockFountain", dx: -4, dy: 2, roamRadius: 1.3 },
+  { id: "duck-1", species: "duck", anchor: "view.sumpDocks", dx: 0, dy: 7, roamRadius: 2.0 },
+  { id: "duck-2", species: "duck", anchor: "view.sumpDocks", dx: 5, dy: 10, roamRadius: 1.8 },
+  { id: "cat-1", species: "cat", anchor: "view.hearthLane", dx: 0, dy: -2, roamRadius: 0.6 },
+  { id: "cat-2", species: "cat", anchor: "view.canalTerrace", dx: -2, dy: -1, roamRadius: 0.7 },
+  { id: "butterfly-1", species: "butterfly", anchor: "view.gardens", dx: -7, dy: 1, roamRadius: 2.0 },
+  { id: "butterfly-2", species: "butterfly", anchor: "view.gardens", dx: -1, dy: -4, roamRadius: 1.8 },
+  { id: "chicken-1", species: "chicken", anchor: "view.sumpAlley", dx: -14, dy: -2, roamRadius: 1.4 },
 ];
+
+function isValidCritterTile(opts: { readonly r: TownRaster; readonly tx: number; readonly ty: number; readonly wantWater: boolean }): boolean {
+  if (!isInHavenholdCity(opts.tx, opts.ty)) return false;
+  const sf = TOWN_SURFACES[opts.r.surface[rasterIndexOf(opts.r, opts.tx, opts.ty)] ?? 255] ?? "";
+  return opts.wantWater ? sf.endsWith("water") : isTownNavWalkable(opts.r, opts.tx + 0.5, opts.ty + 0.5);
+}
+
+function findCritterTileAtRadius(opts: {
+  readonly r: TownRaster; readonly cx: number; readonly cy: number; readonly rad: number; readonly wantWater: boolean;
+}): { readonly homeX: number; readonly homeY: number } | null {
+  const { r, cx, cy, rad, wantWater } = opts;
+  for (let dy = -rad; dy <= rad; dy++) {
+    for (let dx = -rad; dx <= rad; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+      if (isValidCritterTile({ r, tx: cx + dx, ty: cy + dy, wantWater })) return { homeX: cx + dx + 0.5, homeY: cy + dy + 0.5 };
+    }
+  }
+  return null;
+}
+
+function deriveCritterSpec(seed: CritterAnchorSeed, r: TownRaster): AmbientCritterSpec {
+  const [ax, ay] = cityAnchor(seed.anchor);
+  const cx = Math.floor(ax + seed.dx);
+  const cy = Math.floor(ay + seed.dy);
+  const wantWater = seed.species === "duck";
+  for (let rad = 0; rad <= 16; rad++) {
+    const hit = findCritterTileAtRadius({ r, cx, cy, rad, wantWater });
+    if (hit) return { id: seed.id, species: seed.species, ...hit, roamRadius: seed.roamRadius };
+  }
+  return { id: seed.id, species: seed.species, homeX: ax, homeY: ay, roamRadius: seed.roamRadius };
+}
+
+export const GOLDEN_AMBIENT_CRITTERS: readonly AmbientCritterSpec[] = (() => {
+  const r = getHavenholdRaster();
+  return CRITTER_SEEDS.map((s) => deriveCritterSpec(s, r));
+})();
 
 export interface SampledWalkerPose {
   readonly id: string;

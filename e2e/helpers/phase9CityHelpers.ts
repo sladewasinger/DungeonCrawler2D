@@ -2,10 +2,10 @@
 import { CITY_SECRETS, cityAnchor } from "@dc2d/content";
 import { INTERIOR_SPECS } from "@dc2d/engine";
 import { expect, type Page } from "@playwright/test";
-import { assertNoHudOverlap, captureQaScreenshot } from "./gameHarness.js";
+import { assertNoHudOverlap, captureQaScreenshot, captureQaScreenshots } from "./gameHarness.js";
 import { teleportPlayer } from "./phase8Helpers.js";
 import {
-  HUB_SPOTS, assertModalFitsViewport, closeHubModal, enterHeroInterior, exitInteriorIfActive,
+  HUB_SPOTS, assertModalFitsViewport, clickDialogueChoiceUntil, closeHubModal, enterHeroInterior, exitInteriorIfActive,
   openHubStationAt, readAdminCityState, skipDialogueTypewriter, teleportToPatrolNpc, triggerPromptInteract,
 } from "./phase9Helpers.js";
 
@@ -16,28 +16,21 @@ const SEL_DLG = ".ow-dlg-box";
 export async function verifyCityLandmarksAndNpcs(page: Page, project: string): Promise<void> {
   const [fx, fy] = cityAnchor("clockFountain");
   await teleportPlayer(page, { x: fx, y: fy + 1.5 });
-  await page.waitForTimeout(220);
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-17" });
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-18" });
+  await captureQaScreenshots(page, { phase: PHASE_ID, project, reqIds: ["REQ-P9-17", "REQ-P9-18"] });
 
   const [gx, gy] = cityAnchor("gateGarrison");
   await teleportPlayer(page, { x: gx, y: gy + 2 });
-  await page.waitForTimeout(220);
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-19" });
 
   const [cx, cy] = cityAnchor("view.canalTerrace");
   await teleportPlayer(page, { x: cx, y: cy });
-  await page.waitForTimeout(220);
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-22" });
 
   const [hx, hy] = cityAnchor("view.hearthLane");
   await teleportPlayer(page, { x: hx, y: hy });
-  await page.waitForTimeout(220);
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-24" });
-
   const npcCnt = (await readAdminCityState(page)).cityNpcCount ?? 0;
   expect(npcCnt).toBeGreaterThanOrEqual(1);
-  await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-25" });
+  await captureQaScreenshots(page, { phase: PHASE_ID, project, reqIds: ["REQ-P9-24", "REQ-P9-25"] });
 }
 
 export async function verifySaloonDialogueDiceAndSecrets(page: Page, project: string): Promise<void> {
@@ -54,8 +47,9 @@ export async function verifySaloonDialogueDiceAndSecrets(page: Page, project: st
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-26" });
   await skipDialogueTypewriter(page);
 
-  await page.locator(`.ow-dlg-choices button:has-text('${HUB_SPOTS.tavern.choiceText}')`).click();
-  await expect(page.locator(HUB_SPOTS.tavern.modal)).toBeVisible({ timeout: 5_000 });
+  await clickDialogueChoiceUntil(page, `.ow-dlg-choices button:has-text('${HUB_SPOTS.tavern.choiceText}')`, async () => {
+    await expect(page.locator(HUB_SPOTS.tavern.modal)).toBeVisible({ timeout: 300 });
+  });
   await page.locator(`${HUB_SPOTS.tavern.modal} button:has-text('Hearth Rest')`).click();
   await assertModalFitsViewport(page, HUB_SPOTS.tavern.modal);
   await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P9-28" });
@@ -69,7 +63,8 @@ export async function verifySaloonDialogueDiceAndSecrets(page: Page, project: st
   await closeHubModal(page, { modalSelector: ".ow-dice-modal" });
 
   const ledger = CITY_SECRETS.find((s) => s.id === "secret-barnaby-ledger");
-  await teleportPlayer(page, { x: ledger?.x ?? 2.5, y: ledger?.y ?? 9.5 });
+  expect(ledger, "Missing secret-barnaby-ledger in CITY_SECRETS").toBeDefined();
+  await teleportPlayer(page, { x: ledger!.x, y: ledger!.y });
   await triggerPromptInteract(page, project);
   await expect.poll(async () => (await readAdminCityState(page)).discoveredSecrets ?? 0, { timeout: 5_000 }).toBeGreaterThanOrEqual(1);
   await exitInteriorIfActive(page, HUB_SPOTS.tavern, project);
@@ -81,8 +76,9 @@ export async function verifyGarrisonArcheryAndCottageHousing(page: Page, project
     await triggerPromptInteract(page, project);
     await expect(page.locator(SEL_DLG)).toBeVisible({ timeout: 5_000 });
     await skipDialogueTypewriter(page);
-    await page.locator(".ow-dlg-choices button:has-text('Start 30s Archery Challenge')").click();
-    await expect(page.locator(".ow-arena-hud")).toBeVisible({ timeout: 4_000 });
+    await clickDialogueChoiceUntil(page, ".ow-dlg-choices button:has-text('Start 30s Archery Challenge')", async () => {
+      await expect(page.locator(".ow-arena-hud")).toBeVisible({ timeout: 300 });
+    });
     await page.locator(".ow-arena-hud button").click();
     await expect(page.locator(".ow-arena-hud")).toBeHidden({ timeout: 4_000 });
   }

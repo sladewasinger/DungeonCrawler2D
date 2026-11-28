@@ -1,10 +1,13 @@
 /** Playwright Desktop, Mobile & Visual verification suite for Phase 14 Living Havenhold (REQ-P14-05..42). */
-import { cityAnchor, getCityNpcDef } from "@dc2d/content";
+import { cityAnchor, getActiveTownLayout, getCityNpcDef } from "@dc2d/content";
 import { CITY_HERO_DOORS } from "@dc2d/engine";
 import { expect, test, type Page } from "@playwright/test";
-import { assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, enterOverworld, measureFps } from "./helpers/gameHarness.js";
+import {
+  FPS_SAMPLE_MS, assertNoHudOverlap, attachRuntimeGuards, captureQaScreenshot, captureQaScreenshots,
+  enterOverworld, measureFps, waitAnimationFrames,
+} from "./helpers/gameHarness.js";
 import { authenticateAndGiveItems, enterOfflineOverworld, teleportPlayer } from "./helpers/phase8Helpers.js";
-import { triggerPromptInteract, skipDialogueTypewriter, teleportToPatrolNpc } from "./helpers/phase9Helpers.js";
+import { clickDialogueChoiceUntil, readAdminCityState, skipDialogueTypewriter, teleportToPatrolNpc, triggerPromptInteract } from "./helpers/phase9Helpers.js";
 
 const PHASE_ID = "phase-14";
 const SEL_DLG_TEXT = ".ow-dlg-text";
@@ -13,7 +16,15 @@ async function setWorldTime(page: Page, val: string | number): Promise<void> {
   await page.evaluate((t) => {
     (window as unknown as { admin?: { time(v: string | number, p?: boolean): void } }).admin?.time(t, true);
   }, val);
-  await page.waitForTimeout(160);
+  await waitAnimationFrames(page, 2);
+}
+
+function buildingRoofOcclusionPoint(buildingId: string): { readonly x: number; readonly y: number } {
+  const b = getActiveTownLayout().buildings.find((item) => item.id === buildingId);
+  if (!b) throw new Error(`Missing authored Havenhold building '${buildingId}'`);
+  const xs = b.polygon.map((p) => p[0]);
+  const ys = b.polygon.map((p) => p[1]);
+  return { x: (Math.min(...xs) + Math.max(...xs)) * 0.5, y: Math.min(...ys) - 1.0 };
 }
 
 test("[REQ-P14-05][REQ-P14-07][REQ-P14-18][REQ-P14-26][REQ-P14-28][REQ-P14-35][REQ-P14-36][REQ-P14-40][REQ-P14-41] whole-town visuals, terraces, occlusion, lighting, minimap, and FPS budgets", async ({ page }, testInfo) => {
@@ -29,20 +40,17 @@ test("[REQ-P14-05][REQ-P14-07][REQ-P14-18][REQ-P14-26][REQ-P14-28][REQ-P14-35][R
     await teleportPlayer(page, { x: px, y: py + 1.5 });
     await setWorldTime(page, "day");
     await assertNoHudOverlap(page);
-    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-07" });
-    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-26" });
-    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-41" });
+    await captureQaScreenshots(page, { phase: PHASE_ID, project, reqIds: ["REQ-P14-07", "REQ-P14-26", "REQ-P14-41"] });
 
-    // Grand Civic Stair + North Garrison Gate terrain
-    await teleportPlayer(page, { x: -1.5, y: -32.5 });
-    await page.waitForTimeout(200);
+    // Grand Civic Stair + Civic Heights terrace
+    const [cx, cy] = cityAnchor("view.civicFront");
+    await teleportPlayer(page, { x: cx, y: cy });
     await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-05" });
 
-    // Roof occlusion + night lighting pass
-    await teleportPlayer(page, { x: -13.5, y: -23.0 });
-    await page.waitForTimeout(220);
-    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-18" });
-    await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-35" });
+    // Roof occlusion behind 3-story Gilded Scale + night emissive lighting pass
+    await teleportPlayer(page, buildingRoofOcclusionPoint("gilded-scale"));
+    await page.waitForTimeout(170);
+    await captureQaScreenshots(page, { phase: PHASE_ID, project, reqIds: ["REQ-P14-18", "REQ-P14-35"] });
     await setWorldTime(page, 0.92);
     await captureQaScreenshot(page, { phase: PHASE_ID, project, reqId: "REQ-P14-36" });
     await setWorldTime(page, "day");
@@ -54,7 +62,7 @@ test("[REQ-P14-05][REQ-P14-07][REQ-P14-18][REQ-P14-26][REQ-P14-28][REQ-P14-35][R
     await page.locator(".ow-map-btn").click();
 
     const isSoftwareCi = Boolean(process.env.CI || process.env.PW_SWIFTSHADER === "1");
-    const fps = await measureFps(page, 1_100);
+    const fps = await measureFps(page, FPS_SAMPLE_MS);
     expect(fps.medianFps, `${project} Havenhold FPS`).toBeGreaterThanOrEqual(isSoftwareCi ? 1 : 10);
   } finally {
     await setWorldTime(page, "day").catch(() => {});
@@ -68,12 +76,9 @@ async function openSeraGossipAndCheckGift(page: Page, project: string): Promise<
   await teleportToPatrolNpc(page, "npc-sera");
   await triggerPromptInteract(page, project);
   const dlg = page.locator(".ow-dlg-box");
-  if (!(await dlg.isVisible().catch(() => false))) {
-    await page.waitForTimeout(400);
-    if (!(await dlg.isVisible().catch(() => false))) {
-      await teleportToPatrolNpc(page, "npc-sera");
-      await triggerPromptInteract(page, project);
-    }
+  if (!(await dlg.waitFor({ state: "visible", timeout: 400 }).then(() => true).catch(() => false))) {
+    await teleportToPatrolNpc(page, "npc-sera");
+    await triggerPromptInteract(page, project);
   }
   await expect(dlg).toBeVisible({ timeout: 5_000 });
   await expect(page.locator(".ow-dlg-bars")).toBeVisible();
@@ -81,7 +86,11 @@ async function openSeraGossipAndCheckGift(page: Page, project: string): Promise<
 
   await expect.poll(async () => (await page.locator(SEL_DLG_TEXT).innerText()).trim().length, { timeout: 3_000 }).toBeGreaterThan(10);
   await skipDialogueTypewriter(page);
-  await page.locator(`${DLG_CHOICES} [data-topic-id='who']`).click();
+  const beforeWho = await page.locator(SEL_DLG_TEXT).innerText();
+  await clickDialogueChoiceUntil(page, `${DLG_CHOICES} [data-topic-id='who']`, async () => {
+    const cur = await page.locator(SEL_DLG_TEXT).innerText();
+    expect(cur).not.toBe(beforeWho);
+  });
   await skipDialogueTypewriter(page);
   const moreBtn = page.locator(`${DLG_CHOICES} [data-submenu='topics']`);
   if (await moreBtn.isVisible().catch(() => false)) await moreBtn.click();
@@ -108,9 +117,10 @@ test("[REQ-P14-16][REQ-P14-20][REQ-P14-21][REQ-P14-23][REQ-P14-32][REQ-P14-33][R
   await setWorldTime(page, "day");
 
   await openSeraGossipAndCheckGift(page, project);
-  const seraWp = getCityNpcDef("npc-sera")?.dayRoute[0] ?? { x: -16.5, y: -3.5 };
+  const seraWp = getCityNpcDef("npc-sera")?.dayRoute[0];
+  expect(seraWp, "Missing npc-sera dayRoute waypoint").toBeDefined();
   // Walk away auto-closes conversation cleanly
-  await teleportPlayer(page, { x: seraWp.x + 15, y: seraWp.y + 15 });
+  await teleportPlayer(page, { x: seraWp!.x + 15, y: seraWp!.y + 15 });
   await expect(page.locator(".ow-dlg-box")).toBeHidden({ timeout: 4_000 });
 
   if (project === "desktop") {
@@ -120,7 +130,7 @@ test("[REQ-P14-16][REQ-P14-20][REQ-P14-21][REQ-P14-23][REQ-P14-32][REQ-P14-33][R
     if (door) {
       await teleportPlayer(page, { x: door.doorX, y: door.doorY });
       await triggerPromptInteract(page, project);
-      await page.waitForTimeout(240);
+      await expect.poll(async () => (await readAdminCityState(page)).zoneId, { timeout: 5_000 }).toBe("interior:merchant");
     }
   }
   guards.assertClean();

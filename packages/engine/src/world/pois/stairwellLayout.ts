@@ -20,7 +20,7 @@ export function isInsideStairwellArena(pos: { readonly x: number; readonly y: nu
   return Math.hypot(wx + 0.5 - pos.x, wy + 0.5 - pos.y) <= STAIRWELL_ARENA_RADIUS;
 }
 
-const PEDESTAL_OFFSETS: readonly (readonly [number, number])[] = [
+export const STAIRWELL_PEDESTAL_OFFSETS: readonly (readonly [number, number])[] = [
   [-3.5, 2.5], [3.5, 2.5], [0, -3.5],
 ];
 
@@ -61,7 +61,7 @@ function addArenaProps(opts: {
       loreText: "Sealed Floor Stairwell: Slay The Ironbound Warden or insert 3 Floor Seal Keystones to descend.",
     });
   }
-  PEDESTAL_OFFSETS.forEach(([dx, dy], idx) => {
+  STAIRWELL_PEDESTAL_OFFSETS.forEach(([dx, dy], idx) => {
     const px = pos.x + dx; const py = pos.y + dy;
     if (!inChunkBounds({ cx, cy, x: px, y: py })) return;
     props.push({ id: `seal-pedestal:${idx}`, kind: PropKind.SealPedestal, x: px, y: py, variant: idx, elevation: 0, radius: 0.34, blocksMovement: true });

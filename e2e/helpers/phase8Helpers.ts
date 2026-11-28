@@ -1,13 +1,9 @@
 /** Shared deterministic Playwright helpers for Phase 8 Desktop and Mobile verification gates. */
 import { GroundKind, PropKind, WorldChunkCache, validateStructurePlacement, type ChunkProp } from "@dc2d/engine";
 import { expect, type Page } from "@playwright/test";
+import { waitAnimationFrames } from "./gameHarness.js";
 
-export interface FoundWorldProp {
-  readonly id: string;
-  readonly kind: PropKind;
-  readonly x: number;
-  readonly y: number;
-}
+export interface FoundWorldProp { readonly id: string; readonly kind: PropKind; readonly x: number; readonly y: number }
 
 interface DiagWindowApi {
   __dc2dDiag?: { getStats(): { readonly playerPos?: { readonly x: number; readonly y: number } | null } };
@@ -125,7 +121,7 @@ export async function teleportPlayer(page: Page, pos: { readonly x: number; read
     const cur = await readPlayerPos(page);
     return Math.hypot(cur.x - pos.x, cur.y - pos.y) <= 0.8;
   }, { timeout: process.env.CI ? 12_000 : 6_000 }).toBe(true);
-  await page.waitForTimeout(160);
+  await waitAnimationFrames(page, 2);
 }
 
 export async function authenticateAndGiveItems(page: Page, items: readonly (readonly [string, number])[], needsAuth = true): Promise<void> {
@@ -224,7 +220,7 @@ export async function useItemViaInventory(page: Page, displayName: string): Prom
 }
 
 export async function placeHeldStructure(page: Page, project: string): Promise<void> {
-  await page.waitForTimeout(180);
+  await expect(page.locator(SEL_BADGE)).toBeVisible({ timeout: 3_000 });
   if (project === "mobile") {
     await expect(page.locator(SEL_BADGE)).toHaveAttribute("data-valid", "true", { timeout: 2_500 });
     await page.locator(".ow-atk-btn").tap();
@@ -235,7 +231,7 @@ export async function placeHeldStructure(page: Page, project: string): Promise<v
   const cx = box.x + box.width * 0.5; const cy = box.y + box.height * 0.5;
   for (const [ox, oy] of DESKTOP_GHOST_OFFSETS) {
     await page.mouse.move(cx + ox, cy + oy);
-    await page.waitForTimeout(110);
+    await waitAnimationFrames(page, 2);
     if ((await page.locator(SEL_BADGE).getAttribute("data-valid")) === "true") {
       await page.mouse.click(cx + ox, cy + oy);
       return;
@@ -254,7 +250,7 @@ export async function triggerHeldAction(page: Page, project: string): Promise<vo
   if (!box) throw new Error("Missing game canvas bounds");
   const tx = box.x + box.width * 0.5 + 88; const ty = box.y + box.height * 0.5;
   await page.mouse.move(tx, ty);
-  await page.waitForTimeout(80);
+  await waitAnimationFrames(page, 2);
   await page.mouse.click(tx, ty);
 }
 
