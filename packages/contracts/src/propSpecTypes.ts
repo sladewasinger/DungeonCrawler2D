@@ -23,7 +23,13 @@ export type PropInteractionKind =
   | "portal"
   | "lore"
   | "puzzle"
-  | "shrine";
+  | "shrine"
+  | "stash"
+  | "bounty"
+  | "npc"
+  | "door"
+  | "housing"
+  | "target";
 
 export interface PropCollisionSpec {
   readonly shape: "none" | "circle" | "aabb";

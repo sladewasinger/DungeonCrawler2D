@@ -1,0 +1,4713 @@
+{
+  "version": 1,
+  "assets": {
+    "ridge-cottage": {
+      "assetId": "ridge-cottage",
+      "label": "Ridge Cottage",
+      "blendFile": "tools/sprite-studio/buildings/ridge-cottage.blend",
+      "spriteKey": "kit/buildings/ridge-cottage",
+      "emissiveKey": "kit/buildings/ridge-cottage_emissive",
+      "widthTiles": 3,
+      "depthTiles": 7,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1.5,
+          -7
+        ],
+        [
+          1.5,
+          -7
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.84,
+          -6.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#b4553a",
+      "northOverhangTiles": 4.39
+    },
+    "greta-estate-office": {
+      "assetId": "greta-estate-office",
+      "label": "Greta's Estate Office",
+      "blendFile": "tools/sprite-studio/buildings/greta-estate-office.blend",
+      "spriteKey": "kit/buildings/greta-estate-office",
+      "emissiveKey": "kit/buildings/greta-estate-office_emissive",
+      "widthTiles": 7,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -9
+        ],
+        [
+          3.5,
+          -9
+        ],
+        [
+          3.5,
+          -1
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#3f5f7a",
+      "northOverhangTiles": 3.86
+    },
+    "finn-cottage": {
+      "assetId": "finn-cottage",
+      "label": "Old Finn's Cottage",
+      "blendFile": "tools/sprite-studio/buildings/finn-cottage.blend",
+      "spriteKey": "kit/buildings/finn-cottage",
+      "emissiveKey": "kit/buildings/finn-cottage_emissive",
+      "widthTiles": 7,
+      "depthTiles": 11,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -3.5,
+          -11
+        ],
+        [
+          3.5,
+          -11
+        ],
+        [
+          3.5,
+          -1
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          -3.5,
+          -1
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#8a6a3c",
+      "northOverhangTiles": 2.53
+    },
+    "marcus-mason-house": {
+      "assetId": "marcus-mason-house",
+      "label": "Marcus's Mason House",
+      "blendFile": "tools/sprite-studio/buildings/marcus-mason-house.blend",
+      "spriteKey": "kit/buildings/marcus-mason-house",
+      "emissiveKey": "kit/buildings/marcus-mason-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -8
+        ],
+        [
+          3,
+          -8
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6b6f78",
+      "northOverhangTiles": 3.84
+    },
+    "rosehip-house": {
+      "assetId": "rosehip-house",
+      "label": "Rosehip House",
+      "blendFile": "tools/sprite-studio/buildings/rosehip-house.blend",
+      "spriteKey": "kit/buildings/rosehip-house",
+      "emissiveKey": "kit/buildings/rosehip-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 11,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -11
+        ],
+        [
+          3,
+          -11
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          -1
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#a8443c",
+      "northOverhangTiles": 3.9
+    },
+    "lantern-quill-library": {
+      "assetId": "lantern-quill-library",
+      "label": "Lantern & Quill Library",
+      "blendFile": "tools/sprite-studio/buildings/lantern-quill-library.blend",
+      "spriteKey": "kit/buildings/lantern-quill-library",
+      "emissiveKey": "kit/buildings/lantern-quill-library_emissive",
+      "widthTiles": 12,
+      "depthTiles": 9,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -6,
+          -9
+        ],
+        [
+          6,
+          -9
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          -6,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 3.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.36,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#4a7d6a",
+      "northOverhangTiles": 5.2
+    },
+    "guild-hall": {
+      "assetId": "guild-hall",
+      "label": "Guild Hall",
+      "blendFile": "tools/sprite-studio/buildings/guild-hall.blend",
+      "spriteKey": "kit/buildings/guild-hall",
+      "emissiveKey": "kit/buildings/guild-hall_emissive",
+      "widthTiles": 16,
+      "depthTiles": 11,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -8,
+          -11
+        ],
+        [
+          8,
+          -11
+        ],
+        [
+          8,
+          -2
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          -6,
+          0
+        ],
+        [
+          -8,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -4.48,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#3d6f8f",
+      "northOverhangTiles": 5.5
+    },
+    "magistrate-court": {
+      "assetId": "magistrate-court",
+      "label": "Magistrate's Court",
+      "blendFile": "tools/sprite-studio/buildings/magistrate-court.blend",
+      "spriteKey": "kit/buildings/magistrate-court",
+      "emissiveKey": "kit/buildings/magistrate-court_emissive",
+      "widthTiles": 13,
+      "depthTiles": 10,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -6.5,
+          -10
+        ],
+        [
+          6.5,
+          -10
+        ],
+        [
+          6.5,
+          -1
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -6.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.64,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#4f8f7a",
+      "northOverhangTiles": 5.66
+    },
+    "old-observatory": {
+      "assetId": "old-observatory",
+      "label": "Old Observatory",
+      "blendFile": "tools/sprite-studio/buildings/old-observatory.blend",
+      "spriteKey": "kit/buildings/old-observatory",
+      "emissiveKey": "kit/buildings/old-observatory_emissive",
+      "widthTiles": 7,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -6
+        ],
+        [
+          3.5,
+          -6
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#5a9a86",
+      "northOverhangTiles": 3.65
+    },
+    "brassgate-villa": {
+      "assetId": "brassgate-villa",
+      "label": "Brassgate Villa",
+      "blendFile": "tools/sprite-studio/buildings/brassgate-villa.blend",
+      "spriteKey": "kit/buildings/brassgate-villa",
+      "emissiveKey": "kit/buildings/brassgate-villa_emissive",
+      "widthTiles": 7,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -5
+        ],
+        [
+          3.5,
+          -5
+        ],
+        [
+          3.5,
+          -1
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#c27a3e",
+      "northOverhangTiles": 3.75
+    },
+    "greenleaf-apothecary": {
+      "assetId": "greenleaf-apothecary",
+      "label": "Greenleaf Apothecary",
+      "blendFile": "tools/sprite-studio/buildings/greenleaf-apothecary.blend",
+      "spriteKey": "kit/buildings/greenleaf-apothecary",
+      "emissiveKey": "kit/buildings/greenleaf-apothecary_emissive",
+      "widthTiles": 6,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -6
+        ],
+        [
+          3,
+          -6
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#5c8f3e",
+      "northOverhangTiles": 3.65
+    },
+    "steamcopper-bathhouse": {
+      "assetId": "steamcopper-bathhouse",
+      "label": "Steamcopper Bathhouse",
+      "blendFile": "tools/sprite-studio/buildings/steamcopper-bathhouse.blend",
+      "spriteKey": "kit/buildings/steamcopper-bathhouse",
+      "emissiveKey": "kit/buildings/steamcopper-bathhouse_emissive",
+      "widthTiles": 12,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -6,
+          -10
+        ],
+        [
+          5,
+          -10
+        ],
+        [
+          6,
+          -7
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          -6,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.36,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#4b8c8c",
+      "northOverhangTiles": 3.88
+    },
+    "helena-lamplighter-loft": {
+      "assetId": "helena-lamplighter-loft",
+      "label": "Helena's Lamplighter Loft",
+      "blendFile": "tools/sprite-studio/buildings/helena-lamplighter-loft.blend",
+      "spriteKey": "kit/buildings/helena-lamplighter-loft",
+      "emissiveKey": "kit/buildings/helena-lamplighter-loft_emissive",
+      "widthTiles": 4,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2,
+          -8
+        ],
+        [
+          1,
+          -8
+        ],
+        [
+          1,
+          -6
+        ],
+        [
+          2,
+          -6
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#9a5a2e",
+      "northOverhangTiles": 3.64
+    },
+    "ivy-row-house": {
+      "assetId": "ivy-row-house",
+      "label": "Ivy Row House",
+      "blendFile": "tools/sprite-studio/buildings/ivy-row-house.blend",
+      "spriteKey": "kit/buildings/ivy-row-house",
+      "emissiveKey": "kit/buildings/ivy-row-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -10
+        ],
+        [
+          3,
+          -10
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          -1,
+          -3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a4a6a",
+      "northOverhangTiles": 3.94
+    },
+    "player-cottage": {
+      "assetId": "player-cottage",
+      "label": "Your Cottage",
+      "blendFile": "tools/sprite-studio/buildings/player-cottage.blend",
+      "spriteKey": "kit/buildings/player-cottage",
+      "emissiveKey": "kit/buildings/player-cottage_emissive",
+      "widthTiles": 7,
+      "depthTiles": 6,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -3.5,
+          -6
+        ],
+        [
+          3.5,
+          -6
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#c96a3b",
+      "northOverhangTiles": 2.12
+    },
+    "wisteria-house": {
+      "assetId": "wisteria-house",
+      "label": "Wisteria House",
+      "blendFile": "tools/sprite-studio/buildings/wisteria-house.blend",
+      "spriteKey": "kit/buildings/wisteria-house",
+      "emissiveKey": "kit/buildings/wisteria-house_emissive",
+      "widthTiles": 9,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -5
+        ],
+        [
+          4.5,
+          -5
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a5a9a",
+      "northOverhangTiles": 4.73
+    },
+    "havenhold-bell-tower": {
+      "assetId": "havenhold-bell-tower",
+      "label": "Newbury Bell Tower",
+      "blendFile": "tools/sprite-studio/buildings/havenhold-bell-tower.blend",
+      "spriteKey": "kit/buildings/havenhold-bell-tower",
+      "emissiveKey": "kit/buildings/havenhold-bell-tower_emissive",
+      "widthTiles": 4,
+      "depthTiles": 5,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -2,
+          -5
+        ],
+        [
+          2,
+          -5
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#8a8f98",
+      "northOverhangTiles": 5.52
+    },
+    "garrison-barracks": {
+      "assetId": "garrison-barracks",
+      "label": "Garrison Barracks",
+      "blendFile": "tools/sprite-studio/buildings/garrison-barracks.blend",
+      "spriteKey": "kit/buildings/garrison-barracks",
+      "emissiveKey": "kit/buildings/garrison-barracks_emissive",
+      "widthTiles": 10,
+      "depthTiles": 7,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5,
+          -7
+        ],
+        [
+          5,
+          -7
+        ],
+        [
+          5,
+          -3
+        ],
+        [
+          2,
+          -3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.8,
+          -6.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#5a5f6a",
+      "northOverhangTiles": 3.65
+    },
+    "garrison-gatehouse-west": {
+      "assetId": "garrison-gatehouse-west",
+      "label": "Garrison Gatehouse (West Tower)",
+      "blendFile": "tools/sprite-studio/buildings/garrison-gatehouse-west.blend",
+      "spriteKey": "kit/buildings/garrison-gatehouse-west",
+      "emissiveKey": "kit/buildings/garrison-gatehouse-west_emissive",
+      "widthTiles": 5,
+      "depthTiles": 6,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -2.5,
+          -6
+        ],
+        [
+          2.5,
+          -6
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6f737c",
+      "northOverhangTiles": 5.18
+    },
+    "garrison-gatehouse-east": {
+      "assetId": "garrison-gatehouse-east",
+      "label": "Garrison Gatehouse (East Tower)",
+      "blendFile": "tools/sprite-studio/buildings/garrison-gatehouse-east.blend",
+      "spriteKey": "kit/buildings/garrison-gatehouse-east",
+      "emissiveKey": "kit/buildings/garrison-gatehouse-east_emissive",
+      "widthTiles": 5,
+      "depthTiles": 6,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -2.5,
+          -6
+        ],
+        [
+          2.5,
+          -6
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6f737c",
+      "northOverhangTiles": 5.18
+    },
+    "garrison-armory": {
+      "assetId": "garrison-armory",
+      "label": "Garrison Armory",
+      "blendFile": "tools/sprite-studio/buildings/garrison-armory.blend",
+      "spriteKey": "kit/buildings/garrison-armory",
+      "emissiveKey": "kit/buildings/garrison-armory_emissive",
+      "widthTiles": 9,
+      "depthTiles": 5,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -4.5,
+          -5
+        ],
+        [
+          4.5,
+          -5
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#55606e",
+      "northOverhangTiles": 2.47
+    },
+    "iron-anvil": {
+      "assetId": "iron-anvil",
+      "label": "The Iron Anvil",
+      "blendFile": "tools/sprite-studio/buildings/iron-anvil.blend",
+      "spriteKey": "kit/buildings/iron-anvil",
+      "emissiveKey": "kit/buildings/iron-anvil_emissive",
+      "widthTiles": 10,
+      "depthTiles": 12,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5,
+          -12
+        ],
+        [
+          5,
+          -12
+        ],
+        [
+          5,
+          -2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.8,
+          -11.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#4a4f58",
+      "northOverhangTiles": 3.92
+    },
+    "artisans-workshop": {
+      "assetId": "artisans-workshop",
+      "label": "The Artisan's Workshop",
+      "blendFile": "tools/sprite-studio/buildings/artisans-workshop.blend",
+      "spriteKey": "kit/buildings/artisans-workshop",
+      "emissiveKey": "kit/buildings/artisans-workshop_emissive",
+      "widthTiles": 11,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5.5,
+          -10
+        ],
+        [
+          5.5,
+          -10
+        ],
+        [
+          5.5,
+          0
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          -0.5,
+          -2
+        ],
+        [
+          -5.5,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 3,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.08,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#8a5a32",
+      "northOverhangTiles": 4.69
+    },
+    "bertram-water-mill": {
+      "assetId": "bertram-water-mill",
+      "label": "Bertram's Water Mill",
+      "blendFile": "tools/sprite-studio/buildings/bertram-water-mill.blend",
+      "spriteKey": "kit/buildings/bertram-water-mill",
+      "emissiveKey": "kit/buildings/bertram-water-mill_emissive",
+      "widthTiles": 7,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -10
+        ],
+        [
+          3.5,
+          -10
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#9a6a3a",
+      "northOverhangTiles": 3.86
+    },
+    "mill-granary": {
+      "assetId": "mill-granary",
+      "label": "Mill Granary",
+      "blendFile": "tools/sprite-studio/buildings/mill-granary.blend",
+      "spriteKey": "kit/buildings/mill-granary",
+      "emissiveKey": "kit/buildings/mill-granary_emissive",
+      "widthTiles": 6,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -9
+        ],
+        [
+          3,
+          -9
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          -3
+        ],
+        [
+          -3,
+          -3
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#b08a4a",
+      "northOverhangTiles": 3.65
+    },
+    "ottoline-tailor-dyer": {
+      "assetId": "ottoline-tailor-dyer",
+      "label": "Ottoline's Tailor & Dyer",
+      "blendFile": "tools/sprite-studio/buildings/ottoline-tailor-dyer.blend",
+      "spriteKey": "kit/buildings/ottoline-tailor-dyer",
+      "emissiveKey": "kit/buildings/ottoline-tailor-dyer_emissive",
+      "widthTiles": 6,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -10
+        ],
+        [
+          3,
+          -10
+        ],
+        [
+          3,
+          -2
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#8a3a6a",
+      "northOverhangTiles": 4.4
+    },
+    "brassfeather-clockworks": {
+      "assetId": "brassfeather-clockworks",
+      "label": "Brassfeather Clockworks",
+      "blendFile": "tools/sprite-studio/buildings/brassfeather-clockworks.blend",
+      "spriteKey": "kit/buildings/brassfeather-clockworks",
+      "emissiveKey": "kit/buildings/brassfeather-clockworks_emissive",
+      "widthTiles": 7,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -10
+        ],
+        [
+          3.5,
+          -10
+        ],
+        [
+          3.5,
+          -2
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#b5893a",
+      "northOverhangTiles": 3.88
+    },
+    "gilded-scale": {
+      "assetId": "gilded-scale",
+      "label": "The Gilded Scale",
+      "blendFile": "tools/sprite-studio/buildings/gilded-scale.blend",
+      "spriteKey": "kit/buildings/gilded-scale",
+      "emissiveKey": "kit/buildings/gilded-scale_emissive",
+      "widthTiles": 11,
+      "depthTiles": 12,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -5.5,
+          -12
+        ],
+        [
+          5.5,
+          -12
+        ],
+        [
+          5.5,
+          -2
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -5.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.08,
+          -11.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#a83c3c",
+      "northOverhangTiles": 5.7
+    },
+    "sera-bakery": {
+      "assetId": "sera-bakery",
+      "label": "Sera's Bakery",
+      "blendFile": "tools/sprite-studio/buildings/sera-bakery.blend",
+      "spriteKey": "kit/buildings/sera-bakery",
+      "emissiveKey": "kit/buildings/sera-bakery_emissive",
+      "widthTiles": 11,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5.5,
+          -5
+        ],
+        [
+          5.5,
+          -5
+        ],
+        [
+          5.5,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          -1
+        ],
+        [
+          -5.5,
+          -1
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 2,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.08,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#c98a4a",
+      "northOverhangTiles": 3.65
+    },
+    "posy-florist": {
+      "assetId": "posy-florist",
+      "label": "Posy's Florist & Seeds",
+      "blendFile": "tools/sprite-studio/buildings/posy-florist.blend",
+      "spriteKey": "kit/buildings/posy-florist",
+      "emissiveKey": "kit/buildings/posy-florist_emissive",
+      "widthTiles": 9,
+      "depthTiles": 8,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -4.5,
+          -8
+        ],
+        [
+          4.5,
+          -8
+        ],
+        [
+          4.5,
+          -2
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#d47a9a",
+      "northOverhangTiles": 2.32
+    },
+    "wren-tea-house": {
+      "assetId": "wren-tea-house",
+      "label": "Auntie Wren's Tea House",
+      "blendFile": "tools/sprite-studio/buildings/wren-tea-house.blend",
+      "spriteKey": "kit/buildings/wren-tea-house",
+      "emissiveKey": "kit/buildings/wren-tea-house_emissive",
+      "widthTiles": 8,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4,
+          -8
+        ],
+        [
+          4,
+          -8
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.24,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#3f7a5a",
+      "northOverhangTiles": 3.65
+    },
+    "clockhand-flats": {
+      "assetId": "clockhand-flats",
+      "label": "Clockhand Flats",
+      "blendFile": "tools/sprite-studio/buildings/clockhand-flats.blend",
+      "spriteKey": "kit/buildings/clockhand-flats",
+      "emissiveKey": "kit/buildings/clockhand-flats_emissive",
+      "widthTiles": 7,
+      "depthTiles": 13,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -3.5,
+          -13
+        ],
+        [
+          3.5,
+          -13
+        ],
+        [
+          3.5,
+          -3
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -12.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#8a4a3a",
+      "northOverhangTiles": 5.53
+    },
+    "thimble-house": {
+      "assetId": "thimble-house",
+      "label": "Thimble House",
+      "blendFile": "tools/sprite-studio/buildings/thimble-house.blend",
+      "spriteKey": "kit/buildings/thimble-house",
+      "emissiveKey": "kit/buildings/thimble-house_emissive",
+      "widthTiles": 4,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2,
+          -5
+        ],
+        [
+          2,
+          -5
+        ],
+        [
+          2,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#a85a4a",
+      "northOverhangTiles": 4.04
+    },
+    "copperleaf-house": {
+      "assetId": "copperleaf-house",
+      "label": "Copperleaf House",
+      "blendFile": "tools/sprite-studio/buildings/copperleaf-house.blend",
+      "spriteKey": "kit/buildings/copperleaf-house",
+      "emissiveKey": "kit/buildings/copperleaf-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -9
+        ],
+        [
+          3,
+          -9
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#4f8a7a",
+      "northOverhangTiles": 3.86
+    },
+    "rusty-flagon": {
+      "assetId": "rusty-flagon",
+      "label": "The Rusty Flagon",
+      "blendFile": "tools/sprite-studio/buildings/rusty-flagon.blend",
+      "spriteKey": "kit/buildings/rusty-flagon",
+      "emissiveKey": "kit/buildings/rusty-flagon_emissive",
+      "widthTiles": 12,
+      "depthTiles": 11,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -6,
+          -11
+        ],
+        [
+          6,
+          -11
+        ],
+        [
+          6,
+          -2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -6,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.36,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "tavern-dusk",
+      "roofColor": "#9a3f2a",
+      "northOverhangTiles": 5.5
+    },
+    "harrow-fishmonger": {
+      "assetId": "harrow-fishmonger",
+      "label": "Harrow's Fishmonger",
+      "blendFile": "tools/sprite-studio/buildings/harrow-fishmonger.blend",
+      "spriteKey": "kit/buildings/harrow-fishmonger",
+      "emissiveKey": "kit/buildings/harrow-fishmonger_emissive",
+      "widthTiles": 7,
+      "depthTiles": 6,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -3.5,
+          -6
+        ],
+        [
+          3.5,
+          -6
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#4a6a8a",
+      "northOverhangTiles": 2.12
+    },
+    "canal-boathouse": {
+      "assetId": "canal-boathouse",
+      "label": "Canal Boathouse",
+      "blendFile": "tools/sprite-studio/buildings/canal-boathouse.blend",
+      "spriteKey": "kit/buildings/canal-boathouse",
+      "emissiveKey": "kit/buildings/canal-boathouse_emissive",
+      "widthTiles": 3,
+      "depthTiles": 4,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -4
+        ],
+        [
+          1.5,
+          -4
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a5a3a",
+      "northOverhangTiles": 2.84
+    },
+    "lock-keeper-hut": {
+      "assetId": "lock-keeper-hut",
+      "label": "Lock-Keeper's Hut",
+      "blendFile": "tools/sprite-studio/buildings/lock-keeper-hut.blend",
+      "spriteKey": "kit/buildings/lock-keeper-hut",
+      "emissiveKey": "kit/buildings/lock-keeper-hut_emissive",
+      "widthTiles": 2,
+      "depthTiles": 7,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1,
+          -7
+        ],
+        [
+          1,
+          -7
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#6a7a5a",
+      "northOverhangTiles": 2.63
+    },
+    "lantern-quay-house": {
+      "assetId": "lantern-quay-house",
+      "label": "Lantern Quay House",
+      "blendFile": "tools/sprite-studio/buildings/lantern-quay-house.blend",
+      "spriteKey": "kit/buildings/lantern-quay-house",
+      "emissiveKey": "kit/buildings/lantern-quay-house_emissive",
+      "widthTiles": 7,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -9
+        ],
+        [
+          3.5,
+          -9
+        ],
+        [
+          3.5,
+          -1
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#b0603a",
+      "northOverhangTiles": 3.86
+    },
+    "tidewater-house": {
+      "assetId": "tidewater-house",
+      "label": "Tidewater House",
+      "blendFile": "tools/sprite-studio/buildings/tidewater-house.blend",
+      "spriteKey": "kit/buildings/tidewater-house",
+      "emissiveKey": "kit/buildings/tidewater-house_emissive",
+      "widthTiles": 5,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2.5,
+          -6
+        ],
+        [
+          2.5,
+          -6
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#5a7a9a",
+      "northOverhangTiles": 3.65
+    },
+    "heron-house": {
+      "assetId": "heron-house",
+      "label": "Heron House",
+      "blendFile": "tools/sprite-studio/buildings/heron-house.blend",
+      "spriteKey": "kit/buildings/heron-house",
+      "emissiveKey": "kit/buildings/heron-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 11,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -11
+        ],
+        [
+          3,
+          -11
+        ],
+        [
+          3,
+          -2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#8a5a7a",
+      "northOverhangTiles": 3.9
+    },
+    "mill-gate-north-tower": {
+      "assetId": "mill-gate-north-tower",
+      "label": "Mill Gate (North Tower)",
+      "blendFile": "tools/sprite-studio/buildings/mill-gate-north-tower.blend",
+      "spriteKey": "kit/buildings/mill-gate-north-tower",
+      "emissiveKey": "kit/buildings/mill-gate-north-tower_emissive",
+      "widthTiles": 2,
+      "depthTiles": 3,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -1,
+          -3
+        ],
+        [
+          1,
+          -3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6f737c",
+      "northOverhangTiles": 5.33
+    },
+    "mill-gate-south-tower": {
+      "assetId": "mill-gate-south-tower",
+      "label": "Mill Gate (South Tower)",
+      "blendFile": "tools/sprite-studio/buildings/mill-gate-south-tower.blend",
+      "spriteKey": "kit/buildings/mill-gate-south-tower",
+      "emissiveKey": "kit/buildings/mill-gate-south-tower_emissive",
+      "widthTiles": 2,
+      "depthTiles": 3,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -1,
+          -3
+        ],
+        [
+          1,
+          -3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6f737c",
+      "northOverhangTiles": 5.6
+    },
+    "sump-row-house": {
+      "assetId": "sump-row-house",
+      "label": "Sump Row House",
+      "blendFile": "tools/sprite-studio/buildings/sump-row-house.blend",
+      "spriteKey": "kit/buildings/sump-row-house",
+      "emissiveKey": "kit/buildings/sump-row-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -8
+        ],
+        [
+          3,
+          -8
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#6a5a4a",
+      "northOverhangTiles": 4.73
+    },
+    "rivet-house": {
+      "assetId": "rivet-house",
+      "label": "Rivet House",
+      "blendFile": "tools/sprite-studio/buildings/rivet-house.blend",
+      "spriteKey": "kit/buildings/rivet-house",
+      "emissiveKey": "kit/buildings/rivet-house_emissive",
+      "widthTiles": 10,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5,
+          -8
+        ],
+        [
+          5,
+          -8
+        ],
+        [
+          5,
+          -2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.8,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a5a5a",
+      "northOverhangTiles": 3.84
+    },
+    "pip-family-home": {
+      "assetId": "pip-family-home",
+      "label": "Pip's Family Home",
+      "blendFile": "tools/sprite-studio/buildings/pip-family-home.blend",
+      "spriteKey": "kit/buildings/pip-family-home",
+      "emissiveKey": "kit/buildings/pip-family-home_emissive",
+      "widthTiles": 9,
+      "depthTiles": 8,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -8
+        ],
+        [
+          4.5,
+          -8
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ],
+        [
+          -1.5,
+          -2
+        ],
+        [
+          -4.5,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -7.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#7a6a4a",
+      "northOverhangTiles": 3.65
+    },
+    "kettle-house": {
+      "assetId": "kettle-house",
+      "label": "Kettle House",
+      "spriteKey": "kit/buildings/kettle-house",
+      "widthTiles": 9,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -9
+        ],
+        [
+          4.5,
+          -9
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 2,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "blendFile": "tools/sprite-studio/buildings/kettle-house.blend",
+      "emissiveKey": "kit/buildings/kettle-house_emissive",
+      "chimneys": [
+        [
+          -2.52,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a6a6a",
+      "northOverhangTiles": 3.65
+    },
+    "gutter-house": {
+      "assetId": "gutter-house",
+      "label": "Gutter House",
+      "blendFile": "tools/sprite-studio/buildings/gutter-house.blend",
+      "spriteKey": "kit/buildings/gutter-house",
+      "emissiveKey": "kit/buildings/gutter-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 11,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -11
+        ],
+        [
+          3,
+          -11
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#6a5050",
+      "northOverhangTiles": 3.65
+    },
+    "vane-pawn-curios": {
+      "assetId": "vane-pawn-curios",
+      "label": "Vane's Pawn & Curios",
+      "blendFile": "tools/sprite-studio/buildings/vane-pawn-curios.blend",
+      "spriteKey": "kit/buildings/vane-pawn-curios",
+      "emissiveKey": "kit/buildings/vane-pawn-curios_emissive",
+      "widthTiles": 11,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5.5,
+          -10
+        ],
+        [
+          5.5,
+          -10
+        ],
+        [
+          5.5,
+          0
+        ],
+        [
+          -5.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -2,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -3.08,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#3a5a4a",
+      "northOverhangTiles": 4.44
+    },
+    "tinpipe-house": {
+      "assetId": "tinpipe-house",
+      "label": "Tinpipe House",
+      "blendFile": "tools/sprite-studio/buildings/tinpipe-house.blend",
+      "spriteKey": "kit/buildings/tinpipe-house",
+      "emissiveKey": "kit/buildings/tinpipe-house_emissive",
+      "widthTiles": 10,
+      "depthTiles": 11,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -5,
+          -11
+        ],
+        [
+          5,
+          -11
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          -5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 2.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.8,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a6050",
+      "northOverhangTiles": 3.84
+    },
+    "bolt-house": {
+      "assetId": "bolt-house",
+      "label": "Bolt House",
+      "blendFile": "tools/sprite-studio/buildings/bolt-house.blend",
+      "spriteKey": "kit/buildings/bolt-house",
+      "emissiveKey": "kit/buildings/bolt-house_emissive",
+      "widthTiles": 8,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4,
+          -6
+        ],
+        [
+          4,
+          -6
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.24,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a5a60",
+      "northOverhangTiles": 3.65
+    },
+    "condemned-tenement": {
+      "assetId": "condemned-tenement",
+      "label": "Condemned Tenement",
+      "blendFile": "tools/sprite-studio/buildings/condemned-tenement.blend",
+      "spriteKey": "kit/buildings/condemned-tenement",
+      "emissiveKey": "kit/buildings/condemned-tenement_emissive",
+      "widthTiles": 7,
+      "depthTiles": 9,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -3.5,
+          -9
+        ],
+        [
+          3.5,
+          -9
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a4040",
+      "northOverhangTiles": 5.18
+    },
+    "damp-flophouse": {
+      "assetId": "damp-flophouse",
+      "label": "The Damp Flophouse",
+      "blendFile": "tools/sprite-studio/buildings/damp-flophouse.blend",
+      "spriteKey": "kit/buildings/damp-flophouse",
+      "emissiveKey": "kit/buildings/damp-flophouse_emissive",
+      "widthTiles": 8,
+      "depthTiles": 15,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4,
+          -15
+        ],
+        [
+          4,
+          -15
+        ],
+        [
+          4,
+          -3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.24,
+          -14.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a4a3a",
+      "northOverhangTiles": 4.17
+    },
+    "collapsed-cooperage": {
+      "assetId": "collapsed-cooperage",
+      "label": "Collapsed Cooperage",
+      "blendFile": "tools/sprite-studio/buildings/collapsed-cooperage.blend",
+      "spriteKey": "kit/buildings/collapsed-cooperage",
+      "emissiveKey": "kit/buildings/collapsed-cooperage_emissive",
+      "widthTiles": 8,
+      "depthTiles": 15,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -4,
+          -15
+        ],
+        [
+          4,
+          -15
+        ],
+        [
+          4,
+          -3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a3a30",
+      "northOverhangTiles": 2.38
+    },
+    "lantern-soot-house": {
+      "assetId": "lantern-soot-house",
+      "label": "Lantern-Soot House",
+      "blendFile": "tools/sprite-studio/buildings/lantern-soot-house.blend",
+      "spriteKey": "kit/buildings/lantern-soot-house",
+      "emissiveKey": "kit/buildings/lantern-soot-house_emissive",
+      "widthTiles": 7,
+      "depthTiles": 11,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -11
+        ],
+        [
+          3.5,
+          -11
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -10.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#50504a",
+      "northOverhangTiles": 4.44
+    },
+    "moth-lodging": {
+      "assetId": "moth-lodging",
+      "label": "Moth Lodging",
+      "blendFile": "tools/sprite-studio/buildings/moth-lodging.blend",
+      "spriteKey": "kit/buildings/moth-lodging",
+      "emissiveKey": "kit/buildings/moth-lodging_emissive",
+      "widthTiles": 9,
+      "depthTiles": 9,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -9
+        ],
+        [
+          4.5,
+          -9
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -8.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a5040",
+      "northOverhangTiles": 4.73
+    },
+    "verdigris-chem-works": {
+      "assetId": "verdigris-chem-works",
+      "label": "Verdigris Chem-Works",
+      "blendFile": "tools/sprite-studio/buildings/verdigris-chem-works.blend",
+      "spriteKey": "kit/buildings/verdigris-chem-works",
+      "emissiveKey": "kit/buildings/verdigris-chem-works_emissive",
+      "widthTiles": 9,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -10
+        ],
+        [
+          4.5,
+          -10
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#3a6a5a",
+      "northOverhangTiles": 3.86
+    },
+    "smugglers-den": {
+      "assetId": "smugglers-den",
+      "label": "Smugglers' Den",
+      "blendFile": "tools/sprite-studio/buildings/smugglers-den.blend",
+      "spriteKey": "kit/buildings/smugglers-den",
+      "emissiveKey": "kit/buildings/smugglers-den_emissive",
+      "widthTiles": 7,
+      "depthTiles": 6,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -3.5,
+          -6
+        ],
+        [
+          3.5,
+          -6
+        ],
+        [
+          3.5,
+          -1
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#40403a",
+      "northOverhangTiles": 2.32
+    },
+    "bridge-gate-toll-house": {
+      "assetId": "bridge-gate-toll-house",
+      "label": "Bridge Gate Toll House",
+      "blendFile": "tools/sprite-studio/buildings/bridge-gate-toll-house.blend",
+      "spriteKey": "kit/buildings/bridge-gate-toll-house",
+      "emissiveKey": "kit/buildings/bridge-gate-toll-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 2,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -2
+        ],
+        [
+          3,
+          -2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -1.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6f737c",
+      "northOverhangTiles": 4.19
+    },
+    "garrison-stables": {
+      "assetId": "garrison-stables",
+      "label": "Garrison Stables",
+      "blendFile": "tools/sprite-studio/buildings/garrison-stables.blend",
+      "spriteKey": "kit/buildings/garrison-stables",
+      "emissiveKey": "kit/buildings/garrison-stables_emissive",
+      "widthTiles": 4,
+      "depthTiles": 4,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2,
+          -4
+        ],
+        [
+          2,
+          -4
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a5a3a",
+      "northOverhangTiles": 2.12
+    },
+    "quayside-house": {
+      "assetId": "quayside-house",
+      "label": "Quayside House",
+      "blendFile": "tools/sprite-studio/buildings/quayside-house.blend",
+      "spriteKey": "kit/buildings/quayside-house",
+      "emissiveKey": "kit/buildings/quayside-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -6
+        ],
+        [
+          3,
+          -6
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#b06a4a",
+      "northOverhangTiles": 3.77
+    },
+    "quay-chandlery": {
+      "assetId": "quay-chandlery",
+      "label": "Quay Chandlery",
+      "blendFile": "tools/sprite-studio/buildings/quay-chandlery.blend",
+      "spriteKey": "kit/buildings/quay-chandlery",
+      "emissiveKey": "kit/buildings/quay-chandlery_emissive",
+      "widthTiles": 6,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -5
+        ],
+        [
+          3,
+          -5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#6a8a5a",
+      "northOverhangTiles": 3.65
+    },
+    "flagon-barrel-store": {
+      "assetId": "flagon-barrel-store",
+      "label": "Flagon Barrel Store",
+      "blendFile": "tools/sprite-studio/buildings/flagon-barrel-store.blend",
+      "spriteKey": "kit/buildings/flagon-barrel-store",
+      "emissiveKey": "kit/buildings/flagon-barrel-store_emissive",
+      "widthTiles": 4,
+      "depthTiles": 11,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2,
+          -11
+        ],
+        [
+          2,
+          -11
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a4a2a",
+      "northOverhangTiles": 2.78
+    },
+    "net-mender-house": {
+      "assetId": "net-mender-house",
+      "label": "Net-Mender's House",
+      "blendFile": "tools/sprite-studio/buildings/net-mender-house.blend",
+      "spriteKey": "kit/buildings/net-mender-house",
+      "emissiveKey": "kit/buildings/net-mender-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -6
+        ],
+        [
+          3,
+          -6
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#5a7a8a",
+      "northOverhangTiles": 3.65
+    },
+    "eel-trap-shed": {
+      "assetId": "eel-trap-shed",
+      "label": "Eel-Trap Shed",
+      "blendFile": "tools/sprite-studio/buildings/eel-trap-shed.blend",
+      "spriteKey": "kit/buildings/eel-trap-shed",
+      "emissiveKey": "kit/buildings/eel-trap-shed_emissive",
+      "widthTiles": 2,
+      "depthTiles": 5,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1,
+          -5
+        ],
+        [
+          1,
+          -5
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a6a4a",
+      "northOverhangTiles": 2.72
+    },
+    "cobbler-house": {
+      "assetId": "cobbler-house",
+      "label": "Cobbler's House",
+      "blendFile": "tools/sprite-studio/buildings/cobbler-house.blend",
+      "spriteKey": "kit/buildings/cobbler-house",
+      "emissiveKey": "kit/buildings/cobbler-house_emissive",
+      "widthTiles": 7,
+      "depthTiles": 4,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -4
+        ],
+        [
+          3.5,
+          -4
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -3.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#9a6a4a",
+      "northOverhangTiles": 3.65
+    },
+    "glassblower-loft": {
+      "assetId": "glassblower-loft",
+      "label": "Glassblower's Loft",
+      "blendFile": "tools/sprite-studio/buildings/glassblower-loft.blend",
+      "spriteKey": "kit/buildings/glassblower-loft",
+      "emissiveKey": "kit/buildings/glassblower-loft_emissive",
+      "widthTiles": 4,
+      "depthTiles": 10,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -2,
+          -10
+        ],
+        [
+          2,
+          -10
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#4a8a9a",
+      "northOverhangTiles": 6.17
+    },
+    "patch-shack": {
+      "assetId": "patch-shack",
+      "label": "Patch Shack",
+      "blendFile": "tools/sprite-studio/buildings/patch-shack.blend",
+      "spriteKey": "kit/buildings/patch-shack",
+      "emissiveKey": "kit/buildings/patch-shack_emissive",
+      "widthTiles": 3,
+      "depthTiles": 11,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -11
+        ],
+        [
+          1.5,
+          -11
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#6a5a50",
+      "northOverhangTiles": 2.84
+    },
+    "gearbox-shack": {
+      "assetId": "gearbox-shack",
+      "label": "Gearbox Shack",
+      "blendFile": "tools/sprite-studio/buildings/gearbox-shack.blend",
+      "spriteKey": "kit/buildings/gearbox-shack",
+      "emissiveKey": "kit/buildings/gearbox-shack_emissive",
+      "widthTiles": 4,
+      "depthTiles": 8,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2,
+          -8
+        ],
+        [
+          2,
+          -8
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a5a50",
+      "northOverhangTiles": 2.76
+    },
+    "rope-walk-shack": {
+      "assetId": "rope-walk-shack",
+      "label": "Rope-Walk Shack",
+      "blendFile": "tools/sprite-studio/buildings/rope-walk-shack.blend",
+      "spriteKey": "kit/buildings/rope-walk-shack",
+      "emissiveKey": "kit/buildings/rope-walk-shack_emissive",
+      "widthTiles": 5,
+      "depthTiles": 3,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2.5,
+          -3
+        ],
+        [
+          2.5,
+          -3
+        ],
+        [
+          2.5,
+          -2
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -2,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#6a5040",
+      "northOverhangTiles": 2.26
+    },
+    "bonepicker-shack": {
+      "assetId": "bonepicker-shack",
+      "label": "Bonepicker's Shack",
+      "blendFile": "tools/sprite-studio/buildings/bonepicker-shack.blend",
+      "spriteKey": "kit/buildings/bonepicker-shack",
+      "emissiveKey": "kit/buildings/bonepicker-shack_emissive",
+      "widthTiles": 4,
+      "depthTiles": 9,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2,
+          -9
+        ],
+        [
+          2,
+          -9
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a4a40",
+      "northOverhangTiles": 3.03
+    },
+    "anvil-coal-shed": {
+      "assetId": "anvil-coal-shed",
+      "label": "Anvil Coal Shed",
+      "blendFile": "tools/sprite-studio/buildings/anvil-coal-shed.blend",
+      "spriteKey": "kit/buildings/anvil-coal-shed",
+      "emissiveKey": "kit/buildings/anvil-coal-shed_emissive",
+      "widthTiles": 3,
+      "depthTiles": 8,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -8
+        ],
+        [
+          1.5,
+          -8
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#3a3a3a",
+      "northOverhangTiles": 2.11
+    },
+    "ferryman-house": {
+      "assetId": "ferryman-house",
+      "label": "Ferryman's House",
+      "blendFile": "tools/sprite-studio/buildings/ferryman-house.blend",
+      "spriteKey": "kit/buildings/ferryman-house",
+      "emissiveKey": "kit/buildings/ferryman-house_emissive",
+      "widthTiles": 2,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1,
+          -10
+        ],
+        [
+          1,
+          -10
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          -1,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#4a6a7a",
+      "northOverhangTiles": 4.15
+    },
+    "scriveners-annex": {
+      "assetId": "scriveners-annex",
+      "label": "Scrivener's Annex",
+      "blendFile": "tools/sprite-studio/buildings/scriveners-annex.blend",
+      "spriteKey": "kit/buildings/scriveners-annex",
+      "emissiveKey": "kit/buildings/scriveners-annex_emissive",
+      "widthTiles": 6,
+      "depthTiles": 10,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -10
+        ],
+        [
+          3,
+          -10
+        ],
+        [
+          3,
+          -4
+        ],
+        [
+          0,
+          -4
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -9.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#5a7a6a",
+      "northOverhangTiles": 3.67
+    },
+    "sump-boiler-house": {
+      "assetId": "sump-boiler-house",
+      "label": "Sump Boiler House",
+      "blendFile": "tools/sprite-studio/buildings/sump-boiler-house.blend",
+      "spriteKey": "kit/buildings/sump-boiler-house",
+      "emissiveKey": "kit/buildings/sump-boiler-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 3,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a5050",
+      "northOverhangTiles": 3.84
+    },
+    "canal-smokehouse": {
+      "assetId": "canal-smokehouse",
+      "label": "Canal Smokehouse",
+      "blendFile": "tools/sprite-studio/buildings/canal-smokehouse.blend",
+      "spriteKey": "kit/buildings/canal-smokehouse",
+      "emissiveKey": "kit/buildings/canal-smokehouse_emissive",
+      "widthTiles": 5,
+      "depthTiles": 6,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2.5,
+          -6
+        ],
+        [
+          2.5,
+          -6
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a4a3a",
+      "northOverhangTiles": 2.12
+    },
+    "sundial-haberdashery": {
+      "assetId": "sundial-haberdashery",
+      "label": "Sundial Haberdashery",
+      "blendFile": "tools/sprite-studio/buildings/sundial-haberdashery.blend",
+      "spriteKey": "kit/buildings/sundial-haberdashery",
+      "emissiveKey": "kit/buildings/sundial-haberdashery_emissive",
+      "widthTiles": 6,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -6
+        ],
+        [
+          3,
+          -6
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#b87a4a",
+      "northOverhangTiles": 3.77
+    },
+    "amberglass-loft": {
+      "assetId": "amberglass-loft",
+      "label": "Amberglass Loft",
+      "blendFile": "tools/sprite-studio/buildings/amberglass-loft.blend",
+      "spriteKey": "kit/buildings/amberglass-loft",
+      "emissiveKey": "kit/buildings/amberglass-loft_emissive",
+      "widthTiles": 6,
+      "depthTiles": 3,
+      "floors": 3,
+      "localPolygon": [
+        [
+          -2,
+          -3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ],
+        [
+          -3,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#c49a3a",
+      "northOverhangTiles": 5.33
+    },
+    "spice-factor-house": {
+      "assetId": "spice-factor-house",
+      "label": "Spice Factor's House",
+      "blendFile": "tools/sprite-studio/buildings/spice-factor-house.blend",
+      "spriteKey": "kit/buildings/spice-factor-house",
+      "emissiveKey": "kit/buildings/spice-factor-house_emissive",
+      "widthTiles": 5,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2.5,
+          -5
+        ],
+        [
+          2.5,
+          -5
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          -2.5,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#9a4a3a",
+      "northOverhangTiles": 4.04
+    },
+    "tin-lantern-shop": {
+      "assetId": "tin-lantern-shop",
+      "label": "Tin Lantern Stallhouse",
+      "blendFile": "tools/sprite-studio/buildings/tin-lantern-shop.blend",
+      "spriteKey": "kit/buildings/tin-lantern-shop",
+      "emissiveKey": "kit/buildings/tin-lantern-shop_emissive",
+      "widthTiles": 7,
+      "depthTiles": 2,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -3.5,
+          -2
+        ],
+        [
+          3.5,
+          -2
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -2,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#6a7a8a",
+      "northOverhangTiles": 2.37
+    },
+    "ribbon-alley-house": {
+      "assetId": "ribbon-alley-house",
+      "label": "Ribbon Alley House",
+      "blendFile": "tools/sprite-studio/buildings/ribbon-alley-house.blend",
+      "spriteKey": "kit/buildings/ribbon-alley-house",
+      "emissiveKey": "kit/buildings/ribbon-alley-house_emissive",
+      "widthTiles": 3,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1.5,
+          -6
+        ],
+        [
+          1.5,
+          -6
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.84,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#8a5a6a",
+      "northOverhangTiles": 3.97
+    },
+    "thread-corner-house": {
+      "assetId": "thread-corner-house",
+      "label": "Thread Corner House",
+      "blendFile": "tools/sprite-studio/buildings/thread-corner-house.blend",
+      "spriteKey": "kit/buildings/thread-corner-house",
+      "emissiveKey": "kit/buildings/thread-corner-house_emissive",
+      "widthTiles": 4,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2,
+          -5
+        ],
+        [
+          2,
+          -5
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a6a5a",
+      "northOverhangTiles": 3.64
+    },
+    "basketweaver-shed": {
+      "assetId": "basketweaver-shed",
+      "label": "Basketweaver's Shed",
+      "blendFile": "tools/sprite-studio/buildings/basketweaver-shed.blend",
+      "spriteKey": "kit/buildings/basketweaver-shed",
+      "emissiveKey": "kit/buildings/basketweaver-shed_emissive",
+      "widthTiles": 3,
+      "depthTiles": 3,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -3
+        ],
+        [
+          1.5,
+          -3
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#a88a5a",
+      "northOverhangTiles": 2.53
+    },
+    "hearthside-bakehouse-store": {
+      "assetId": "hearthside-bakehouse-store",
+      "label": "Flour & Yeast Store",
+      "blendFile": "tools/sprite-studio/buildings/hearthside-bakehouse-store.blend",
+      "spriteKey": "kit/buildings/hearthside-bakehouse-store",
+      "emissiveKey": "kit/buildings/hearthside-bakehouse-store_emissive",
+      "widthTiles": 2,
+      "depthTiles": 6,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1,
+          -6
+        ],
+        [
+          1,
+          -6
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#b89a6a",
+      "northOverhangTiles": 2.63
+    },
+    "buttonmaker-house": {
+      "assetId": "buttonmaker-house",
+      "label": "Buttonmaker's House",
+      "blendFile": "tools/sprite-studio/buildings/buttonmaker-house.blend",
+      "spriteKey": "kit/buildings/buttonmaker-house",
+      "emissiveKey": "kit/buildings/buttonmaker-house_emissive",
+      "widthTiles": 3,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1.5,
+          -5
+        ],
+        [
+          1.5,
+          -5
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.84,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#9a5a7a",
+      "northOverhangTiles": 4.2
+    },
+    "bellows-chandlery": {
+      "assetId": "bellows-chandlery",
+      "label": "Bellows & Tongs House",
+      "blendFile": "tools/sprite-studio/buildings/bellows-chandlery.blend",
+      "spriteKey": "kit/buildings/bellows-chandlery",
+      "emissiveKey": "kit/buildings/bellows-chandlery_emissive",
+      "widthTiles": 5,
+      "depthTiles": 3,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2.5,
+          -3
+        ],
+        [
+          2.5,
+          -3
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#5a4a4a",
+      "northOverhangTiles": 4.07
+    },
+    "anvil-foreman-house": {
+      "assetId": "anvil-foreman-house",
+      "label": "Anvil Foreman's House",
+      "blendFile": "tools/sprite-studio/buildings/anvil-foreman-house.blend",
+      "spriteKey": "kit/buildings/anvil-foreman-house",
+      "emissiveKey": "kit/buildings/anvil-foreman-house_emissive",
+      "widthTiles": 6,
+      "depthTiles": 2,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3,
+          -2
+        ],
+        [
+          3,
+          -2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          -3,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.68,
+          -1.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a5a4a",
+      "northOverhangTiles": 4.19
+    },
+    "copperwire-works": {
+      "assetId": "copperwire-works",
+      "label": "Copperwire Works",
+      "blendFile": "tools/sprite-studio/buildings/copperwire-works.blend",
+      "spriteKey": "kit/buildings/copperwire-works",
+      "emissiveKey": "kit/buildings/copperwire-works_emissive",
+      "widthTiles": 8,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4,
+          -5
+        ],
+        [
+          4,
+          -5
+        ],
+        [
+          4,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.24,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#8a6a4a",
+      "northOverhangTiles": 3.75
+    },
+    "tinkers-row-house": {
+      "assetId": "tinkers-row-house",
+      "label": "Tinkers' Row House",
+      "blendFile": "tools/sprite-studio/buildings/tinkers-row-house.blend",
+      "spriteKey": "kit/buildings/tinkers-row-house",
+      "emissiveKey": "kit/buildings/tinkers-row-house_emissive",
+      "widthTiles": 7,
+      "depthTiles": 4,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -4
+        ],
+        [
+          3.5,
+          -4
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ],
+        [
+          -1.5,
+          -2
+        ],
+        [
+          -3.5,
+          -2
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -1,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -3.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a5a7a",
+      "northOverhangTiles": 3.64
+    },
+    "dyers-vat-house": {
+      "assetId": "dyers-vat-house",
+      "label": "Dyers' Drying Loft",
+      "blendFile": "tools/sprite-studio/buildings/dyers-vat-house.blend",
+      "spriteKey": "kit/buildings/dyers-vat-house",
+      "emissiveKey": "kit/buildings/dyers-vat-house_emissive",
+      "widthTiles": 2,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1,
+          -6
+        ],
+        [
+          1,
+          -6
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a3a6a",
+      "northOverhangTiles": 3.96
+    },
+    "harbor-rigging-loft": {
+      "assetId": "harbor-rigging-loft",
+      "label": "Harbor Rigging Loft",
+      "blendFile": "tools/sprite-studio/buildings/harbor-rigging-loft.blend",
+      "spriteKey": "kit/buildings/harbor-rigging-loft",
+      "emissiveKey": "kit/buildings/harbor-rigging-loft_emissive",
+      "widthTiles": 4,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2,
+          -6
+        ],
+        [
+          2,
+          -6
+        ],
+        [
+          2,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#5a6a7a",
+      "northOverhangTiles": 3.77
+    },
+    "riverwatch-customs": {
+      "assetId": "riverwatch-customs",
+      "label": "Riverwatch Customs",
+      "blendFile": "tools/sprite-studio/buildings/riverwatch-customs.blend",
+      "spriteKey": "kit/buildings/riverwatch-customs",
+      "emissiveKey": "kit/buildings/riverwatch-customs_emissive",
+      "widthTiles": 2,
+      "depthTiles": 3,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1,
+          -3
+        ],
+        [
+          1,
+          -3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#4a5a6a",
+      "northOverhangTiles": 4.15
+    },
+    "canalside-tea-annex": {
+      "assetId": "canalside-tea-annex",
+      "label": "Lotus Lane House",
+      "blendFile": "tools/sprite-studio/buildings/canalside-tea-annex.blend",
+      "spriteKey": "kit/buildings/canalside-tea-annex",
+      "emissiveKey": "kit/buildings/canalside-tea-annex_emissive",
+      "widthTiles": 3,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1.5,
+          -5
+        ],
+        [
+          1.5,
+          -5
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.84,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#4a7a6a",
+      "northOverhangTiles": 3.66
+    },
+    "hearth-south-one": {
+      "assetId": "hearth-south-one",
+      "label": "Cobblehearth Row West",
+      "blendFile": "tools/sprite-studio/buildings/hearth-south-one.blend",
+      "spriteKey": "kit/buildings/hearth-south-one",
+      "emissiveKey": "kit/buildings/hearth-south-one_emissive",
+      "widthTiles": 4,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2,
+          -5
+        ],
+        [
+          2,
+          -5
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.12,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#a85a4a",
+      "northOverhangTiles": 3.64
+    },
+    "hearth-south-two": {
+      "assetId": "hearth-south-two",
+      "label": "Lanternwell House",
+      "blendFile": "tools/sprite-studio/buildings/hearth-south-two.blend",
+      "spriteKey": "kit/buildings/hearth-south-two",
+      "emissiveKey": "kit/buildings/hearth-south-two_emissive",
+      "widthTiles": 7,
+      "depthTiles": 3,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -3.5,
+          -3
+        ],
+        [
+          3.5,
+          -3
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -3.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.96,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a6a4a",
+      "northOverhangTiles": 3.84
+    },
+    "hearth-south-three": {
+      "assetId": "hearth-south-three",
+      "label": "Wisteria Walk House",
+      "blendFile": "tools/sprite-studio/buildings/hearth-south-three.blend",
+      "spriteKey": "kit/buildings/hearth-south-three",
+      "emissiveKey": "kit/buildings/hearth-south-three_emissive",
+      "widthTiles": 9,
+      "depthTiles": 3,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -3
+        ],
+        [
+          4.5,
+          -3
+        ],
+        [
+          4.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -2.6
+        ]
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#6a4a8a",
+      "northOverhangTiles": 4.4
+    },
+    "civic-overlook-hall": {
+      "assetId": "civic-overlook-hall",
+      "label": "Civic Overlook Hall",
+      "blendFile": "tools/sprite-studio/buildings/civic-overlook-hall.blend",
+      "spriteKey": "kit/buildings/civic-overlook-hall",
+      "emissiveKey": "kit/buildings/civic-overlook-hall_emissive",
+      "widthTiles": 5,
+      "depthTiles": 4,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -2.5,
+          -4
+        ],
+        [
+          2.5,
+          -4
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          -2.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -1.4,
+          -3.6
+        ]
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#5a7a8a",
+      "northOverhangTiles": 4.38
+    },
+    "herbarium-conservatory": {
+      "assetId": "herbarium-conservatory",
+      "label": "Herbarium Conservatory",
+      "blendFile": "tools/sprite-studio/buildings/herbarium-conservatory.blend",
+      "spriteKey": "kit/buildings/herbarium-conservatory",
+      "emissiveKey": "kit/buildings/herbarium-conservatory_emissive",
+      "widthTiles": 2,
+      "depthTiles": 4,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1,
+          -4
+        ],
+        [
+          1,
+          -4
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "civic-late",
+      "roofColor": "#5a9a7a",
+      "northOverhangTiles": 2.49
+    },
+    "gardeners-toolhouse": {
+      "assetId": "gardeners-toolhouse",
+      "label": "Gardeners' Toolhouse",
+      "blendFile": "tools/sprite-studio/buildings/gardeners-toolhouse.blend",
+      "spriteKey": "kit/buildings/gardeners-toolhouse",
+      "emissiveKey": "kit/buildings/gardeners-toolhouse_emissive",
+      "widthTiles": 11,
+      "depthTiles": 4,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -5.5,
+          -4
+        ],
+        [
+          5.5,
+          -4
+        ],
+        [
+          5.5,
+          0
+        ],
+        [
+          -5.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a8a5a",
+      "northOverhangTiles": 2.49
+    },
+    "garrison-mess-hall": {
+      "assetId": "garrison-mess-hall",
+      "label": "Garrison Mess Hall",
+      "blendFile": "tools/sprite-studio/buildings/garrison-mess-hall.blend",
+      "spriteKey": "kit/buildings/garrison-mess-hall",
+      "emissiveKey": "kit/buildings/garrison-mess-hall_emissive",
+      "widthTiles": 9,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4.5,
+          -6
+        ],
+        [
+          4.5,
+          -6
+        ],
+        [
+          4.5,
+          -1
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          -4.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.52,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "shop-evening",
+      "roofColor": "#6a5a4a",
+      "northOverhangTiles": 4.04
+    },
+    "garrison-fletcher": {
+      "assetId": "garrison-fletcher",
+      "label": "Garrison Fletcher",
+      "blendFile": "tools/sprite-studio/buildings/garrison-fletcher.blend",
+      "spriteKey": "kit/buildings/garrison-fletcher",
+      "emissiveKey": "kit/buildings/garrison-fletcher_emissive",
+      "widthTiles": 3,
+      "depthTiles": 8,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -8
+        ],
+        [
+          1.5,
+          -8
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "residence-evening",
+      "roofColor": "#7a6a4a",
+      "northOverhangTiles": 2.11
+    },
+    "sump-west-bunk": {
+      "assetId": "sump-west-bunk",
+      "label": "Canal-Under Bunkhouse",
+      "blendFile": "tools/sprite-studio/buildings/sump-west-bunk.blend",
+      "spriteKey": "kit/buildings/sump-west-bunk",
+      "emissiveKey": "kit/buildings/sump-west-bunk_emissive",
+      "widthTiles": 8,
+      "depthTiles": 5,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -4,
+          -5
+        ],
+        [
+          4,
+          -5
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          -4,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -2.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -2.24,
+          -4.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a4038",
+      "northOverhangTiles": 4.44
+    },
+    "sump-tallow-vat": {
+      "assetId": "sump-tallow-vat",
+      "label": "Tallow-Vat House",
+      "blendFile": "tools/sprite-studio/buildings/sump-tallow-vat.blend",
+      "spriteKey": "kit/buildings/sump-tallow-vat",
+      "emissiveKey": "kit/buildings/sump-tallow-vat_emissive",
+      "widthTiles": 2,
+      "depthTiles": 6,
+      "floors": 2,
+      "localPolygon": [
+        [
+          -1,
+          -6
+        ],
+        [
+          1,
+          -6
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "chimneys": [
+        [
+          -0.56,
+          -5.6
+        ]
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#4a3a30",
+      "northOverhangTiles": 4.25
+    },
+    "sump-bridge-shack": {
+      "assetId": "sump-bridge-shack",
+      "label": "Toll-Arch Shack",
+      "blendFile": "tools/sprite-studio/buildings/sump-bridge-shack.blend",
+      "spriteKey": "kit/buildings/sump-bridge-shack",
+      "emissiveKey": "kit/buildings/sump-bridge-shack_emissive",
+      "widthTiles": 4,
+      "depthTiles": 3,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -2,
+          -3
+        ],
+        [
+          2,
+          -3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": -0.5,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#5a4a40",
+      "northOverhangTiles": 2.12
+    },
+    "sump-harbor-shack": {
+      "assetId": "sump-harbor-shack",
+      "label": "Bilge-Water Shack",
+      "blendFile": "tools/sprite-studio/buildings/sump-harbor-shack.blend",
+      "spriteKey": "kit/buildings/sump-harbor-shack",
+      "emissiveKey": "kit/buildings/sump-harbor-shack_emissive",
+      "widthTiles": 3,
+      "depthTiles": 5,
+      "floors": 1,
+      "localPolygon": [
+        [
+          -1.5,
+          -5
+        ],
+        [
+          1.5,
+          -5
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ],
+      "doors": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "facing": "south"
+        }
+      ],
+      "lightSchedule": "sump-allnight",
+      "roofColor": "#3a4a48",
+      "northOverhangTiles": 2.84
+    }
+  }
+}

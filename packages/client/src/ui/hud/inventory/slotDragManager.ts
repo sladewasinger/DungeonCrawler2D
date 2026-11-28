@@ -16,6 +16,8 @@ interface PointerTracker {
   readonly startX: number;
   readonly startY: number;
   readonly itemId: string;
+  holdTimer: number | null;
+  holdStarted: boolean;
   dragging: boolean;
 }
 
@@ -103,6 +105,23 @@ export class SlotDragManager {
     return !itemId && !(source.kind === KIND_SLOT && source.index < HOTBAR_SLOT_COUNT);
   }
 
+  private clearTrackerHold(tracker: PointerTracker | null): void {
+    if (!tracker) return;
+    if (tracker.holdTimer !== null) { window.clearTimeout(tracker.holdTimer); tracker.holdTimer = null; }
+    if (tracker.holdStarted) { tracker.holdStarted = false; this.actions.onUseHoldEnd?.(); }
+  }
+
+  private armHotbarHoldTimer(tracker: PointerTracker): number | null {
+    if (tracker.source.kind !== KIND_SLOT || tracker.source.index >= HOTBAR_SLOT_COUNT || this.panelOpen || !tracker.itemId) return null;
+    const slotIdx = tracker.source.index;
+    return window.setTimeout(() => {
+      if (this.tracker !== tracker || tracker.dragging) return;
+      tracker.holdTimer = null; tracker.holdStarted = true;
+      this.actions.onSelectHotbar(slotIdx);
+      this.actions.onUseHoldStart?.(slotIdx);
+    }, 150);
+  }
+
   private startPointer(e: PointerEvent, source: DragSource): void {
     e.stopPropagation();
     this.emitHover(null);
@@ -110,7 +129,13 @@ export class SlotDragManager {
     const itemId = this.itemIdFor(source);
     if (this.tryQuickChestTransfer(e, source, itemId) || this.isBusyOrWrongButton(e, source, itemId)) return;
     e.preventDefault();
-    this.tracker = { pointerId: e.pointerId, pointerType: e.pointerType, source, startX: e.clientX, startY: e.clientY, itemId: itemId ?? "", dragging: false };
+    const tracker: PointerTracker = {
+      pointerId: e.pointerId, pointerType: e.pointerType, source,
+      startX: e.clientX, startY: e.clientY, itemId: itemId ?? "",
+      holdTimer: null, holdStarted: false, dragging: false,
+    };
+    tracker.holdTimer = this.armHotbarHoldTimer(tracker);
+    this.tracker = tracker;
   }
 
   private emitHover(hit: { readonly source: DragSource; readonly el: HTMLElement } | null): void {
@@ -136,9 +161,8 @@ export class SlotDragManager {
   private advanceActiveDrag(tracker: PointerTracker, x: number, y: number): void {
     const threshold = tracker.pointerType === "touch" ? TOUCH_DRAG_THRESHOLD_PX : DRAG_THRESHOLD_PX;
     if (!tracker.dragging && Math.hypot(x - tracker.startX, y - tracker.startY) > threshold) {
-      tracker.dragging = true;
-      this.actions.onDismissInspect?.();
-      this.spawnGhost(tracker.itemId, x, y);
+      this.clearTrackerHold(tracker);
+      tracker.dragging = true; this.actions.onDismissInspect?.(); this.spawnGhost(tracker.itemId, x, y);
     }
     if (this.ghost) { this.ghost.style.left = `${x}px`; this.ghost.style.top = `${y}px`; }
   }
@@ -146,16 +170,13 @@ export class SlotDragManager {
   private handleMove(e: PointerEvent): void {
     if (e.pointerType === "mouse") this.lastPointer = { x: e.clientX, y: e.clientY };
     if (this.tracker && e.pointerId === this.tracker.pointerId && this.tracker.itemId) {
-      this.advanceActiveDrag(this.tracker, e.clientX, e.clientY);
-      return;
+      this.advanceActiveDrag(this.tracker, e.clientX, e.clientY); return;
     }
     this.updateMouseHover(e);
   }
 
   private handleTapUp(tracker: PointerTracker): void {
-    if (tracker.source.kind === KIND_SLOT && tracker.source.index < HOTBAR_SLOT_COUNT) {
-      this.actions.onSelectHotbar(tracker.source.index);
-    }
+    if (tracker.source.kind === KIND_SLOT && tracker.source.index < HOTBAR_SLOT_COUNT) this.actions.onSelectHotbar(tracker.source.index);
     if (this.panelOpen && tracker.itemId) this.actions.onInspectItem?.(tracker.source, rectForSource(tracker.source));
     else this.actions.onDismissInspect?.();
   }
@@ -172,8 +193,7 @@ export class SlotDragManager {
     const prefixId = this.slotItemFor(tracker.source)?.prefixId;
     const res = resolvePointerDrop({
       x, y, from: tracker.source, itemId: tracker.itemId, maxStack: maxStackForItem(tracker.itemId),
-      ...(prefixId ? { prefixId } : {}),
-      itemArmorSlot: getItemDef(tracker.itemId)?.armorSlot,
+      ...(prefixId ? { prefixId } : {}), itemArmorSlot: getItemDef(tracker.itemId)?.armorSlot,
       zones: measureHudZones(), slots: this.measureHudSlots(),
     });
     if (res.kind === "worldDrop") this.dispatchWorldDrop(tracker.source);
@@ -208,13 +228,14 @@ export class SlotDragManager {
 
   private spawnGhost(itemId: string, x: number, y: number): void {
     const img = domNode("img", "ow-drag-ghost");
-    img.src = getItemIconUrl(itemId);
-    img.style.left = `${x}px`; img.style.top = `${y}px`;
-    document.body.append(img);
-    this.ghost = img;
+    img.src = getItemIconUrl(itemId); img.style.left = `${x}px`; img.style.top = `${y}px`;
+    document.body.append(img); this.ghost = img;
   }
 
-  private cancelDrag(): void { this.tracker = null; this.ghost?.remove(); this.ghost = null; }
+  private cancelDrag(): void {
+    this.clearTrackerHold(this.tracker);
+    this.tracker = null; this.ghost?.remove(); this.ghost = null;
+  }
 }
 
 function hoveredSlotElAt(x: number, y: number): { readonly el: HTMLElement; readonly source: DragSource } | null {
@@ -226,9 +247,7 @@ function hoveredSlotElAt(x: number, y: number): { readonly el: HTMLElement; read
 
 function rectForSource(source: DragSource): DOMRect | undefined {
   const sel = source.kind === KIND_CHEST ? `[data-chest-slot="${source.index}"]` : (source.kind === KIND_ARMOR ? `[data-armor-slot="${source.armorSlot}"]` : `[data-slot-index="${source.index}"]`);
-  for (const el of document.querySelectorAll<HTMLElement>(sel)) {
-    if (!el.closest("[hidden]")) return el.getBoundingClientRect();
-  }
+  for (const el of document.querySelectorAll<HTMLElement>(sel)) { if (!el.closest("[hidden]")) return el.getBoundingClientRect(); }
   return undefined;
 }
 
@@ -237,28 +256,19 @@ function measureHudZones(): MeasuredZone[] {
   for (const el of document.querySelectorAll<HTMLElement>(ZONE_SELECTOR)) {
     if (el.closest("[hidden]")) continue;
     const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) continue;
-    const zone = (el.dataset.dropZone ?? "modal") as MeasuredZone["zone"];
-    out.push({ zone, rect });
+    if (rect.width > 0 && rect.height > 0) out.push({ zone: (el.dataset.dropZone ?? "modal") as MeasuredZone["zone"], rect });
   }
   return out;
 }
 
 function dispatchChestTransfer(from: DragSource, to: DragSource, actions: HudActions): boolean {
-  if (from.kind === KIND_ARMOR || to.kind === KIND_ARMOR) return false;
-  if (from.kind !== KIND_CHEST && to.kind !== KIND_CHEST) return false;
-  actions.onChestTransfer({
-    from: from.kind === KIND_CHEST ? KIND_CHEST : KIND_INV, fromSlot: from.index,
-    to: to.kind === KIND_CHEST ? KIND_CHEST : KIND_INV, toSlot: to.index,
-  });
+  if (from.kind === KIND_ARMOR || to.kind === KIND_ARMOR || (from.kind !== KIND_CHEST && to.kind !== KIND_CHEST)) return false;
+  actions.onChestTransfer({ from: from.kind === KIND_CHEST ? KIND_CHEST : KIND_INV, fromSlot: from.index, to: to.kind === KIND_CHEST ? KIND_CHEST : KIND_INV, toSlot: to.index });
   return true;
 }
 
 function dispatchInvArmorTransfer(from: DragSource, to: DragSource, actions: HudActions): void {
-  if (from.kind === KIND_ARMOR) {
-    if (to.kind === KIND_SLOT) actions.onUnequipArmor({ armorSlot: from.armorSlot, targetSlot: to.index });
-    return;
-  }
+  if (from.kind === KIND_ARMOR) { if (to.kind === KIND_SLOT) actions.onUnequipArmor({ armorSlot: from.armorSlot, targetSlot: to.index }); return; }
   if (from.kind !== KIND_SLOT) return;
   if (to.kind === KIND_SLOT) actions.onMoveSlot({ from: from.index, to: to.index });
   else if (to.kind === KIND_ARMOR) actions.onEquipArmor({ slotIndex: from.index, targetArmor: to.armorSlot });

@@ -15,8 +15,8 @@ import { ELEVATION_LIFT_PX } from "../cliffStrips.js";
 import { PlayerSpeechBubble } from "../chat/playerSpeechBubble.js";
 import { PlayerHpBar, createPlayerNameLabel } from "./playerHpBar.js";
 import {
-  BACK_BOW_DIRS, EMPTY_ARMOR, PLAYER_SOLE_OFFSET_PX, PLAYER_WATERLINE, applyCrouchDisplayStyle, attachToSlot, bowOverlayTint,
-  computePlayerCombatFx, computeSwimDip, createWaterSubmergeRig, gearLayoutFor,
+  BACK_BOW_DIRS, EMPTY_ARMOR, PLAYER_SOLE_OFFSET_PX, PLAYER_WATERLINE, applyActionPulsePose, applyCrouchDisplayStyle,
+  attachToSlot, bowOverlayTint, computePlayerCombatFx, computeSwimDip, createWaterSubmergeRig, gearLayoutFor,
   makeArmSprite, makeGroundShadow, makeHandSprite, makeShieldSprite, needsSecondaryAnimTier, nextDodgeStart,
   resolveHeroAnimTrack, resolvePlayerFacing, resolvePoseSnapshot, resolveWeaponChargeTint, skinTint,
   solveLegacyArmRigForSnap, syncBowAimGuide, syncSubmergedSprite, syncWaterSubmergeState, type ActivePose,
@@ -46,15 +46,19 @@ export class PlayerView {
   private readonly hpBar = new PlayerHpBar();
   private readonly speechBubble = new PlayerSpeechBubble();
   private readonly label: Text;
+  private readonly showNameLabel: boolean;
   private appearanceKey = "";
   private spriteKey = "";
   private cacheRev = -1;
   private sprites: CharacterSpriteSet;
   private lastFacing: { readonly dir: FacingDir; readonly flipX: boolean } = { dir: "south", flipX: false };
   private dodgeStartSec: number | null = null;
+  private itemUsePose: { readonly kind: "bandage" | "eat" | "drink"; readonly progress: number } | null = null;
+  private relicLiftUntilSec = 0;
   private readonly gaitClock = createGaitClock();
 
-  constructor(snap: PlayerSnapshot) {
+  constructor(snap: PlayerSnapshot, opts?: { readonly showNameLabel?: boolean | undefined }) {
+    this.showNameLabel = opts?.showNameLabel !== false;
     const appearance = snap.appearance ?? DEFAULT_APPEARANCE;
     const armor = snap.armor ?? EMPTY_ARMOR;
     this.appearanceKey = characterCacheKey(appearance, armor);
@@ -71,6 +75,7 @@ export class PlayerView {
     this.offhandGroup.addChild(this.offhandSprite, this.offhandHandSprite);
     this.offhandGroup.visible = false; this.offhandGroup.zIndex = 2;
     this.label = createPlayerNameLabel(snap.name);
+    this.label.visible = this.showNameLabel;
     this.webOverlay.zIndex = 4; this.frontSlot.addChild(this.webOverlay);
     this.actorGroup.addChild(this.backSlot, this.body, this.frontSlot);
     const w = this.waterRig;
@@ -88,11 +93,17 @@ export class PlayerView {
     this.syncAppearanceSet(snap);
     if (this.sprites.ensureSecondary && needsSecondaryAnimTier(snap)) this.sprites.ensureSecondary();
     this.syncBodyTransform(snap, timeSec);
+    applyActionPulsePose({
+      actorGroup: this.actorGroup, timeSec, relicLiftUntilSec: this.relicLiftUntilSec, itemUsePose: this.itemUsePose,
+    });
     const gait = advanceGaitClock(this.gaitClock, { x: snap.x, y: snap.y, moving: snap.moving, sprinting: Boolean(snap.sprinting), airborne: (snap.jumpZ ?? 0) > 0.03 });
     const activePose = this.syncPose(snap, timeSec, gait.phase);
     this.syncSubmerged(Boolean(snap.inDeepWater && (snap.jumpZ ?? 0) <= 0.03));
     this.syncGear({ snap, active: activePose, timeSec, gaitPhase: gait.phase });
   }
+
+  setItemUsePose(pose: { readonly kind: "bandage" | "eat" | "drink"; readonly progress: number } | null): void { this.itemUsePose = pose; }
+  triggerRelicLift(timeSec: number): void { this.relicLiftUntilSec = timeSec + 1.1; }
 
   private applyBodyMetrics(): void {
     const scale = this.sprites.worldScale ?? CHARACTER_WORLD_SCALE;
@@ -152,12 +163,7 @@ export class PlayerView {
     this.applyBodyMetrics();
   }
 
-  dispose(): void {
-    releaseCharacterSpriteSet(this.spriteKey);
-    this.spriteKey = "";
-    this.label.destroy();
-    this.root.destroy({ children: true });
-  }
+  dispose(): void { releaseCharacterSpriteSet(this.spriteKey); this.spriteKey = ""; this.label.destroy(); this.root.destroy({ children: true }); }
 
   private syncPose(snap: PlayerSnapshot, timeSec: number, gaitPhase: number): ActivePose {
     if (this.label.text !== snap.name) this.label.text = snap.name;
@@ -183,10 +189,9 @@ export class PlayerView {
     if (hideGear) { this.hideAllGearAndArms(); return; }
     const visual = getHeldWeaponVisual(snap.heldItem, timeSec, snap.bowCharge);
     const layout = gearLayoutFor({ snap, visual, timeSec, is3d: Boolean(this.sprites.is3d), active, gaitPhase });
-    const handTint = skinTint(appearance.skin);
     const showHands = !this.sprites.is3d;
-    this.syncMainHand({ snap, active, tint: handTint, visual, main: layout.main, showGripHands: showHands });
-    this.syncOffhand({ tint: handTint, off: layout.offhand, timeSec, showHand: showHands });
+    this.syncMainHand({ snap, active, tint: skinTint(appearance.skin), visual, main: layout.main, showGripHands: showHands });
+    this.syncOffhand({ tint: skinTint(appearance.skin), off: layout.offhand, timeSec, showHand: showHands });
     this.syncShield(layout.shield, snap.armor?.offhand);
     if (this.sprites.is3d) { this.rightArmSprite.visible = false; this.leftArmSprite.visible = false; return; }
     const rig = solveLegacyArmRigForSnap({ snap, active, layout, visual });
@@ -195,8 +200,7 @@ export class PlayerView {
 
   private hideAllGearAndArms(): void {
     this.heldGroup.visible = false; this.bowOverlaySprite.visible = false; this.offhandGroup.visible = false;
-    this.shieldSprite.visible = false;
-    this.rightArmSprite.visible = false; this.leftArmSprite.visible = false;
+    this.shieldSprite.visible = false; this.rightArmSprite.visible = false; this.leftArmSprite.visible = false;
   }
 
   private syncShield(shield: ShieldPlacement, offhandId?: string | null): void {

@@ -1,7 +1,7 @@
 /** Four progressed armor sets (Moss Stalker, Autumn Ranger, Iron Knight, Shadowsteel) with recolored 3D layers. */
-import type { ItemCategory, ItemDef } from "./catalog.js";
+import { CAT_ARMOR } from "@dc2d/contracts";
+import type { ItemDef } from "./catalog.js";
 
-const CAT_ARMOR: ItemCategory = "armor";
 const ASSET_HOOD = "armor-head-leather-hood";
 const ASSET_CHEST = "armor-chest-leather-tunic";
 const ASSET_SLEEVES = "armor-chest-sleeves";

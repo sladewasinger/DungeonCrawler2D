@@ -8,8 +8,10 @@ import { findTilePath } from "./pathfinding.js";
 class RiverBarrierCache extends WorldChunkCache {
   override tileAt(wx: number, wy: number) {
     if (Math.floor(wx) === 10) return { ground: GroundKind.DeepWater, elevation: 0, stairs: false };
-    return super.tileAt(wx, wy);
+    if (Math.floor(wx) === 11 && Math.floor(wy) === 0) return { ground: GroundKind.DeepWater, elevation: 0, stairs: false };
+    return { ground: GroundKind.Grass, elevation: 0, stairs: false };
   }
+  override propsNear() { return []; }
 }
 
 class ShallowFordRiverCache extends WorldChunkCache {
@@ -18,7 +20,19 @@ class ShallowFordRiverCache extends WorldChunkCache {
       const ground = Math.floor(wy) === 2 ? GroundKind.ShallowWater : GroundKind.DeepWater;
       return { ground, elevation: 0, stairs: false };
     }
-    return super.tileAt(wx, wy);
+    return { ground: GroundKind.Grass, elevation: 0, stairs: false };
+  }
+  override propsNear() { return []; }
+}
+
+class DaisStairCache extends WorldChunkCache {
+  override tileAt(wx: number, wy: number) {
+    const tx = Math.floor(wx); const ty = Math.floor(wy);
+    if (tx >= -13 && tx <= -7 && ty >= -13 && ty <= -7) {
+      const stairs = tx >= -10 && tx <= -9 && ty === -7;
+      return { ground: GroundKind.MossStone, elevation: stairs ? 0 : 1, stairs };
+    }
+    return { ground: GroundKind.Grass, elevation: 0, stairs: false };
   }
   override propsNear() { return []; }
 }
@@ -57,7 +71,7 @@ describe("pathfinding", () => {
   });
 
   it("navigates stairs, jumps 1-tile ledges, and blocks sheer 2-tile cliffs", () => {
-    const cache = new WorldChunkCache(1337);
+    const cache = new DaisStairCache(1337);
     const res = findTilePath({
       cache, startX: -7.5, startY: -5.5, goalX: -7.5, goalY: -8.5, maxRadiusTiles: 8,
     });
@@ -95,7 +109,7 @@ describe("pathfinding", () => {
 
   it("routes around POI chests and campfires without stepping through their colliders", () => {
     const cache = new WorldChunkCache(1337);
-    const poi = findChunkPoi(1337, 1, 0);
+    const poi = findChunkPoi(1337, 5, 0);
     expect(poi).not.toBeNull();
     if (!poi) return;
     const fireCenter = propFootprintCenter({ kind: PropKind.Campfire, x: poi.centerX, y: poi.centerY + 0.8 });

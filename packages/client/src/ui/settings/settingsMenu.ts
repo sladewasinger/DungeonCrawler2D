@@ -1,15 +1,17 @@
-/** Unified desktop & mobile Settings modal (Video/Gore, Audio, Controls, Character & Session). */
-import { QUALITY_PRESETS, type QualityPresetId } from "@dc2d/content";
+/** Unified desktop & mobile Pause-style tabbed Settings modal (Home, Graphics, Gameplay, Audio, Controls). */
+import { type QualityPresetId } from "@dc2d/content";
 import type { AudioEngine } from "../../audio/audioEngine.js";
 import type { AudioPrefs } from "../../audio/audioPrefs.js";
 import { loadGoreLevel, saveGoreLevel, type GoreLevel } from "../../render/combat/gore/gorePrefs.js";
-import { isFullscreenActive, isFullscreenSupported, onFullscreenChange, toggleFullscreen } from "../fullscreen.js";
+import { isFullscreenActive, onFullscreenChange } from "../fullscreen.js";
 import { formatRelativeZoom, sanitizeCameraZoom } from "./cameraZoom.js";
-import {
-  makeChoiceRow, makeNode, makePillBtn, makeSection, makeSliderRow, makeToggleRow,
-} from "./settingsControls.js";
+import { makeNode, makePillBtn, makeSection, makeSliderRow, type makeChoiceRow } from "./settingsControls.js";
 import { loadSettingsPrefs, saveSettingsPrefs, type SettingsPrefs } from "./settingsPrefs.js";
 import { ensureSettingsStyles } from "./settingsStyles.js";
+import {
+  buildConfirmRespawnPanel, buildControlsPanel, buildGameplayPanel,
+  buildGraphicsPanel, buildHomePausePanel, type SettingsViewId,
+} from "./settingsTabs.js";
 
 export interface SettingsCallbacks {
   readonly audio: AudioEngine;
@@ -22,31 +24,16 @@ export interface SettingsCallbacks {
   readonly onToggleCharacter: () => void;
   readonly onRespawn: () => void;
   readonly onReturnToTitle: () => void;
+  readonly onResetLocalWorld?: (() => void) | undefined;
   readonly onPrefsChange: (prefs: SettingsPrefs) => void;
   readonly onOpenChange?: ((open: boolean) => void) | undefined;
 }
 
-const QUALITY_CHOICES: readonly { readonly id: QualityPresetId; readonly label: string }[] = [
-  { id: "high", label: QUALITY_PRESETS.high.label },
-  { id: "balanced", label: QUALITY_PRESETS.balanced.label },
-  { id: "performance", label: QUALITY_PRESETS.performance.label },
-];
-
-const GORE_CHOICES: readonly { readonly id: GoreLevel; readonly label: string }[] = [
-  { id: "full", label: "Full" },
-  { id: "reduced", label: "Reduced" },
-  { id: "off", label: "Off" },
-];
-
-const CROUCH_CHOICES: readonly { readonly id: "toggle" | "hold"; readonly label: string }[] = [
-  { id: "toggle", label: "Toggle (C)" },
-  { id: "hold", label: "Hold (C)" },
-];
-
-const CLS_ROW = "ow-settings-row";
-
 export class SettingsMenu {
   private readonly backdrop: HTMLDivElement;
+  private readonly modal: HTMLElement;
+  private readonly navTabs: HTMLDivElement;
+  private readonly bodySlot: HTMLDivElement;
   private prefs: SettingsPrefs = loadSettingsPrefs();
   private readonly muteBtn: HTMLButtonElement;
   private readonly fsBtn: HTMLButtonElement | null;
@@ -54,32 +41,87 @@ export class SettingsMenu {
   private readonly musicRow: ReturnType<typeof makeSliderRow>;
   private readonly sfxRow: ReturnType<typeof makeSliderRow>;
   private readonly qualityChoice: ReturnType<typeof makeChoiceRow<QualityPresetId>>;
+  private readonly panels: Readonly<Record<SettingsViewId, HTMLElement>>;
+  private readonly tabButtons = new Map<SettingsViewId, HTMLButtonElement>();
   private open = false;
 
   constructor(host: HTMLElement, private readonly cb: SettingsCallbacks) {
     ensureSettingsStyles();
-    this.backdrop = makeNode("div", "ow-settings-backdrop");
-    this.backdrop.hidden = true;
-    const modal = makeNode("section", "ow-settings-modal");
-    modal.setAttribute("aria-label", "Settings");
+    this.backdrop = makeNode("div", "ow-settings-backdrop"); this.backdrop.hidden = true;
+    this.modal = makeNode("section", "ow-settings-modal");
+    this.modal.setAttribute("aria-label", "Settings");
 
-    const { sec: videoSec, qualityChoice, fsBtn, zoomVal } = this.buildVideoSection();
-    this.qualityChoice = qualityChoice;
-    this.fsBtn = fsBtn;
-    this.zoomValEl = zoomVal;
+    const hooks = this.makeHooks();
+    const gfx = buildGraphicsPanel(hooks);
+    this.qualityChoice = gfx.qualityChoice; this.fsBtn = gfx.fsBtn; this.zoomValEl = gfx.zoomVal;
+    const game = buildGameplayPanel(hooks);
+    const aud = this.buildAudioSection();
+    this.muteBtn = aud.muteBtn; this.musicRow = aud.musicRow; this.sfxRow = aud.sfxRow;
 
-    const { sec: audioSec, muteBtn, musicRow, sfxRow } = this.buildAudioSection();
-    this.muteBtn = muteBtn;
-    this.musicRow = musicRow;
-    this.sfxRow = sfxRow;
-
-    modal.append(this.buildHeader(), this.buildSessionSection(), videoSec, audioSec, this.buildControlsSection());
-    this.backdrop.append(modal);
+    this.panels = {
+      home: buildHomePausePanel(hooks),
+      graphics: gfx.sec,
+      gameplay: game.sec,
+      audio: aud.sec,
+      controls: buildControlsPanel(),
+      confirmRespawn: buildConfirmRespawnPanel(hooks),
+    };
+    this.navTabs = this.buildTabStrip();
+    this.bodySlot = makeNode("div", "ow-settings-body");
+    const shell = makeNode("div", "ow-settings-shell");
+    shell.append(this.navTabs, this.bodySlot);
+    this.modal.append(this.buildHeader(), shell);
+    this.backdrop.append(this.modal);
     this.backdrop.addEventListener("pointerdown", (e) => { if (e.target === this.backdrop) this.setOpen(false); });
     host.append(this.backdrop);
     onFullscreenChange(() => this.syncFs());
     this.syncAudioUi(cb.audio.getPrefs());
     this.syncFs();
+    this.showView("home");
+  }
+
+  private makeHooks() {
+    const resetBtn = this.cb.isLocalDebug
+      ? makeResetWorldButton(() => { this.cb.onResetLocalWorld?.(); this.setOpen(false); })
+      : null;
+    return {
+      prefs: () => this.prefs, goreLevel: () => loadGoreLevel(), isLocalDebug: this.cb.isLocalDebug,
+      initialZoom: this.cb.initialZoom, parentHost: this.backdrop, resetBtn,
+      onUpdatePrefs: (p: Partial<SettingsPrefs>) => this.updatePrefs(p),
+      onSetQuality: this.cb.onSetQuality,
+      onSetGoreLevel: (l: GoreLevel) => { saveGoreLevel(l); this.cb.onSetGoreLevel(l); },
+      onZoom: this.cb.onZoom,
+      onNavigate: (v: SettingsViewId) => this.showView(v),
+      onResume: () => this.setOpen(false),
+      onToggleCharacter: this.cb.onToggleCharacter,
+      onReturnToTitle: this.cb.onReturnToTitle,
+      onRespawn: this.cb.onRespawn,
+    };
+  }
+
+  private buildHeader(): HTMLDivElement {
+    const head = makeNode("div", "ow-settings-head");
+    const title = makeNode("span", ""); title.textContent = "Pause & Settings";
+    head.append(title, makePillBtn("Close", () => this.setOpen(false)));
+    return head;
+  }
+
+  private buildTabStrip(): HTMLDivElement {
+    const strip = makeNode("div", "ow-settings-tabs");
+    const homeBtn = makePillBtn("Overview", () => this.showView("home"), "ow-settings-tab");
+    this.tabButtons.set("home", homeBtn);
+    strip.append(homeBtn);
+    for (const [id, label] of [["graphics", "Graphics"], ["gameplay", "Gameplay"], ["audio", "Audio"], ["controls", "Controls"]] as const) {
+      const b = makePillBtn(label, () => this.showView(id), "ow-settings-tab");
+      this.tabButtons.set(id, b);
+      strip.append(b);
+    }
+    return strip;
+  }
+
+  private showView(next: SettingsViewId): void {
+    for (const [id, btn] of this.tabButtons) btn.dataset.active = String(id === next || (next === "confirmRespawn" && id === "home"));
+    this.bodySlot.replaceChildren(this.panels[next]);
   }
 
   currentPrefs(): SettingsPrefs { return this.prefs; }
@@ -90,13 +132,13 @@ export class SettingsMenu {
     const changed = this.open !== next;
     this.open = next;
     this.backdrop.hidden = !next;
-    if (next) this.syncAudioUi(this.cb.audio.getPrefs());
+    if (next) { this.showView("home"); this.syncAudioUi(this.cb.audio.getPrefs()); }
     if (changed) this.cb.onOpenChange?.(next);
   }
 
-  syncExternalState(quality: QualityPresetId, zoom: number): void {
+  syncExternalState(quality: QualityPresetId, zoom: number, baseline?: number): void {
     this.qualityChoice.setActive(quality);
-    this.zoomValEl.textContent = formatRelativeZoom(zoom);
+    this.zoomValEl.textContent = formatRelativeZoom(zoom, baseline);
     this.syncFs();
   }
 
@@ -107,89 +149,11 @@ export class SettingsMenu {
     saveSettingsPrefs(this.prefs);
   }
 
-  private buildHeader(): HTMLDivElement {
-    const head = makeNode("div", "ow-settings-head");
-    const title = makeNode("span", "");
-    title.textContent = "Settings";
-    head.append(title, makePillBtn("Close", () => this.setOpen(false)));
-    return head;
-  }
-
-  private buildSessionSection(): HTMLDivElement {
-    const sec = makeSection("Hero & Session");
-    const row = makeNode("div", "ow-settings-actions");
-    row.append(
-      makePillBtn("Change Hero", () => { this.setOpen(false); this.cb.onToggleCharacter(); }),
-      makePillBtn("Respawn", () => { this.setOpen(false); this.cb.onRespawn(); }, "ow-settings-danger"),
-      makePillBtn("Title Screen", () => { this.setOpen(false); this.cb.onReturnToTitle(); }),
-    );
-    sec.append(row);
-    return sec;
-  }
-
-  private buildVideoSection() {
-    const sec = makeSection("Video & Graphics");
-    const qualityChoice = makeChoiceRow({
-      label: "Quality", choices: QUALITY_CHOICES, activeId: this.prefs.quality,
-      onSelect: (id) => { this.updatePrefs({ quality: id }); this.cb.onSetQuality(id); },
-    });
-    const goreChoice = makeChoiceRow({
-      label: "Gore", choices: GORE_CHOICES, activeId: loadGoreLevel(),
-      onSelect: (lvl) => { saveGoreLevel(lvl); this.cb.onSetGoreLevel(lvl); },
-    });
-    const zoomControl = this.buildZoomRow();
-    const fpsToggle = makeToggleRow("Show FPS", this.prefs.showFps, (val) => this.updatePrefs({ showFps: val }));
-    const pingToggle = makeToggleRow("Show Ping", this.prefs.showPing, (val) => this.updatePrefs({ showPing: val }));
-    sec.append(qualityChoice.row, goreChoice.row, zoomControl.row, fpsToggle.row, pingToggle.row);
-    const fsBtn = this.appendOptionalVideoRows(sec);
-    return { sec, qualityChoice, fsBtn, zoomVal: zoomControl.zoomVal };
-  }
-
-  private appendOptionalVideoRows(sec: HTMLDivElement): HTMLButtonElement | null {
-    if (this.cb.isLocalDebug) {
-      const hb = makeToggleRow("Debug Hitboxes", this.prefs.showHitboxes, (val) => this.updatePrefs({ showHitboxes: val }));
-      sec.append(hb.row);
-    }
-    if (!isFullscreenSupported()) return null;
-    const row = makeNode("div", CLS_ROW);
-    const lbl = makeNode("span", "");
-    lbl.textContent = "Fullscreen";
-    const fsBtn = makePillBtn("Toggle", () => void toggleFullscreen());
-    row.append(lbl, fsBtn);
-    sec.append(row);
-    return fsBtn;
-  }
-
-  private buildZoomRow() {
-    const row = makeNode("div", CLS_ROW);
-    const lbl = makeNode("span", "");
-    lbl.textContent = "Camera Zoom";
-    const grp = makeNode("div", "ow-settings-actions");
-    const zoomVal = makeNode("span", "ow-settings-zoom-val");
-    zoomVal.textContent = formatRelativeZoom(this.cb.initialZoom);
-    grp.append(
-      makePillBtn("−", () => {
-        const next = this.cb.onZoom(1 / 1.18);
-        zoomVal.textContent = formatRelativeZoom(next);
-        this.updatePrefs({ cameraZoom: next });
-      }, "ow-zoom-btn"),
-      zoomVal,
-      makePillBtn("+", () => {
-        const next = this.cb.onZoom(1.18);
-        zoomVal.textContent = formatRelativeZoom(next);
-        this.updatePrefs({ cameraZoom: next });
-      }, "ow-zoom-btn"),
-    );
-    row.append(lbl, grp);
-    return { row, zoomVal };
-  }
-
   private buildAudioSection() {
     const sec = makeSection("Audio");
     const prefs = this.cb.audio.getPrefs();
-    const row = makeNode("div", CLS_ROW);
-    const lbl = makeNode("span", "");
-    lbl.textContent = "Sound";
+    const row = makeNode("div", "ow-settings-row");
+    const lbl = makeNode("span", ""); lbl.textContent = "Sound";
     const muteBtn = makePillBtn("Mute All", () => {
       const cur = this.cb.audio.getPrefs();
       this.updateAudio({ muted: !cur.muted });
@@ -199,17 +163,6 @@ export class SettingsMenu {
     const sfxRow = makeSliderRow("SFX", prefs.sfx, (v) => this.updateAudio({ sfx: v }));
     sec.append(row, musicRow.row, sfxRow.row);
     return { sec, muteBtn, musicRow, sfxRow };
-  }
-
-  private buildControlsSection(): HTMLDivElement {
-    const sec = makeSection("Controls");
-    const autoAim = makeToggleRow("Mobile Auto-Aim", this.prefs.autoAim, (val) => this.updatePrefs({ autoAim: val }));
-    const crouchChoice = makeChoiceRow({
-      label: "Crouch Key", choices: CROUCH_CHOICES, activeId: this.prefs.crouchMode,
-      onSelect: (mode) => { crouchChoice.setActive(mode); this.updatePrefs({ crouchMode: mode }); },
-    });
-    sec.append(autoAim.row, crouchChoice.row);
-    return sec;
   }
 
   private updateAudio(patch: Partial<AudioPrefs>): void {
@@ -237,4 +190,22 @@ export class SettingsMenu {
     this.fsBtn.dataset.active = String(active);
     this.fsBtn.textContent = active ? "Exit FS" : "Enter FS";
   }
+}
+
+const RESET_WORLD_LABEL = "Reset Local World";
+
+export function makeResetWorldButton(onConfirm: () => void): HTMLButtonElement {
+  let armed = false;
+  let timer: number | null = null;
+  const btn = makePillBtn(RESET_WORLD_LABEL, () => {
+    if (!armed) {
+      armed = true; btn.textContent = "Confirm Reset?";
+      timer = window.setTimeout(() => { armed = false; btn.textContent = RESET_WORLD_LABEL; }, 4000);
+      return;
+    }
+    if (timer !== null) window.clearTimeout(timer);
+    armed = false; btn.textContent = RESET_WORLD_LABEL;
+    onConfirm();
+  }, "ow-settings-danger ow-reset-world-btn");
+  return btn;
 }

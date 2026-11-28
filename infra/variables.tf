@@ -65,3 +65,10 @@ variable "server_log_retention_days" {
     error_message = "server_log_retention_days must be a supported CloudWatch Logs retention period."
   }
 }
+
+variable "origin_verify_secret" {
+  description = "Optional shared secret sent by CloudFront via X-Origin-Verify to the game server origin."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

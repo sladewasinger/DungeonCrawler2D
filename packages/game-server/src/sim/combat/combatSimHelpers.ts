@@ -1,9 +1,9 @@
 /** Extracted combat movement multipliers, active swing pass dispatch, and input buffer helpers. */
-import { getItemDef, isBowItem, resolveItemInstance } from "@dc2d/content";
+import { aggregatePerkModifiers, computeMasteryBonuses, getItemDef, isBowItem, resolveItemInstance } from "@dc2d/content";
 import {
-  BOW_MAX_CHARGE_SEC, COMBAT_TUNING, MELEE_FEEL_TUNING, PARRY_STAGGER_SEC, STEALTH_TUNING, WorldChunkCache,
-  computeCharacterMoveMultiplier, evaluateBowShot, isInSanctuary, isInWorldSanctuary, isSharpWeapon,
-  playerFootSegment, resolveMovement, resolveWeaponArchetype,
+  BOW_MAX_CHARGE_SEC, COMBAT_TUNING, MELEE_FEEL_TUNING, PARRY_STAGGER_SEC, STEALTH_TUNING, SURVIVAL_BUFF_TUNING, WorldChunkCache,
+  clamp, computeCharacterMoveMultiplier, evaluateBowShot, isInSanctuary, isInWorldSanctuary, isSharpWeapon,
+  masteryLevelMap, playerFootSegment, resolveMovement, resolveWeaponArchetype,
   type GoreStyle, type SlotItem, type WorldEvent,
 } from "@dc2d/engine";
 import { applyIncomingPlayerHit, resolveMeleeHits, type CombatPlayerRef } from "../combatActions.js";
@@ -23,17 +23,23 @@ export function isBowItemId(heldId: string | null): boolean {
   return isBowItem(heldId);
 }
 
-function extractHeldInfo(held: string | SlotItem | null): { readonly itemId: string | null; readonly prefixId?: string | undefined } {
+function extractHeldInfo(held: string | SlotItem | null): { readonly itemId: string | null; readonly prefixId?: string | undefined; readonly upgradeLevel?: number | undefined } {
   if (typeof held === "string") return { itemId: held };
-  return held ? { itemId: held.itemId, prefixId: held.prefixId } : { itemId: null };
+  return held ? { itemId: held.itemId, prefixId: held.prefixId, upgradeLevel: held.upgradeLevel } : { itemId: null };
 }
 
-function buildDefMeleeStats(def: NonNullable<ReturnType<typeof getItemDef>>, prefixId: string | undefined, archetype: ReturnType<typeof resolveWeaponArchetype>) {
+function buildDefMeleeStats(
+  def: NonNullable<ReturnType<typeof getItemDef>>,
+  prefixId: string | undefined,
+  opts: { readonly archetype: ReturnType<typeof resolveWeaponArchetype>; readonly upgradeLevel?: number | undefined },
+) {
   const res = resolveItemInstance(def.id, prefixId);
+  const lv = Math.max(0, Math.min(3, Math.floor(opts.upgradeLevel ?? 0)));
+  const scaledDmg = res.damage > 0 ? Math.round(res.damage * (1 + lv * 0.15)) : DEFAULT_MELEE_STATS.damage;
   return {
-    archetype,
+    archetype: opts.archetype,
     cost: res.staminaCost || DEFAULT_MELEE_STATS.cost,
-    damage: res.damage || DEFAULT_MELEE_STATS.damage,
+    damage: scaledDmg,
     range: def.range || DEFAULT_MELEE_STATS.range,
     halfArc: (def.arcRad || 1.5) * 0.5,
     gore: def.goreStyle || DEFAULT_MELEE_STATS.gore,
@@ -42,10 +48,10 @@ function buildDefMeleeStats(def: NonNullable<ReturnType<typeof getItemDef>>, pre
 }
 
 function meleeStatsFor(held: string | SlotItem | null) {
-  const { itemId, prefixId } = extractHeldInfo(held);
+  const { itemId, prefixId, upgradeLevel } = extractHeldInfo(held);
   const def = itemId ? getItemDef(itemId) : undefined;
   const archetype = resolveWeaponArchetype(itemId, def?.weaponArchetype);
-  return def ? buildDefMeleeStats(def, prefixId, archetype) : { ...DEFAULT_MELEE_STATS, archetype };
+  return def ? buildDefMeleeStats(def, prefixId, { archetype, upgradeLevel }) : { ...DEFAULT_MELEE_STATS, archetype };
 }
 
 function resolveServerSwingState(p: CombatPlayerRef) {
@@ -98,7 +104,9 @@ export function buildPlayerCombatExtras(p: CombatPlayerRef, cache?: WorldChunkCa
     blocking: c.blocking, dodging: c.dodgeTimer > 0, invulnTimer: c.invulnTimer, staggerTimer: c.staggerTimer,
     bleedTimer: c.bleedTimer, burnTimer: c.burnTimer, poisonTimer: c.poisonTimer, poisonLocked: c.poisonLocked,
     webSlowTimer: c.webSlowTimer, webStick: Number(c.webStick.toFixed(2)), cocoonProgress: Number(c.cocoonProgress.toFixed(2)),
-    hitTimer: c.hitTimer, respawnTimer: c.respawnTimer, wellFedTimer: c.wellFedTimer, restedTimer: c.restedTimer,
+    hitTimer: c.hitTimer, respawnTimer: c.respawnTimer,
+    wellFedTimer: c.wellFedTimer, invigoratedTimer: c.invigoratedTimer, restedTimer: c.restedTimer, hotTimer: c.hotTimer,
+    hearthWarmProgress: clamp(c.hearthWarmSec / SURVIVAL_BUFF_TUNING.restedChargeSec, 0, 1),
     inSanctuary: cache ? isInWorldSanctuary(cache, p.x, p.y) : isInSanctuary(p.x, p.y), ...buildGearCombatExtras(p),
   };
 }
@@ -182,9 +190,11 @@ export function runSwingActivePass(opts: {
   }
   if (sw.harvested) return;
   sw.harvested = true;
+  const harvBonus = (aggregatePerkModifiers(p.progression?.chosenPerks ?? []).harvestPowerMult ?? 0)
+    + computeMasteryBonuses(masteryLevelMap(p.progression)).harvestPowerMult;
   harvester.hitHarvestableInSector({
     cache, loot: ecology.loot, attacker: p, range: sw.range, halfArcRad: sw.halfArcRad,
-    toolKind: sw.moveset.harvestKind, toolPower: sw.harvestPower, timeSec, events,
+    toolKind: sw.moveset.harvestKind, toolPower: Math.round(sw.harvestPower * (1 + harvBonus)), timeSec, events,
   });
 }
 
@@ -196,7 +206,7 @@ export function applyCreatureStrikeToPlayer(opts: {
   applyIncomingPlayerHit({
     cache: opts.cache, target: opts.hitPlayer, attackerOrigin: opts.entity, attackerId: opts.entity.id, rawDamage: Math.round(spec.damage * opts.entity.damageMult),
     goreStyle: spec.goreStyle, attackerIsPlayer: false, events: opts.events, appliesPoison: opts.entity.kind === "spider",
-    shakePx: opts.entity.kind === "golem" ? 3.5 : undefined,
+    shakePx: opts.entity.kind === "golem" || opts.entity.kind === "warden-boss" ? 3.5 : undefined,
     onParry: () => {
       opts.entity.staggerTimer = PARRY_STAGGER_SEC;
       opts.entity.parried = true;

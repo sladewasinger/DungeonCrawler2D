@@ -6,6 +6,8 @@ export {
   CHUNK_SIZE,
   GROUND_KIND_VALUES,
   GroundKind,
+  INTERIOR_IDS,
+  NPC_KINDS,
   PROP_KIND_VALUES,
   PropKind,
   TILE_PX,
@@ -16,7 +18,10 @@ export type {
   EffectAction,
   EffectRule,
   EffectTrigger,
+  InteriorId,
+  NpcKind,
   PropSpec,
+  ZoneKind,
 } from "@dc2d/contracts";
 export {
   chunkKey,
@@ -50,6 +55,9 @@ export {
   JUMP_GRAVITY_TILES_PER_SEC2,
   JUMP_VELOCITY_TILES_PER_SEC,
   JUMP_VISUAL_PX_PER_TILE,
+  MAX_TERRACE_ELEVATION,
+  SWIM_JUMP_STAMINA_COST,
+  canSwimJumpNow,
   stepJumpArc,
 } from "./world/jumpPhysics.js";
 export type { JumpState } from "./world/jumpPhysics.js";
@@ -106,7 +114,7 @@ export {
   ArmorSlotKeySchema, ChatEntrySchema, ClientAdminSchema, ClientChatSchema, ClientDropItemSchema,
   ClientMessageSchema, ClientPingSchema, ClientUseItemSchema, DiscoveryStateSchema, GoreStyleSchema, GoreSubstanceSchema,
   GroundLootSnapshotSchema, InventorySnapshotSchema, PROTOCOL_VERSION, PlayerBubbleSchema,
-  ProjectileSnapshotSchema, ServerMessageSchema, ServerPongSchema, WorldChestSnapshotSchema,
+  ProjectileSnapshotSchema, ServerMessageSchema, ServerPongSchema, SlotItemSchema, WorldChestSnapshotSchema,
   WorldEntitySnapshotSchema, WorldEventSchema, WorldWebSnapshotSchema,
 } from "./net/protocol.js";
 export { CHAT_BUBBLE_DURATION_SEC, MAX_CHAT_LENGTH, PROXIMITY_CHAT_RADIUS, PROXIMITY_SHOUT_RADIUS } from "./net/chatSchemas.js";
@@ -211,12 +219,32 @@ export {
 } from "./survival/harvestRules.js";
 export type { HarvestDropSpec, HarvestNodeSpec } from "./survival/harvestRules.js";
 export {
-  STRUCTURE_KINDS, STRUCTURE_SPECS, canPlaceStructure, structureToChunkProp, structureToPointLight,
+  PALISADE_MAX_HP, STRUCTURE_KINDS, STRUCTURE_SPECS, canPlaceStructure,
+  structureToChunkProp, structureToPointLight, validateStructurePlacement,
 } from "./survival/campBuilding.js";
-export type { PlacedStructureRecord, StructureKind, StructureSpec } from "./survival/campBuilding.js";
-export { SURVIVAL_BUFF_TUNING, computeSurvivalRegen } from "./survival/survivalBuffs.js";
+export type { PlacedStructureRecord, StructureKind, StructurePlacementReason, StructurePlacementValidation, StructureSpec } from "./survival/campBuilding.js";
+export { SURVIVAL_BUFF_TUNING, applyWellFedDuration, computeSurvivalRegen } from "./survival/survivalBuffs.js";
 export { WorldDeltaOverlay } from "./survival/worldDeltas.js";
-export type { DepletedPropDelta, WorldDeltaSnapshot } from "./survival/worldDeltas.js";
-export {
-  ClientPlaceStructureSchema, ClientSetRespawnBedSchema, DepletedPropSchema, PlacedStructureSchema, WorldDeltaSnapshotSchema,
-} from "./net/worldDeltaSchemas.js";
+export type { ChunkWorldDelta, DepletedPropDelta, WorldDeltaPatch, WorldDeltaSnapshot } from "./survival/worldDeltas.js";
+export { ChunkWorldDeltaSchema, ClientDismantleStructureSchema, ClientPlaceStructureSchema, ClientSetRespawnBedSchema, DepletedPropSchema, PlacedStructureSchema, WorldDeltaPatchSchema, WorldDeltaSnapshotSchema } from "./net/worldDeltaSchemas.js";
+export * from "./world/fog/fogOfWar.js";
+export * from "./world/pois/safeRoomLayout.js";
+export * from "./world/city/cityLayout.js";
+export * from "./world/city/cityGenerator.js";
+export * from "./world/city/interiorLayouts.js";
+export * from "./world/city/navigation/townNavigation.js";
+export * from "./world/city/navigation/npcRouteSim.js";
+export * from "./world/city/dressing/goldenBlock.js";
+export * from "./world/city/dressing/townDressingTypes.js";
+export * from "./world/city/dressing/townDressing.js";
+export * from "./city/minigames.js";
+export * from "./inventory/stashOps.js";
+export * from "./inventory/upgradeOps.js";
+export * from "./net/hubSchemas.js";
+export * from "./net/citySchemas.js";
+export * from "./net/progressionSchemas.js";
+export * from "./progression/xpRules.js";
+export * from "./progression/floorClock.js";
+export * from "./world/pois/stairwellLayout.js";
+export type { ArmorUpgradeMap } from "./inventory/slotModel.js";
+export { SANCTUARY_CITY_HALF_SIZE as COMBAT_SANCTUARY_HALF_SIZE } from "./combat/combatRules.js";

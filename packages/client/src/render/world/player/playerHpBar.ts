@@ -1,6 +1,7 @@
 /** Overhead player health bar with damage thresholds and fade-out at full HP. */
 import type { PlayerSnapshot } from "@dc2d/engine";
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, type Text } from "pixi.js";
+import { createCrispWorldText } from "../crispWorldText.js";
 
 const BAR_WIDTH = 20;
 const BAR_HEIGHT = 3.2;
@@ -10,16 +11,7 @@ const FULL_HOLD_SEC = 3.0;
 const FADE_SEC = 0.6;
 
 export function createPlayerNameLabel(name: string): Text {
-  const label = new Text({
-    text: name, resolution: 2, roundPixels: false, textureStyle: { scaleMode: "linear" },
-    style: {
-      fontSize: 28, fontWeight: "700", fill: 0xf8fafc,
-      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-      stroke: { color: 0x0f172a, width: 6, join: "round" },
-    },
-  });
-  label.anchor.set(0.5, 1);
-  label.scale.set(0.24);
+  const label = createCrispWorldText({ text: name, fill: 0xf8fafc, worldSizePx: 6.72, fontWeight: "700", strokeColor: 0x0f172a, anchorX: 0.5, anchorY: 1 });
   label.position.set(0, -27);
   return label;
 }

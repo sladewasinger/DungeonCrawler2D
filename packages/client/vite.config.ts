@@ -5,6 +5,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { registerTownEditorMiddleware } from "./viteTownEditorMiddleware.js";
+import { isLoopbackAddress } from "./viteTownMapEndpoints.js";
 
 const clientRoot = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(clientRoot, "../..");
@@ -14,10 +16,6 @@ const applicationVersion = JSON.parse(
 ).version as string;
 
 const DEV_HOST = process.env.VITE_HOST ?? "127.0.0.1";
-
-function isLoopbackAddress(addr: string | undefined): boolean {
-  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
-}
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
@@ -87,6 +85,7 @@ function buildPluginList() {
           resolve(repositoryRoot, "packages/content/src"),
         ]);
         server.middlewares.use("/__dev/save-pose-tuning", handleSavePoseTuning);
+        registerTownEditorMiddleware(server, repositoryRoot);
       },
     },
   ];
@@ -96,7 +95,10 @@ function resolveRollupInputs(command: string) {
   return {
     main: resolve(clientRoot, "index.html"),
     ...(command === "serve" || process.env.VITE_INCLUDE_DEV_TOOLS === "1"
-      ? { soundStudio: resolve(clientRoot, "sound-studio.html") }
+      ? {
+        soundStudio: resolve(clientRoot, "sound-studio.html"),
+        townEditor: resolve(clientRoot, "town-editor.html"),
+      }
       : {}),
   };
 }

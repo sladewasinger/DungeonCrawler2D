@@ -43,4 +43,18 @@ describe("slotModel", () => {
     expect(inv.slots[0]).toBeNull();
     expect(canInsertSlotItem(inv.slots, "wood", limitFor)).toBe(true);
   });
+
+  it("places materials in backpack 9..35 instead of auto-populating hotbar 0..8", () => {
+    const inv = createEmptyInventoryState();
+    insertIntoSlots(inv.slots, { itemId: "wood", count: 12 }, limitFor);
+    insertIntoSlots(inv.slots, { itemId: "stone", count: 5 }, limitFor);
+    expect(inv.slots.slice(0, 9).every((s) => s === null)).toBe(true);
+    expect(inv.slots[9]).toEqual({ itemId: "wood", count: 12 });
+    expect(inv.slots[10]).toEqual({ itemId: "stone", count: 5 });
+
+    insertIntoSlots(inv.slots, { itemId: "wooden-spear", count: 1 }, limitFor);
+    insertIntoSlots(inv.slots, { itemId: "berry", count: 3 }, limitFor);
+    expect(inv.slots[0]).toEqual({ itemId: "wooden-spear", count: 1 });
+    expect(inv.slots[1]).toEqual({ itemId: "berry", count: 3 });
+  });
 });

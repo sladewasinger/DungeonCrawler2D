@@ -113,12 +113,14 @@ describe("WorldSim", () => {
       { slot: 12, itemId: "stone", count: 6 },
       { slot: 14, itemId: "raw-meat", count: 3 },
     ]);
+    sim.queueInput(id, { seq: 1, moveX: 1, moveY: 1 });
+    for (let i = 0; i < 4; i++) sim.step();
     expect(must(sim.inventorySnapshot(id)).nearCampfire).toBe(true);
     expect(sim.craftRecipe(id, "craft-axe")).toBe(true);
     expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(true);
 
     sim.queueInput(id, { seq: 2, moveX: -1, moveY: 0 });
-    for (let i = 0; i < 60; i++) sim.step();
+    for (let i = 0; i < 65; i++) sim.step();
     expect(must(sim.inventorySnapshot(id)).nearCampfire).toBe(false);
     expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(false);
   });
@@ -131,25 +133,26 @@ describe("WorldSim", () => {
       sim.queueInput(id, { seq: seq++, moveX: move[0], moveY: move[1] });
       for (let i = 0; i < maxSteps && !stop(); i++) sim.step();
     };
-    walkUntil([-1, 0], () => must(sim.snapshots()[0]).x <= -9.5);
-    walkUntil([0, -1], () => must(sim.snapshots()[0]).y <= -8.2);
-    expect(must(sim.snapshots()[0]).elevation).toBe(1);
+    const p = must(sim.getPlayer(id));
+    p.x = -2.0; p.y = -26.5; p.elevation = 1;
+    walkUntil([0, -1], () => must(sim.snapshots()[0]).y <= -30.5, 80);
+    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= 4.5, 80);
+    expect(must(sim.snapshots()[0]).elevation).toBe(2);
 
-    walkUntil([1, 0], () => must(sim.snapshots()[0]).x >= -7.5);
-    walkUntil([0, 1], () => false, 20);
+    walkUntil([0, 1], () => false, 25);
     const blockedAtRim = must(sim.snapshots()[0]);
-    expect(blockedAtRim.elevation).toBe(1);
+    expect(blockedAtRim.elevation).toBe(2);
 
     sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 1, jump: true });
     let droppedMidAir = false;
     for (let i = 0; i < 30; i++) {
       sim.step();
       const s = must(sim.snapshots()[0]);
-      if (s.elevation === 0 && (s.jumpZ ?? 0) > 0) droppedMidAir = true;
+      if (s.elevation === 1 && (s.jumpZ ?? 0) > 0) droppedMidAir = true;
     }
     const landed = must(sim.snapshots()[0]);
     expect(droppedMidAir).toBe(true);
-    expect(landed.elevation).toBe(0);
+    expect(landed.elevation).toBe(1);
     expect(landed.jumpZ).toBe(0);
     expect(landed.y).toBeGreaterThan(blockedAtRim.y);
   });
@@ -196,5 +199,39 @@ describe("WorldSim", () => {
     sim.handleAdminAction(id, { action: "heal" });
     expect(must(sim.snapshots()[0]).stamina).toBe(100);
     sim.handleAdminAction(id, { action: "clearWebs" });
+  });
+
+  it("pauses Floor 1 collapse timer with zero players, restores collapsed Floor 1 saves, prunes orphaned POI chests, freezes focused NPCs, and resets world state", () => {
+    const idleSim = new WorldSim(1337, { floorDurationSec: 1200 });
+    const startRem = idleSim.floor.clock.remainingSec;
+    for (let i = 0; i < 40; i++) idleSim.step(0.5);
+    expect(idleSim.floor.clock.remainingSec).toBe(startRem);
+
+    const pid = idleSim.addPlayer("ResetTester");
+    idleSim.handleAdminAction(pid, { action: "giveGold", count: 250 });
+    const playerChestId = "struct-1";
+    idleSim.combat.ecology.loot.importChests([
+      { id: "orphan-poi:99,99", poiKind: "bandit-camp", x: 10, y: 10, elevation: 0, opened: false, slots: [] },
+      { id: playerChestId, poiKind: "player-chest", x: 4, y: 4, elevation: 0, opened: false, slots: [] },
+    ]);
+    expect(idleSim.combat.ecology.loot.chests.has("orphan-poi:99,99")).toBe(false);
+    expect(idleSim.combat.ecology.loot.chests.has(playerChestId)).toBe(true);
+
+    idleSim.floor.hydrateWorldDeltas({ floorNumber: 1, collapseRemainingSec: 0 }, idleSim.cache);
+    expect(idleSim.floor.clock.phase).toBe("active");
+    expect(idleSim.floor.clock.remainingSec).toBeGreaterThan(1000);
+
+    const npcId = must(idleSim.city.npcsForPlayer(pid, "test").find((n) => n.id === "npc-pip") ?? idleSim.city.npcsForPlayer(pid, "test")[0]).id;
+    idleSim.handleCityMessage(pid, { t: "npcFocus", npcId });
+    const beforeNpc = must(idleSim.city.npcsForPlayer(pid, "test").find((n) => n.id === npcId));
+    for (let i = 0; i < 40; i++) idleSim.step(0.1);
+    const afterNpc = must(idleSim.city.npcsForPlayer(pid, "test").find((n) => n.id === npcId));
+    expect(Math.hypot(afterNpc.x - beforeNpc.x, afterNpc.y - beforeNpc.y)).toBe(0);
+    idleSim.handleCityMessage(pid, { t: "npcFocus", npcId: null });
+
+    idleSim.handleAdminAction(pid, { action: "resetWorld" });
+    expect(must(idleSim.snapshots()[0]).gold).toBe(0);
+    expect(idleSim.combat.ecology.loot.chests.has(playerChestId)).toBe(false);
+    expect(idleSim.floor.clock.phase).toBe("active");
   });
 });

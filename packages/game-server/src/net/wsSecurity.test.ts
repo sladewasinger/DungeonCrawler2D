@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { WorldSim } from "../sim/worldSim.js";
 import {
-  IpConnectionLimiter, PacketRateLimiter, extractClientIp, isAllowedWsOrigin,
+  IpConnectionLimiter, PacketRateLimiter, extractClientIp, isAllowedOriginVerify, isAllowedWsOrigin, parseWorldSeed,
 } from "./wsSecurity.js";
 import { attachClient, type ClientSession } from "./wsServer.js";
 
@@ -52,6 +52,18 @@ describe("wsSecurity & single-session resume auth", () => {
     for (let i = 0; i < 120; i++) expect(limiter.allow(1000)).toBe(true);
     expect(limiter.allow(1000)).toBe(false);
     expect(limiter.allow(1200)).toBe(true);
+
+    const seedStr = "austin-dungeon-prod-1";
+    expect(parseWorldSeed(undefined)).toBe(1337);
+    expect(parseWorldSeed("4242")).toBe(4242);
+    expect(parseWorldSeed(seedStr)).toBe(parseWorldSeed(seedStr));
+    expect(parseWorldSeed(seedStr)).toBeGreaterThan(0);
+
+    const originReq = (hdr?: string) => ({ headers: hdr === undefined ? {} : { "x-origin-verify": hdr } });
+    expect(isAllowedOriginVerify(originReq(), {})).toBe(true);
+    expect(isAllowedOriginVerify(originReq(), { ORIGIN_VERIFY_SECRET: "topsecret" })).toBe(false);
+    expect(isAllowedOriginVerify(originReq("wrong"), { ORIGIN_VERIFY_SECRET: "topsecret" })).toBe(false);
+    expect(isAllowedOriginVerify(originReq("topsecret"), { ORIGIN_VERIFY_SECRET: "topsecret" })).toBe(true);
   });
 
   it("resumes player identity cleanly with valid token and evicts superseded session", () => {

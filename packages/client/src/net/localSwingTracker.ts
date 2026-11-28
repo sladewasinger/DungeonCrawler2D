@@ -83,7 +83,7 @@ export class LocalSwingTracker {
     if (this.tickTimersAndCancel(opts.dt, Boolean(opts.dodge), Boolean(opts.attackHold))) return;
     const wantsSwing = this.queueAttackIfBusy(opts.attack);
     const def = opts.heldId ? getItemDef(opts.heldId) : undefined;
-    const staminaCost = opts.heldId ? resolveItemInstance(opts.heldId, opts.heldPrefixId).staminaCost : 8;
+    const staminaCost = (opts.heldId ? resolveItemInstance(opts.heldId, opts.heldPrefixId).staminaCost : 0) || 8;
     const ok = this.canTriggerSwing({
       attack: wantsSwing, heldId: opts.heldId, stamina: opts.player.stamina,
       cost: staminaCost, placeable: Boolean(def?.placeStructure), godMode: opts.player.godMode,

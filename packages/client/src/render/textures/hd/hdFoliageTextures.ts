@@ -91,9 +91,9 @@ export function makeHdPineTrunkTexture(): Texture {
 }
 
 const OAK_LOBES: readonly PixelEllipseSpec[] = [
-  { cx: 44, cy: 76, rx: 26, ry: 21, color: "#1c4a2b" }, { cx: 98, cy: 76, rx: 26, ry: 21, color: "#1c4a2b" },
-  { cx: 72, cy: 84, rx: 34, ry: 22, color: "#183e25" }, { cx: 72, cy: 52, rx: 36, ry: 28, color: "#276438" },
-  { cx: 44, cy: 62, rx: 24, ry: 19, color: "#2b6f3d" }, { cx: 96, cy: 62, rx: 24, ry: 19, color: "#245b33" },
+  { cx: 44, cy: 76, rx: 26, ry: 21, color: "#245735" }, { cx: 98, cy: 76, rx: 26, ry: 21, color: "#245735" },
+  { cx: 72, cy: 84, rx: 34, ry: 22, color: "#214e31" }, { cx: 72, cy: 52, rx: 36, ry: 28, color: "#2b6c3e" },
+  { cx: 44, cy: 62, rx: 24, ry: 19, color: "#2f7542" }, { cx: 96, cy: 62, rx: 24, ry: 19, color: "#286238" },
   { cx: 72, cy: 44, rx: 29, ry: 22, color: "#388e49" }, { cx: 52, cy: 46, rx: 19, ry: 15, color: "#43a351" },
   { cx: 88, cy: 46, rx: 18, ry: 14, color: "#388e49" }, { cx: 68, cy: 34, rx: 21, ry: 14, color: "#5ec058" },
   { cx: 54, cy: 36, rx: 12, ry: 9, color: "#7ad662" }, { cx: 79, cy: 30, rx: 10, ry: 7, color: "#8be36b" },
@@ -123,8 +123,8 @@ export function makeHdPineCanopyTexture(): Texture {
     { cy: 32, rx: 20, ry: 12 },
   ];
   for (const t of tiers) {
-    fillEllipsePixel(ctx, { cx: 60, cy: t.cy + 5, rx: t.rx, ry: t.ry * 0.72, color: "#153628" });
-    fillEllipsePixel(ctx, { cx: 60, cy: t.cy, rx: t.rx - 2, ry: t.ry * 0.72, color: "#1e5138" });
+    fillEllipsePixel(ctx, { cx: 60, cy: t.cy + 5, rx: t.rx, ry: t.ry * 0.72, color: "#214e36" });
+    fillEllipsePixel(ctx, { cx: 60, cy: t.cy, rx: t.rx - 2, ry: t.ry * 0.72, color: "#255e42" });
     fillEllipsePixel(ctx, { cx: 55, cy: t.cy - 4, rx: t.rx * 0.74, ry: t.ry * 0.56, color: "#2d714a" });
     fillEllipsePixel(ctx, { cx: 52, cy: t.cy - 7, rx: t.rx * 0.45, ry: t.ry * 0.36, color: "#43945b" });
   }
@@ -144,7 +144,7 @@ function paintBushTexture(s: { readonly berry: string | null; readonly main: str
   const w = 60; const h = 48;
   const { canvas, ctx } = createPixelCanvas(w, h);
   fillCluster(ctx, [
-    { cx: 30, cy: 30, rx: 20, ry: 11, color: "#173c22" },
+    { cx: 30, cy: 30, rx: 20, ry: 11, color: "#255a34" },
     { cx: 20, cy: 26, rx: 11, ry: 9, color: s.main },
     { cx: 40, cy: 27, rx: 11, ry: 9, color: s.main },
     { cx: 30, cy: 21, rx: 13, ry: 10, color: s.hi },

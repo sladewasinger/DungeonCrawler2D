@@ -69,8 +69,9 @@ export function applyCraftRecipe(inv: InventorySnapshot, recipeId: string): Inve
 }
 
 export function applySelectHotbar(inv: InventorySnapshot, slot: number): InventorySnapshot {
-  if (slot < 0 || slot >= HOTBAR_SLOT_COUNT) return inv;
-  return { ...inv, selectedHotbar: slot };
+  if (slot < -1 || slot >= HOTBAR_SLOT_COUNT) return inv;
+  const next = slot >= 0 && slot === inv.selectedHotbar ? -1 : slot;
+  return { ...inv, selectedHotbar: next };
 }
 
 export function heldItemForInventory(inv: InventorySnapshot): string | null {
@@ -152,11 +153,14 @@ export function makeLocalChatEcho(opts: {
   };
 }
 
+function isUsableConsumableDef(def: ReturnType<typeof getItemDef>): boolean {
+  if (!def) return false;
+  return Boolean(def.healHp || def.hotHp || def.hotDurationSec || def.wellFedSec || def.invigoratedSec || def.buffEffect || def.curesStatuses);
+}
+
 export function applyUseItemClient(inv: InventorySnapshot, slotIndex: number): InventorySnapshot {
   const item = inv.slots[slotIndex];
-  if (!item) return inv;
-  const def = getItemDef(item.itemId);
-  if (!def || (!def.healHp && !def.wellFedSec && !def.buffEffect && !def.curesStatuses)) return inv;
+  if (!item || !isUsableConsumableDef(getItemDef(item.itemId))) return inv;
   const nextSlots = inv.slots.map((s) => (s ? { ...s } : null));
   if (!removeFromSlot(nextSlots, slotIndex, 1)) return inv;
   return { ...inv, slots: nextSlots };
@@ -211,7 +215,7 @@ export function reconcileInventorySnapshot(input: {
     return { inventory: input.incoming, clearedPending: true };
   }
   return {
-    inventory: { ...input.current, nearCampfire: input.incoming.nearCampfire },
+    inventory: { ...input.current, nearCampfire: input.incoming.nearCampfire, nearWorkbench: input.incoming.nearWorkbench },
     clearedPending: false,
   };
 }

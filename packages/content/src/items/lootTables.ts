@@ -189,6 +189,7 @@ function eliteDropMinRarity(tier: DangerTier): ItemRarity {
 
 function appendEliteEnemyDrops(out: RolledLootEntry[], dangerTier: DangerTier, rng: () => number): RolledLootEntry[] {
   out.push({ itemId: dangerTier >= 3 ? ITEM_ANCIENT_CORE : "sunstone", count: 1 + (dangerTier >= 4 && rng() < 0.4 ? 1 : 0) });
+  if (dangerTier >= 2 && rng() < 0.65) out.push({ itemId: "floor-seal-keystone", count: 1 });
   const rar = rollRarity(dangerTier, rng, eliteDropMinRarity(dangerTier));
   pushRolledGear({ out, rarity: rar, prefixChance: Math.min(0.95, PREFIX_CHANCE[dangerTier] + 0.2), rng });
   return out;
@@ -201,6 +202,7 @@ export const ALL_LOOT_TABLE_ITEM_IDS: readonly string[] = [
     ...Object.values(BIOME_MATERIALS).flat(),
     ...Object.values(GEAR_BY_RARITY).flat(),
     ITEM_ANCIENT_CORE,
+    "floor-seal-keystone",
     "sunstone",
     "raw-meat",
   ]),

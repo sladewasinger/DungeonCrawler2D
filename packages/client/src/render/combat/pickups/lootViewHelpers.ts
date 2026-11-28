@@ -1,9 +1,31 @@
-/** Ground loot visuals: crisp angled recoverable arrows and real pixel-art item icon sprites. */
+/** Ground loot visuals: crisp angled recoverable arrows, item icon sprites, and prompt target bounds. */
 import type { GroundLootSnapshot, PlayerSnapshot, WorldChestSnapshot } from "@dc2d/engine";
 import { AI_TUNING } from "@dc2d/engine";
-import { Container, Graphics, Sprite, Text } from "pixi.js";
+import { Container, Graphics, Sprite, type Text } from "pixi.js";
+import type { WorldPromptKind, WorldPromptResult } from "../../../ui/discovery/poiPromptHelper.js";
 import { getItemHeldTexture } from "../../../ui/icons/itemIcons.js";
 import { ELEVATION_LIFT_PX } from "../../world/cliffStrips.js";
+import { createCrispWorldText } from "../../world/crispWorldText.js";
+
+const PROMPT_HEAD_LIFT_TILES: Readonly<Record<string, number>> = {
+  "city-npc": 1.35, "enter-door": 1.15, "knock-door": 1.15, "exit-interior": 1.05,
+  poi: 1.02, "bounty-board": 1.02, housing: 1.02, stash: 1.02, guide: 1.02, merchant: 1.02, blacksmith: 1.02,
+  workbench: 0.95, campfire: 0.85, bed: 0.85, "seal-pedestal": 1.05, "descend-stairwell": 1.05, "stairwell-sealed": 1.05,
+  readable: 0.92, chest: 0.72, forage: 0.72, secret: 0.65, loot: 0.48, critter: 0.48,
+};
+
+export function promptHeadOffsetTiles(kind: WorldPromptKind): number { return PROMPT_HEAD_LIFT_TILES[kind] ?? 0.85; }
+
+export function isWorldPointOnPromptTarget(
+  world: { readonly x: number; readonly y: number },
+  prompt: Pick<WorldPromptResult, "kind" | "worldPos">,
+): boolean {
+  const wp = prompt.worldPos;
+  if (!wp) return false;
+  const footY = wp.y - (wp.elevation ?? 0) * 0.625;
+  const topY = footY - promptHeadOffsetTiles(prompt.kind) - 0.25;
+  return Math.abs(world.x - wp.x) <= 0.95 && world.y >= topY && world.y <= footY + 0.55;
+}
 
 function findTapChestAt(opts: {
   readonly chests: readonly WorldChestSnapshot[]; readonly world: { readonly x: number; readonly y: number }; readonly me: PlayerSnapshot;
@@ -19,7 +41,7 @@ function findTapManualLootAt(opts: {
 }): GroundLootSnapshot | undefined {
   return opts.groundLoot.find((g) => {
     const gy = g.y - g.elevation * 0.625;
-    return Math.hypot(opts.world.x - g.x, opts.world.y - gy) <= 0.95 && Math.hypot(g.x - opts.me.x, g.y - opts.me.y) <= 2.25;
+    return Math.hypot(opts.world.x - g.x, opts.world.y - gy) <= 0.95 && Math.hypot(g.x - opts.me.x, g.y - opts.me.y) <= 1.3;
   });
 }
 
@@ -61,16 +83,7 @@ function createArrowView(item: GroundLootSnapshot): LootView {
 }
 
 function createCountBadge(count: number): Text {
-  const txt = new Text({
-    text: String(count), resolution: 2, roundPixels: false, textureStyle: { scaleMode: "linear" },
-    style: {
-      fontSize: 28, fontWeight: "800", fill: 0xfef08a,
-      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-      stroke: { color: 0x0f172a, width: 6, join: "round" },
-    },
-  });
-  txt.anchor.set(1, 1);
-  txt.scale.set(0.24);
+  const txt = createCrispWorldText({ text: String(count), fill: 0xfef08a, worldSizePx: 6.72, strokeColor: 0x0f172a, anchorX: 1, anchorY: 1 });
   txt.position.set(7, 2);
   return txt;
 }
@@ -98,7 +111,7 @@ function createIconLootView(item: GroundLootSnapshot): LootView {
 }
 
 export function findManualLootInReach(groundLoot: readonly GroundLootSnapshot[], me: PlayerSnapshot): GroundLootSnapshot | undefined {
-  return groundLoot.find((g) => g.manualPickup && Math.hypot(g.x - me.x, g.y - me.y) <= 2.25);
+  return groundLoot.find((g) => g.manualPickup && Math.hypot(g.x - me.x, g.y - me.y) <= 1.3);
 }
 
 export function resolveTapInteractTarget(opts: {

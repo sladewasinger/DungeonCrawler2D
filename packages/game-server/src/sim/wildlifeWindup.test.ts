@@ -11,7 +11,7 @@ class FlatGrassCache extends WorldChunkCache {
 
 class SheerWallCache extends WorldChunkCache {
   override tileAt(wx: number) {
-    const blocked = Math.floor(wx) >= 26;
+    const blocked = Math.floor(wx) >= 166;
     return { ground: blocked ? GroundKind.CliffStone : GroundKind.Grass, elevation: blocked ? 2 : 0, stairs: false };
   }
   override propsNear() { return []; }
@@ -39,8 +39,8 @@ function stepEco(opts: {
 describe("wildlife windup completion and cancellation", () => {
   it("cancels a skeleton melee windup immediately when its rival target dies mid-windup", () => {
     const eco = new WorldEcology(new FlatGrassCache(1337));
-    const skel = eco.spawnEntity({ kind: "skeleton", x: 24, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
-    const bear = eco.spawnEntity({ kind: "bear", x: 25.1, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const skel = eco.spawnEntity({ kind: "skeleton", x: 164, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const bear = eco.spawnEntity({ kind: "bear", x: 165.1, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
     skel.facingX = 1; skel.facingY = 0; skel.attackCooldown = 0;
     bear.facingX = -1; bear.facingY = 0; bear.attackCooldown = 5;
 
@@ -59,14 +59,14 @@ describe("wildlife windup completion and cancellation", () => {
 
   it("finishes a committed melee windup instead of freezing when its live target breaks line of sight", () => {
     const eco = new WorldEcology(new SheerWallCache(1337));
-    const skel = eco.spawnEntity({ kind: "skeleton", x: 24.5, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const skel = eco.spawnEntity({ kind: "skeleton", x: 164.5, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
     skel.facingX = 1; skel.facingY = 0; skel.attackCooldown = 0;
-    const player = makePlayer(25.4, 12, 0);
+    const player = makePlayer(165.4, 12, 0);
 
     stepEco({ eco, players: [player], ticks: 2 });
     expect(skel.telegraphTimer).toBeGreaterThan(0);
 
-    player.x = 29;
+    player.x = 169;
     player.elevation = 2;
     const events: WorldEvent[] = [];
     stepEco({ eco, players: [player], ticks: 12, events });
@@ -77,8 +77,8 @@ describe("wildlife windup completion and cancellation", () => {
 
   it("cancels a boar charge windup instead of locking in charge pose when its target dies", () => {
     const eco = new WorldEcology(new FlatGrassCache(1337));
-    const boar = eco.spawnEntity({ kind: "boar", x: 20, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
-    const bear = eco.spawnEntity({ kind: "bear", x: 24, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const boar = eco.spawnEntity({ kind: "boar", x: 160, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const bear = eco.spawnEntity({ kind: "bear", x: 164, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
     boar.facingX = 1; boar.facingY = 0; boar.attackCooldown = 0;
     bear.attackCooldown = 5;
 
@@ -95,8 +95,8 @@ describe("wildlife windup completion and cancellation", () => {
 
   it("clears bear bluff state when target disappears and supports crafting the Hunter Bow", () => {
     const eco = new WorldEcology(new FlatGrassCache(1337));
-    const bear = eco.spawnEntity({ kind: "bear", x: 20, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
-    const player = makePlayer(26, 12, 0);
+    const bear = eco.spawnEntity({ kind: "bear", x: 160, y: 12, homeRadius: 12, poiId: null, packId: null, packSlot: 0 });
+    const player = makePlayer(166, 12, 0);
     bear.facingX = 1; bear.facingY = 0;
 
     stepEco({ eco, players: [player], ticks: 2 });

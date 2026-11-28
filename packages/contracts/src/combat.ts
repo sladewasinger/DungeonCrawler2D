@@ -5,6 +5,8 @@ export type GoreSubstance = (typeof GORE_SUBSTANCES)[number];
 
 export const GORE_STYLES = ["splatter", "thin-streak", "drip", "chunk-spray", "explode-away"] as const;
 export type GoreStyle = (typeof GORE_STYLES)[number];
+export const STYLE_CHUNK: GoreStyle = "chunk-spray";
+export const STYLE_DRIP: GoreStyle = "drip";
 
 export const WEAPON_ARCHETYPES = [
   "sword", "axe", "pickaxe", "torch", "unarmed", "spear", "dagger", "greatsword",
@@ -18,15 +20,17 @@ export const ENTITY_KINDS = [
   "dummy", "slime-dummy", "spar-dummy",
   "wolf", "bear", "spider", "boar", "slime",
   "goblin", "orc", "skeleton", "golem",
+  "warden-boss",
 ] as const;
 export type EntityKind = (typeof ENTITY_KINDS)[number];
 export type CreatureKind = EntityKind;
 
 export const WILDLIFE_KINDS = [
   "wolf", "bear", "spider", "boar", "slime",
-  "goblin", "orc", "skeleton", "golem",
+  "goblin", "orc", "skeleton", "golem", "warden-boss",
 ] as const;
 export type WildlifeKind = (typeof WILDLIFE_KINDS)[number];
+export const KIND_SLIME: WildlifeKind = "slime";
 
 export const AI_STATES = [
   "idle", "patrol", "alert", "investigate", "chase", "flank", "charge", "ambush", "feed", "return", "dead",

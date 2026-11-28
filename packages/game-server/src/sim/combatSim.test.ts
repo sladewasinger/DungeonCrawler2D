@@ -2,6 +2,8 @@ import { SANCTUARY_CENTER } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "./worldSim.js";
 
+const DUMMY_STRAW_ID = "dummy-straw";
+
 function must<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Expected value");
   return value;
@@ -27,7 +29,7 @@ function swingLoop(opts: {
 }
 
 function waitForTelegraph(sim: WorldSim): boolean {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 65; i++) {
     sim.step();
     if (sim.drainCombatEvents().some((e) => e.kind === "telegraph")) return true;
   }
@@ -35,7 +37,9 @@ function waitForTelegraph(sim: WorldSim): boolean {
 }
 
 function waitForTelegraphAndParry(sim: WorldSim, playerId: string, seqStart: number): boolean {
+  sim.drainCombatEvents();
   if (!waitForTelegraph(sim)) return false;
+  for (let w = 0; w < 13; w++) sim.step();
   sim.queueInput(playerId, { seq: seqStart, moveX: 0, moveY: 0, aimX: 1, aimY: 0, block: true });
   for (let k = 0; k < 20; k++) {
     sim.step();
@@ -49,10 +53,13 @@ describe("combatSim", () => {
     const sim = new WorldSim(1337);
     const id = sim.addPlayer("Fighter");
     sim.grantPlayerItems(id, [{ slot: 0, itemId: "sword", count: 1 }]);
-    let seq = advanceMove({ sim, id, moveX: 1, moveY: 0, steps: 30, seqStart: 1 });
+    const straw = must(sim.combatSnapshots().entities.find((e) => e.id === DUMMY_STRAW_ID));
+    const p = must(sim.getPlayer(id));
+    p.x = straw.x - 3.5; p.y = straw.y; p.elevation = straw.elevation;
+    let seq = advanceMove({ sim, id, moveX: 1, moveY: 0, steps: 12, seqStart: 1 });
     seq = swingLoop({ sim, id, count: 3, seqStart: seq });
 
-    const hits = sim.drainCombatEvents().filter((e) => e.kind === "hit" && e.targetId === "dummy-straw");
+    const hits = sim.drainCombatEvents().filter((e) => e.kind === "hit" && e.targetId === DUMMY_STRAW_ID);
     expect(hits.length).toBeGreaterThanOrEqual(2);
     expect(hits[hits.length - 1]?.value).toBeGreaterThan(hits[0]?.value ?? 0);
 
@@ -85,7 +92,10 @@ describe("combatSim", () => {
     expect(must(sim.snapshots()[1]).hp).toBe(100);
 
     sim.selectHotbar(a, 1);
-    let seqA = advanceMove({ sim, id: a, moveX: 1, moveY: 0, steps: 30, seqStart: 2 });
+    const straw = must(sim.combatSnapshots().entities.find((e) => e.id === DUMMY_STRAW_ID));
+    const pA = must(sim.getPlayer(a));
+    pA.x = straw.x - 4.5; pA.y = straw.y; pA.elevation = straw.elevation;
+    let seqA = advanceMove({ sim, id: a, moveX: 1, moveY: 0, steps: 8, seqStart: 2 });
     sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0, aimX: 1, aimY: 0, bowDraw: true });
     for (let i = 0; i < 10; i++) sim.step();
     sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0, aimX: 1, aimY: 0, bowRelease: true });
@@ -97,8 +107,10 @@ describe("combatSim", () => {
     sim.step();
     expect(must(sim.snapshots().find((p) => p.id === a)).stamina).toBeLessThan(stamBefore);
 
-    let seqB = advanceMove({ sim, id: b, moveX: 1, moveY: 0, steps: 36, seqStart: 1 });
-    seqB = advanceMove({ sim, id: b, moveX: 0, moveY: -1, steps: 10, seqStart: seqB });
+    const spar = must(sim.combatSnapshots().entities.find((e) => e.id === "dummy-spar"));
+    const pB = must(sim.getPlayer(b));
+    pB.x = spar.x - 1.6; pB.y = spar.y; pB.elevation = spar.elevation;
+    let seqB = 1;
     sim.queueInput(b, { seq: seqB++, moveX: 0, moveY: 0, aimX: 1, aimY: 0 });
     expect(waitForTelegraphAndParry(sim, b, seqB++)).toBe(true);
     const sparEntity = sim.combatSnapshots().entities.find((e) => e.id === "dummy-spar");
@@ -122,10 +134,10 @@ describe("combatSim", () => {
     const a = sim.addPlayer("Attacker");
     const b = sim.addPlayer("Victim");
     sim.grantPlayerItems(a, [{ slot: 0, itemId: "sword", count: 1 }]);
-    let seqA = advanceMove({ sim, id: a, moveX: 1, moveY: 0, steps: 32, seqStart: 1 });
-    sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0 });
-    let seqB = advanceMove({ sim, id: b, moveX: 1, moveY: 0, steps: 33, seqStart: 1 });
-    sim.queueInput(b, { seq: seqB++, moveX: 0, moveY: 0 });
+    must(sim.getPlayer(a)).x = 136; must(sim.getPlayer(a)).y = 0.5;
+    must(sim.getPlayer(b)).x = 136.9; must(sim.getPlayer(b)).y = 0.5;
+    let seqA = 1;
+    let seqB = 1;
     sim.selectHotbar(a, 0);
     for (let i = 0; i < 24; i++) {
       sim.queueInput(a, { seq: seqA++, moveX: 0, moveY: 0, aimX: 1, aimY: 0, attack: true });
@@ -176,5 +188,21 @@ describe("combatSim", () => {
     sim.step();
     const walkDrawDelta = must(sim.snapshots().find((p) => p.id === id)).x - beforeWalkDrawX;
     expect(fullDrawDelta).toBeCloseTo(walkDrawDelta, 4);
+  });
+
+  it("auto-regenerates stamina from zero without eating food, and punches with held wood", () => {
+    const sim = new WorldSim(1337);
+    const id = sim.addPlayer("WoodPuncher");
+    const p = sim.getPlayer(id)!;
+    sim.grantPlayerItems(id, [{ slot: 0, itemId: "wood", count: 4 }]);
+    sim.selectHotbar(id, 0);
+    p.combat.stamina = 3.2;
+    sim.queueInput(id, { seq: 1, moveX: 0, moveY: 0, aimX: 1, aimY: 0, attack: true });
+    for (let i = 0; i < 6; i++) sim.step(0.05);
+    expect(p.combat.stamina).toBeCloseTo(0, 5);
+    expect(sim.drainCombatEvents().some((e) => e.kind === "swing" && e.weaponArchetype === "unarmed")).toBe(true);
+
+    for (let i = 0; i < 40; i++) sim.step(0.05);
+    expect(p.combat.stamina).toBeGreaterThan(20);
   });
 });

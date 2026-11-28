@@ -1,0 +1,20 @@
+{
+  "threshold": 0,
+  "minLines": 8,
+  "minTokens": 60,
+  "gitignore": true,
+  "format": ["typescript"],
+  "reporters": ["consoleFull"],
+  "path": [
+    "packages/contracts/src",
+    "packages/content/src",
+    "packages/engine/src",
+    "packages/game-server/src",
+    "packages/client/src"
+  ],
+  "ignore": [
+    "**/*.test.ts",
+    "**/__tests__/**",
+    "**/*.d.ts"
+  ]
+}

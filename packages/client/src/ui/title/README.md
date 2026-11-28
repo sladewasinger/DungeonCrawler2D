@@ -2,5 +2,6 @@
 
 Pre-game entry overlay displayed over the live animated Verdant Overworld scene:
 
-- **`titleScreen.ts`**: Centered hero creation card shown after the startup loading overlay finishes, with Hero Name input (`localStorage`-persisted), instant `192×192` 3/4 South-East Hero portrait preview (`getCharacterPortraitUrl` without rebaking full directional sheets per click), Body/Skin/Eyes/Hair/Hair Color pickers that persist via `saveCharacterPrefs` until `Enter World` commits to `WorldClient`, and localhost-only Sandbox / Sound Studio links (`isLocalhostOrigin()`).
-- **`titleStyles.ts`**: Dark-gold glassmorphic styling matching the overworld HUD palette and `[data-title-open="true"]` gameplay HUD suppression rules.
+- **`titleScreen.ts`**: Centered two-screen Landing overlay (`Landing` shows Hero preview, Hero Name input, primary **Enter World** CTA, **Edit Appearance** button, and localhost dev footer; `reopen()` always returns to Landing).
+- **`titleAppearanceView.ts`**: Dedicated Edit Appearance sub-screen with Body, Skin, Eyes, Hair Style pills and a compact popup `ColorSwatchPicker` for Hair Color, plus a Back/Done return path.
+- **`titleStyles.ts`**: Fixed-size relative-unit (`dvw`/`dvh`/`clamp()`) glassmorphic styling sized identically across desktop and mobile portrait/landscape viewports with `[data-title-open="true"]` gameplay HUD suppression rules.

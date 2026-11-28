@@ -23,12 +23,15 @@ export function attachRuntimeGuards(page: Page): RuntimeGuards {
   };
 }
 
+const BOOT_TIMEOUT_MS = process.env.CI ? 30_000 : 15_000;
+const DIAG_TIMEOUT_MS = process.env.CI ? 20_000 : 10_000;
+
 async function assertDiagHealthy(page: Page): Promise<void> {
   await expect.poll(async () => page.evaluate(() => {
     const api = (window as unknown as { __dc2dDiag?: { getStats(): DiagStatsSnapshot } }).__dc2dDiag;
     const stats = api?.getStats();
     return Boolean(stats?.rendererReady && stats.chunkCount > 0 && stats.playerPos);
-  }), { timeout: 10_000 }).toBe(true);
+  }), { timeout: DIAG_TIMEOUT_MS }).toBe(true);
   const stats = await page.evaluate(() =>
     (window as unknown as { __dc2dDiag?: { getStats(): DiagStatsSnapshot } }).__dc2dDiag?.getStats() ?? null);
   expect(stats && !stats.webglContextLost && stats.shaderErrors.length === 0, `WebGL unhealthy: ${JSON.stringify(stats)}`).toBe(true);
@@ -38,12 +41,12 @@ async function assertDiagHealthy(page: Page): Promise<void> {
 export async function enterOverworld(page: Page, heroName = "GateTester"): Promise<void> {
   await page.goto("/?qaDiag=1", { waitUntil: "domcontentloaded" });
   const backdrop = page.locator(".ow-title-backdrop");
-  await expect(backdrop).toBeVisible({ timeout: 15_000 });
+  await expect(backdrop).toBeVisible({ timeout: BOOT_TIMEOUT_MS });
   await page.locator(".ow-title-name").fill(heroName);
   await page.locator(".ow-title-enter").click();
-  await expect(backdrop).toBeHidden({ timeout: 15_000 });
+  await expect(backdrop).toBeHidden({ timeout: BOOT_TIMEOUT_MS });
   const canvas = page.locator("#app canvas").first();
-  await expect(canvas).toBeVisible({ timeout: 15_000 });
+  await expect(canvas).toBeVisible({ timeout: BOOT_TIMEOUT_MS });
   const box = await canvas.boundingBox();
   expect(box && box.width >= 300 && box.height >= 300, "WebGL canvas failed to size cleanly").toBeTruthy();
   await assertDiagHealthy(page);
@@ -133,7 +136,10 @@ async function captureIsolatedCanvasBuf(page: Page): Promise<Buffer> {
     s.textContent = "body * { visibility: hidden !important; } #app canvas { visibility: visible !important; }";
     document.head.appendChild(s);
   });
-  try { return await page.locator("#app canvas").first().screenshot(); } finally {
+  try {
+    const box = await page.locator("#app canvas").first().boundingBox();
+    return await page.screenshot({ ...(box ? { clip: box } : {}), animations: "disabled" });
+  } finally {
     await page.evaluate(() => document.getElementById("__qa_hide_hud")?.remove());
   }
 }
@@ -144,7 +150,7 @@ export async function captureQaScreenshot(page: Page, opts: {
   const outDir = resolve(process.cwd(), "artifacts/qa", opts.phase);
   mkdirSync(outDir, { recursive: true });
   const file = `${opts.project}-${opts.reqId}.png`;
-  await page.screenshot({ path: resolve(outDir, file) });
+  await page.screenshot({ path: resolve(outDir, file), animations: "disabled" });
   const canvasStats = analyzePngEntropy(await captureIsolatedCanvasBuf(page));
   expect(canvasStats.nonBlank, `Blank/corrupt WebGL canvas for ${file} (stdDev=${canvasStats.lumaStdDev.toFixed(2)}, colors=${canvasStats.uniqueColors})`).toBe(true);
   upsertManifest(resolve(outDir, "manifest.json"), {

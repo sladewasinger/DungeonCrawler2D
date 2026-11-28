@@ -2,7 +2,9 @@
 import { hashUnit2d } from "../math/noise.js";
 import { chooseBiomeTileProp } from "./biomes/biomeProps.js";
 import { sampleWorldTile, type TileSample } from "./biomeSampler.js";
+import { generateCityChunk, isHavenholdCityChunk } from "./city/cityGenerator.js";
 import { findChunkPoiFromGrid, isInsidePoiFootprint, poiFloorGround, stampPoiPropsAndLights, type ChunkTileGrid } from "./poiStamper.js";
+import { computeFloorStairwellPos, isInsideStairwellArena, stampStairwellArenaChunk } from "./pois/stairwellLayout.js";
 import {
   CHUNK_SIZE,
   GroundKind,
@@ -85,7 +87,7 @@ function pushProp(
 function isProtectedFromRandomProps(wx: number, wy: number, sample: TileSample): boolean {
   if (sample.stairs || sample.ground === GroundKind.DeepWater || sample.ground === GroundKind.ShallowWater) return true;
   if (sample.ground === GroundKind.DirtPath) return true;
-  return Math.hypot(wx, wy) < 5.5;
+  return Math.hypot(wx, wy) < 7.0;
 }
 
 function placeRandomTileProp(ctx: PropBuilderContext): void {
@@ -140,7 +142,7 @@ function sampleChunkTileGrid(worldSeed: number, cx: number, cy: number): ChunkTi
 
 function applyTileFromGrid(opts: {
   readonly worldSeed: number; readonly wx: number; readonly wy: number; readonly sample: TileSample | undefined;
-  readonly idx: number; readonly poi: ChunkPoi | null;
+  readonly idx: number; readonly poi: ChunkPoi | null; readonly swPos: { readonly x: number; readonly y: number };
   readonly ground: Uint8Array; readonly elevation: Uint8Array; readonly stairs: Uint8Array; readonly variant: Uint8Array;
   readonly props: ChunkProp[]; readonly lights: PointLightSpec[];
 }): void {
@@ -151,30 +153,38 @@ function applyTileFromGrid(opts: {
   opts.elevation[opts.idx] = sample.elevation;
   opts.stairs[opts.idx] = sample.stairs ? 1 : 0;
   opts.variant[opts.idx] = sample.variant;
-  if (!inPoi) placeRandomTileProp({ worldSeed: opts.worldSeed, wx: opts.wx, wy: opts.wy, sample, props: opts.props, lights: opts.lights });
+  if (!inPoi && !isInsideStairwellArena(opts.swPos, opts.wx, opts.wy)) {
+    placeRandomTileProp({ worldSeed: opts.worldSeed, wx: opts.wx, wy: opts.wy, sample, props: opts.props, lights: opts.lights });
+  }
 }
 
 function applyPreSampledTiles(opts: {
-  readonly worldSeed: number; readonly cx: number; readonly cy: number;
+  readonly worldSeed: number; readonly floorNumber: number; readonly cx: number; readonly cy: number;
   readonly tileGrid: ChunkTileGrid; readonly poi: ChunkPoi | null;
   readonly ground: Uint8Array; readonly elevation: Uint8Array;
   readonly stairs: Uint8Array; readonly variant: Uint8Array;
   readonly props: ChunkProp[]; readonly lights: PointLightSpec[];
 }): void {
+  const swPos = computeFloorStairwellPos(opts.worldSeed, opts.floorNumber);
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {
     const wy = opts.cy * CHUNK_SIZE + ly;
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const idx = worldTileIndex(lx, ly);
       applyTileFromGrid({
         worldSeed: opts.worldSeed, wx: opts.cx * CHUNK_SIZE + lx, wy, sample: opts.tileGrid.samples[idx],
-        idx, poi: opts.poi, ground: opts.ground, elevation: opts.elevation, stairs: opts.stairs, variant: opts.variant,
+        idx, poi: opts.poi, swPos, ground: opts.ground, elevation: opts.elevation, stairs: opts.stairs, variant: opts.variant,
         props: opts.props, lights: opts.lights,
       });
     }
   }
 }
 
-export function generateChunk(worldSeed: number, cx: number, cy: number): WorldChunk {
+export function generateFloorChunk(opts: {
+  readonly worldSeed: number; readonly cx: number; readonly cy: number; readonly floorNumber?: number | undefined;
+}): WorldChunk {
+  const { worldSeed, cx, cy } = opts;
+  const floorNumber = opts.floorNumber ?? 1;
+  if (floorNumber === 1 && isHavenholdCityChunk(cx, cy)) return generateCityChunk(worldSeed, cx, cy);
   const size = CHUNK_SIZE * CHUNK_SIZE;
   const ground = new Uint8Array(size);
   const elevation = new Uint8Array(size);
@@ -185,7 +195,13 @@ export function generateChunk(worldSeed: number, cx: number, cy: number): WorldC
   addSpawnLandmarks({ cx, cy, props, lights });
   const tileGrid = sampleChunkTileGrid(worldSeed, cx, cy);
   const poi = findChunkPoiFromGrid({ worldSeed, cx, cy, tileGrid });
-  applyPreSampledTiles({ worldSeed, cx, cy, tileGrid, poi, ground, elevation, stairs, variant, props, lights });
+  const pois: ChunkPoi[] = poi ? [poi] : [];
+  applyPreSampledTiles({ worldSeed, floorNumber, cx, cy, tileGrid, poi, ground, elevation, stairs, variant, props, lights });
   if (poi) stampPoiPropsAndLights({ poi, props, lights });
-  return { cx, cy, ground, elevation, stairs, variant, props, lights, pois: poi ? [poi] : [] };
+  stampStairwellArenaChunk({ worldSeed, floorNumber, cx, cy, ground, elevation, stairs, props, lights, pois });
+  return { cx, cy, ground, elevation, stairs, variant, props, lights, pois };
+}
+
+export function generateChunk(worldSeed: number, cx: number, cy: number): WorldChunk {
+  return generateFloorChunk({ worldSeed, cx, cy, floorNumber: 1 });
 }

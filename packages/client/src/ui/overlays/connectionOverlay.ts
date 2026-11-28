@@ -8,9 +8,9 @@ font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;
 `;
 
 const CARD_CSS = `
-width:min(360px,100%);padding:22px 20px;border-radius:16px;text-align:center;
+width:min(90dvw,520px);max-height:90dvh;box-sizing:border-box;overflow:hidden;padding:clamp(12px,2.5dvh,22px) clamp(14px,3dvw,20px);border-radius:16px;text-align:center;
 background:rgba(15,23,42,0.94);border:1px solid rgba(148,163,184,0.3);
-box-shadow:0 18px 48px rgba(0,0,0,0.55);display:flex;flex-direction:column;gap:12px;align-items:center;
+box-shadow:0 18px 48px rgba(0,0,0,0.55);display:flex;flex-direction:column;gap:clamp(6px,1.5dvh,12px);align-items:center;
 `;
 
 const BTN_PRIMARY_CSS = `

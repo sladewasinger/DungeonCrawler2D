@@ -16,12 +16,27 @@ import { build3dCharacterPortraitUrl, build3dCharacterSpriteSet } from "./player
 export type { CharacterSpriteSet, DirectionAnim, FacingDir } from "./characterTypes.js";
 export { CHARACTER_WORLD_SCALE, resolveFacingDir, resolveFacingDir8 } from "./characterTypes.js";
 
-const MAX_CACHED_SETS = 32;
+const MAX_CACHED_SETS = 96;
 const MAX_CACHED_PORTRAITS = 256;
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const spriteRefCounts = new Map<string, number>();
 const portraitCache = new Map<string, string>();
 let cacheRevision = 0;
+let nudityCensorEnabled = true;
+
+export function isNudityCensorEnabled(): boolean {
+  return nudityCensorEnabled;
+}
+
+export function setNudityCensorEnabled(enabled: boolean): void {
+  if (nudityCensorEnabled === enabled) return;
+  nudityCensorEnabled = enabled;
+  for (const set of spriteCache.values()) destroySpriteSet(set);
+  spriteCache.clear();
+  spriteRefCounts.clear();
+  portraitCache.clear();
+  cacheRevision += 1;
+}
 
 export function getCharacterCacheRevision(): number {
   return cacheRevision;
@@ -41,6 +56,7 @@ export function characterCacheKey(appearance: CharacterAppearance, armor: ArmorE
   return [
     appearance.body, appearance.skin, appearance.eyeColor, appearance.hairStyle, appearance.hairColor,
     armor.head ?? "-", armor.chest ?? "-", armor.legs ?? "-", armor.feet ?? "-",
+    nudityCensorEnabled ? "c1" : "c0",
   ].join("|");
 }
 
@@ -184,6 +200,16 @@ export function releaseCharacterSpriteSet(key: string): void {
   const count = spriteRefCounts.get(key) ?? 0;
   if (count <= 1) spriteRefCounts.delete(key);
   else spriteRefCounts.set(key, count - 1);
+}
+
+export function getAllCachedCharacterTextures(): Texture[] {
+  const unique = new Map<number, Texture>();
+  for (const set of spriteCache.values()) {
+    for (const tex of collectSpriteTextures(set)) {
+      if (tex.source) unique.set(tex.source.uid, tex);
+    }
+  }
+  return [...unique.values()];
 }
 
 export function getCharacterSpriteSet(appearance: CharacterAppearance, armor: ArmorEquipment): CharacterSpriteSet {

@@ -16,6 +16,7 @@ export interface LightPassInput {
   readonly camera: { readonly x: number; readonly y: number; readonly zoom: number };
   readonly lights: readonly PointLightSpec[];
   readonly godRaysEnabled: boolean;
+  readonly enabled?: boolean | undefined;
 }
 
 export class LightingSystem {
@@ -36,7 +37,7 @@ export class LightingSystem {
     uFogColor: { value: Float32Array; type: "vec3<f32>" };
   }>;
 
-  constructor(width: number, height: number) {
+  constructor(width: number, height: number, filterResolution = 1) {
     this.lightTexture = RenderTexture.create({
       width: Math.max(64, Math.round(width * 0.5)),
       height: Math.max(64, Math.round(height * 0.5)),
@@ -64,6 +65,7 @@ export class LightingSystem {
     });
     this.filter = new Filter({
       glProgram,
+      resolution: filterResolution,
       resources: {
         compositeUniforms: this.uniforms,
         uLightMap: this.lightTexture.source,
@@ -72,6 +74,9 @@ export class LightingSystem {
   }
 
   renderPass(input: LightPassInput): void {
+    const active = input.enabled !== false;
+    this.filter.enabled = active;
+    if (!active) return;
     const targetW = Math.max(64, Math.round(input.width * input.lightmapScale));
     const targetH = Math.max(64, Math.round(input.height * input.lightmapScale));
     if (this.lightTexture.width !== targetW || this.lightTexture.height !== targetH) {

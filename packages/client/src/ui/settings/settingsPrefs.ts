@@ -11,6 +11,7 @@ const StoredSettingsSchema = z.object({
   showHitboxes: z.boolean().optional(),
   crouchMode: z.enum(["toggle", "hold"]).optional(),
   quality: z.enum(["high", "balanced", "performance"]).optional(),
+  censorNudity: z.boolean().optional(),
 });
 
 export interface SettingsPrefs {
@@ -21,6 +22,7 @@ export interface SettingsPrefs {
   readonly showHitboxes: boolean;
   readonly crouchMode: "toggle" | "hold";
   readonly quality: QualityPresetId;
+  readonly censorNudity: boolean;
 }
 
 const STORAGE_KEY = "dc2d_settings_prefs_v1";
@@ -56,15 +58,20 @@ function applyParsedSettings(
     showHitboxes: parsed.showHitboxes ?? defaults.showHitboxes,
     crouchMode: parsed.crouchMode ?? defaults.crouchMode,
     quality: sanitizeQuality(parsed.quality, defaults.quality),
+    censorNudity: parsed.censorNudity ?? defaults.censorNudity,
   };
+}
+
+function defaultCameraZoom(): number {
+  return isCoarseMobileDefault() ? BASE_CAMERA_ZOOM * 0.75 : BASE_CAMERA_ZOOM;
 }
 
 export function loadSettingsPrefs(): SettingsPrefs {
   const defaultMetric = !isCoarseMobileDefault();
   const defQuality = defaultQualityPreset();
   const defaults: SettingsPrefs = {
-    showFps: defaultMetric, showPing: defaultMetric, cameraZoom: BASE_CAMERA_ZOOM,
-    autoAim: true, showHitboxes: false, crouchMode: "toggle", quality: defQuality,
+    showFps: defaultMetric, showPing: defaultMetric, cameraZoom: defaultCameraZoom(),
+    autoAim: true, showHitboxes: false, crouchMode: "toggle", quality: defQuality, censorNudity: true,
   };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);

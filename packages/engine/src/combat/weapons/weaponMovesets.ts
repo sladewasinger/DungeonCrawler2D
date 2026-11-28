@@ -1,6 +1,7 @@
 /** Extensible per-weapon melee moveset registry, 3-phase timing, weight feel, and harvest tool hooks. */
 import { getItemDef } from "@dc2d/content";
 import {
+  STYLE_CHUNK as GORE_CHUNK_SPRAY,
   WEAPON_ARCHETYPES,
   type AttackMotionKind, type GoreStyle, type HarvestToolKind, type WeaponArchetype,
 } from "@dc2d/contracts";
@@ -9,7 +10,6 @@ import { WEIGHT_FEEL_PRESETS, type WeaponWeightTier } from "./weaponFeelTuning.j
 export { WEAPON_ARCHETYPES };
 export type { AttackMotionKind, HarvestToolKind, WeaponArchetype };
 
-const GORE_CHUNK_SPRAY: GoreStyle = "chunk-spray";
 const LIGHT = WEIGHT_FEEL_PRESETS.light;
 const MED = WEIGHT_FEEL_PRESETS.medium;
 const HEAVY = WEIGHT_FEEL_PRESETS.heavy;

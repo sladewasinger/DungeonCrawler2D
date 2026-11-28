@@ -3,6 +3,7 @@ import {
   BACKPACK_SLOT_COUNT, CHEST_SLOT_COUNT, HOTBAR_SLOT_COUNT, getPoiCatalogEntry,
   type InventorySnapshot, type PoiKind, type WorldChestSnapshot,
 } from "@dc2d/engine";
+import { createTimedNotice } from "../../dom/modalNotice.js";
 import type { SlotDragManager } from "./slotDragManager.js";
 import { domNode, renderSlotContent, slotsFingerprint } from "../slotRenderer.js";
 
@@ -19,11 +20,11 @@ export class ChestModal {
   readonly el: HTMLElement;
   private readonly titleEl: HTMLSpanElement;
   private readonly noticeEl: HTMLSpanElement;
+  readonly showNotice: (text: string) => void;
   private readonly chestButtons: HTMLButtonElement[] = [];
   private readonly bagButtons: HTMLButtonElement[] = [];
   private readonly chestKeys: string[] = Array.from({ length: CHEST_SLOT_COUNT }, () => "");
   private readonly bagKeys: string[] = Array.from({ length: BACKPACK_SLOT_COUNT }, () => "");
-  private noticeTimer: number | null = null;
   private lastFp = "";
 
   constructor(
@@ -36,6 +37,7 @@ export class ChestModal {
     const { header, titleEl, noticeEl } = buildChestHeader(opts);
     this.titleEl = titleEl;
     this.noticeEl = noticeEl;
+    this.showNotice = createTimedNotice(this.noticeEl, 2400);
     const body = domNode(TAG_DIV, "ow-chest-body");
     body.append(
       this.buildPane({ title: "Chest (Drag, Right-click, or Shift-click)", count: CHEST_SLOT_COUNT, kind: "chest", drag, out: this.chestButtons }),
@@ -43,13 +45,6 @@ export class ChestModal {
     );
     this.el.append(header, body);
     host.append(this.el);
-  }
-
-  showNotice(text: string): void {
-    this.noticeEl.textContent = text;
-    this.noticeEl.hidden = false;
-    if (this.noticeTimer !== null) window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => { this.noticeEl.hidden = true; this.noticeTimer = null; }, 2400);
   }
 
   private buildPane(opts: {

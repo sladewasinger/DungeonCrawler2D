@@ -3,6 +3,7 @@ import { maxStackForItem } from "@dc2d/content";
 import {
   AI_TUNING, WorldChunkCache, canInsertSlotItem, createEmptyChestSlots, insertIntoSlots,
   makeSlotItem, quickTransferChestSlot, removeFromSlot, takeAllFromChest, transferChestSlot,
+  worldToChunkCoord,
   type ChunkPoi, type GroundLootSnapshot, type WorldChestSnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import type { CombatPlayerRef } from "../../combatActions.js";
@@ -17,10 +18,12 @@ export type { SavedChestRecord } from "./lootTypes.js";
 const MAX_GROUND_LOOT_AGE_SEC = 180;
 const MAX_STUCK_ARROW_AGE_SEC = 120;
 const MAX_GROUND_LOOT_ITEMS = 120;
+const PLAYER_CHEST_KIND = "player-chest";
 
 export class LootManager {
   readonly chests = new Map<string, StoredChest>();
   readonly groundLoot: GroundLootItem[] = [];
+  onChestFirstOpen?: ((player: CombatPlayerRef, chest: { readonly id: string; readonly poiKind: string; readonly x: number; readonly y: number }) => void) | undefined;
   private nextId = 1;
 
   constructor(private readonly cache: WorldChunkCache) {}
@@ -50,7 +53,18 @@ export class LootManager {
 
   registerCustomChest(opts: { readonly id: string; readonly x: number; readonly y: number; readonly elevation: number }): void {
     if (this.chests.has(opts.id)) return;
-    this.chests.set(opts.id, { id: opts.id, poiKind: "player-chest", x: opts.x, y: opts.y, elevation: opts.elevation, opened: false, slots: createEmptyChestSlots() });
+    this.chests.set(opts.id, { id: opts.id, poiKind: PLAYER_CHEST_KIND, x: opts.x, y: opts.y, elevation: opts.elevation, opened: false, slots: createEmptyChestSlots() });
+  }
+
+  isChestEmpty(chestId: string): boolean {
+    const chest = this.chests.get(chestId);
+    if (!chest) return true;
+    this.ensurePopulated(chest);
+    return chest.slots.every((s) => s === null);
+  }
+
+  unregisterChest(chestId: string): void {
+    this.chests.delete(chestId);
   }
 
   exportChests(): readonly SavedChestRecord[] {
@@ -60,9 +74,23 @@ export class LootManager {
     });
   }
 
+  clearAll(): void {
+    this.chests.clear();
+    this.groundLoot.length = 0;
+    this.nextId = 1;
+  }
+
+  private resolveSavedPoi(c: SavedChestRecord): ChunkPoi | undefined {
+    const chunk = this.cache.getChunk(worldToChunkCoord(Math.floor(c.x)), worldToChunkCoord(Math.floor(c.y)));
+    return chunk.pois.find((p) => p.id === c.id && p.hasChest !== false);
+  }
+
   importChests(list: readonly SavedChestRecord[]): void {
+    this.chests.clear();
     for (const c of list) {
-      this.chests.set(c.id, { ...c, populated: true, slots: c.slots.map((s) => (s ? { ...s } : null)) });
+      const poi = c.poiKind === PLAYER_CHEST_KIND ? undefined : this.resolveSavedPoi(c);
+      if (c.poiKind !== PLAYER_CHEST_KIND && !poi) continue;
+      this.chests.set(c.id, { ...c, ...(poi ? { poi } : {}), populated: true, slots: c.slots.map((s) => (s ? { ...s } : null)) });
     }
   }
 
@@ -128,6 +156,7 @@ export class LootManager {
     if (!chest.opened) {
       chest.opened = true;
       events.push({ kind: "chestOpen", x: chest.x, y: chest.y, actorId: player.id });
+      this.onChestFirstOpen?.(player, { id: chest.id, poiKind: chest.poiKind, x: chest.x, y: chest.y });
     }
     return chest.id;
   }

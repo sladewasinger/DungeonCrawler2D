@@ -22,7 +22,7 @@ export interface ChunkPoi {
   readonly chestY: number;
   readonly hasChest?: boolean | undefined;
   readonly isSanctuary?: boolean | undefined;
-  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | undefined;
+  readonly eliteKind?: "spider" | "orc" | "golem" | "skeleton" | "warden-boss" | undefined;
   readonly eliteTitle?: string | undefined;
   readonly shrineKind?: "swiftness" | "vigor" | "shadow" | "waystone" | undefined;
   readonly loreText?: string | undefined;
@@ -35,6 +35,8 @@ export interface ChunkProp {
   readonly x: number;
   readonly y: number;
   readonly variant: number;
+  readonly rotation?: number | undefined;
+  readonly depleted?: boolean | undefined;
   readonly elevation: number;
   readonly radius: number;
   readonly blocksMovement: boolean;

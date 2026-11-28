@@ -1,14 +1,7 @@
 /** Golden pulsing aura ring and Tier/Elite nameplates rendered for frontier creatures. */
 import type { WorldEntitySnapshot } from "@dc2d/engine";
-import { Graphics, Text } from "pixi.js";
-
-const FONT_STYLE = {
-  fontFamily: "\"Trebuchet MS\", system-ui, sans-serif",
-  fontSize: 9,
-  fontWeight: "bold" as const,
-  fill: "#fde047",
-  stroke: { color: "#090d14", width: 3 },
-};
+import { Graphics } from "pixi.js";
+import { createCrispWorldText } from "../world/crispWorldText.js";
 
 const TIER_ROMAN: Readonly<Record<number, string>> = { 2: "T II", 3: "T III", 4: "T IV", 5: "☠ T V" };
 const TIER_COLORS: Readonly<Record<number, string>> = { 2: "#fbbf24", 3: "#fb923c", 4: "#c084fc", 5: "#f87171" };
@@ -29,7 +22,7 @@ function resolveEnemyBadge(snap: WorldEntitySnapshot): { readonly key: string; r
 
 export class EliteVisuals {
   readonly aura = new Graphics();
-  readonly label = new Text({ text: "", style: FONT_STYLE });
+  readonly label = createCrispWorldText({ text: "", fill: "#fde047", worldSizePx: 7.2, anchorX: 0.5, anchorY: 1 });
   private lastTitle = "";
   private lastColor = "#fde047";
 

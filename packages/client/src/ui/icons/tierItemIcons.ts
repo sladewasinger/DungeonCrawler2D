@@ -139,6 +139,7 @@ export const TIER_ITEM_PAINTERS: Readonly<Record<string, Painter>> = {
   sunstone: (ctx) => paintCrystal(ctx, "#f59e0b", "#fef08a"),
   "shadow-shard": (ctx) => paintCrystal(ctx, "#7c3aed", "#e9d5ff"),
   "ancient-core": (ctx) => { fillCluster(ctx, [{ cx: 16, cy: 16, rx: 8, ry: 8, color: "#0ea5e9" }, { cx: 16, cy: 16, rx: 4, ry: 4, color: "#fef08a" }]); },
+  "floor-seal-keystone": (ctx) => { paintCrystal(ctx, "#0284c7", "#bae6fd"); ctx.fillStyle = "#fbbf24"; ctx.fillRect(11, 21, 10, 4); },
   "swiftness-draught": (ctx) => paintElixir(ctx, "#0284c7", "#7dd3fc"),
   "ironbark-tonic": (ctx) => paintElixir(ctx, "#b45309", "#fde68a"),
   "shadow-oil": (ctx) => paintElixir(ctx, "#581c87", "#c084fc"),

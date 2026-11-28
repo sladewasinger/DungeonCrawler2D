@@ -5,13 +5,14 @@ import bmesh
 import bpy
 import os
 import sys
+from mathutils import Euler, Matrix, Vector
+
 _B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _p in (_B, os.path.join(_B, 'actions')):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from mathutils import Euler, Matrix, Vector
 
-from studio_core import make_toon_material, setup_pixel_studio
+from studio_core import make_toon_material, setup_pixel_studio  # noqa: E402
 
 
 def apply_smooth_mesh(obj):

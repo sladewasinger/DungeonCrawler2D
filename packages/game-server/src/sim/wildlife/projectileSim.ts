@@ -223,6 +223,7 @@ function stepPebbleProjectile(opts: {
 function stepArrowProjectile(opts: {
   readonly pr: SimProjectile; readonly cache: WorldChunkCache; readonly dummies: readonly SimEntity[];
   readonly ecology: WorldEcology; readonly players: Map<string, CombatPlayerRef>; readonly events: WorldEvent[]; readonly dt: number;
+  readonly onArrowHitProp?: ((ownerId: string, prop: ChunkProp) => void) | undefined;
 }): boolean {
   const { pr, cache, dummies, ecology, players, events, dt } = opts;
   const x0 = pr.x; const y0 = pr.y;
@@ -232,32 +233,26 @@ function stepArrowProjectile(opts: {
   if (tile.elevation > pr.elevation) { events.push({ kind: "arrowRicochet", x: x0, y: y0, dirX: -pr.vx / spd, dirY: -pr.vy / spd }); return false; }
   const ctx: RayHitCtx = { cache, pr, x0, y0, dx: pr.vx / spd, dy: pr.vy / spd, onStairs: tile.stairs, events };
   if (hitDummy(ctx, dummies, ecology) || hitWildlife(ctx, ecology, players) || hitPlayer(ctx, players)) return false;
-  if (collectSegmentProps({ cache, x0, y0, x1: pr.x, y1: pr.y }).some((prop) => testPropImpact(ctx, prop, ecology))) return false;
+  const hitProp = collectSegmentProps({ cache, x0, y0, x1: pr.x, y1: pr.y }).find((prop) => testPropImpact(ctx, prop, ecology));
+  if (hitProp) { opts.onArrowHitProp?.(pr.ownerId, hitProp); return false; }
+  return resolveArrowExpiry({ pr, ground: tile.ground, ctx, ecology, events });
+}
+
+function resolveArrowExpiry(opts: { readonly pr: SimProjectile; readonly ground: GroundKind; readonly ctx: RayHitCtx; readonly ecology: WorldEcology; readonly events: WorldEvent[] }): boolean {
+  const { pr, ground, ctx, ecology, events } = opts;
   if (pr.ttl > 0) return true;
-  if (tile.ground !== GroundKind.DeepWater) {
+  if (ground !== GroundKind.DeepWater) {
     events.push({ kind: "arrowEmbed", x: pr.x, y: pr.y, dirX: ctx.dx, dirY: ctx.dy });
     ecology.spawnRecoverableArrow({ x: pr.x, y: pr.y, angle: Math.atan2(ctx.dy, ctx.dx), stuck: false });
   }
   return false;
 }
-
-function stepSingleProjectile(opts: {
-  readonly pr: SimProjectile; readonly cache: WorldChunkCache; readonly dummies: readonly SimEntity[];
-  readonly ecology: WorldEcology; readonly players: Map<string, CombatPlayerRef>; readonly events: WorldEvent[];
-  readonly webs?: WorldWebNetwork | undefined; readonly dt: number;
-}): boolean {
+function stepSingleProjectile(opts: { readonly pr: SimProjectile; readonly cache: WorldChunkCache; readonly dummies: readonly SimEntity[]; readonly ecology: WorldEcology; readonly players: Map<string, CombatPlayerRef>; readonly events: WorldEvent[]; readonly webs?: WorldWebNetwork | undefined; readonly onArrowHitProp?: ((ownerId: string, prop: ChunkProp) => void) | undefined; readonly dt: number }): boolean {
   if (opts.pr.kind === "web") return stepWebProjectile(opts);
   return opts.pr.kind === "pebble" ? stepPebbleProjectile(opts) : stepArrowProjectile(opts);
 }
-
-export function stepProjectileList(opts: {
-  readonly cache: WorldChunkCache; readonly projectiles: SimProjectile[]; readonly dummies: readonly SimEntity[];
-  readonly ecology: WorldEcology; readonly players: Map<string, CombatPlayerRef>; readonly events: WorldEvent[];
-  readonly webs?: WorldWebNetwork | undefined; readonly dt: number;
-}): void {
-  for (let i = opts.projectiles.length - 1; i >= 0; i--) {
-    if (!stepSingleProjectile({ ...opts, pr: opts.projectiles[i]! })) opts.projectiles.splice(i, 1);
-  }
+export function stepProjectileList(opts: { readonly cache: WorldChunkCache; readonly projectiles: SimProjectile[]; readonly dummies: readonly SimEntity[]; readonly ecology: WorldEcology; readonly players: Map<string, CombatPlayerRef>; readonly events: WorldEvent[]; readonly webs?: WorldWebNetwork | undefined; readonly onArrowHitProp?: ((ownerId: string, prop: ChunkProp) => void) | undefined; readonly dt: number }): void {
+  for (let i = opts.projectiles.length - 1; i >= 0; i--) { if (!stepSingleProjectile({ ...opts, pr: opts.projectiles[i]! })) opts.projectiles.splice(i, 1); }
 }
 
 export function serializeProjectiles(projectiles: readonly SimProjectile[]): ProjectileSnapshot[] {

@@ -203,7 +203,7 @@ function packBowOverlaySheet({ rawDir, anchors }) {
     for (let f = 1; f <= cols; f++) {
       const cleaned = loadCleanedFrame({ rawDir, layerId: "weapon-bow", clip: "bow", dir, frameNum: f });
       if (!cleaned) continue;
-      const outlined = applyOuterSelOut(cleaned, 3.3);
+      const outlined = applyOuterSelOut(cleaned, 2.5);
       const aligned = shiftSpriteFrame(outlined, shift.dx, shift.dy);
       blitIntoSheet({ sheetRgba: rgba, sheetW, frame: aligned, col: f - 1, row: dIdx });
     }

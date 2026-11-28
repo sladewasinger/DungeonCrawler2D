@@ -31,7 +31,7 @@ export const AI_TUNING = {
   corpseDurationSec: 18.0,
   lootMagnetRadiusTiles: 2.4,
   lootPickupRadiusTiles: 0.68,
-  chestInteractRadiusTiles: 2.2,
+  chestInteractRadiusTiles: 1.3,
   maxActiveWildlife: 28,
 } as const;
 

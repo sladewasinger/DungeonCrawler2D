@@ -1,4 +1,5 @@
 /** Authoritative overworld wildlife spawner, POI guards, and ecology step coordinator. */
+import { KIND_SLIME } from "@dc2d/contracts";
 import {
   AI_TUNING, GroundKind, MELEE_FEEL_TUNING, STEALTH_TUNING, SpatialHashGrid, WorldChunkCache, computeDangerTier, getPoiGuardRoster,
   isInWorldSanctuary, sampleMacroBiome,
@@ -21,20 +22,18 @@ import { ScentTrail } from "./tracking/scentTrail.js";
 import { beginInvestigation } from "./tracking/searchTracking.js";
 import { rallyWolfPack } from "./wolfPackAi.js";
 
-const KIND_SLIME: WildlifeKind = "slime";
+type CreatureKillCb = (opts: { readonly killerId?: string | undefined; readonly kind: WildlifeKind; readonly dangerTier: DangerTier; readonly isElite: boolean; readonly x: number; readonly y: number }) => void;
 
 export class WorldEcology {
-  readonly list: WildlifeEntity[] = [];
-  readonly entityGrid = new SpatialHashGrid<WildlifeEntity>(16);
-  readonly loot: LootManager;
-  private readonly spawnedChunks = new Set<string>();
-  private readonly scent = new ScentTrail();
-  private activePlayers: readonly CombatPlayerCandidate[] = [];
-  private nextId = 1;
-  private stepCount = 0;
+  readonly list: WildlifeEntity[] = []; readonly entityGrid = new SpatialHashGrid<WildlifeEntity>(16); readonly loot: LootManager;
+  onCreatureKilled?: CreatureKillCb | undefined;
+  onBackstab?: ((attackerId: string) => void) | undefined;
+  private readonly spawnedChunks = new Set<string>(); private readonly scent = new ScentTrail();
+  private activePlayers: readonly CombatPlayerCandidate[] = []; private nextId = 1; private stepCount = 0;
 
   constructor(private readonly cache: WorldChunkCache) { this.loot = new LootManager(cache); }
   removePlayer(playerId: string): void { this.scent.removePlayer(playerId); }
+  resetForFloor(): void { this.list.length = 0; this.spawnedChunks.clear(); this.entityGrid.clear(); }
 
   ensureAroundPlayers(players: readonly CombatPlayerCandidate[]): void {
     for (const p of players) {
@@ -83,7 +82,7 @@ export class WorldEcology {
   }
 
   private isValidWildlifeSpawn(wx: number, wy: number): boolean {
-    if (isInWorldSanctuary(this.cache, wx, wy)) return false;
+    if (this.cache.zoneId !== "overworld" || isInWorldSanctuary(this.cache, wx, wy)) return false;
     const ground = this.cache.tileAt(Math.floor(wx), Math.floor(wy)).ground;
     return ground !== GroundKind.DeepWater && ground !== GroundKind.ShallowWater;
   }
@@ -93,6 +92,7 @@ export class WorldEcology {
   }
 
   private spawnChunkWildlife(cx: number, cy: number): void {
+    if (this.cache.zoneId !== "overworld") return;
     if (this.list.filter((e) => !e.corpse).length >= AI_TUNING.maxActiveWildlife) return;
     const plan = buildChunkWildlifeSpawns({ cache: this.cache, cx, cy, resolveKind: (r, wx, wy) => this.pickSpawnKind(r, wx, wy) });
     for (const s of plan) {
@@ -129,7 +129,7 @@ export class WorldEcology {
     if (e.corpse || e.hp <= 0) return false;
     const { fatal } = applyDamageToCreature({ ...opts, list: this.list, players: opts.players ?? this.activePlayers });
     this.propagateHitAlerts(e, fatal && Boolean(opts.silentKill), opts.events);
-    if (fatal) this.finalizeDeath(e);
+    if (fatal) this.finalizeDeath(e, opts.actorId);
     return true;
   }
 
@@ -159,11 +159,12 @@ export class WorldEcology {
     }
   }
 
-  private finalizeDeath(e: WildlifeEntity): void {
+  private finalizeDeath(e: WildlifeEntity, killerId?: string): void {
     e.corpse = true; e.aiState = ST_DEAD; e.telegraphTimer = 0; e.strikeTimer = 0;
     e.targetPlayerId = null; e.targetKind = null; e.suspicion = 0;
     e.corpseTimer = e.kind === KIND_SLIME ? 0.35 : AI_TUNING.corpseDurationSec;
     spawnScaledEnemyDrops({ e, cache: this.cache, loot: this.loot });
+    this.onCreatureKilled?.({ killerId, kind: e.kind, dangerTier: e.dangerTier, isElite: e.isElite, x: e.x, y: e.y });
     if (e.embeddedArrows > 0) {
       this.loot.spawnLoot({ itemId: "arrow", count: e.embeddedArrows, x: e.x, y: e.y, vx: 0.7, vy: -0.7, manualPickup: true, angle: 0.35 });
       e.embeddedArrows = 0;
@@ -206,6 +207,7 @@ export class WorldEcology {
       const { damage: baseHit, sneakHit } = computeSectorStrike(opts.attacker, e, { baseDmg: opts.damage, backstabMult: effectiveBs, armorCrushMult: opts.armorCrushMult });
       const res = computeGearStrikeOutcome({ baseHit, sneakHit, gear, baseHitstop: opts.hitstopSec, baseShake: opts.shakePx, backstabHitstop: MELEE_FEEL_TUNING.backstabHitstopSec, backstabShake: MELEE_FEEL_TUNING.backstabShakePx });
       applyBackstabEvent({ e, attackerId: opts.attacker.id, damage: res.damage, sneakHit, events: opts.events });
+      if (sneakHit) this.onBackstab?.(opts.attacker.id);
       this.damageEntity({ ...opts, entity: e, damage: res.damage, dirX: opts.dir.x, dirY: opts.dir.y, actorId: opts.attacker.id, silentKill: sneakHit, hitstopSec: res.hitstopSec, shakePx: res.shakePx });
       applyPlayerOnHitPerks({ attacker: opts.attacker, gear, target: e, damageDealt: res.damage, events: opts.events });
     }
@@ -252,7 +254,7 @@ export class WorldEcology {
     this.scent.samplePlayers(opts.players.map((p) => ({
       id: p.id, x: p.x, y: p.y, elevation: p.elevation, moving: p.moving,
       crouching: p.crouching, sprinting: p.sprinting, inWater: p.inWater, inDeepWater: p.inDeepWater,
-      bleedTimer: p.combat.bleedTimer, nearCampfire: isPlayerNearCampfire(this.cache, p.x, p.y),
+      bleedTimer: p.combat.bleedTimer, nearCampfire: isPlayerNearCampfire(this.cache, p),
     })), this.cache);
     const foods = collectScavengeFoods(this.list, this.loot.groundLoot, isScavengeLootId);
     runEcologyEntityLoop({

@@ -54,4 +54,8 @@ export const TIER_MATERIALS: readonly ItemDef[] = [
     healHp: 75, curesStatuses: true,
     description: "Rare alchemical balm restoring 75 HP instantly and cleansing burn, poison, and bleed.",
   },
+  {
+    id: "floor-seal-keystone", name: "Floor Seal Keystone", category: CAT_MAT, maxStack: 3, rarity: "rare",
+    description: "Runic key fragment dropped by vaults and elites. Insert 3 into Seal Pedestals to unseal the Floor Stairwell.",
+  },
 ];

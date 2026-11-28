@@ -3,7 +3,7 @@ import { getBiomeEntry } from "@dc2d/content";
 import { computeDangerTier, sampleMacroBiome, type BiomeKind, type DangerTier, type WorldEvent } from "@dc2d/engine";
 import { ensureDiscoveryStyles } from "./discoveryStyles.js";
 
-const TOAST_EVENTS = new Set<WorldEvent["kind"]>(["poiDiscover", "shrineActivate", "waystoneAttune", "vaultUnlock", "loreRead"]);
+const TOAST_EVENTS = new Set<WorldEvent["kind"]>(["poiDiscover", "shrineActivate", "waystoneAttune", "vaultUnlock", "loreRead", "hubNotice"]);
 const ROMAN_TIERS: Readonly<Record<number, string>> = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V" };
 const TIER_COLORS: Readonly<Record<number, string>> = {
   1: "#6daa4b", 2: "#eab308", 3: "#f97316", 4: "#a855f7", 5: "#ef4444",
@@ -16,8 +16,15 @@ const TIER_SUBS: Readonly<Record<number, string>> = {
   5: "6,000+ Tiles Out · Deep Frontier Legendaries",
 };
 const BIOME_DEBOUNCE_MS = 6000;
-const BANNER_VISIBLE_MS = 3200;
-const TOAST_VISIBLE_MS = 3800;
+const CLS_RELIC = "ow-discovery-relic";
+
+function isCompactNotificationViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.innerWidth <= 960 || window.innerHeight <= 520 || Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+}
+
+const bannerMs = (): number => (isCompactNotificationViewport() ? 1800 : 3800);
+const toastMs = (requested?: number): number => (isCompactNotificationViewport() ? Math.min(requested ?? 2200, 2200) : (requested ?? 5500));
 
 export class DiscoveryOverlay {
   private readonly bannerEl: HTMLDivElement;
@@ -60,7 +67,7 @@ export class DiscoveryOverlay {
     this.bannerTitle.textContent = `Danger Tier ${ROMAN_TIERS[tier] ?? tier}`;
     this.bannerTitle.style.color = TIER_COLORS[tier] ?? "#f8fafc";
     this.bannerSub.textContent = TIER_SUBS[tier] ?? "";
-    this.bannerUntilMs = nowMs + BANNER_VISIBLE_MS;
+    this.bannerUntilMs = nowMs + bannerMs();
   }
 
   private checkBiomeTransition(opts: { readonly x: number; readonly y: number; readonly worldSeed: number; readonly nowMs: number }): void {
@@ -82,21 +89,31 @@ export class DiscoveryOverlay {
     this.bannerTitle.textContent = entry.displayName;
     this.bannerTitle.style.color = entry.accentHex;
     this.bannerSub.textContent = `Danger Tier ${ROMAN_TIERS[tier] ?? tier} · ${entry.subtitle}`;
-    this.bannerUntilMs = opts.nowMs + BANNER_VISIBLE_MS;
+    this.bannerUntilMs = opts.nowMs + bannerMs();
   }
 
   private showEventToast(ev: WorldEvent, nowMs: number, onChime?: () => void): void {
+    this.toastEl.classList.remove(CLS_RELIC);
     const prefix = ev.kind === "poiDiscover" ? "✦ Discovered: " : "";
+    const journalHint = ev.kind === "poiDiscover" || ev.kind === "loreRead" ? " · Open Journal [J]" : "";
     this.toastTitle.textContent = `${prefix}${ev.label ?? "Landmark"}`;
-    this.toastSub.textContent = ev.subtitle ?? "";
-    this.toastUntilMs = nowMs + TOAST_VISIBLE_MS;
+    this.toastSub.textContent = `${ev.subtitle ?? ""}${journalHint}`;
+    this.toastUntilMs = nowMs + toastMs();
     onChime?.();
   }
 
-  showNotice(title: string, subtitle: string, durationMs = 3000): void {
+  showNotice(title: string, subtitle: string, durationMs?: number): void {
+    this.toastEl.classList.remove(CLS_RELIC);
     this.toastTitle.textContent = title;
     this.toastSub.textContent = subtitle;
-    this.toastUntilMs = performance.now() + durationMs;
+    this.toastUntilMs = performance.now() + toastMs(durationMs);
+  }
+
+  showRelicReveal(title: string, subtitle: string, durationMs?: number): void {
+    this.toastEl.classList.add(CLS_RELIC);
+    this.toastTitle.textContent = `✦ ${title} ✦`;
+    this.toastSub.textContent = subtitle;
+    this.toastUntilMs = performance.now() + toastMs(durationMs);
   }
 
   private handleDiscoveryEvents(opts: {

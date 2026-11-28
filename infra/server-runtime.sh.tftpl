@@ -205,13 +205,9 @@ Group=dc2d
 WorkingDirectory=/opt/dungeoncrawler2d
 Environment=NODE_ENV=production
 Environment=DEBUG_COMMANDS=0
-Environment=VOID_TERRAIN=false
 Environment=GAME_PORT=8081
-Environment=TRUST_PROXY=1
-Environment=GAMEPLAY_IDLE_TIMEOUT_MS=180000
 Environment=WORLD_SEED=${world_seed}
-Environment=STORE_FILE=/var/lib/dungeoncrawler2d/players.json
-Environment=CUSTOM_MAP=none
+Environment=WORLD_SAVE_PATH=/var/lib/dungeoncrawler2d/world-save.sqlite
 Environment=OPERATIONAL_EVENT_TABLE=${operational_event_table}
 Environment=OPERATIONAL_EVENT_RETENTION_SECONDS=${operational_event_retention_seconds}
 EnvironmentFile=/var/lib/dungeoncrawler2d/operational-events.env

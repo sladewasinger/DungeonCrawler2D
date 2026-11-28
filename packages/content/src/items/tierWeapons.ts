@@ -1,12 +1,8 @@
 /** Curated weapons, bows, tools, and shields spanning Uncommon to Legendary tiers. */
-import type { GoreStyle, ItemCategory, ItemDef } from "./catalog.js";
+import { CAT_ARMOR, CAT_TOOL, CAT_WEAPON, STYLE_CHUNK as GORE_CHUNK, STYLE_DRIP as GORE_DRIP } from "@dc2d/contracts";
+import type { GoreStyle, ItemDef } from "./catalog.js";
 
-const CAT_WEAPON: ItemCategory = "weapon";
-const CAT_TOOL: ItemCategory = "tool";
-const CAT_ARMOR: ItemCategory = "armor";
 const GORE_STREAK: GoreStyle = "thin-streak";
-const GORE_CHUNK: GoreStyle = "chunk-spray";
-const GORE_DRIP: GoreStyle = "drip";
 
 export const TIER_WEAPONS: readonly ItemDef[] = [
   {

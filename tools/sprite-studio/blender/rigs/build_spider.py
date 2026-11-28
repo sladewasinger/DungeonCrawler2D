@@ -5,14 +5,15 @@ import bmesh
 import bpy
 import os
 import sys
+from mathutils import Euler, Matrix, Vector
+
 _B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _p in (_B, os.path.join(_B, 'actions')):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from mathutils import Euler, Matrix, Vector
 
-from arachnid_actions import apply_arachnid_actions
-from studio_core import make_toon_material, setup_pixel_studio
+from arachnid_actions import apply_arachnid_actions  # noqa: E402
+from studio_core import make_toon_material, setup_pixel_studio  # noqa: E402
 
 LEG_SPECS_R = (
     (1, (0.12, -0.25, 0.24), (0.32, -0.45, 0.46), (0.44, -0.51, 0.23), (0.48, -0.55, 0.0)),
@@ -227,7 +228,9 @@ def compute_combined_bounds(objects):
         eval_obj = obj.evaluated_get(depsgraph)
         for corner in eval_obj.bound_box:
             wc = eval_obj.matrix_world @ Vector(corner)
-            xs.append(wc.x); ys.append(wc.y); zs.append(wc.z)
+            xs.append(wc.x)
+            ys.append(wc.y)
+            zs.append(wc.z)
     return {
         "min": [round(min(xs), 4), round(min(ys), 4), round(min(zs), 4)],
         "max": [round(max(xs), 4), round(max(ys), 4), round(max(zs), 4)],

@@ -1,14 +1,11 @@
 /** Pure resource node specs, tool-gated harvest damage math, and loot drop rolling. */
 import { PROP_SPECS } from "@dc2d/content";
 import {
-  PropKind,
+  PropKind, TOOL_FORAGE, TOOL_WOOD,
   type HarvestDropSpec, type HarvestNodeSpec, type HarvestToolKind,
 } from "@dc2d/contracts";
 
 export type { HarvestDropSpec, HarvestNodeSpec };
-
-const TOOL_FORAGE: HarvestToolKind = "forage";
-const TOOL_WOOD: HarvestToolKind = "wood";
 
 function buildHarvestNodeSpecs(): Partial<Record<PropKind, HarvestNodeSpec>> {
   const out: Partial<Record<PropKind, HarvestNodeSpec>> = {};

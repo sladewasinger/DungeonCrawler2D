@@ -1,4 +1,5 @@
 /** Authoritative interactive training targets (straw dummy, burst slime target, sparring dummy). */
+import { cityAnchor } from "@dc2d/content";
 import {
   BLEED_DURATION_SEC, MELEE_FEEL_TUNING, WorldChunkCache, attackHitboxHitsHurtbox,
   buildEntityAttackHitbox, getEntityAttackSpec, playerHurtbox,
@@ -44,7 +45,7 @@ const KIND_SPAR = "spar-dummy" as const;
 const TRAINING_DUMMY_TUNING = {
   strawHp: 100, slimeHp: 45, slimeRespawnSec: 3.5, sparHp: 120,
   sparWindupSec: 0.85, sparCooldownSec: 1.85, sparRangeTiles: 2.35,
-  sparDamage: 12, idleResetSec: 4.2, defaultRespawnSec: 2.0,
+  sparDamage: 0, idleResetSec: 4.2, defaultRespawnSec: 2.0,
 } as const;
 
 function makeTarget(cache: WorldChunkCache, opts: {
@@ -61,10 +62,11 @@ function makeTarget(cache: WorldChunkCache, opts: {
 }
 
 export function createTrainingDummies(cache: WorldChunkCache): SimEntity[] {
+  const [yx, yy] = cityAnchor("sparringYard");
   return [
-    makeTarget(cache, { id: "dummy-straw", kind: "dummy", substance: "straw", x: 9.5, y: 0.5, hp: TRAINING_DUMMY_TUNING.strawHp }),
-    makeTarget(cache, { id: "dummy-slime", kind: KIND_SLIME, substance: "slime", x: 9.5, y: 2.5, hp: TRAINING_DUMMY_TUNING.slimeHp }),
-    makeTarget(cache, { id: "dummy-spar", kind: KIND_SPAR, substance: "blood", x: 10.5, y: -1.5, hp: TRAINING_DUMMY_TUNING.sparHp }),
+    makeTarget(cache, { id: "dummy-straw", kind: "dummy", substance: "straw", x: yx - 0.5, y: yy, hp: TRAINING_DUMMY_TUNING.strawHp }),
+    makeTarget(cache, { id: "dummy-slime", kind: KIND_SLIME, substance: "slime", x: yx - 0.5, y: yy + 2, hp: TRAINING_DUMMY_TUNING.slimeHp }),
+    makeTarget(cache, { id: "dummy-spar", kind: KIND_SPAR, substance: "blood", x: yx + 0.5, y: yy - 2, hp: TRAINING_DUMMY_TUNING.sparHp }),
   ];
 }
 

@@ -1,7 +1,7 @@
 /** 2-tier tight-packed, per-clip trimmed 3D Hero compositor with Sentinel recoloring & Borderlands outlines. */
-import { ACTIVE_OUTLINE_STYLE } from "@dc2d/content";
+import { outlineTexelsForScale } from "@dc2d/content";
 import type { ArmorEquipment, CharacterAppearance } from "@dc2d/engine";
-import { Rectangle, Texture, type TextureSource } from "pixi.js";
+import { BufferImageSource, Rectangle, Texture, type TextureSource } from "pixi.js";
 import { createPixelCanvas } from "../textures/pixelCanvas.js";
 import { drawRecoloredSlots, type StyledLayerEntry } from "./atlas/armorLayerRecolor.js";
 import {
@@ -87,6 +87,20 @@ function sliceTierIntoDirs(opts: {
   }
 }
 
+function uploadCompositedSource(opts: {
+  readonly data: Uint8ClampedArray; readonly imgData: ImageData; readonly ctx: CanvasRenderingContext2D;
+  readonly canvas: HTMLCanvasElement; readonly width: number; readonly height: number;
+}): TextureSource {
+  if (typeof BufferImageSource === "function") {
+    return new BufferImageSource({
+      resource: new Uint8Array(opts.data.buffer, opts.data.byteOffset, opts.data.byteLength),
+      width: opts.width, height: opts.height, scaleMode: "nearest",
+    });
+  }
+  opts.ctx.putImageData(opts.imgData, 0, 0);
+  return Texture.from({ resource: opts.canvas, scaleMode: "nearest" }).source;
+}
+
 function compositeTierCanvas(opts: {
   readonly layers: readonly StyledLayerEntry[]; readonly plan: PackedTierAtlas;
   readonly scale: number; readonly appearance: CharacterAppearance;
@@ -95,7 +109,7 @@ function compositeTierCanvas(opts: {
   const { canvas, ctx } = createPixelCanvas(plan.width, plan.height);
   for (const layer of layers) {
     const img = getPlayerLayerImage(layer.id);
-    if (img) drawRecoloredSlots({ ctx, source: img, slots: plan.slots, recolorPrimary: layer.recolorPrimary, recolorTrim: layer.recolorTrim });
+    if (img) drawRecoloredSlots({ ctx, source: img, slots: plan.slots, layerId: layer.id, recolorPrimary: layer.recolorPrimary, recolorTrim: layer.recolorTrim });
   }
   const imgData = ctx.getImageData(0, 0, plan.width, plan.height);
   applyRecolorPass({
@@ -103,10 +117,9 @@ function compositeTierCanvas(opts: {
     palettes: resolveSentinelPalettes(appearance),
     cells: plan.slots.map((s) => ({ x: s.dstX, y: s.dstY, w: s.w, h: s.h })),
   });
-  const solidRadiusPx = ACTIVE_OUTLINE_STYLE.actorSolidPx * Math.min(1.65, (1 / 3) / scale);
+  const solidRadiusPx = outlineTexelsForScale(scale);
   applyUnifiedSelOut({ data: imgData.data, width: plan.width, height: plan.height, solidRadiusPx });
-  ctx.putImageData(imgData, 0, 0);
-  return { canvas, source: Texture.from({ resource: canvas, scaleMode: "nearest" }).source };
+  return { canvas, source: uploadCompositedSource({ data: imgData.data, imgData, ctx, canvas, width: plan.width, height: plan.height }) };
 }
 
 function createSecondaryLoader(opts: {

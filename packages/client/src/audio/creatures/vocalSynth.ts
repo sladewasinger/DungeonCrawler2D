@@ -1,6 +1,6 @@
 /** Organic Web Audio animal vocal-tract synthesizer (glottal flutter, breath noise, overdrive, dual formants). */
 import {
-  applyTrackEnvelope, connectWithPan, detachAudioNodesOnEnded, getColoredNoiseBuffer,
+  applyTrackEnvelope, connectWithPan, createVoiceStopHandle, detachAudioNodesOnEnded, getColoredNoiseBuffer,
   type ActiveTrackVoice, type ProceduralTrackSpec, type TrackWindow,
 } from "../proceduralSynth.js";
 
@@ -79,27 +79,6 @@ function createFormantTract(opts: {
   return { input: shaper, output: ceiling, nodes: [shaper, form1, form2, f2Trim, ceiling] };
 }
 
-function makeVocalVoiceHandle(
-  stops: readonly ((t: number) => void)[],
-  gainNode: GainNode,
-): ActiveTrackVoice {
-  let stopped = false;
-  return {
-    stop(atTime: number): void {
-      if (stopped) return;
-      stopped = true;
-      try {
-        gainNode.gain.cancelScheduledValues(atTime);
-        gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), atTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, atTime + 0.012);
-        for (const fn of stops) fn(atTime + 0.015);
-      } catch {
-        // Ignore nodes that have already completed cleanly.
-      }
-    },
-  };
-}
-
 interface FlutterModRig {
   readonly lfo: OscillatorNode;
   readonly carrier: OscillatorNode;
@@ -170,5 +149,5 @@ export function scheduleVocalTrack(opts: VocalTrackScheduleOpts): ActiveTrackVoi
   const panner = connectWithPan({ ctx, src: envGain, dst, pan: track.pan });
   const rig = buildFlutterVoice({ ctx, track, f0, f1, now, dur, rampEnd, tractIn: tract.input });
   detachAudioNodesOnEnded(rig.carrier, [...tract.nodes, ...rig.nodes, envGain, ...(panner ? [panner] : [])]);
-  return makeVocalVoiceHandle([(t) => rig.carrier.stop(t), (t) => rig.lfo.stop(t), (t) => rig.breath.stop(t)], envGain);
+  return createVoiceStopHandle([(t) => rig.carrier.stop(t), (t) => rig.lfo.stop(t), (t) => rig.breath.stop(t)], envGain);
 }

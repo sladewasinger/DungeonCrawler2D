@@ -1,16 +1,16 @@
 /** Prop specifications for structures, lighting, ruins, shrines, and POI landmarks. */
 import { PropKind, type PropSpec } from "@dc2d/contracts";
 
+export const PROP_SHAPE = { circle: "circle", aabb: "aabb", none: "none" } as const;
+export const PROP_SURFACE = { none: "none", wood: "wood", stone: "stone" } as const;
+export const PROP_STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
+
 const CAT_STRUCT = "structure" as const;
 const CAT_LIGHT = "lighting" as const;
 const CAT_FURN = "furniture" as const;
-const SHAPE_CIRCLE = "circle" as const;
-const SHAPE_AABB = "aabb" as const;
-const SHAPE_NONE = "none" as const;
-const SURF_NONE = "none" as const;
-const SURF_WOOD = "wood" as const;
-const SURF_STONE = "stone" as const;
-const STEALTH_NONE = { groundCoverBonus: 0, canopyShadeBonus: 0 } as const;
+const { circle: SHAPE_CIRCLE, aabb: SHAPE_AABB, none: SHAPE_NONE } = PROP_SHAPE;
+const { none: SURF_NONE, wood: SURF_WOOD, stone: SURF_STONE } = PROP_SURFACE;
+const STEALTH_NONE = PROP_STEALTH_NONE;
 const STEALTH_WARM_GLOW = { groundCoverBonus: 0, canopyShadeBonus: 0, lightMaxRadius: 4.2, lightIntensity: 0.45 } as const;
 
 export const STRUCTURE_AND_POI_PROP_SPECS = {
@@ -103,5 +103,25 @@ export const STRUCTURE_AND_POI_PROP_SPECS = {
   [PropKind.FairyRing]: {
     kind: PropKind.FairyRing, category: CAT_STRUCT, collision: { shape: SHAPE_NONE, offsetY: 0 },
     blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_NONE, spiderWebAnchor: false,
+  },
+  [PropKind.StashChest]: {
+    kind: PropKind.StashChest, category: CAT_FURN, collision: { shape: SHAPE_AABB, offsetY: -0.20, halfX: 0.24, halfY: 0.05, radius: 0.18 },
+    blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_WOOD, spiderWebAnchor: false, interactionKind: "stash",
+  },
+  [PropKind.BountyBoard]: {
+    kind: PropKind.BountyBoard, category: CAT_STRUCT, collision: { shape: SHAPE_AABB, offsetY: -0.20, halfX: 0.34, halfY: 0.08, radius: 0.16 },
+    blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_WOOD, spiderWebAnchor: false, interactionKind: "bounty",
+  },
+  [PropKind.NpcGuide]: {
+    kind: PropKind.NpcGuide, category: CAT_FURN, collision: { shape: SHAPE_CIRCLE, offsetY: -0.18, radius: 0.32 },
+    blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_NONE, spiderWebAnchor: false, interactionKind: "npc",
+  },
+  [PropKind.NpcMerchant]: {
+    kind: PropKind.NpcMerchant, category: CAT_FURN, collision: { shape: SHAPE_CIRCLE, offsetY: -0.18, radius: 0.32 },
+    blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_NONE, spiderWebAnchor: false, interactionKind: "npc",
+  },
+  [PropKind.NpcBlacksmith]: {
+    kind: PropKind.NpcBlacksmith, category: CAT_FURN, collision: { shape: SHAPE_CIRCLE, offsetY: -0.18, radius: 0.34 },
+    blocksLineOfSight: false, stealth: STEALTH_NONE, combatSurface: SURF_NONE, spiderWebAnchor: false, interactionKind: "npc",
   },
 } as const satisfies Partial<Record<PropKind, PropSpec>>;

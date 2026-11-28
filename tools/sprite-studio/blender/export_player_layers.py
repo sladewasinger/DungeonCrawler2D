@@ -7,7 +7,7 @@ import sys
 import bmesh
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Vector
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 for _p in (SCRIPT_DIR, os.path.join(SCRIPT_DIR, "actions")):

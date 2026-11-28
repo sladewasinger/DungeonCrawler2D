@@ -4,7 +4,7 @@ import { CombatWorld } from "../combatSim.js";
 import type { SimPlayer } from "../survival/worldPersistenceSync.js";
 import { stepPlayerTick } from "../survival/playerStepHelper.js";
 
-export type ZoneKind = "overworld" | "safe-room" | "dungeon-floor";
+export type ZoneKind = "overworld" | "safe-room" | "dungeon-floor" | "interior";
 
 export interface ZoneDescriptor {
   readonly zoneId: string;
@@ -28,9 +28,11 @@ export class ZoneInstance {
     this.kind = desc.kind;
     this.floor = desc.floor;
     this.seed = desc.seed;
-    this.cache = new WorldChunkCache(desc.seed, { maxCachedChunks: desc.maxCachedChunks });
+    const cacheZoneId = desc.zoneId.startsWith("interior:player-cottage:") ? "interior:player-cottage" : desc.zoneId;
+    this.cache = new WorldChunkCache(desc.seed, { maxCachedChunks: desc.maxCachedChunks, zoneId: cacheZoneId });
     this.cache.getChunk(0, 0);
     this.combat = new CombatWorld(this.cache);
+    if (desc.kind === "interior") this.combat.dummies.length = 0;
   }
 
   attachPlayer(p: SimPlayer): void {
