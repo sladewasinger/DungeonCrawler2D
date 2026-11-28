@@ -3,9 +3,9 @@ import type {
   BuildingAssetCatalog, BuildingRecipe, BuildingStyleOverride, BuildingUse, CardinalFacing, DoorLockReason,
   LayoutBuilding, LayoutDoor, PlacedTownBuilding, RoofMaterialId, RoofStyleId, TownDistrictId, TownRaster, WallMaterialId,
 } from "@dc2d/content";
-import { buildingBBox, computeNorthClearGrassGap, computeNorthRoofOverhang } from "../model/buildingOps.js";
-import type { ManifestDimLookup } from "../model/editorTypes.js";
-import { el, makeButton, makeCheckbox, makeField, makeInput, makeSelect } from "./domHelpers.js";
+import { buildingBBox, computeNorthClearGrassGap, computeNorthRoofOverhang } from "../../model/buildingOps.js";
+import type { ManifestDimLookup } from "../../model/editorTypes.js";
+import { el, makeButton, makeCheckbox, makeField, makeInput, makeSelect } from "../domHelpers.js";
 
 const DISTRICTS: readonly TownDistrictId[] = [
   "lantern-market", "anvil-row", "canalside", "civic-heights", "hearthstone-row", "the-sump", "gate-quarters",
@@ -40,11 +40,8 @@ function makeDoorXYRow(door: LayoutDoor, updateDoor: (patch: Partial<LayoutDoor>
 }
 
 function appendDoorRow(opts: {
-  readonly host: HTMLElement;
-  readonly b: LayoutBuilding;
-  readonly door: LayoutDoor;
-  readonly idx: number;
-  readonly onPatch: (id: string, patch: Partial<LayoutBuilding>) => void;
+  readonly host: HTMLElement; readonly b: LayoutBuilding; readonly door: LayoutDoor;
+  readonly idx: number; readonly onPatch: (id: string, patch: Partial<LayoutBuilding>) => void;
 }): void {
   const { host, b, door, idx, onPatch } = opts;
   const updateDoor = (patch: Partial<LayoutDoor>): void => {
@@ -64,11 +61,8 @@ function appendDoorRow(opts: {
 }
 
 function appendAssetAndMetaFields(opts: {
-  readonly host: HTMLElement;
-  readonly b: LayoutBuilding;
-  readonly placed: PlacedTownBuilding | undefined;
-  readonly catalog: BuildingAssetCatalog;
-  readonly cb: BuildingInspectorCallbacks;
+  readonly host: HTMLElement; readonly b: LayoutBuilding; readonly placed: PlacedTownBuilding | undefined;
+  readonly catalog: BuildingAssetCatalog; readonly cb: BuildingInspectorCallbacks;
 }): void {
   const { host, b, placed, catalog, cb } = opts;
   const activeAssetId = placed?.assetId ?? b.id;
@@ -94,10 +88,7 @@ function resolveRecipeDefaults(recipe: BuildingRecipe | undefined) {
 }
 
 function appendStyleFields(opts: {
-  readonly host: HTMLElement;
-  readonly b: LayoutBuilding;
-  readonly recipe: BuildingRecipe | undefined;
-  readonly cb: BuildingInspectorCallbacks;
+  readonly host: HTMLElement; readonly b: LayoutBuilding; readonly recipe: BuildingRecipe | undefined; readonly cb: BuildingInspectorCallbacks;
 }): void {
   const { host, b, recipe, cb } = opts;
   const defs = resolveRecipeDefaults(recipe);
@@ -112,14 +103,9 @@ function appendStyleFields(opts: {
 }
 
 function appendBuildingMetrics(opts: {
-  readonly host: HTMLElement;
-  readonly b: LayoutBuilding;
-  readonly placed: PlacedTownBuilding | undefined;
-  readonly assetId: string;
-  readonly catalog: BuildingAssetCatalog;
-  readonly raster: TownRaster;
-  readonly dirty: boolean;
-  readonly lookup: ManifestDimLookup;
+  readonly host: HTMLElement; readonly b: LayoutBuilding; readonly placed: PlacedTownBuilding | undefined;
+  readonly assetId: string; readonly catalog: BuildingAssetCatalog; readonly raster: TownRaster;
+  readonly dirty: boolean; readonly lookup: ManifestDimLookup;
 }): void {
   const { host, b, placed, assetId, catalog, raster, dirty, lookup } = opts;
   const box = buildingBBox(b.polygon);
@@ -142,15 +128,9 @@ function appendBuildingMetrics(opts: {
 }
 
 export function renderBuildingInspector(opts: {
-  readonly host: HTMLElement;
-  readonly building: LayoutBuilding;
-  readonly placed: PlacedTownBuilding | undefined;
-  readonly catalog: BuildingAssetCatalog;
-  readonly recipe: BuildingRecipe | undefined;
-  readonly raster: TownRaster;
-  readonly dirty: boolean;
-  readonly lookup: ManifestDimLookup;
-  readonly cb: BuildingInspectorCallbacks;
+  readonly host: HTMLElement; readonly building: LayoutBuilding; readonly placed: PlacedTownBuilding | undefined;
+  readonly catalog: BuildingAssetCatalog; readonly recipe: BuildingRecipe | undefined;
+  readonly raster: TownRaster; readonly dirty: boolean; readonly lookup: ManifestDimLookup; readonly cb: BuildingInspectorCallbacks;
 }): void {
   const { host, building: b, placed, catalog, recipe, raster, dirty, lookup, cb } = opts;
   const assetId = placed?.assetId ?? b.id;

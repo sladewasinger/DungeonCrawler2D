@@ -4,12 +4,12 @@ import {
   type LayoutDoor, type LayoutPoint, type TownLayoutSource, type TownRaster, type TownSurface,
 } from "../city/layout/layoutTypes.js";
 import type { BuildingAssetCatalog, BuildingAssetEntry } from "./buildingCatalogTypes.js";
-import {
-  TOWN_MAP_FORMAT, type PlacedTownBuilding, type TownMapDocument, type TownMapGrid,
-} from "./townMapTypes.js";
+import type { PlacedTownBuilding, TownMapDocument, TownMapGrid } from "./townMapTypes.js";
+export { isValidTownMapDocument } from "./townMapValidate.js";
 
 const WILDERNESS_KEY = "wilderness" as const;
 const MAX_PALETTE_CODE = 36;
+const MAX_TERRAIN_ELEVATION = 7;
 
 export const DEFAULT_SURFACE_PALETTE: readonly string[] = [WILDERNESS_KEY, ...TOWN_SURFACES];
 
@@ -178,12 +178,18 @@ interface MutableGridBuffers {
   readonly surfChar: string | null;
   readonly markInside: boolean;
   readonly elevChar: string | null;
+  readonly elevDelta: number;
   readonly stairChar: string | null;
 }
 
 function buildPaintBuffers(
   grid: TownMapDocument["grid"],
-  opts: { readonly surface?: TownSurface | "wilderness" | undefined; readonly elevation?: number | undefined; readonly stairs?: boolean | undefined },
+  opts: {
+    readonly surface?: TownSurface | "wilderness" | undefined;
+    readonly elevation?: number | undefined;
+    readonly elevationDelta?: number | undefined;
+    readonly stairs?: boolean | undefined;
+  },
 ): MutableGridBuffers {
   const surfIdx = opts.surface ? grid.surfacePalette.indexOf(opts.surface) : -1;
   return {
@@ -192,6 +198,7 @@ function buildPaintBuffers(
     surfChar: surfIdx >= 0 ? surfIdx.toString(MAX_PALETTE_CODE) : null,
     markInside: opts.surface !== undefined && opts.surface !== WILDERNESS_KEY,
     elevChar: opts.elevation === undefined ? null : String(Math.max(0, Math.min(9, opts.elevation))),
+    elevDelta: opts.elevationDelta ?? 0,
     stairChar: opts.stairs === undefined ? null : (opts.stairs ? "1" : "0"),
   };
 }
@@ -202,34 +209,35 @@ function paintCellSurface(buf: MutableGridBuffers, gx: number, gy: number): void
   if (buf.markInside) buf.inside[gy] = replaceCharAt(buf.inside[gy]!, gx, "1");
 }
 
+function applyCellElevation(buf: MutableGridBuffers, gx: number, gy: number): void {
+  if (buf.elevChar) {
+    buf.elevations[gy] = replaceCharAt(buf.elevations[gy]!, gx, buf.elevChar);
+    return;
+  }
+  if (buf.elevDelta === 0) return;
+  const cur = Number(buf.elevations[gy]?.[gx] ?? "0");
+  const next = Math.max(0, Math.min(MAX_TERRAIN_ELEVATION, (Number.isFinite(cur) ? cur : 0) + buf.elevDelta));
+  buf.elevations[gy] = replaceCharAt(buf.elevations[gy]!, gx, String(next));
+}
+
 function applyPaintCell(buf: MutableGridBuffers, gx: number, gy: number): boolean {
   if (gx < 0 || gy < 0 || gx >= buf.width || gy >= buf.height) return false;
   paintCellSurface(buf, gx, gy);
-  if (buf.elevChar) buf.elevations[gy] = replaceCharAt(buf.elevations[gy]!, gx, buf.elevChar);
+  applyCellElevation(buf, gx, gy);
   if (buf.stairChar) buf.stairs[gy] = replaceCharAt(buf.stairs[gy]!, gx, buf.stairChar);
   return true;
 }
 
-interface MutableDirtyBox {
-  minX: number;
-  maxX: number;
-  minY: number;
-  maxY: number;
-}
+interface MutableDirtyBox { minX: number; maxX: number; minY: number; maxY: number }
 
 function stampSingleBrushTile(opts: {
-  readonly buf: MutableGridBuffers;
-  readonly bounds: TownMapDocument["bounds"];
-  readonly half: number;
-  readonly tile: LayoutPoint;
-  readonly dirty: MutableDirtyBox;
+  readonly buf: MutableGridBuffers; readonly bounds: TownMapDocument["bounds"];
+  readonly half: number; readonly tile: LayoutPoint; readonly dirty: MutableDirtyBox;
 }): void {
-  const cx = Math.floor(opts.tile[0]);
-  const cy = Math.floor(opts.tile[1]);
+  const cx = Math.floor(opts.tile[0]); const cy = Math.floor(opts.tile[1]);
   for (let dy = -opts.half; dy <= opts.half; dy++) {
     for (let dx = -opts.half; dx <= opts.half; dx++) {
-      const wx = cx + dx;
-      const wy = cy + dy;
+      const wx = cx + dx; const wy = cy + dy;
       if (!applyPaintCell(opts.buf, wx - opts.bounds.minX, wy - opts.bounds.minY)) continue;
       opts.dirty.minX = Math.min(opts.dirty.minX, wx); opts.dirty.maxX = Math.max(opts.dirty.maxX, wx + 1);
       opts.dirty.minY = Math.min(opts.dirty.minY, wy); opts.dirty.maxY = Math.max(opts.dirty.maxY, wy + 1);
@@ -245,6 +253,7 @@ export function paintTownMapGridTiles(
     readonly brushSize: 1 | 3 | 5;
     readonly surface?: TownSurface | "wilderness" | undefined;
     readonly elevation?: number | undefined;
+    readonly elevationDelta?: number | undefined;
     readonly stairs?: boolean | undefined;
   },
 ): { readonly doc: TownMapDocument; readonly dirtyBox: MutableDirtyBox } {
@@ -254,27 +263,5 @@ export function paintTownMapGridTiles(
   for (const tile of opts.tiles) stampSingleBrushTile({ buf, bounds: doc.bounds, half, tile, dirty });
   const nextGrid = { ...doc.grid, surfaces: buf.surfaces, elevations: buf.elevations, stairs: buf.stairs, inside: buf.inside };
   return { doc: { ...doc, grid: nextGrid }, dirtyBox: dirty };
-}
-
-function hasValidGridArrays(grid: unknown): boolean {
-  if (!grid || typeof grid !== "object") return false;
-  const g = grid as Record<string, unknown>;
-  return Array.isArray(g.surfaces) && Array.isArray(g.elevations) && Array.isArray(g.stairs) && Array.isArray(g.inside);
-}
-
-function hasValidMapHeader(v: Record<string, unknown>): boolean {
-  return v.format === TOWN_MAP_FORMAT && v.version === 1
-    && typeof v.id === "string" && typeof v.name === "string" && Boolean(v.bounds && v.anchors);
-}
-
-function hasValidMapCollections(v: Record<string, unknown>): boolean {
-  return Array.isArray(v.buildings) && Array.isArray(v.props) && Array.isArray(v.decals);
-}
-
-/** Runtime schema validator for `.dcmap.json` files loaded via dev server or disk import. */
-export function isValidTownMapDocument(value: unknown): value is TownMapDocument {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return hasValidMapHeader(v) && hasValidGridArrays(v.grid) && hasValidMapCollections(v);
 }
 export type { TownLayoutSource };

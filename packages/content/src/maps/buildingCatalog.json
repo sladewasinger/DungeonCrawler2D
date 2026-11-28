@@ -2162,20 +2162,18 @@
     "kettle-house": {
       "assetId": "kettle-house",
       "label": "Kettle House",
-      "blendFile": "tools/sprite-studio/buildings/kettle-house.blend",
       "spriteKey": "kit/buildings/kettle-house",
-      "emissiveKey": "kit/buildings/kettle-house_emissive",
       "widthTiles": 9,
-      "depthTiles": 10,
+      "depthTiles": 9,
       "floors": 2,
       "localPolygon": [
         [
           -4.5,
-          -10
+          -9
         ],
         [
           4.5,
-          -10
+          -9
         ],
         [
           4.5,
@@ -2193,10 +2191,12 @@
           "facing": "south"
         }
       ],
+      "blendFile": "tools/sprite-studio/buildings/kettle-house.blend",
+      "emissiveKey": "kit/buildings/kettle-house_emissive",
       "chimneys": [
         [
           -2.52,
-          -9.6
+          -8.6
         ]
       ],
       "lightSchedule": "sump-allnight",

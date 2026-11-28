@@ -51,10 +51,43 @@ export function addCuratedProp(
 
 export function moveCuratedProp(
   file: CuratedDressingFile,
-  opts: { readonly id: string; readonly x: number; readonly y: number },
+  opts: { readonly id: string; readonly x: number; readonly y: number; readonly elevation?: number },
 ): CuratedDressingFile {
-  const mapper = (p: KitPlacement): KitPlacement => (p.id === opts.id ? { ...p, x: opts.x, y: opts.y } : p);
+  const mapper = (p: KitPlacement): KitPlacement => {
+    if (p.id !== opts.id) return p;
+    return opts.elevation !== undefined ? { ...p, x: opts.x, y: opts.y, elevation: opts.elevation } : { ...p, x: opts.x, y: opts.y };
+  };
   return { ...file, golden: file.golden.map(mapper), outer: file.outer.map(mapper) };
+}
+
+function isInsideBox(p: KitPlacement, b: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }): boolean {
+  return p.x >= b.minX && p.x < b.maxX && p.y >= b.minY && p.y < b.maxY;
+}
+
+function syncPropElevationInBox(
+  p: KitPlacement,
+  opts: { readonly raster: TownRaster; readonly box: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number } },
+): KitPlacement {
+  if (p.kitPath.includes("prop-boat-") || !isInsideBox(p, opts.box)) return p;
+  const ri = rasterIndexOf(opts.raster, Math.floor(p.x), Math.floor(p.y));
+  const elev = ri >= 0 && opts.raster.inside[ri] === 1 ? (opts.raster.elevation[ri] ?? 0) : 0;
+  return elev === p.elevation ? p : { ...p, elevation: elev };
+}
+
+export function syncCuratedPropsElevationInBox(
+  file: CuratedDressingFile,
+  opts: { readonly raster: TownRaster; readonly dirtyBox: { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number } },
+): { readonly file: CuratedDressingFile; readonly changed: boolean } {
+  let changed = false;
+  const syncList = (items: readonly KitPlacement[]): readonly KitPlacement[] =>
+    items.map((p) => {
+      const next = syncPropElevationInBox(p, { raster: opts.raster, box: opts.dirtyBox });
+      if (next !== p) changed = true;
+      return next;
+    });
+  const golden = syncList(file.golden);
+  const outer = syncList(file.outer);
+  return { file: changed ? { ...file, golden, outer } : file, changed };
 }
 
 export function patchCuratedProp(file: CuratedDressingFile, id: string, patch: Partial<KitPlacement>): CuratedDressingFile {

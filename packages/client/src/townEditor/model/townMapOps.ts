@@ -1,12 +1,11 @@
-/** Pure TownMapDocument & BuildingAssetCatalog editing, placement, and grid-brush sync helpers. */
+/** Pure TownMapDocument & BuildingAssetCatalog editing, placement, and sync helpers. */
 import {
-  paintTownMapGridTiles, pointInPolygon, resolvePlacedBuildingPolygon,
+  resolvePlacedBuildingPolygon,
   type BuildingAssetCatalog, type CuratedDressingFile, type LayoutBuilding, type LayoutDoor,
-  type LayoutPoint, type PlacedTownBuilding, type TownDistrictRegion, type TownLayoutSource,
-  type TownMapDocument, type TownRaster,
+  type LayoutPoint, type PlacedTownBuilding, type TownDistrictRegion, type TownLayoutSource, type TownMapDocument,
 } from "@dc2d/content";
 import { buildingBBox, detectDistrictAt } from "./buildingOps.js";
-import type { EditorDraftShape, TerrainToolOptions } from "./editorTypes.js";
+export { paintTownMapBrush, stampDraftIntoTownMap, type TerrainBrushActionTool } from "./townMapBrushOps.js";
 
 function polygonsEqual(a: readonly LayoutPoint[], b: readonly LayoutPoint[]): boolean {
   if (a.length !== b.length) return false;
@@ -189,66 +188,4 @@ export function setPlacedBuildingAsset(
       };
     }),
   };
-}
-
-export function paintTownMapBrush(
-  doc: TownMapDocument,
-  opts: { readonly tiles: readonly LayoutPoint[]; readonly terrain: TerrainToolOptions; readonly raster: TownRaster },
-): ReturnType<typeof paintTownMapGridTiles> {
-  return paintTownMapGridTiles(doc, {
-    tiles: opts.tiles,
-    brushSize: opts.terrain.brushSize,
-    surface: opts.terrain.surface,
-    elevation: opts.terrain.elevation === "keep" ? undefined : opts.terrain.elevation,
-  });
-}
-
-function pushBrushSquare(tiles: LayoutPoint[], stamp: { readonly cx: number; readonly cy: number; readonly halfW: number }): void {
-  for (let dy = -stamp.halfW; dy <= stamp.halfW; dy++) {
-    for (let dx = -stamp.halfW; dx <= stamp.halfW; dx++) tiles.push([Math.floor(stamp.cx + dx), Math.floor(stamp.cy + dy)]);
-  }
-}
-
-function sampleSegmentTiles(points: readonly LayoutPoint[], halfW: number): LayoutPoint[] {
-  const tiles: LayoutPoint[] = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const [x1, y1] = points[i]!; const [x2, y2] = points[i + 1]!;
-    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 2));
-    for (let s = 0; s <= steps; s++) {
-      pushBrushSquare(tiles, { cx: x1 + ((x2 - x1) * s) / steps, cy: y1 + ((y2 - y1) * s) / steps, halfW });
-    }
-  }
-  return tiles;
-}
-
-function collectPolygonTiles(polygon: readonly LayoutPoint[]): LayoutPoint[] {
-  const box = buildingBBox(polygon);
-  const tiles: LayoutPoint[] = [];
-  for (let y = Math.floor(box.minY); y <= Math.ceil(box.maxY); y++) {
-    for (let x = Math.floor(box.minX); x <= Math.ceil(box.maxX); x++) {
-      if (pointInPolygon(x + 0.5, y + 0.5, polygon)) tiles.push([x, y]);
-    }
-  }
-  return tiles;
-}
-
-/** Stamps a drafted terrain shape directly into `TownMapDocument.grid` tiles or `districts`. */
-export function stampDraftIntoTownMap(
-  doc: TownMapDocument,
-  opts: { readonly draft: EditorDraftShape; readonly terrain: TerrainToolOptions },
-): TownMapDocument {
-  const { draft, terrain } = opts;
-  if (draft.kind === "zone") {
-    const nextDist: TownDistrictRegion = {
-      id: `zone-${doc.districts.length + 1}`, name: "New Zone", district: "lantern-market",
-      kind: "plaza", polygon: draft.points, surface: terrain.surface,
-    };
-    return { ...doc, districts: [...doc.districts, nextDist] };
-  }
-  const tiles = draft.kind === "region"
-    ? collectPolygonTiles(draft.points)
-    : sampleSegmentTiles(draft.points, draft.kind === "wall" ? 0 : Math.max(0, Math.floor((terrain.streetWidth - 1) * 0.5)));
-  const surface = draft.kind === "water" ? "canal-water" : draft.kind === "wall" ? "town-wall" : terrain.surface;
-  const elev = terrain.elevation === "keep" ? undefined : terrain.elevation;
-  return paintTownMapGridTiles(doc, { tiles, brushSize: 1, surface, elevation: elev }).doc;
 }

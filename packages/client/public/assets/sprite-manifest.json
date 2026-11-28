@@ -10753,12 +10753,12 @@
     "kit/buildings/kettle-house": {
       "path": "/assets/city/kit/buildings/kettle-house.webp",
       "width": 464,
-      "height": 672,
+      "height": 624,
       "contentWidth": 464,
-      "contentHeight": 672,
+      "contentHeight": 624,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.975
+      "anchorY": 0.9731
     },
     "kit/buildings/lantern-quay-house": {
       "path": "/assets/city/kit/buildings/lantern-quay-house.webp",
@@ -11813,12 +11813,12 @@
     "kit/buildings/kettle-house_emissive": {
       "path": "/assets/city/kit/buildings/kettle-house_emissive.webp",
       "width": 464,
-      "height": 672,
+      "height": 624,
       "contentWidth": 464,
-      "contentHeight": 672,
+      "contentHeight": 624,
       "scale": 0.3333,
       "anchorX": 0.5,
-      "anchorY": 0.975
+      "anchorY": 0.9731
     },
     "kit/buildings/lantern-quay-house_emissive": {
       "path": "/assets/city/kit/buildings/lantern-quay-house_emissive.webp",

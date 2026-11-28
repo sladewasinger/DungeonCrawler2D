@@ -1,5 +1,5 @@
 /** Pure PNG bitmap font renderer, header/palette/forest strip, and 1x+4x contact sheet compositor. */
-import { TOWN_PALETTE_HEX } from "./cityDownsample.mjs";
+import { TOWN_PALETTE_HEX } from "../cityDownsample.mjs";
 
 const GLYPHS = {
   A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14],

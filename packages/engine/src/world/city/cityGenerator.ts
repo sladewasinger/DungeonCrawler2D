@@ -80,7 +80,16 @@ function writeTownTile(g: ChunkGrids, r: TownRaster, t: TileCtx): void {
   g.variant[t.idx] = variant;
 }
 
-function writeWildTile(g: ChunkGrids, t: TileCtx): void {
+function isNearAuthoredTown(r: TownRaster, wx: number, wy: number): boolean {
+  for (let dy = -2; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if ((r.surface[rasterIndexOf(r, wx + dx, wy + dy)] ?? WILDERNESS_SURFACE) !== WILDERNESS_SURFACE) return true;
+    }
+  }
+  return false;
+}
+
+function writeWildTile(g: ChunkGrids, r: TownRaster, t: TileCtx): void {
   const sample = sampleWorldTile(t.worldSeed, t.wx, t.wy);
   g.ground[t.idx] = sample.ground;
   g.elevation[t.idx] = sample.elevation;
@@ -90,6 +99,7 @@ function writeWildTile(g: ChunkGrids, t: TileCtx): void {
   const roll = hashUnit2d(t.worldSeed + 887, t.wx, t.wy);
   const choice = chooseBiomeTileProp({ biome: sample.biome, ground: sample.ground, density: sample.forestDensity, roll, distOrigin: Math.hypot(t.wx, t.wy) });
   if (!choice) return;
+  if (choice.blocks && isNearAuthoredTown(r, t.wx, t.wy)) return;
   g.props.push({
     id: `${choice.kind}:${t.wx * 10 + 5},${t.wy * 10 + 5}`, kind: choice.kind, x: t.wx + 0.5, y: t.wy + 0.5,
     variant: Math.floor(roll * 3), elevation: sample.elevation, radius: choice.radius, blocksMovement: choice.blocks,
@@ -177,7 +187,7 @@ export function generateCityChunk(worldSeed: number, cx: number, cy: number): Wo
       const t: TileCtx = { worldSeed, wx: cx * CHUNK_SIZE + lx, wy: cy * CHUNK_SIZE + ly, idx: worldTileIndex(lx, ly) };
       const isTown = (r.surface[rasterIndexOf(r, t.wx, t.wy)] ?? WILDERNESS_SURFACE) !== WILDERNESS_SURFACE;
       if (isTown) writeTownTile(g, r, t);
-      else writeWildTile(g, t);
+      else writeWildTile(g, r, t);
     }
   }
   const box: ChunkBox = { minX: cx * CHUNK_SIZE, minY: cy * CHUNK_SIZE, maxX: (cx + 1) * CHUNK_SIZE, maxY: (cy + 1) * CHUNK_SIZE };

@@ -124,7 +124,7 @@ function mountSingleBuilding(b: GoldenBuildingBounds, placed: PlacedTownBuilding
   if (!asset) return null;
   const cx = placed ? placed.x : (b.minX + b.maxX) * 0.5;
   const cy = (b.minY + b.maxY) * 0.5;
-  const elev = getHavenholdElevationAt(cx, b.maxY);
+  const elev = getHavenholdElevationAt(cx, b.maxY - 0.5);
 
   const shadow = buildPolygonShadow({ b, footprint: meta.footprint, cx, cy, elev });
   layers.ground.addChild(shadow);

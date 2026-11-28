@@ -1,24 +1,26 @@
-/** Elevation-aware hit-testing across handles, props, world points, buildings, polylines, and zones. */
+/** Elevation-aware entity hit-testing across props, world points, buildings, polylines, and zones. */
 import {
   CITY_NPC_ROSTER, CITY_SECRETS, STATIC_TOWN_READABLES, applyNpcWaypointOverrides,
   applyZonePointOverrides, distToPolyline, pointInPolygon, rasterIndexOf,
-  type LayoutBuilding, type LayoutPoint, type TownLayoutSource, type TownPointOverridesFile, type TownRaster,
+  type LayoutBuilding, type TownLayoutSource, type TownPointOverridesFile, type TownRaster,
 } from "@dc2d/content";
 import { TILE_PX } from "@dc2d/engine";
 import { ELEVATION_LIFT_PX } from "../render/world/cliffStrips.js";
-import { buildingBBox, computeNorthRoofOverhang, type BoxEdge } from "./model/buildingOps.js";
+import { buildingBBox, computeNorthRoofOverhang } from "./model/buildingOps.js";
 import { allCuratedPlacements } from "./model/dressingOps.js";
-import type { EditorSnapshot, EditorToolId, HoverHitTarget, ManifestDimLookup, OverlayFlags, SelectionRef } from "./model/editorTypes.js";
-import type { ShapeKind } from "./model/geometryOps.js";
+import type {
+  EditorSnapshot, EditorToolId, HoverHitTarget, ManifestDimLookup, OverlayFlags, SelectionRef, WaypointToolOptions,
+} from "./model/editorTypes.js";
+import { hitTestActiveHandle, type HitHandleResult } from "./townEditorHandleHit.js";
 
+export { hitTestActiveHandle, type HitHandleResult };
 export const ELEV_LIFT_TILES = ELEVATION_LIFT_PX / TILE_PX;
+export const MAX_VISUAL_ELEVATION = 9;
 
-export type HitHandleResult =
-  | { readonly kind: "buildingEdge"; readonly id: string; readonly edge: BoxEdge }
-  | { readonly kind: "buildingVertex"; readonly id: string; readonly index: number }
-  | { readonly kind: "buildingMidpoint"; readonly id: string; readonly edgeIndex: number }
-  | { readonly kind: "shapeVertex"; readonly shapeKind: ShapeKind; readonly id: string; readonly index: number }
-  | { readonly kind: "shapeMidpoint"; readonly shapeKind: ShapeKind; readonly id: string; readonly edgeIndex: number };
+export function rasterElevationAt(raster: TownRaster, x: number, y: number): number {
+  const ri = rasterIndexOf(raster, Math.floor(x), Math.floor(y));
+  return ri >= 0 && raster.inside[ri] === 1 ? (raster.elevation[ri] ?? 0) : 0;
+}
 
 export function visualLiftAt(raster: TownRaster, pt: { readonly x: number; readonly y: number }): number {
   const ri = rasterIndexOf(raster, Math.floor(pt.x), Math.floor(pt.y));
@@ -32,7 +34,7 @@ export function buildingLiftAt(b: LayoutBuilding, raster: TownRaster): number {
 }
 
 export function unliftWorldY(raster: TownRaster, pt: { readonly x: number; readonly visualY: number }): number {
-  for (let elev = 3; elev >= 1; elev--) {
+  for (let elev = MAX_VISUAL_ELEVATION; elev >= 1; elev--) {
     const cy = pt.visualY + elev * ELEV_LIFT_TILES;
     const ri = rasterIndexOf(raster, Math.floor(pt.x), Math.floor(cy));
     if (ri >= 0 && raster.inside[ri] === 1 && (raster.elevation[ri] ?? 0) >= elev) return cy;
@@ -40,98 +42,7 @@ export function unliftWorldY(raster: TownRaster, pt: { readonly x: number; reado
   return pt.visualY;
 }
 
-function hitDist(zoom: number): number {
-  return Math.max(0.55, 16 / (Math.max(0.25, zoom) * TILE_PX));
-}
-
-function hitPolyHandles(opts: {
-  readonly poly: readonly LayoutPoint[];
-  readonly lift: number;
-  readonly wx: number;
-  readonly wy: number;
-  readonly tol: number;
-  readonly closed: boolean;
-}): { readonly kind: "vertex" | "mid"; readonly idx: number } | null {
-  for (let i = 0; i < opts.poly.length; i++) {
-    const p = opts.poly[i]!;
-    if (Math.hypot(opts.wx - p[0], opts.wy - (p[1] - opts.lift)) <= opts.tol) return { kind: "vertex", idx: i };
-  }
-  const edgeCount = opts.closed ? opts.poly.length : opts.poly.length - 1;
-  for (let i = 0; i < edgeCount; i++) {
-    const a = opts.poly[i]!; const c = opts.poly[(i + 1) % opts.poly.length]!;
-    if (Math.hypot(opts.wx - (a[0] + c[0]) * 0.5, opts.wy - ((a[1] + c[1]) * 0.5 - opts.lift)) <= opts.tol) return { kind: "mid", idx: i };
-  }
-  return null;
-}
-
-function hitBuildingHandles(opts: {
-  readonly b: LayoutBuilding;
-  readonly lift: number;
-  readonly wx: number;
-  readonly wy: number;
-  readonly tol: number;
-  readonly editVertices: boolean;
-}): HitHandleResult | null {
-  if (opts.editVertices) {
-    const vh = hitPolyHandles({ poly: opts.b.polygon, lift: opts.lift, wx: opts.wx, wy: opts.wy, tol: opts.tol, closed: true });
-    if (vh?.kind === "vertex") return { kind: "buildingVertex", id: opts.b.id, index: vh.idx };
-    if (vh?.kind === "mid") return { kind: "buildingMidpoint", id: opts.b.id, edgeIndex: vh.idx };
-  }
-  const box = buildingBBox(opts.b.polygon);
-  const mx = (box.minX + box.maxX) * 0.5;
-  const my = (box.minY + box.maxY) * 0.5 - opts.lift;
-  const edges: readonly { readonly edge: BoxEdge; readonly x: number; readonly y: number }[] = [
-    { edge: "north", x: mx, y: box.minY - opts.lift }, { edge: "south", x: mx, y: box.maxY - opts.lift },
-    { edge: "west", x: box.minX, y: my }, { edge: "east", x: box.maxX, y: my },
-  ];
-  const hit = edges.find((e) => Math.hypot(opts.wx - e.x, opts.wy - e.y) <= opts.tol);
-  return hit ? { kind: "buildingEdge", id: opts.b.id, edge: hit.edge } : null;
-}
-
-function shapePointsOf(layout: TownLayoutSource, kind: ShapeKind, id: string): readonly LayoutPoint[] | null {
-  const byKind: Record<ShapeKind, () => readonly LayoutPoint[] | null> = {
-    street: () => layout.streets.find((s) => s.id === id)?.points ?? null,
-    wall: () => layout.walls.find((w) => w.id === id)?.points ?? null,
-    water: () => { const w = layout.water.find((item) => item.id === id); return w?.polygon ?? w?.points ?? null; },
-    region: () => layout.regions.find((r) => r.id === id)?.polygon ?? null,
-    zone: () => layout.zones.find((z) => z.id === id)?.polygon ?? null,
-  };
-  return byKind[kind]();
-}
-
-function isShapeSelection(sel: SelectionRef): sel is Extract<SelectionRef, { readonly kind: ShapeKind }> {
-  return sel.kind === "street" || sel.kind === "water" || sel.kind === "wall" || sel.kind === "region" || sel.kind === "zone";
-}
-
-function hitTestShapeHandle(layout: TownLayoutSource, sel: SelectionRef, pos: { readonly wx: number; readonly wy: number; readonly tol: number }): HitHandleResult | null {
-  if (!isShapeSelection(sel)) return null;
-  const pts = shapePointsOf(layout, sel.kind, sel.id);
-  if (!pts) return null;
-  const sh = hitPolyHandles({ poly: pts, lift: 0, ...pos, closed: sel.kind === "region" || sel.kind === "zone" });
-  if (!sh) return null;
-  return sh.kind === "vertex"
-    ? { kind: "shapeVertex", shapeKind: sel.kind, id: sel.id, index: sh.idx }
-    : { kind: "shapeMidpoint", shapeKind: sel.kind, id: sel.id, edgeIndex: sh.idx };
-}
-
-export function hitTestActiveHandle(opts: {
-  readonly layout: TownLayoutSource;
-  readonly raster: TownRaster;
-  readonly selection: SelectionRef | null;
-  readonly wx: number;
-  readonly wy: number;
-  readonly zoom: number;
-  readonly editVertices: boolean;
-}): HitHandleResult | null {
-  const sel = opts.selection;
-  if (!sel) return null;
-  const tol = hitDist(opts.zoom);
-  if (sel.kind === "building" || sel.kind === "buildingVertex") {
-    const b = opts.layout.buildings.find((item) => item.id === sel.id);
-    return b ? hitBuildingHandles({ b, lift: buildingLiftAt(b, opts.raster), wx: opts.wx, wy: opts.wy, tol, editVertices: opts.editVertices }) : null;
-  }
-  return hitTestShapeHandle(opts.layout, sel, { wx: opts.wx, wy: opts.wy, tol });
-}
+const hitDist = (zoom: number): number => Math.max(0.55, 16 / (Math.max(0.25, zoom) * TILE_PX));
 
 function pickClosest<T>(items: readonly T[], tol: number, distFn: (item: T) => number): T | null {
   let best: T | null = null;
@@ -143,29 +54,71 @@ function pickClosest<T>(items: readonly T[], tol: number, distFn: (item: T) => n
   return best;
 }
 
-function hitTestNpcRoutes(opts: { readonly raster: TownRaster; readonly overrides: TownPointOverridesFile["npcWaypoints"]; readonly wx: number; readonly wy: number; readonly tol: number }): SelectionRef | null {
+function pickClosestStopOnList(opts: {
+  readonly raster: TownRaster; readonly npcId: string; readonly route: "day" | "night";
+  readonly list: readonly { readonly zoneId: string; readonly x: number; readonly y: number }[];
+  readonly wx: number; readonly wy: number; readonly tol: number;
+}): { readonly ref: SelectionRef; readonly dist: number } | null {
   let best: { readonly ref: SelectionRef; readonly dist: number } | null = null;
-  for (const npc of applyNpcWaypointOverrides(CITY_NPC_ROSTER, opts.overrides)) {
-    for (const r of [{ route: "day" as const, list: npc.dayRoute }, { route: "night" as const, list: npc.nightRoute }]) {
-      r.list.forEach((wp, idx) => {
-        if (wp.zoneId !== "overworld") return;
-        const d = Math.hypot(opts.wx - wp.x, opts.wy - (wp.y - visualLiftAt(opts.raster, wp)));
-        if (d <= opts.tol && (!best || d < best.dist)) best = { ref: { kind: "npcWaypoint", npcId: npc.id, route: r.route, index: idx }, dist: d };
-      });
-    }
-  }
-  return best ? (best as { readonly ref: SelectionRef }).ref : null;
+  opts.list.forEach((wp, idx) => {
+    if (wp.zoneId !== "overworld") return;
+    const d = Math.hypot(opts.wx - wp.x, opts.wy - (wp.y - visualLiftAt(opts.raster, wp)));
+    if (d <= opts.tol && (!best || d < best.dist)) best = { ref: { kind: "npcWaypoint", npcId: opts.npcId, route: opts.route, index: idx }, dist: d };
+  });
+  return best;
 }
 
-function hitTestPoints(opts: { readonly layout: TownLayoutSource; readonly raster: TownRaster; readonly overrides: TownPointOverridesFile; readonly wx: number; readonly wy: number; readonly tol: number }): SelectionRef | null {
-  const { layout, raster, overrides, wx, wy, tol } = opts;
-  const anchorHit = pickClosest(Object.entries(layout.anchors), tol, ([, [ax, ay]]) => Math.hypot(wx - ax, wy - (ay - visualLiftAt(raster, { x: ax, y: ay }))));
+function hitTestActiveNpcStop(opts: {
+  readonly raster: TownRaster; readonly roster: typeof CITY_NPC_ROSTER; readonly route: "day" | "night";
+  readonly npcId: string; readonly wx: number; readonly wy: number; readonly tol: number;
+}): SelectionRef | null {
+  const active = opts.roster.find((n) => n.id === opts.npcId);
+  if (!active) return null;
+  const list = opts.route === "day" ? active.dayRoute : active.nightRoute;
+  return pickClosestStopOnList({ raster: opts.raster, npcId: active.id, route: opts.route, list, wx: opts.wx, wy: opts.wy, tol: opts.tol })?.ref ?? null;
+}
+
+function hitTestOtherNpcRoutes(opts: {
+  readonly raster: TownRaster; readonly roster: typeof CITY_NPC_ROSTER; readonly route: "day" | "night";
+  readonly skipNpcId: string | undefined; readonly wx: number; readonly wy: number; readonly tol: number;
+}): SelectionRef | null {
+  let best: { readonly ref: SelectionRef; readonly dist: number } | null = null;
+  for (const npc of opts.roster) {
+    if (npc.id === opts.skipNpcId) continue;
+    const list = opts.route === "day" ? npc.dayRoute : npc.nightRoute;
+    const hit = pickClosestStopOnList({ raster: opts.raster, npcId: npc.id, route: opts.route, list, wx: opts.wx, wy: opts.wy, tol: opts.tol });
+    if (hit && (!best || hit.dist < best.dist)) best = hit;
+  }
+  return best ? best.ref : null;
+}
+
+function hitTestNpcRoutes(opts: {
+  readonly raster: TownRaster; readonly overrides: TownPointOverridesFile;
+  readonly wx: number; readonly wy: number; readonly tol: number; readonly filter?: WaypointToolOptions | undefined;
+}): SelectionRef | null {
+  const roster = applyNpcWaypointOverrides(CITY_NPC_ROSTER, opts.overrides.npcWaypoints, opts.overrides.npcRoutes);
+  const route = opts.filter?.route ?? "day";
+  const npcId = opts.filter?.npcId;
+  if (npcId) {
+    const active = hitTestActiveNpcStop({ raster: opts.raster, roster, route, npcId, wx: opts.wx, wy: opts.wy, tol: opts.tol });
+    if (active) return active;
+    if (opts.filter?.isolateSelected) return null;
+  }
+  return hitTestOtherNpcRoutes({ raster: opts.raster, roster, route, skipNpcId: npcId, wx: opts.wx, wy: opts.wy, tol: opts.tol });
+}
+
+function hitTestAnchorsAndPins(opts: {
+  readonly layout: TownLayoutSource; readonly raster: TownRaster; readonly overrides: TownPointOverridesFile;
+  readonly includeCameraViews: boolean; readonly wx: number; readonly wy: number; readonly tol: number;
+}): SelectionRef | null {
+  const { layout, raster, overrides, includeCameraViews, wx, wy, tol } = opts;
+  const anchors = Object.entries(layout.anchors).filter(([k]) => includeCameraViews || !k.startsWith("view."));
+  const anchorHit = pickClosest(anchors, tol, ([, [ax, ay]]) => Math.hypot(wx - ax, wy - (ay - visualLiftAt(raster, { x: ax, y: ay }))));
   if (anchorHit) return { kind: "anchor", key: anchorHit[0] };
   const rd = pickClosest(applyZonePointOverrides(STATIC_TOWN_READABLES, overrides.readables).filter((item) => item.zoneId === "overworld"), tol, (item) => Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))));
   if (rd) return { kind: "readable", id: rd.id };
   const sec = pickClosest(applyZonePointOverrides(CITY_SECRETS, overrides.secrets).filter((item) => item.zoneId === "overworld"), tol, (item) => Math.hypot(wx - item.x, wy - (item.y - visualLiftAt(raster, item))));
-  if (sec) return { kind: "secret", id: sec.id };
-  return hitTestNpcRoutes({ raster, overrides: overrides.npcWaypoints, wx, wy, tol });
+  return sec ? { kind: "secret", id: sec.id } : null;
 }
 
 function hitTestBuildings(opts: { readonly snapshot: EditorSnapshot; readonly raster: TownRaster; readonly lookup: ManifestDimLookup; readonly wx: number; readonly wy: number }): SelectionRef | null {
@@ -173,8 +126,7 @@ function hitTestBuildings(opts: { readonly snapshot: EditorSnapshot; readonly ra
   const placedMap = new Map(snapshot.townMap.buildings.map((b) => [b.id, b.assetId]));
   for (let i = snapshot.layout.buildings.length - 1; i >= 0; i--) {
     const b = snapshot.layout.buildings[i]!;
-    const lift = buildingLiftAt(b, raster);
-    const unliftY = wy + lift;
+    const unliftY = wy + buildingLiftAt(b, raster);
     if (pointInPolygon(wx, unliftY, b.polygon)) return { kind: "building", id: b.id };
     const box = buildingBBox(b.polygon);
     const ov = computeNorthRoofOverhang(b, lookup, placedMap.get(b.id));
@@ -208,66 +160,52 @@ function hitTestZonesOrRegions(layout: TownLayoutSource, wx: number, wy: number)
   return zone ? { kind: "zone", id: zone.id } : null;
 }
 
-function pickFirstHit(checks: readonly (() => SelectionRef | null)[]): SelectionRef | null {
-  for (const fn of checks) {
-    const res = fn();
-    if (res) return res;
-  }
+export function hitTestEntity(opts: {
+  readonly snapshot: EditorSnapshot; readonly raster: TownRaster; readonly flags: OverlayFlags; readonly tool: EditorToolId;
+  readonly lookup: ManifestDimLookup; readonly wx: number; readonly wy: number; readonly zoom: number;
+  readonly selection?: SelectionRef | null | undefined; readonly waypointOpts?: WaypointToolOptions | undefined;
+}): SelectionRef | null {
+  const { snapshot, raster, flags, lookup, wx, wy, zoom, selection, waypointOpts } = opts;
+  const tol = hitDist(zoom);
+  const isolatingNpc = flags.npcRoutes && Boolean(waypointOpts?.isolateSelected);
+  if (flags.npcRoutes && waypointOpts?.addStopMode) return hitTestNpcRoutes({ raster, overrides: snapshot.pointOverrides, wx, wy, tol: tol * 1.25, filter: waypointOpts });
+  const checks: readonly (() => SelectionRef | null)[] = [
+    () => (flags.npcRoutes || selection?.kind === "npcWaypoint" ? hitTestNpcRoutes({ raster, overrides: snapshot.pointOverrides, wx, wy, tol: tol * 1.15, filter: flags.npcRoutes ? waypointOpts : undefined }) : null),
+    () => (flags.anchors && !isolatingNpc ? hitTestAnchorsAndPins({ layout: snapshot.layout, raster, overrides: snapshot.pointOverrides, includeCameraViews: flags.cameraViews, wx, wy, tol }) : null),
+    () => (flags.props && !isolatingNpc ? hitTestProps(snapshot, { wx, wy, tol }) : null),
+    () => (flags.buildings && !isolatingNpc ? hitTestBuildings({ snapshot, raster, lookup, wx, wy }) : null),
+    () => (flags.terrainGrid && !isolatingNpc ? hitTestPolylines({ layout: snapshot.layout, wx, wy, tol }) : null),
+    () => (flags.terrainGrid && !isolatingNpc ? hitTestZonesOrRegions(snapshot.layout, wx, wy) : null),
+  ];
+  for (const fn of checks) { const res = fn(); if (res) return res; }
   return null;
 }
 
-export function hitTestEntity(opts: {
-  readonly snapshot: EditorSnapshot;
-  readonly raster: TownRaster;
-  readonly flags: OverlayFlags;
-  readonly tool: EditorToolId;
-  readonly lookup: ManifestDimLookup;
-  readonly wx: number;
-  readonly wy: number;
-  readonly zoom: number;
-}): SelectionRef | null {
-  const { snapshot, raster, flags, tool, lookup, wx, wy, zoom } = opts;
-  const tol = hitDist(zoom);
-  const hitPts = () => (flags.worldPoints ? hitTestPoints({ layout: snapshot.layout, raster, overrides: snapshot.pointOverrides, wx, wy, tol }) : null);
-  const hitProp = () => hitTestProps(snapshot, { wx, wy, tol });
-  const hitBldg = () => hitTestBuildings({ snapshot, raster, lookup, wx, wy });
-  if (tool === "building") return pickFirstHit([hitBldg, hitProp, hitPts]);
-  if (tool === "dressing") return pickFirstHit([hitProp, hitPts, hitBldg]);
-  return pickFirstHit([hitPts, hitProp, hitBldg, () => hitTestPolylines({ layout: snapshot.layout, wx, wy, tol }), () => hitTestZonesOrRegions(snapshot.layout, wx, wy)]);
-}
-
-function hoverAnchorOrProp(snapshot: EditorSnapshot, raster: TownRaster, hit: SelectionRef): HoverHitTarget | null {
+function describeEntityHit(opts: {
+  readonly snapshot: EditorSnapshot; readonly raster: TownRaster; readonly hit: SelectionRef; readonly wx: number; readonly wy: number;
+}): HoverHitTarget {
+  const { snapshot, raster, hit, wx, wy } = opts;
   if (hit.kind === "anchor") {
     const pt = snapshot.layout.anchors[hit.key];
-    return pt ? { label: `anchor:${hit.key}`, x: pt[0], y: pt[1] - visualLiftAt(raster, { x: pt[0], y: pt[1] }), cursor: "grab" } : null;
+    if (pt) return { label: `anchor:${hit.key}`, x: pt[0], y: pt[1] - visualLiftAt(raster, { x: pt[0], y: pt[1] }), cursor: "grab" };
   }
   if (hit.kind === "prop") {
     const p = allCuratedPlacements(snapshot.dressing).find((item) => item.id === hit.id);
-    return p ? { label: p.id, x: p.x, y: p.y - p.elevation * ELEV_LIFT_TILES, cursor: "grab" } : null;
+    if (p) return { label: p.id, x: p.x, y: p.y - p.elevation * ELEV_LIFT_TILES, cursor: "grab" };
   }
-  return null;
-}
-
-function hoverForHandle(handle: HitHandleResult, wx: number, wy: number): HoverHitTarget {
-  const isVertEdge = handle.kind === "buildingEdge" && (handle.edge === "north" || handle.edge === "south");
-  return { label: handle.kind, x: wx, y: wy, cursor: handle.kind === "buildingEdge" ? (isVertEdge ? "ns-resize" : "ew-resize") : "grab" };
+  return { label: "id" in hit ? hit.id : hit.kind, x: wx, y: wy, cursor: "pointer" };
 }
 
 export function describeHoverTarget(opts: {
-  readonly snapshot: EditorSnapshot;
-  readonly raster: TownRaster;
-  readonly flags: OverlayFlags;
-  readonly tool: EditorToolId;
-  readonly selection: SelectionRef | null;
-  readonly editVertices: boolean;
-  readonly lookup: ManifestDimLookup;
-  readonly wx: number;
-  readonly wy: number;
-  readonly zoom: number;
+  readonly snapshot: EditorSnapshot; readonly raster: TownRaster; readonly flags: OverlayFlags; readonly tool: EditorToolId;
+  readonly selection: SelectionRef | null; readonly editVertices: boolean; readonly lookup: ManifestDimLookup;
+  readonly wx: number; readonly wy: number; readonly zoom: number; readonly waypointOpts?: WaypointToolOptions | undefined;
 }): HoverHitTarget | null {
   const handle = hitTestActiveHandle({ layout: opts.snapshot.layout, raster: opts.raster, selection: opts.selection, wx: opts.wx, wy: opts.wy, zoom: opts.zoom, editVertices: opts.editVertices });
-  if (handle) return hoverForHandle(handle, opts.wx, opts.wy);
+  if (handle) {
+    const isVertEdge = handle.kind === "buildingEdge" && (handle.edge === "north" || handle.edge === "south");
+    return { label: handle.kind, x: opts.wx, y: opts.wy, cursor: handle.kind === "buildingEdge" ? (isVertEdge ? "ns-resize" : "ew-resize") : "grab" };
+  }
   const hit = hitTestEntity(opts);
-  if (!hit) return null;
-  return hoverAnchorOrProp(opts.snapshot, opts.raster, hit) ?? { label: "id" in hit ? hit.id : hit.kind, x: opts.wx, y: opts.wy, cursor: "pointer" };
+  return hit ? describeEntityHit({ snapshot: opts.snapshot, raster: opts.raster, hit, wx: opts.wx, wy: opts.wy }) : null;
 }

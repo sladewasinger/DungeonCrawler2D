@@ -40,7 +40,7 @@ export const GOLDEN_AMBIENT_CRITTERS: readonly AmbientCritterSpec[] = [
   { id: "cat-2", species: "cat", homeX: 21.5, homeY: -6.5, roamRadius: 0.7 },
   { id: "butterfly-1", species: "butterfly", homeX: 16.0, homeY: -35.0, roamRadius: 2.0 },
   { id: "butterfly-2", species: "butterfly", homeX: 24.0, homeY: -40.0, roamRadius: 1.8 },
-  { id: "chicken-1", species: "chicken", homeX: -44.0, homeY: 12.0, roamRadius: 1.4 },
+  { id: "chicken-1", species: "chicken", homeX: -44.0, homeY: 20.5, roamRadius: 1.4 },
 ];
 
 export interface SampledWalkerPose {

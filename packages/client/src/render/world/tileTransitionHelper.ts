@@ -3,12 +3,8 @@ import { GroundKind, type WorldChunkCache } from "@dc2d/engine";
 import { TERRAIN_TEX_PX, type TerrainTileAtlas } from "../textures/terrainTextures.js";
 
 export type SurfaceMaterialGroup = "water" | "earth" | "turf" | "gravel" | "stone" | "brick" | "wood";
-
 export interface TransitionBorderPalette {
-  readonly group: SurfaceMaterialGroup;
-  readonly priority: number;
-  readonly dark: string;
-  readonly rim: string;
+  readonly group: SurfaceMaterialGroup; readonly priority: number; readonly dark: string; readonly rim: string;
 }
 
 const PALETTE_STONE: TransitionBorderPalette = { group: "stone", priority: 4, dark: "#272a33", rim: "#c4bfb2" };
@@ -20,50 +16,31 @@ const PALETTE_EARTH: TransitionBorderPalette = { group: "earth", priority: 1, da
 const PALETTE_WATER: TransitionBorderPalette = { group: "water", priority: 0, dark: "#17324a", rim: "#6cb0d6" };
 
 const PALETTE_BY_GROUND: Readonly<Partial<Record<GroundKind, TransitionBorderPalette>>> = {
-  [GroundKind.HighStreetCobble]: PALETTE_STONE,
-  [GroundKind.LaneCobble]: PALETTE_STONE,
-  [GroundKind.PlazaFlagstone]: PALETTE_STONE,
-  [GroundKind.CityCobble]: PALETTE_STONE,
-  [GroundKind.CityPlazaStone]: PALETTE_STONE,
-  [GroundKind.RuinFlagstone]: PALETTE_STONE,
-  [GroundKind.Embankment]: PALETTE_STONE,
-  [GroundKind.IronGrate]: PALETTE_STONE,
-  [GroundKind.StairStone]: PALETTE_STONE,
-  [GroundKind.HerringboneBrick]: PALETTE_BRICK,
-  [GroundKind.Boardwalk]: PALETTE_WOOD,
-  [GroundKind.CityWoodPlank]: PALETTE_WOOD,
-  [GroundKind.GardenGravel]: PALETTE_GRAVEL,
-  [GroundKind.FlowerBed]: PALETTE_GRAVEL,
-  [GroundKind.Grass]: PALETTE_TURF,
-  [GroundKind.MeadowGrass]: PALETTE_TURF,
-  [GroundKind.GardenLawn]: PALETTE_TURF,
-  [GroundKind.CityGardenGrass]: PALETTE_TURF,
-  [GroundKind.AutumnGrass]: PALETTE_TURF,
-  [GroundKind.MossStone]: PALETTE_TURF,
-  [GroundKind.BogMoss]: PALETTE_TURF,
-  [GroundKind.CursedMoss]: PALETTE_TURF,
-  [GroundKind.DirtPath]: PALETTE_EARTH,
-  [GroundKind.PackedDirt]: PALETTE_EARTH,
-  [GroundKind.Sand]: PALETTE_EARTH,
-  [GroundKind.ForestFloor]: PALETTE_EARTH,
-  [GroundKind.AutumnFloor]: PALETTE_EARTH,
-  [GroundKind.BogMud]: PALETTE_EARTH,
-  [GroundKind.CliffStone]: PALETTE_EARTH,
-  [GroundKind.SlateRock]: PALETTE_EARTH,
-  [GroundKind.AshGround]: PALETTE_EARTH,
-  [GroundKind.DeepWater]: PALETTE_WATER,
+  [GroundKind.HighStreetCobble]: PALETTE_STONE, [GroundKind.LaneCobble]: PALETTE_STONE,
+  [GroundKind.PlazaFlagstone]: PALETTE_STONE, [GroundKind.CityCobble]: PALETTE_STONE,
+  [GroundKind.CityPlazaStone]: PALETTE_STONE, [GroundKind.RuinFlagstone]: PALETTE_STONE,
+  [GroundKind.Embankment]: PALETTE_STONE, [GroundKind.IronGrate]: PALETTE_STONE,
+  [GroundKind.StairStone]: PALETTE_STONE, [GroundKind.HerringboneBrick]: PALETTE_BRICK,
+  [GroundKind.Boardwalk]: PALETTE_WOOD, [GroundKind.CityWoodPlank]: PALETTE_WOOD,
+  [GroundKind.GardenGravel]: PALETTE_GRAVEL, [GroundKind.FlowerBed]: PALETTE_GRAVEL,
+  [GroundKind.Grass]: PALETTE_TURF, [GroundKind.MeadowGrass]: PALETTE_TURF,
+  [GroundKind.GardenLawn]: PALETTE_TURF, [GroundKind.CityGardenGrass]: PALETTE_TURF,
+  [GroundKind.AutumnGrass]: PALETTE_TURF, [GroundKind.MossStone]: PALETTE_TURF,
+  [GroundKind.BogMoss]: PALETTE_TURF, [GroundKind.CursedMoss]: PALETTE_TURF,
+  [GroundKind.DirtPath]: PALETTE_EARTH, [GroundKind.PackedDirt]: PALETTE_EARTH,
+  [GroundKind.Sand]: PALETTE_EARTH, [GroundKind.ForestFloor]: PALETTE_EARTH,
+  [GroundKind.AutumnFloor]: PALETTE_EARTH, [GroundKind.BogMud]: PALETTE_EARTH,
+  [GroundKind.CliffStone]: PALETTE_EARTH, [GroundKind.SlateRock]: PALETTE_EARTH,
+  [GroundKind.AshGround]: PALETTE_EARTH, [GroundKind.DeepWater]: PALETTE_WATER,
   [GroundKind.ShallowWater]: PALETTE_WATER,
 };
 
 export const CORNER_RADIUS_PX = 9;
-
 export function getSurfacePalette(ground: GroundKind): TransitionBorderPalette {
   return PALETTE_BY_GROUND[ground] ?? PALETTE_WATER;
 }
 
-function samePlateauGround(cache: WorldChunkCache, opts: {
-  readonly wx: number; readonly wy: number; readonly elev: number;
-}): GroundKind | null {
+function samePlateauGround(cache: WorldChunkCache, opts: { readonly wx: number; readonly wy: number; readonly elev: number }): GroundKind | null {
   const t = cache.tileAt(opts.wx, opts.wy);
   if (t.elevation !== opts.elev || t.stairs) return null;
   if (t.ground === GroundKind.BuildingRoof || t.ground === GroundKind.TownWall) return null;
@@ -72,35 +49,22 @@ function samePlateauGround(cache: WorldChunkCache, opts: {
 
 export interface NeighborTransitions {
   readonly self: TransitionBorderPalette;
-  readonly n: GroundKind | null;
-  readonly s: GroundKind | null;
-  readonly w: GroundKind | null;
-  readonly e: GroundKind | null;
-  readonly edgeN: boolean;
-  readonly edgeS: boolean;
-  readonly edgeW: boolean;
-  readonly edgeE: boolean;
-  readonly outerNW: boolean;
-  readonly outerNE: boolean;
-  readonly outerSW: boolean;
-  readonly outerSE: boolean;
-  readonly innerNW: GroundKind | null;
-  readonly innerNE: GroundKind | null;
-  readonly innerSW: GroundKind | null;
-  readonly innerSE: GroundKind | null;
+  readonly n: GroundKind | null; readonly s: GroundKind | null; readonly w: GroundKind | null; readonly e: GroundKind | null;
+  readonly edgeN: boolean; readonly edgeS: boolean; readonly edgeW: boolean; readonly edgeE: boolean;
+  readonly outerNW: boolean; readonly outerNE: boolean; readonly outerSW: boolean; readonly outerSE: boolean;
+  readonly dNW: boolean; readonly dNE: boolean; readonly dSW: boolean; readonly dSE: boolean;
+  readonly innerNW: GroundKind | null; readonly innerNE: GroundKind | null; readonly innerSW: GroundKind | null; readonly innerSE: GroundKind | null;
 }
 
-function isLowerNeighbor(nb: GroundKind | null, selfPriority: number): boolean {
-  return nb !== null && getSurfacePalette(nb).priority < selfPriority;
-}
+const isLowerNeighbor = (nb: GroundKind | null, prio: number): boolean => nb !== null && getSurfacePalette(nb).priority < prio;
+const sameTierCorner = (nb: GroundKind | null, prio: number): boolean => nb !== null && getSurfacePalette(nb).priority === prio;
 
 function sharedHigherCorner(a: GroundKind | null, b: GroundKind | null, selfPriority: number): GroundKind | null {
   if (a === null || b === null) return null;
   const pa = getSurfacePalette(a);
   const pb = getSurfacePalette(b);
   if (pa.priority <= selfPriority || pb.priority <= selfPriority) return null;
-  if (pa.group !== pb.group && pa.priority !== pb.priority) return null;
-  return a;
+  return (pa.group === pb.group || pa.priority === pb.priority) ? a : null;
 }
 
 export function evaluateNeighborTransitions(opts: {
@@ -119,137 +83,181 @@ export function evaluateNeighborTransitions(opts: {
   const edgeE = isLowerNeighbor(e, self.priority);
   return {
     self, n, s, w, e, edgeN, edgeS, edgeW, edgeE,
-    outerNW: edgeN && edgeW, outerNE: edgeN && edgeE,
-    outerSW: edgeS && edgeW, outerSE: edgeS && edgeE,
-    innerNW: sharedHigherCorner(n, w, self.priority),
-    innerNE: sharedHigherCorner(n, e, self.priority),
-    innerSW: sharedHigherCorner(s, w, self.priority),
-    innerSE: sharedHigherCorner(s, e, self.priority),
+    outerNW: edgeN && edgeW, outerNE: edgeN && edgeE, outerSW: edgeS && edgeW, outerSE: edgeS && edgeE,
+    dNW: sameTierCorner(samePlateauGround(cache, { wx: wx - 1, wy: wy - 1, elev }), self.priority),
+    dNE: sameTierCorner(samePlateauGround(cache, { wx: wx + 1, wy: wy - 1, elev }), self.priority),
+    dSW: sameTierCorner(samePlateauGround(cache, { wx: wx - 1, wy: wy + 1, elev }), self.priority),
+    dSE: sameTierCorner(samePlateauGround(cache, { wx: wx + 1, wy: wy + 1, elev }), self.priority),
+    innerNW: sharedHigherCorner(n, w, self.priority), innerNE: sharedHigherCorner(n, e, self.priority),
+    innerSW: sharedHigherCorner(s, w, self.priority), innerSE: sharedHigherCorner(s, e, self.priority),
   };
 }
 
-function strokeCornerBorder(ctx: CanvasRenderingContext2D, opts: {
-  readonly cx: number; readonly cy: number; readonly a0: number; readonly a1: number; readonly pal: TransitionBorderPalette;
+function drawSubTilePixel(ctx: CanvasRenderingContext2D, opts: {
+  readonly img: HTMLCanvasElement | undefined; readonly lx: number; readonly ly: number; readonly dstX: number; readonly fallback: string;
 }): void {
-  ctx.save();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = opts.pal.rim;
-  ctx.beginPath(); ctx.arc(opts.cx, opts.cy, CORNER_RADIUS_PX, opts.a0, opts.a1); ctx.stroke();
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = opts.pal.dark;
-  ctx.beginPath(); ctx.arc(opts.cx, opts.cy, CORNER_RADIUS_PX, opts.a0, opts.a1); ctx.stroke();
-  ctx.restore();
+  if (opts.img) ctx.drawImage(opts.img, opts.lx, opts.ly, 1, 1, opts.dstX, opts.ly, 1, 1);
+  else { ctx.fillStyle = opts.fallback; ctx.fillRect(opts.dstX, opts.ly, 1, 1); }
+}
+
+function paintConvexPixel(ctx: CanvasRenderingContext2D, opts: {
+  readonly d: number; readonly lx: number; readonly ly: number; readonly tilePxX: number;
+  readonly underTile: HTMLCanvasElement | undefined; readonly pal: TransitionBorderPalette;
+}): void {
+  const r = CORNER_RADIUS_PX;
+  const dstX = opts.tilePxX + opts.lx;
+  if (opts.d > r) {
+    drawSubTilePixel(ctx, { img: opts.underTile, lx: opts.lx, ly: opts.ly, dstX, fallback: opts.pal.dark });
+    return;
+  }
+  if (opts.d <= r - 3.0) return;
+  ctx.fillStyle = opts.d > r - 2.0 ? opts.pal.dark : opts.pal.rim;
+  ctx.fillRect(dstX, opts.ly, 1, 1);
 }
 
 function paintConvexCorner(ctx: CanvasRenderingContext2D, opts: {
-  readonly cornerX: number; readonly cornerY: number; readonly arcCx: number; readonly arcCy: number;
-  readonly a0: number; readonly a1: number; readonly underTile: HTMLCanvasElement | undefined;
-  readonly tilePxX: number; readonly pal: TransitionBorderPalette;
+  readonly x0: number; readonly y0: number; readonly localCx: number; readonly localCy: number;
+  readonly underTile: HTMLCanvasElement | undefined; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
 }): void {
-  const { cornerX, cornerY, arcCx, arcCy, a0, a1, underTile, tilePxX, pal } = opts;
-  ctx.save();
-  ctx.beginPath(); ctx.moveTo(cornerX, cornerY); ctx.arc(arcCx, arcCy, CORNER_RADIUS_PX, a0, a1, false);
-  ctx.closePath(); ctx.clip();
-  if (underTile) ctx.drawImage(underTile, tilePxX, 0);
-  else { ctx.fillStyle = pal.dark; ctx.fillRect(tilePxX, 0, TERRAIN_TEX_PX, TERRAIN_TEX_PX); }
-  ctx.restore();
-  strokeCornerBorder(ctx, { cx: arcCx, cy: arcCy, a0, a1, pal });
+  const r = CORNER_RADIUS_PX;
+  for (let dy = 0; dy < r; dy++) {
+    const ly = opts.y0 + dy;
+    for (let dx = 0; dx < r; dx++) {
+      const lx = opts.x0 + dx;
+      const d = Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy);
+      paintConvexPixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, underTile: opts.underTile, pal: opts.pal });
+    }
+  }
+}
+
+function paintConcavePixel(ctx: CanvasRenderingContext2D, opts: {
+  readonly d: number; readonly lx: number; readonly ly: number; readonly tilePxX: number;
+  readonly overTile: HTMLCanvasElement | undefined; readonly pal: TransitionBorderPalette;
+}): void {
+  const r = CORNER_RADIUS_PX;
+  if (opts.d <= r) return;
+  const dstX = opts.tilePxX + opts.lx;
+  if (opts.d > r + 3.0) {
+    drawSubTilePixel(ctx, { img: opts.overTile, lx: opts.lx, ly: opts.ly, dstX, fallback: opts.pal.rim });
+    return;
+  }
+  ctx.fillStyle = opts.d <= r + 2.0 ? opts.pal.dark : opts.pal.rim;
+  ctx.fillRect(dstX, opts.ly, 1, 1);
 }
 
 function paintConcaveFillet(ctx: CanvasRenderingContext2D, opts: {
-  readonly cornerX: number; readonly cornerY: number; readonly a0: number; readonly a1: number;
+  readonly x0: number; readonly y0: number; readonly localCx: number; readonly localCy: number;
   readonly overTile: HTMLCanvasElement | undefined; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
 }): void {
-  const { cornerX, cornerY, a0, a1, overTile, tilePxX, pal } = opts;
-  ctx.save();
-  ctx.beginPath(); ctx.moveTo(cornerX, cornerY); ctx.arc(cornerX, cornerY, CORNER_RADIUS_PX, a0, a1, false);
-  ctx.closePath(); ctx.clip();
-  if (overTile) ctx.drawImage(overTile, tilePxX, 0);
-  ctx.restore();
-  strokeCornerBorder(ctx, { cx: cornerX, cy: cornerY, a0, a1, pal });
+  const r = CORNER_RADIUS_PX;
+  for (let dy = 0; dy < r; dy++) {
+    const ly = opts.y0 + dy;
+    for (let dx = 0; dx < r; dx++) {
+      const lx = opts.x0 + dx;
+      const d = Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy);
+      paintConcavePixel(ctx, { d, lx, ly, tilePxX: opts.tilePxX, overTile: opts.overTile, pal: opts.pal });
+    }
+  }
 }
 
-function paintStraightRow(ctx: CanvasRenderingContext2D, opts: {
-  readonly start: number; readonly end: number; readonly rimY: number; readonly darkY: number; readonly pal: TransitionBorderPalette;
+function paintEdgeTangentArc(ctx: CanvasRenderingContext2D, opts: {
+  readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number;
+  readonly localCx: number; readonly localCy: number; readonly tilePxX: number; readonly pal: TransitionBorderPalette;
 }): void {
-  const len = Math.max(0, opts.end - opts.start);
-  if (len <= 0) return;
-  ctx.fillStyle = opts.pal.rim; ctx.fillRect(opts.start, opts.rimY, len, 2);
-  ctx.fillStyle = opts.pal.dark; ctx.fillRect(opts.start, opts.darkY, len, 2);
+  for (let ly = opts.y0; ly < opts.y1; ly++) {
+    for (let lx = opts.x0; lx < opts.x1; lx++) {
+      const dist = Math.hypot(lx + 0.5 - opts.localCx, ly + 0.5 - opts.localCy) - CORNER_RADIUS_PX;
+      if (dist < 0 || dist >= 3.0) continue;
+      ctx.fillStyle = dist < 2.0 ? opts.pal.dark : opts.pal.rim;
+      ctx.fillRect(opts.tilePxX + lx, ly, 1, 1);
+    }
+  }
 }
 
-function paintStraightCol(ctx: CanvasRenderingContext2D, opts: {
-  readonly start: number; readonly end: number; readonly rimX: number; readonly darkX: number; readonly pal: TransitionBorderPalette;
+function edgeSpan(startRounded: boolean, endRounded: boolean, offset: number): { readonly start: number; readonly len: number } {
+  const start = offset + (startRounded ? CORNER_RADIUS_PX : 0);
+  const end = offset + TERRAIN_TEX_PX - (endRounded ? CORNER_RADIUS_PX : 0);
+  return { start, len: Math.max(0, end - start) };
+}
+
+function paintHorizontalSide(ctx: CanvasRenderingContext2D, opts: {
+  readonly px: number; readonly pal: TransitionBorderPalette; readonly rimY: number; readonly darkY: number;
+  readonly outerL: boolean; readonly dL: boolean; readonly outerR: boolean; readonly dR: boolean;
+  readonly arcY0: number; readonly arcCy: number;
 }): void {
-  const len = Math.max(0, opts.end - opts.start);
-  if (len <= 0) return;
-  ctx.fillStyle = opts.pal.rim; ctx.fillRect(opts.rimX, opts.start, 2, len);
-  ctx.fillStyle = opts.pal.dark; ctx.fillRect(opts.darkX, opts.start, 2, len);
+  const r = CORNER_RADIUS_PX;
+  const sz = TERRAIN_TEX_PX;
+  const { start, len } = edgeSpan(opts.outerL || opts.dL, opts.outerR || opts.dR, opts.px);
+  if (len > 0) {
+    ctx.fillStyle = opts.pal.rim; ctx.fillRect(start, opts.rimY, len, 2);
+    ctx.fillStyle = opts.pal.dark; ctx.fillRect(start, opts.darkY, len, 2);
+  }
+  if (!opts.outerL && opts.dL) paintEdgeTangentArc(ctx, { x0: 0, x1: r, y0: opts.arcY0, y1: opts.arcY0 + 4, localCx: r, localCy: opts.arcCy, tilePxX: opts.px, pal: opts.pal });
+  if (!opts.outerR && opts.dR) paintEdgeTangentArc(ctx, { x0: sz - r, x1: sz, y0: opts.arcY0, y1: opts.arcY0 + 4, localCx: sz - r, localCy: opts.arcCy, tilePxX: opts.px, pal: opts.pal });
 }
 
-function edgeSpan(startRounded: boolean, endRounded: boolean, offset: number): { readonly start: number; readonly end: number } {
-  return {
-    start: offset + (startRounded ? CORNER_RADIUS_PX : 0),
-    end: offset + TERRAIN_TEX_PX - (endRounded ? CORNER_RADIUS_PX : 0),
-  };
-}
-
-function paintHorizontalEdges(ctx: CanvasRenderingContext2D, px: number, t: NeighborTransitions): void {
-  if (t.edgeN) paintStraightRow(ctx, { ...edgeSpan(t.outerNW, t.outerNE, px), rimY: 1, darkY: 0, pal: t.self });
-  if (t.edgeS) paintStraightRow(ctx, { ...edgeSpan(t.outerSW, t.outerSE, px), rimY: TERRAIN_TEX_PX - 3, darkY: TERRAIN_TEX_PX - 2, pal: t.self });
-}
-
-function paintVerticalEdges(ctx: CanvasRenderingContext2D, px: number, t: NeighborTransitions): void {
-  if (t.edgeW) paintStraightCol(ctx, { ...edgeSpan(t.outerNW, t.outerSW, 0), rimX: px + 1, darkX: px, pal: t.self });
-  if (t.edgeE) paintStraightCol(ctx, { ...edgeSpan(t.outerNE, t.outerSE, 0), rimX: px + TERRAIN_TEX_PX - 3, darkX: px + TERRAIN_TEX_PX - 2, pal: t.self });
+function paintVerticalSide(ctx: CanvasRenderingContext2D, opts: {
+  readonly px: number; readonly pal: TransitionBorderPalette; readonly rimX: number; readonly darkX: number;
+  readonly outerT: boolean; readonly dT: boolean; readonly outerB: boolean; readonly dB: boolean;
+  readonly arcX0: number; readonly arcCx: number;
+}): void {
+  const r = CORNER_RADIUS_PX;
+  const sz = TERRAIN_TEX_PX;
+  const { start, len } = edgeSpan(opts.outerT || opts.dT, opts.outerB || opts.dB, 0);
+  if (len > 0) {
+    ctx.fillStyle = opts.pal.rim; ctx.fillRect(opts.rimX, start, 2, len);
+    ctx.fillStyle = opts.pal.dark; ctx.fillRect(opts.darkX, start, 2, len);
+  }
+  if (!opts.outerT && opts.dT) paintEdgeTangentArc(ctx, { x0: opts.arcX0, x1: opts.arcX0 + 4, y0: 0, y1: r, localCx: opts.arcCx, localCy: r, tilePxX: opts.px, pal: opts.pal });
+  if (!opts.outerB && opts.dB) paintEdgeTangentArc(ctx, { x0: opts.arcX0, x1: opts.arcX0 + 4, y0: sz - r, y1: sz, localCx: opts.arcCx, localCy: sz - r, tilePxX: opts.px, pal: opts.pal });
 }
 
 function paintStraightEdges(ctx: CanvasRenderingContext2D, px: number, t: NeighborTransitions): void {
-  paintHorizontalEdges(ctx, px, t);
-  paintVerticalEdges(ctx, px, t);
+  const sz = TERRAIN_TEX_PX;
+  const r = CORNER_RADIUS_PX;
+  if (t.edgeN) paintHorizontalSide(ctx, { px, pal: t.self, rimY: 1, darkY: 0, outerL: t.outerNW, dL: t.dNW, outerR: t.outerNE, dR: t.dNE, arcY0: 0, arcCy: -r });
+  if (t.edgeS) paintHorizontalSide(ctx, { px, pal: t.self, rimY: sz - 3, darkY: sz - 2, outerL: t.outerSW, dL: t.dSW, outerR: t.outerSE, dR: t.dSE, arcY0: sz - 4, arcCy: sz + r });
+  if (t.edgeW) paintVerticalSide(ctx, { px, pal: t.self, rimX: px + 1, darkX: px, outerT: t.outerNW, dT: t.dNW, outerB: t.outerSW, dB: t.dSW, arcX0: 0, arcCx: -r });
+  if (t.edgeE) paintVerticalSide(ctx, { px, pal: t.self, rimX: px + sz - 3, darkX: px + sz - 2, outerT: t.outerNE, dT: t.dNE, outerB: t.outerSE, dB: t.dSE, arcX0: sz - 4, arcCx: sz + r });
 }
 
-function paintAllConvexCorners(ctx: CanvasRenderingContext2D, opts: {
-  readonly px: number; readonly t: NeighborTransitions;
-  readonly imgOf: (g: GroundKind | null) => HTMLCanvasElement | undefined;
+function paintOuterCorners(ctx: CanvasRenderingContext2D, opts: {
+  readonly px: number; readonly t: NeighborTransitions; readonly imgOf: (g: GroundKind | null) => HTMLCanvasElement | undefined;
 }): void {
   const { px, t, imgOf } = opts;
   const r = CORNER_RADIUS_PX;
-  const xMax = px + TERRAIN_TEX_PX;
-  const yMax = TERRAIN_TEX_PX;
-  if (t.outerNW) paintConvexCorner(ctx, { cornerX: px, cornerY: 0, arcCx: px + r, arcCy: r, a0: Math.PI, a1: Math.PI * 1.5, underTile: imgOf(t.n), tilePxX: px, pal: t.self });
-  if (t.outerNE) paintConvexCorner(ctx, { cornerX: xMax, cornerY: 0, arcCx: xMax - r, arcCy: r, a0: Math.PI * 1.5, a1: Math.PI * 2, underTile: imgOf(t.n), tilePxX: px, pal: t.self });
-  if (t.outerSW) paintConvexCorner(ctx, { cornerX: px, cornerY: yMax, arcCx: px + r, arcCy: yMax - r, a0: Math.PI * 0.5, a1: Math.PI, underTile: imgOf(t.s), tilePxX: px, pal: t.self });
-  if (t.outerSE) paintConvexCorner(ctx, { cornerX: xMax, cornerY: yMax, arcCx: xMax - r, arcCy: yMax - r, a0: 0, a1: Math.PI * 0.5, underTile: imgOf(t.s), tilePxX: px, pal: t.self });
+  const sz = TERRAIN_TEX_PX;
+  if (t.outerNW) paintConvexCorner(ctx, { x0: 0, y0: 0, localCx: r, localCy: r, underTile: imgOf(t.n), tilePxX: px, pal: t.self });
+  if (t.outerNE) paintConvexCorner(ctx, { x0: sz - r, y0: 0, localCx: sz - r, localCy: r, underTile: imgOf(t.n), tilePxX: px, pal: t.self });
+  if (t.outerSW) paintConvexCorner(ctx, { x0: 0, y0: sz - r, localCx: r, localCy: sz - r, underTile: imgOf(t.s), tilePxX: px, pal: t.self });
+  if (t.outerSE) paintConvexCorner(ctx, { x0: sz - r, y0: sz - r, localCx: sz - r, localCy: sz - r, underTile: imgOf(t.s), tilePxX: px, pal: t.self });
 }
 
-function paintAllConcaveFillets(ctx: CanvasRenderingContext2D, opts: {
-  readonly px: number; readonly t: NeighborTransitions;
-  readonly imgOf: (g: GroundKind | null) => HTMLCanvasElement | undefined;
+function paintInnerCorners(ctx: CanvasRenderingContext2D, opts: {
+  readonly px: number; readonly t: NeighborTransitions; readonly imgOf: (g: GroundKind | null) => HTMLCanvasElement | undefined;
 }): void {
   const { px, t, imgOf } = opts;
-  const xMax = px + TERRAIN_TEX_PX;
-  const yMax = TERRAIN_TEX_PX;
-  if (t.innerNW !== null) paintConcaveFillet(ctx, { cornerX: px, cornerY: 0, a0: 0, a1: Math.PI * 0.5, overTile: imgOf(t.innerNW), tilePxX: px, pal: getSurfacePalette(t.innerNW) });
-  if (t.innerNE !== null) paintConcaveFillet(ctx, { cornerX: xMax, cornerY: 0, a0: Math.PI * 0.5, a1: Math.PI, overTile: imgOf(t.innerNE), tilePxX: px, pal: getSurfacePalette(t.innerNE) });
-  if (t.innerSW !== null) paintConcaveFillet(ctx, { cornerX: px, cornerY: yMax, a0: Math.PI * 1.5, a1: Math.PI * 2, overTile: imgOf(t.innerSW), tilePxX: px, pal: getSurfacePalette(t.innerSW) });
-  if (t.innerSE !== null) paintConcaveFillet(ctx, { cornerX: xMax, cornerY: yMax, a0: Math.PI, a1: Math.PI * 1.5, overTile: imgOf(t.innerSE), tilePxX: px, pal: getSurfacePalette(t.innerSE) });
+  const r = CORNER_RADIUS_PX;
+  const sz = TERRAIN_TEX_PX;
+  if (t.innerNW !== null) paintConcaveFillet(ctx, { x0: 0, y0: 0, localCx: r, localCy: r, overTile: imgOf(t.innerNW), tilePxX: px, pal: getSurfacePalette(t.innerNW) });
+  if (t.innerNE !== null) paintConcaveFillet(ctx, { x0: sz - r, y0: 0, localCx: sz - r, localCy: r, overTile: imgOf(t.innerNE), tilePxX: px, pal: getSurfacePalette(t.innerNE) });
+  if (t.innerSW !== null) paintConcaveFillet(ctx, { x0: 0, y0: sz - r, localCx: r, localCy: sz - r, overTile: imgOf(t.innerSW), tilePxX: px, pal: getSurfacePalette(t.innerSW) });
+  if (t.innerSE !== null) paintConcaveFillet(ctx, { x0: sz - r, y0: sz - r, localCx: sz - r, localCy: sz - r, overTile: imgOf(t.innerSE), tilePxX: px, pal: getSurfacePalette(t.innerSE) });
+}
+
+function paintCornerQuadrants(ctx: CanvasRenderingContext2D, opts: {
+  readonly px: number; readonly t: NeighborTransitions; readonly imgOf: (g: GroundKind | null) => HTMLCanvasElement | undefined;
+}): void {
+  paintOuterCorners(ctx, opts);
+  paintInnerCorners(ctx, opts);
 }
 
 export function paintElevatedTileTransitions(opts: {
-  readonly ctx: CanvasRenderingContext2D;
-  readonly cache: WorldChunkCache;
-  readonly atlas: TerrainTileAtlas;
-  readonly px: number;
-  readonly wx: number;
-  readonly wy: number;
-  readonly elev: number;
-  readonly ground: GroundKind;
-  readonly variantIdx: number;
+  readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache; readonly atlas: TerrainTileAtlas;
+  readonly px: number; readonly wx: number; readonly wy: number; readonly elev: number; readonly ground: GroundKind; readonly variantIdx: number;
 }): void {
   const t = evaluateNeighborTransitions(opts);
   const imgOf = (g: GroundKind | null) => (g === null ? undefined : opts.atlas.variants.get(g)?.[opts.variantIdx % 4]);
   paintStraightEdges(opts.ctx, opts.px, t);
-  paintAllConvexCorners(opts.ctx, { px: opts.px, t, imgOf });
-  paintAllConcaveFillets(opts.ctx, { px: opts.px, t, imgOf });
+  paintCornerQuadrants(opts.ctx, { px: opts.px, t, imgOf });
 }

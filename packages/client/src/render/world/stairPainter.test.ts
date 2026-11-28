@@ -44,13 +44,14 @@ describe("Cohesive Multi-Tile Stairs [REQ-P14-51]", () => {
     paintStairCell({ ctx, px: 0, dir: "east", edges: { leftOpen: true, rightOpen: true, topOpen: false, bottomOpen: false } });
     expect(fills).not.toContain("#8a929c");
 
-    const rects: number[] = [];
+    const rects: [number, number][] = [];
     const ctxNorth = {
       fillStyle: "",
-      fillRect: vi.fn((x: number, _y: number, w: number) => { rects.push(x, w); }),
+      fillRect: vi.fn((x: number, _y: number, w: number) => { rects.push([x, w]); }),
     } as unknown as CanvasRenderingContext2D;
     paintStairCell({ ctx: ctxNorth, px: 0, dir: "north", edges: { leftOpen: false, rightOpen: false, topOpen: true, bottomOpen: true } });
-    // Center interior north stair draws full-width 32px treads, zero 1px dark outer borders.
-    expect(rects.some((_v, idx) => idx % 2 === 1 && rects[idx] === 1)).toBe(false);
+    // Center interior north stair draws zero 1px outer borders and zero 2px side curbs.
+    expect(rects.some(([x, w]) => w === 1 && (x === 0 || x === 31))).toBe(false);
+    expect(rects.some(([x, w]) => w === 2 && (x === 1 || x === 29))).toBe(false);
   });
 });

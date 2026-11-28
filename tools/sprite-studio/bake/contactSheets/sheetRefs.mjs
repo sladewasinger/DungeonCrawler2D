@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { decodePng } from "./pngCodec.mjs";
+import { decodePng } from "../pngCodec.mjs";
 import { trimSpriteAlpha } from "./sheetCompositor.mjs";
 
 const FOREST_SCREENSHOT = "C:/Users/Austin/.gemini/antigravity/brain/9c04ee36-b86e-421c-b0c4-bf93afea18fe/.user_uploaded/media_1795748819277_ee14c9e2.jpg";

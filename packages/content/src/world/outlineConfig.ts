@@ -14,9 +14,9 @@ export interface OutlineStyleSpec {
 
 export const ACTIVE_OUTLINE_STYLE: OutlineStyleSpec = {
   id: "bold",
-  actorSolidPx: 1.5,
-  propSolidPx: 1.5,
-  foliageSolidPx: 1.5,
+  actorSolidPx: 2,
+  propSolidPx: 2,
+  foliageSolidPx: 0,
 };
 
 /** Computes texture-space outline radius (texels) so final rendered outline width matches `TARGET_OUTLINE_WORLD_PX` at any sprite scale. */

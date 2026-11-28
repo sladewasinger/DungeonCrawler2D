@@ -19,19 +19,18 @@ describe("Havenhold Floor 1 scope & edge contracts", () => {
     expect(f2.ground[idx]).not.toBe(GroundKind.BuildingRoof);
   });
 
-  it("[REQ-P14-38] continues all 3 gate roads cleanly outside the 128x128 town box without legacy NE/SW river squares", () => {
+  it("[REQ-P14-38] leaves all four exterior edges open to natural procedural wilderness without legacy road/river squares", () => {
     const exits: readonly [number, number][] = [
       [cityAnchor("gateGarrison")[0], -68],
       [-68, cityAnchor("gateMill")[1]],
       [cityAnchor("gateBridge")[0], 68],
+      [58, -66],
+      [-66, 45],
     ];
     for (const [wx, wy] of exits) {
-      expect(classifyTownEdgeTile(wx, wy)).toBe("road");
+      expect(classifyTownEdgeTile(wx, wy)).toBeNull();
       const tile = sampleWorldTile(1337, Math.floor(wx), Math.floor(wy));
-      expect(tile.ground).toBe(GroundKind.DirtPath);
       expect(tile.elevation).toBe(0);
     }
-    expect(classifyTownEdgeTile(58, -66)).toBeNull();
-    expect(classifyTownEdgeTile(-66, 45)).toBeNull();
   });
 });

@@ -5,16 +5,26 @@ import {
 import { TILE_PX } from "@dc2d/engine";
 import { Container, Graphics, Text } from "pixi.js";
 import { ELEVATION_LIFT_PX } from "../../render/world/cliffStrips.js";
-import type { EditorDraftShape, HoverHitTarget, OverlayFlags, SelectionRef, TerrainToolOptions } from "../model/editorTypes.js";
+import { rasterElevationAt, unliftWorldY } from "../townEditorSelection.js";
+import type {
+  AssetDropPreview, EditorDraftShape, EditorToolId, HoverHitTarget, OverlayFlags, SelectionRef, TerrainToolOptions,
+} from "../model/editorTypes.js";
 
-export function drawTileGridOverlay(g: Graphics, layout: TownLayoutSource): void {
+function drawLiftedTileGridCell(opts: {
+  readonly g: Graphics; readonly raster: TownRaster; readonly x: number; readonly y: number;
+}): void {
+  const lift = rasterElevationAt(opts.raster, opts.x, opts.y) * ELEVATION_LIFT_PX;
+  const px = opts.x * TILE_PX;
+  const py = opts.y * TILE_PX - lift;
+  opts.g.moveTo(px, py).lineTo(px + TILE_PX, py);
+  opts.g.moveTo(px, py).lineTo(px, py + TILE_PX);
+}
+
+export function drawTileGridOverlay(g: Graphics, layout: TownLayoutSource, raster: TownRaster): void {
   g.clear();
   const { minX, minY, maxX, maxY } = layout.bounds;
-  for (let x = minX; x <= maxX + 1; x++) {
-    g.moveTo(x * TILE_PX, minY * TILE_PX).lineTo(x * TILE_PX, (maxY + 1) * TILE_PX);
-  }
-  for (let y = minY; y <= maxY + 1; y++) {
-    g.moveTo(minX * TILE_PX, y * TILE_PX).lineTo((maxX + 1) * TILE_PX, y * TILE_PX);
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) drawLiftedTileGridCell({ g, raster, x, y });
   }
   g.stroke({ color: 0x94a3b8, width: 1, alpha: 1 });
 }
@@ -121,30 +131,65 @@ export function drawTerrainOverlays(opts: {
   syncElevationLabels({ labelLayer: opts.labelLayer, r: raster, show: flags.terrainGrid });
 }
 
-function drawBrushPreview(opts: { readonly g: Graphics; readonly raster: TownRaster; readonly hoverTile: LayoutPoint; readonly brushSize: 1 | 3 | 5 }): void {
+const BRUSH_TOOL_COLORS: Readonly<Partial<Record<EditorToolId, number>>> = {
+  brush: 0x38bdf8,
+  eyedropper: 0x22d3ee,
+  raise: 0x34d399,
+  lower: 0xfb923c,
+  stairs: 0xfacc15,
+};
+
+function drawBrushPreview(opts: {
+  readonly g: Graphics;
+  readonly raster: TownRaster;
+  readonly hoverTile: LayoutPoint;
+  readonly brushSize: 1 | 3 | 5;
+  readonly color: number;
+}): void {
+  const worldY = unliftWorldY(opts.raster, { x: opts.hoverTile[0], visualY: opts.hoverTile[1] });
   const tx = Math.floor(opts.hoverTile[0]);
-  const ty = Math.floor(opts.hoverTile[1]);
-  const ri = rasterIndexOf(opts.raster, tx, ty);
-  const liftPx = ri >= 0 && opts.raster.inside[ri] === 1 ? (opts.raster.elevation[ri] ?? 0) * ELEVATION_LIFT_PX : 0;
+  const ty = Math.floor(worldY);
   const half = Math.floor(opts.brushSize / 2);
-  const size = opts.brushSize * TILE_PX;
-  opts.g.rect((tx - half) * TILE_PX, (ty - half) * TILE_PX - liftPx, size, size)
-    .fill({ color: 0x38bdf8, alpha: 0.18 }).stroke({ color: 0x38bdf8, width: 2 });
+  const strokeW = opts.brushSize === 1 ? 2 : 1.4;
+  for (let dy = -half; dy <= half; dy++) {
+    for (let dx = -half; dx <= half; dx++) {
+      const cx = tx + dx;
+      const cy = ty + dy;
+      const liftPx = rasterElevationAt(opts.raster, cx, cy) * ELEVATION_LIFT_PX;
+      opts.g.rect(cx * TILE_PX, cy * TILE_PX - liftPx, TILE_PX, TILE_PX)
+        .fill({ color: opts.color, alpha: 0.2 }).stroke({ color: opts.color, width: strokeW });
+    }
+  }
+}
+
+function drawAssetDropMarker(g: Graphics, preview: AssetDropPreview): void {
+  const px = preview.x * TILE_PX;
+  const py = preview.y * TILE_PX - preview.elev * ELEVATION_LIFT_PX;
+  if (preview.kind === "building") {
+    g.rect(px - 24, py - 24, 48, 32).fill({ color: 0x34d399, alpha: 0.22 }).stroke({ color: 0x34d399, width: 2 });
+    return;
+  }
+  g.circle(px, py, 9).fill({ color: 0x34d399, alpha: 0.25 }).stroke({ color: 0x34d399, width: 2 });
+  g.moveTo(px - 6, py).lineTo(px + 6, py).moveTo(px, py - 6).lineTo(px, py + 6).stroke({ color: 0xffffff, width: 1.5 });
 }
 
 export function drawHoverOverlay(opts: {
   readonly g: Graphics;
   readonly raster: TownRaster;
+  readonly tool: EditorToolId;
   readonly hoverTile: LayoutPoint | null;
-  readonly showBrushPreview: boolean;
   readonly terrainOpts: TerrainToolOptions;
   readonly draft: EditorDraftShape | null;
   readonly hoverTarget: HoverHitTarget | null;
+  readonly assetDropPreview?: AssetDropPreview | null | undefined;
 }): void {
   opts.g.clear();
-  if (opts.showBrushPreview && opts.hoverTile && opts.terrainOpts.mode === "brush") {
-    drawBrushPreview({ g: opts.g, raster: opts.raster, hoverTile: opts.hoverTile, brushSize: opts.terrainOpts.brushSize });
+  const color = BRUSH_TOOL_COLORS[opts.tool];
+  if (opts.hoverTile && color !== undefined) {
+    const size = opts.tool === "eyedropper" ? 1 : opts.terrainOpts.brushSize;
+    drawBrushPreview({ g: opts.g, raster: opts.raster, hoverTile: opts.hoverTile, brushSize: size, color });
   }
+  if (opts.assetDropPreview) drawAssetDropMarker(opts.g, opts.assetDropPreview);
   if (opts.hoverTarget) {
     opts.g.circle(opts.hoverTarget.x * TILE_PX, opts.hoverTarget.y * TILE_PX, 7).stroke({ color: 0x22d3ee, width: 2, alpha: 0.95 });
   }

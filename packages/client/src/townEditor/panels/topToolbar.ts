@@ -1,11 +1,10 @@
-/** Top toolbar: town selector, tools, debug overlays, time slider, undo/redo, .dcmap I/O & .blend sync. */
+/** Compact single-row top header: town selector, View overlays, time-of-day, Undo/Redo/Save & File menu. */
 import { dayPhaseToHour } from "../../render/world/city/windowLightSchedule.js";
-import { TOWN_TARGETS, type EditorToolId, type OverlayFlags } from "../model/editorTypes.js";
-import { el, makeButton, makeCheckbox, makeSelect } from "./domHelpers.js";
+import { TOWN_TARGETS, type OverlayFlags } from "../model/editorTypes.js";
+import { el, makeButton, makeSelect } from "./domHelpers.js";
 
 export interface TopToolbarCallbacks {
   readonly onSelectTown: (townId: string) => void;
-  readonly onSelectTool: (tool: EditorToolId) => void;
   readonly onToggleOverlay: (key: keyof OverlayFlags, val: boolean) => void;
   readonly onChangeDayPhase: (phase: number) => void;
   readonly onUndo: () => void;
@@ -19,21 +18,20 @@ export interface TopToolbarCallbacks {
   readonly onRebakeDirty: () => void;
 }
 
-const TOOL_SPECS: readonly { readonly id: EditorToolId; readonly label: string }[] = [
-  { id: "select", label: "1 Select" }, { id: "terrain", label: "2 Terrain" },
-  { id: "building", label: "3 Buildings" }, { id: "dressing", label: "4 Props" },
-  { id: "geometry", label: "5 Polylines" },
-];
+type ToggleableViewKey = Exclude<keyof OverlayFlags, "cameraViews">;
 
-const OVERLAY_SPECS: readonly { readonly key: keyof OverlayFlags; readonly label: string }[] = [
-  { key: "footprints", label: "Footprints" }, { key: "overhangs", label: "Overhangs" },
-  { key: "doors", label: "Doors" }, { key: "terrainGrid", label: "Grid & Lines" },
-  { key: "worldPoints", label: "Points & NPCs" },
+const OVERLAY_SPECS: readonly { readonly key: ToggleableViewKey; readonly label: string }[] = [
+  { key: "buildings", label: "Buildings" },
+  { key: "props", label: "Props" },
+  { key: "npcRoutes", label: "NPC Routes" },
+  { key: "anchors", label: "Anchors" },
+  { key: "bounds", label: "Bounds" },
+  { key: "terrainGrid", label: "Grid" },
 ];
 
 const TIME_PRESETS: readonly { readonly label: string; readonly phase: number }[] = [
-  { label: "Dawn", phase: 0.02 }, { label: "Noon", phase: 0.25 },
-  { label: "Dusk", phase: 0.52 }, { label: "Night", phase: 0.78 },
+  { label: "Dawn", phase: 0.29 }, { label: "Noon", phase: 0.5 },
+  { label: "Dusk", phase: 0.77 }, { label: "Night", phase: 0.94 },
 ];
 
 function formatClock(dayPhase: number): string {
@@ -45,29 +43,37 @@ function formatClock(dayPhase: number): string {
 
 export class TopToolbar {
   readonly el = el("header", "te-topbar");
-  private readonly toolBtns = new Map<EditorToolId, HTMLButtonElement>();
+  private readonly viewBtns = new Map<ToggleableViewKey, HTMLButtonElement>();
+  private readonly viewState: Record<ToggleableViewKey, boolean>;
   private readonly undoBtn: HTMLButtonElement;
   private readonly redoBtn: HTMLButtonElement;
   private readonly saveMapBtn: HTMLButtonElement;
   private readonly rebakeBtn: HTMLButtonElement;
+  private readonly filePopup = el("div", "te-menu-pop");
   private readonly timeSlider: HTMLInputElement;
   private readonly timeReadout: HTMLSpanElement;
   private readonly statusText = el("span", "te-toast", "");
 
   constructor(cb: TopToolbarCallbacks, initialOverlays: OverlayFlags) {
+    this.viewState = {
+      buildings: initialOverlays.buildings, props: initialOverlays.props, npcRoutes: initialOverlays.npcRoutes,
+      anchors: initialOverlays.anchors, bounds: initialOverlays.bounds, terrainGrid: initialOverlays.terrainGrid,
+    };
     this.timeSlider = el("input", "te-slider");
-    this.timeReadout = el("span", "te-clock", formatClock(0.25));
+    this.timeReadout = el("span", "te-clock", formatClock(0.5));
     this.undoBtn = makeButton({ label: "Undo", onClick: cb.onUndo });
     this.redoBtn = makeButton({ label: "Redo", onClick: cb.onRedo });
     this.saveMapBtn = makeButton({ label: "Save Map", className: "te-btn te-btn-save", onClick: cb.onSaveMap });
-    this.rebakeBtn = makeButton({ label: "Rebake Dirty (0)", className: "te-btn te-btn-warn", onClick: cb.onRebakeDirty });
+    this.rebakeBtn = makeButton({ label: "Rebake (0)", className: "te-btn te-btn-warn", onClick: cb.onRebakeDirty });
     this.el.append(
       this.buildLeftGroup(cb),
-      this.buildToolGroup(cb),
       this.buildOverlayGroup(cb, initialOverlays),
       this.buildTimeGroup(cb),
       this.buildActionGroup(cb),
     );
+    window.addEventListener("pointerdown", (e) => {
+      if (!this.filePopup.hidden && !this.filePopup.parentElement?.contains(e.target as Node)) this.filePopup.hidden = true;
+    });
   }
 
   private buildLeftGroup(cb: TopToolbarCallbacks): HTMLElement {
@@ -79,20 +85,18 @@ export class TopToolbar {
     return left;
   }
 
-  private buildToolGroup(cb: TopToolbarCallbacks): HTMLElement {
-    const tools = el("div", "te-group");
-    for (const spec of TOOL_SPECS) {
-      const btn = makeButton({ label: spec.label, onClick: () => cb.onSelectTool(spec.id), active: spec.id === "select" });
-      this.toolBtns.set(spec.id, btn);
-      tools.append(btn);
-    }
-    return tools;
-  }
-
   private buildOverlayGroup(cb: TopToolbarCallbacks, initialOverlays: OverlayFlags): HTMLElement {
     const overlays = el("div", "te-group");
+    overlays.append(el("span", "te-muted", "View:"));
     for (const ov of OVERLAY_SPECS) {
-      overlays.append(makeCheckbox({ label: ov.label, checked: initialOverlays[ov.key], onChange: (val) => cb.onToggleOverlay(ov.key, val) }));
+      const btn = makeButton({
+        label: ov.label,
+        className: "te-btn-mini",
+        active: initialOverlays[ov.key],
+        onClick: () => cb.onToggleOverlay(ov.key, !this.viewState[ov.key]),
+      });
+      this.viewBtns.set(ov.key, btn);
+      overlays.append(btn);
     }
     return overlays;
   }
@@ -100,7 +104,7 @@ export class TopToolbar {
   private buildTimeGroup(cb: TopToolbarCallbacks): HTMLElement {
     const timeBox = el("div", "te-group");
     this.timeSlider.type = "range"; this.timeSlider.min = "0"; this.timeSlider.max = "1";
-    this.timeSlider.step = "0.01"; this.timeSlider.value = "0.25";
+    this.timeSlider.step = "0.01"; this.timeSlider.value = "0.5";
     this.timeSlider.addEventListener("input", () => cb.onChangeDayPhase(Number(this.timeSlider.value)));
     timeBox.append(el("span", "te-muted", "Time"), this.timeSlider, this.timeReadout);
     for (const p of TIME_PRESETS) {
@@ -109,22 +113,35 @@ export class TopToolbar {
     return timeBox;
   }
 
+  private buildFileMenu(cb: TopToolbarCallbacks): HTMLElement {
+    const wrap = el("div", "te-menu-wrap");
+    const toggle = makeButton({
+      label: "File ▾",
+      onClick: () => { this.filePopup.hidden = !this.filePopup.hidden; },
+    });
+    this.filePopup.hidden = true;
+    const item = (label: string, fn: () => void): HTMLButtonElement =>
+      makeButton({ label, className: "te-menu-item", onClick: () => { this.filePopup.hidden = true; fn(); } });
+    this.filePopup.append(
+      item("Export .dcmap.json", cb.onExportDcMap),
+      item("Import .dcmap.json", cb.onImportDcMap),
+      item("Sync Modified .blends", cb.onSyncBlends),
+      item("Import .blend Building", cb.onImportBlend),
+      item("Reload Sprite Assets", cb.onReloadSprites),
+    );
+    wrap.append(toggle, this.filePopup);
+    return wrap;
+  }
+
   private buildActionGroup(cb: TopToolbarCallbacks): HTMLElement {
     const actions = el("div", "te-group");
-    actions.append(
-      this.undoBtn, this.redoBtn, this.saveMapBtn,
-      makeButton({ label: "Export .dcmap", onClick: cb.onExportDcMap }),
-      makeButton({ label: "Import .dcmap", onClick: cb.onImportDcMap }),
-      makeButton({ label: "Sync .blends", className: "te-btn te-btn-play", onClick: cb.onSyncBlends }),
-      makeButton({ label: "Import .blend", onClick: cb.onImportBlend }),
-      makeButton({ label: "Reload Sprites", onClick: cb.onReloadSprites }),
-      this.rebakeBtn, this.statusText,
-    );
+    this.rebakeBtn.hidden = true;
+    actions.append(this.undoBtn, this.redoBtn, this.saveMapBtn, this.rebakeBtn, this.buildFileMenu(cb), this.statusText);
     return actions;
   }
 
   sync(opts: {
-    readonly activeTool: EditorToolId;
+    readonly overlays: OverlayFlags;
     readonly dayPhase: number;
     readonly canUndo: boolean;
     readonly canRedo: boolean;
@@ -132,13 +149,17 @@ export class TopToolbar {
     readonly dirtyBuildingCount: number;
     readonly baking: boolean;
   }): void {
-    for (const [id, btn] of this.toolBtns) btn.dataset.active = String(id === opts.activeTool);
+    for (const [key, btn] of this.viewBtns) {
+      this.viewState[key] = opts.overlays[key];
+      btn.dataset.active = String(opts.overlays[key]);
+    }
     this.timeSlider.value = String(opts.dayPhase);
     this.timeReadout.textContent = formatClock(opts.dayPhase);
     this.undoBtn.disabled = !opts.canUndo;
     this.redoBtn.disabled = !opts.canRedo;
     this.saveMapBtn.textContent = opts.mapDirty ? "Save Map *" : "Save Map";
-    this.rebakeBtn.textContent = opts.baking ? "Baking..." : `Rebake Dirty (${opts.dirtyBuildingCount})`;
+    this.rebakeBtn.hidden = opts.dirtyBuildingCount === 0 && !opts.baking;
+    this.rebakeBtn.textContent = opts.baking ? "Baking..." : `Rebake (${opts.dirtyBuildingCount})`;
     this.rebakeBtn.disabled = opts.baking || opts.dirtyBuildingCount === 0;
   }
 

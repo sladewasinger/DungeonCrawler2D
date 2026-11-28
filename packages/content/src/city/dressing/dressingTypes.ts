@@ -65,4 +65,5 @@ export interface TownPointOverridesFile {
   readonly readables: Readonly<Record<string, readonly [number, number]>>;
   readonly secrets: Readonly<Record<string, readonly [number, number]>>;
   readonly npcWaypoints: Readonly<Record<string, readonly [number, number]>>;
+  readonly npcRoutes?: Readonly<Record<string, readonly (readonly [number, number])[]>> | undefined;
 }

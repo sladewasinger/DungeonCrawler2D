@@ -78,4 +78,4 @@ Modular 3D-to-2D sprite kit for Havenhold Sanctuary Town (`tools/sprite-studio/b
   - Run `npm run city:bake -- --buildings-only --only <id>` to render color/depth/emissive directly from `<id>.blend` (automatically frames `CityCam`, updates `.webp` + `sprite-manifest.json`). Add `--force-procedural` only if you want to regenerate `<id>.blend` from `havenholdRecipes.json`.
 - **Node Downsampler & Contact Sheets**:
   - `npm run city:bake`: Runs Blender kit generation/render (supports `--only <id>`, `--kit <arch|props|foliage|buildings>`, `--legacy`), downsamples `4× -> 48 px/tile` with `cityDownsample.mjs`, writes WebPs to `packages/client/public/assets/city/kit/` and PNG cache to `tools/sprite-studio/.city-cache/`.
-  - `npm run city:sheets`: Runs `bake/makeContactSheets.mjs` + `bake/sheetCompositor.mjs` to produce the 8 Gate G2 verification sheets under `artifacts/town-gates/G2/`.
+  - `npm run city:sheets`: Runs `bake/contactSheets/makeContactSheets.mjs` + `bake/contactSheets/sheetCompositor.mjs` to produce the 8 Gate G2 verification sheets under `artifacts/town-gates/G2/`.

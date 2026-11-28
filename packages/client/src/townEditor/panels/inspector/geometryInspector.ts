@@ -4,15 +4,21 @@ import {
   applyNpcWaypointOverrides, applyZonePointOverrides,
   type LayoutPoint, type StreetKind, type TownLayoutSource, type TownPointOverridesFile, type TownSurface,
 } from "@dc2d/content";
-import type { SelectionRef } from "../model/editorTypes.js";
-import type { ShapeKind } from "../model/geometryOps.js";
-import { el, makeButton, makeField, makeInput, makeSelect } from "./domHelpers.js";
+import type { SelectionRef } from "../../model/editorTypes.js";
+import type { ShapeKind } from "../../model/geometryOps.js";
+import { el, makeButton, makeField, makeInput, makeSelect } from "../domHelpers.js";
 
 export interface GeometryInspectorCallbacks {
   readonly onPatchShape: (kind: ShapeKind, id: string, patch: Record<string, unknown>) => void;
   readonly onDeleteShape: (kind: ShapeKind, id: string) => void;
   readonly onMoveAnchor: (key: string, pt: LayoutPoint) => void;
   readonly onMovePointOverride: (kind: "readable" | "secret" | "npcWaypoint", key: string, pt: LayoutPoint) => void;
+  readonly onSelectWaypoint?: (sel: SelectionRef) => void;
+  readonly onInsertNpcWaypoint?: (npcId: string, route: "day" | "night", afterIndex: number) => void;
+  readonly onDeleteNpcWaypoint?: (npcId: string, route: "day" | "night", index: number) => void;
+  readonly onResetNpcRoute?: (npcId: string, route: "day" | "night") => void;
+  readonly onToggleGhost?: ((npcId: string, route: "day" | "night") => void) | undefined;
+  readonly isGhostPlaying?: (() => boolean) | undefined;
 }
 
 const DANGER_BTN = "te-btn te-btn-danger";
@@ -98,16 +104,16 @@ function appendCoordEditor(opts: {
 }
 
 function resolveNpcWaypointPoint(
-  overrides: TownPointOverridesFile["npcWaypoints"],
+  overrides: TownPointOverridesFile,
   sel: Extract<SelectionRef, { readonly kind: "npcWaypoint" }>,
 ): LayoutPoint {
-  const npc = applyNpcWaypointOverrides(CITY_NPC_ROSTER, overrides).find((n) => n.id === sel.npcId);
+  const npc = applyNpcWaypointOverrides(CITY_NPC_ROSTER, overrides.npcWaypoints, overrides.npcRoutes).find((n) => n.id === sel.npcId);
   const wp = (sel.route === "day" ? npc?.dayRoute : npc?.nightRoute)?.[sel.index];
   return wp ? [wp.x, wp.y] : [0, 0];
 }
 
 function resolveZonePinPoint(pointOverrides: TownPointOverridesFile, sel: SelectionRef): LayoutPoint {
-  if (sel.kind === "npcWaypoint") return resolveNpcWaypointPoint(pointOverrides.npcWaypoints, sel);
+  if (sel.kind === "npcWaypoint") return resolveNpcWaypointPoint(pointOverrides, sel);
   if (sel.kind === "readable") {
     const rd = applyZonePointOverrides(STATIC_TOWN_READABLES, pointOverrides.readables).find((r) => r.id === sel.id);
     return rd ? [rd.x, rd.y] : [0, 0];
@@ -119,6 +125,43 @@ function resolveZonePinPoint(pointOverrides: TownPointOverridesFile, sel: Select
   return [0, 0];
 }
 
+function buildNpcWaypointButtons(opts: {
+  readonly sel: Extract<SelectionRef, { readonly kind: "npcWaypoint" }>;
+  readonly stopCount: number;
+  readonly cb: GeometryInspectorCallbacks;
+}): HTMLElement {
+  const { sel, stopCount, cb } = opts;
+  const btns = el("div", "te-col");
+  if (cb.onToggleGhost) {
+    const playing = Boolean(cb.isGhostPlaying?.());
+    btns.append(makeButton({ label: playing ? "⏹ Stop Ghost Test" : "▶ Play Ghost NPC", className: playing ? DANGER_BTN : "te-btn te-btn-play", onClick: () => cb.onToggleGhost?.(sel.npcId, sel.route) }));
+  }
+  const entries: readonly { readonly show: boolean; readonly label: string; readonly cls: string; readonly fn: () => void }[] = [
+    { show: Boolean(cb.onInsertNpcWaypoint), label: "+ Add Stop After", cls: "te-btn te-btn-play", fn: () => cb.onInsertNpcWaypoint?.(sel.npcId, sel.route, sel.index) },
+    { show: Boolean(cb.onDeleteNpcWaypoint) && stopCount > 1, label: "Delete Stop", cls: DANGER_BTN, fn: () => cb.onDeleteNpcWaypoint?.(sel.npcId, sel.route, sel.index) },
+    { show: Boolean(cb.onResetNpcRoute), label: "Reset NPC Route", cls: "te-btn te-btn-warn", fn: () => cb.onResetNpcRoute?.(sel.npcId, sel.route) },
+  ];
+  for (const e of entries) if (e.show) btns.append(makeButton({ label: e.label, className: e.cls, onClick: e.fn }));
+  return btns;
+}
+
+function renderNpcWaypointInspector(opts: {
+  readonly host: HTMLElement;
+  readonly pointOverrides: TownPointOverridesFile;
+  readonly sel: Extract<SelectionRef, { readonly kind: "npcWaypoint" }>;
+  readonly pt: LayoutPoint;
+  readonly cb: GeometryInspectorCallbacks;
+}): void {
+  const { host, pointOverrides, sel, pt, cb } = opts;
+  const npc = applyNpcWaypointOverrides(CITY_NPC_ROSTER, pointOverrides.npcWaypoints, pointOverrides.npcRoutes).find((n) => n.id === sel.npcId);
+  const rawRoute = sel.route === "day" ? npc?.dayRoute : npc?.nightRoute;
+  const wps = (rawRoute ?? []).filter((w) => w.zoneId === "overworld");
+  const title = `${npc?.name ?? sel.npcId} (${sel.route === "day" ? "Day" : "Night"} Stop #${sel.index + 1}/${Math.max(1, wps.length)})`;
+  appendCoordEditor({ host, title, subLabel: `${sel.npcId} · ${sel.route} route`, pt, onCommit: (nx, ny) => cb.onMovePointOverride("npcWaypoint", `${sel.npcId}:${sel.route}:${sel.index}`, [nx, ny]) });
+  host.append(buildNpcWaypointButtons({ sel, stopCount: wps.length, cb }), el("div", "te-section-title", `Route Stops (${wps.length})`));
+  wps.forEach((wp, idx) => host.append(makeButton({ label: `${idx === sel.index ? "▶ " : ""}#${idx + 1} (${wp.x}, ${wp.y})`, className: "te-issue-row", onClick: () => cb.onSelectWaypoint?.({ kind: "npcWaypoint", npcId: sel.npcId, route: sel.route, index: idx }) })));
+}
+
 function renderZonePinSelection(opts: {
   readonly host: HTMLElement;
   readonly pointOverrides: TownPointOverridesFile;
@@ -127,11 +170,7 @@ function renderZonePinSelection(opts: {
 }): void {
   const { host, pointOverrides, sel, cb } = opts;
   const pt = resolveZonePinPoint(pointOverrides, sel);
-  if (sel.kind === "npcWaypoint") {
-    const key = `${sel.npcId}:${sel.route}:${sel.index}`;
-    appendCoordEditor({ host, title: "NPC Waypoint", subLabel: key, pt, onCommit: (nx, ny) => cb.onMovePointOverride("npcWaypoint", key, [nx, ny]) });
-    return;
-  }
+  if (sel.kind === "npcWaypoint") { renderNpcWaypointInspector({ host, pointOverrides, sel, pt, cb }); return; }
   if (sel.kind !== "readable" && sel.kind !== "secret") return;
   appendCoordEditor({ host, title: `${sel.kind}: ${sel.id}`, pt, onCommit: (nx, ny) => cb.onMovePointOverride(sel.kind, sel.id, [nx, ny]) });
 }

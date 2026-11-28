@@ -433,797 +433,6 @@
       ]
     }
   ],
-  "zones": [
-    {
-      "id": "district-lantern-market",
-      "kind": "district",
-      "district": "lantern-market",
-      "name": "Lantern Market",
-      "polygon": [
-        [
-          -22,
-          -21
-        ],
-        [
-          11,
-          -21
-        ],
-        [
-          11,
-          15
-        ],
-        [
-          -22,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "district-anvil-row",
-      "kind": "district",
-      "district": "anvil-row",
-      "name": "Anvil Row",
-      "polygon": [
-        [
-          -60,
-          -21
-        ],
-        [
-          -22,
-          -21
-        ],
-        [
-          -22,
-          15
-        ],
-        [
-          -60,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "district-canalside",
-      "kind": "district",
-      "district": "canalside",
-      "name": "Canalside",
-      "polygon": [
-        [
-          11,
-          -21
-        ],
-        [
-          56,
-          -21
-        ],
-        [
-          56,
-          15
-        ],
-        [
-          11,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "district-civic-heights",
-      "kind": "district",
-      "district": "civic-heights",
-      "name": "Civic Heights",
-      "polygon": [
-        [
-          -24,
-          -57
-        ],
-        [
-          30,
-          -57
-        ],
-        [
-          30,
-          -31
-        ],
-        [
-          -24,
-          -31
-        ]
-      ]
-    },
-    {
-      "id": "district-hearthstone-row",
-      "kind": "district",
-      "district": "hearthstone-row",
-      "name": "Hearthstone Row",
-      "polygon": [
-        [
-          -60,
-          -57
-        ],
-        [
-          -24,
-          -57
-        ],
-        [
-          -24,
-          -31
-        ],
-        [
-          -60,
-          -31
-        ]
-      ]
-    },
-    {
-      "id": "district-the-sump",
-      "kind": "district",
-      "district": "the-sump",
-      "name": "The Sump",
-      "polygon": [
-        [
-          -60,
-          15
-        ],
-        [
-          56,
-          15
-        ],
-        [
-          56,
-          53
-        ],
-        [
-          -60,
-          53
-        ]
-      ]
-    },
-    {
-      "id": "district-garrison-gate",
-      "kind": "district",
-      "district": "gate-quarters",
-      "name": "Garrison Gate",
-      "polygon": [
-        [
-          30,
-          -64
-        ],
-        [
-          56,
-          -64
-        ],
-        [
-          56,
-          -31
-        ],
-        [
-          30,
-          -31
-        ]
-      ]
-    },
-    {
-      "id": "district-mill-gate",
-      "kind": "district",
-      "district": "gate-quarters",
-      "name": "Mill Gate",
-      "polygon": [
-        [
-          -64,
-          -14
-        ],
-        [
-          -52,
-          -14
-        ],
-        [
-          -52,
-          12
-        ],
-        [
-          -64,
-          12
-        ]
-      ]
-    },
-    {
-      "id": "district-bridge-gate",
-      "kind": "district",
-      "district": "gate-quarters",
-      "name": "Bridge Gate",
-      "polygon": [
-        [
-          -20,
-          38
-        ],
-        [
-          -6,
-          38
-        ],
-        [
-          -6,
-          64
-        ],
-        [
-          -20,
-          64
-        ]
-      ]
-    },
-    {
-      "id": "plaza-lantern",
-      "kind": "plaza",
-      "district": "lantern-market",
-      "name": "Lantern Market Plaza",
-      "surface": "plaza-flagstone",
-      "polygon": [
-        [
-          -10,
-          -7
-        ],
-        [
-          2,
-          -7
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          -10,
-          5
-        ]
-      ]
-    },
-    {
-      "id": "plaza-civic",
-      "kind": "plaza",
-      "district": "civic-heights",
-      "name": "Civic Square",
-      "surface": "plaza-flagstone",
-      "polygon": [
-        [
-          -7,
-          -45
-        ],
-        [
-          3,
-          -45
-        ],
-        [
-          3,
-          -37
-        ],
-        [
-          -7,
-          -37
-        ]
-      ]
-    },
-    {
-      "id": "overlook-bell-tower",
-      "kind": "overlook",
-      "district": "civic-heights",
-      "name": "Bell Tower Overlook",
-      "surface": "plaza-flagstone",
-      "polygon": [
-        [
-          3,
-          -36
-        ],
-        [
-          13,
-          -36
-        ],
-        [
-          13,
-          -31
-        ],
-        [
-          3,
-          -31
-        ]
-      ]
-    },
-    {
-      "id": "quay-canal-north",
-      "kind": "quay",
-      "name": "North Canal Towpath",
-      "surface": "embankment",
-      "polygon": [
-        [
-          -53,
-          -30
-        ],
-        [
-          55,
-          -30
-        ],
-        [
-          55,
-          -28
-        ],
-        [
-          -53,
-          -28
-        ]
-      ]
-    },
-    {
-      "id": "quay-canal-south",
-      "kind": "quay",
-      "name": "Canal Promenade",
-      "surface": "embankment",
-      "polygon": [
-        [
-          -53,
-          -24
-        ],
-        [
-          52,
-          -24
-        ],
-        [
-          52,
-          -22
-        ],
-        [
-          -53,
-          -22
-        ]
-      ]
-    },
-    {
-      "id": "quay-harbor-north",
-      "kind": "quay",
-      "district": "canalside",
-      "name": "Flagon Terrace Quay",
-      "surface": "boardwalk",
-      "polygon": [
-        [
-          24,
-          -10
-        ],
-        [
-          42,
-          -10
-        ],
-        [
-          42,
-          -8
-        ],
-        [
-          24,
-          -8
-        ]
-      ]
-    },
-    {
-      "id": "quay-harbor-south",
-      "kind": "quay",
-      "district": "canalside",
-      "name": "Harbor South Quay",
-      "surface": "boardwalk",
-      "polygon": [
-        [
-          24,
-          6
-        ],
-        [
-          42,
-          6
-        ],
-        [
-          42,
-          8
-        ],
-        [
-          24,
-          8
-        ]
-      ]
-    },
-    {
-      "id": "docks-boat-landing",
-      "kind": "docks",
-      "district": "canalside",
-      "name": "Boat Landing",
-      "surface": "boardwalk",
-      "polygon": [
-        [
-          40,
-          -8
-        ],
-        [
-          44,
-          -8
-        ],
-        [
-          44,
-          -2
-        ],
-        [
-          40,
-          -2
-        ]
-      ]
-    },
-    {
-      "id": "docks-sump",
-      "kind": "docks",
-      "district": "the-sump",
-      "name": "Sump Docks",
-      "surface": "boardwalk",
-      "polygon": [
-        [
-          -6,
-          38
-        ],
-        [
-          22,
-          38
-        ],
-        [
-          22,
-          41
-        ],
-        [
-          -6,
-          41
-        ]
-      ]
-    },
-    {
-      "id": "yard-sparring",
-      "kind": "yard",
-      "district": "gate-quarters",
-      "name": "Sparring Yard",
-      "surface": "packed-dirt",
-      "polygon": [
-        [
-          30,
-          -50
-        ],
-        [
-          39,
-          -50
-        ],
-        [
-          39,
-          -44
-        ],
-        [
-          30,
-          -44
-        ]
-      ]
-    },
-    {
-      "id": "yard-archery",
-      "kind": "yard",
-      "district": "gate-quarters",
-      "name": "Archery Yard",
-      "surface": "packed-dirt",
-      "polygon": [
-        [
-          46,
-          -55
-        ],
-        [
-          53,
-          -55
-        ],
-        [
-          53,
-          -45
-        ],
-        [
-          46,
-          -45
-        ]
-      ]
-    },
-    {
-      "id": "yard-anvil",
-      "kind": "yard",
-      "district": "anvil-row",
-      "name": "Anvil Row Smithing Yard",
-      "surface": "packed-dirt",
-      "polygon": [
-        [
-          -33,
-          10
-        ],
-        [
-          -27,
-          10
-        ],
-        [
-          -27,
-          15
-        ],
-        [
-          -33,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "yard-dye",
-      "kind": "yard",
-      "district": "anvil-row",
-      "name": "Dye Vat Yard",
-      "surface": "packed-dirt",
-      "polygon": [
-        [
-          -43,
-          10
-        ],
-        [
-          -37,
-          10
-        ],
-        [
-          -37,
-          15
-        ],
-        [
-          -43,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "garden-terraced",
-      "kind": "garden",
-      "district": "civic-heights",
-      "name": "Terraced Botanical Gardens",
-      "surface": "garden-lawn",
-      "polygon": [
-        [
-          20,
-          -56
-        ],
-        [
-          30,
-          -56
-        ],
-        [
-          30,
-          -43
-        ],
-        [
-          20,
-          -43
-        ]
-      ]
-    },
-    {
-      "id": "garden-bed-upper",
-      "kind": "garden",
-      "district": "civic-heights",
-      "name": "Upper Terrace Bed",
-      "surface": "flower-bed",
-      "polygon": [
-        [
-          21,
-          -49
-        ],
-        [
-          29,
-          -49
-        ],
-        [
-          29,
-          -47
-        ],
-        [
-          21,
-          -47
-        ]
-      ]
-    },
-    {
-      "id": "garden-bed-middle",
-      "kind": "garden",
-      "district": "civic-heights",
-      "name": "Middle Terrace Bed",
-      "surface": "flower-bed",
-      "polygon": [
-        [
-          21,
-          -46
-        ],
-        [
-          29,
-          -46
-        ],
-        [
-          29,
-          -44
-        ],
-        [
-          21,
-          -44
-        ]
-      ]
-    },
-    {
-      "id": "garden-bed-lower",
-      "kind": "garden",
-      "district": "civic-heights",
-      "name": "Overlook Bed",
-      "surface": "flower-bed",
-      "polygon": [
-        [
-          20,
-          -35
-        ],
-        [
-          28,
-          -35
-        ],
-        [
-          28,
-          -33
-        ],
-        [
-          20,
-          -33
-        ]
-      ]
-    },
-    {
-      "id": "courtyard-tea",
-      "kind": "courtyard",
-      "district": "lantern-market",
-      "name": "Tea House Courtyard",
-      "surface": "garden-lawn",
-      "polygon": [
-        [
-          14,
-          8
-        ],
-        [
-          18,
-          8
-        ],
-        [
-          18,
-          15
-        ],
-        [
-          14,
-          15
-        ]
-      ]
-    },
-    {
-      "id": "courtyard-hearth-west",
-      "kind": "courtyard",
-      "district": "hearthstone-row",
-      "name": "Lamplighter's Court",
-      "surface": "garden-lawn",
-      "polygon": [
-        [
-          -59,
-          -38
-        ],
-        [
-          -55,
-          -38
-        ],
-        [
-          -55,
-          -32
-        ],
-        [
-          -59,
-          -32
-        ]
-      ]
-    },
-    {
-      "id": "courtyard-hearth-mid",
-      "kind": "courtyard",
-      "district": "hearthstone-row",
-      "name": "Well Court",
-      "surface": "garden-lawn",
-      "polygon": [
-        [
-          -43,
-          -36
-        ],
-        [
-          -37,
-          -36
-        ],
-        [
-          -37,
-          -32
-        ],
-        [
-          -43,
-          -32
-        ]
-      ]
-    },
-    {
-      "id": "courtyard-hearth-east",
-      "kind": "courtyard",
-      "district": "hearthstone-row",
-      "name": "Wisteria Court",
-      "surface": "garden-lawn",
-      "polygon": [
-        [
-          -35,
-          -36
-        ],
-        [
-          -28,
-          -36
-        ],
-        [
-          -28,
-          -32
-        ],
-        [
-          -35,
-          -32
-        ]
-      ]
-    },
-    {
-      "id": "stall-row-market",
-      "kind": "stall-row",
-      "district": "lantern-market",
-      "name": "Market Stall Street",
-      "surface": "herringbone-brick",
-      "polygon": [
-        [
-          -5,
-          -22
-        ],
-        [
-          0,
-          -22
-        ],
-        [
-          0,
-          -8
-        ],
-        [
-          -5,
-          -8
-        ]
-      ]
-    },
-    {
-      "id": "stall-row-east",
-      "kind": "stall-row",
-      "district": "lantern-market",
-      "name": "East Stall Street",
-      "surface": "herringbone-brick",
-      "polygon": [
-        [
-          4,
-          -22
-        ],
-        [
-          12,
-          -22
-        ],
-        [
-          12,
-          -7
-        ],
-        [
-          4,
-          -7
-        ]
-      ]
-    }
-  ],
   "streets": [
     {
       "id": "heights-lane-west",
@@ -2259,12 +1468,12 @@
       "surface": "stair-stone",
       "points": [
         [
-          -59.0,
-          12.0
+          -59,
+          12
         ],
         [
-          -59.0,
-          17.0
+          -59,
+          17
         ]
       ]
     },
@@ -2276,11 +1485,11 @@
       "points": [
         [
           -59.5,
-          24.0
+          24
         ],
         [
           -52.5,
-          24.0
+          24
         ]
       ]
     }
@@ -2373,14 +1582,14 @@
     {
       "id": "canal-west",
       "kind": "canal",
-      "width": 3.0,
+      "width": 3,
       "points": [
         [
-          -56.0,
+          -56,
           -26
         ],
         [
-          -56.0,
+          -56,
           45.5
         ]
       ],
@@ -2618,6 +1827,799 @@
       ]
     }
   ],
+  "zones": [
+    {
+      "id": "district-lantern-market",
+      "name": "Lantern Market",
+      "kind": "district",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          -22,
+          -21
+        ],
+        [
+          11,
+          -21
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          -22,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-anvil-row",
+      "name": "Anvil Row",
+      "kind": "district",
+      "district": "anvil-row",
+      "polygon": [
+        [
+          -60,
+          -21
+        ],
+        [
+          -22,
+          -21
+        ],
+        [
+          -22,
+          15
+        ],
+        [
+          -60,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-canalside",
+      "name": "Canalside",
+      "kind": "district",
+      "district": "canalside",
+      "polygon": [
+        [
+          11,
+          -21
+        ],
+        [
+          56,
+          -21
+        ],
+        [
+          56,
+          15
+        ],
+        [
+          11,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "district-civic-heights",
+      "name": "Civic Heights",
+      "kind": "district",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          -24,
+          -57
+        ],
+        [
+          30,
+          -57
+        ],
+        [
+          30,
+          -31
+        ],
+        [
+          -24,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-hearthstone-row",
+      "name": "Hearthstone Row",
+      "kind": "district",
+      "district": "hearthstone-row",
+      "polygon": [
+        [
+          -60,
+          -57
+        ],
+        [
+          -24,
+          -57
+        ],
+        [
+          -24,
+          -31
+        ],
+        [
+          -60,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-the-sump",
+      "name": "The Sump",
+      "kind": "district",
+      "district": "the-sump",
+      "polygon": [
+        [
+          -60,
+          15
+        ],
+        [
+          56,
+          15
+        ],
+        [
+          56,
+          53
+        ],
+        [
+          -60,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "district-garrison-gate",
+      "name": "Garrison Gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "polygon": [
+        [
+          30,
+          -64
+        ],
+        [
+          56,
+          -64
+        ],
+        [
+          56,
+          -31
+        ],
+        [
+          30,
+          -31
+        ]
+      ]
+    },
+    {
+      "id": "district-mill-gate",
+      "name": "Mill Gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "polygon": [
+        [
+          -64,
+          -14
+        ],
+        [
+          -52,
+          -14
+        ],
+        [
+          -52,
+          12
+        ],
+        [
+          -64,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "district-bridge-gate",
+      "name": "Bridge Gate",
+      "kind": "district",
+      "district": "gate-quarters",
+      "polygon": [
+        [
+          -20,
+          38
+        ],
+        [
+          -6,
+          38
+        ],
+        [
+          -6,
+          64
+        ],
+        [
+          -20,
+          64
+        ]
+      ]
+    },
+    {
+      "id": "plaza-lantern",
+      "name": "Lantern Market Plaza",
+      "kind": "plaza",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          -10,
+          -7
+        ],
+        [
+          2,
+          -7
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          -10,
+          5
+        ]
+      ],
+      "surface": "plaza-flagstone"
+    },
+    {
+      "id": "plaza-civic",
+      "name": "Civic Square",
+      "kind": "plaza",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          -7,
+          -45
+        ],
+        [
+          3,
+          -45
+        ],
+        [
+          3,
+          -37
+        ],
+        [
+          -7,
+          -37
+        ]
+      ],
+      "surface": "plaza-flagstone"
+    },
+    {
+      "id": "overlook-bell-tower",
+      "name": "Bell Tower Overlook",
+      "kind": "overlook",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          3,
+          -36
+        ],
+        [
+          13,
+          -36
+        ],
+        [
+          13,
+          -31
+        ],
+        [
+          3,
+          -31
+        ]
+      ],
+      "surface": "plaza-flagstone"
+    },
+    {
+      "id": "quay-canal-north",
+      "name": "North Canal Towpath",
+      "kind": "quay",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          -53,
+          -30
+        ],
+        [
+          55,
+          -30
+        ],
+        [
+          55,
+          -28
+        ],
+        [
+          -53,
+          -28
+        ]
+      ],
+      "surface": "embankment"
+    },
+    {
+      "id": "quay-canal-south",
+      "name": "Canal Promenade",
+      "kind": "quay",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          -53,
+          -24
+        ],
+        [
+          52,
+          -24
+        ],
+        [
+          52,
+          -22
+        ],
+        [
+          -53,
+          -22
+        ]
+      ],
+      "surface": "embankment"
+    },
+    {
+      "id": "quay-harbor-north",
+      "name": "Flagon Terrace Quay",
+      "kind": "quay",
+      "district": "canalside",
+      "polygon": [
+        [
+          24,
+          -10
+        ],
+        [
+          42,
+          -10
+        ],
+        [
+          42,
+          -8
+        ],
+        [
+          24,
+          -8
+        ]
+      ],
+      "surface": "boardwalk"
+    },
+    {
+      "id": "quay-harbor-south",
+      "name": "Harbor South Quay",
+      "kind": "quay",
+      "district": "canalside",
+      "polygon": [
+        [
+          24,
+          6
+        ],
+        [
+          42,
+          6
+        ],
+        [
+          42,
+          8
+        ],
+        [
+          24,
+          8
+        ]
+      ],
+      "surface": "boardwalk"
+    },
+    {
+      "id": "docks-boat-landing",
+      "name": "Boat Landing",
+      "kind": "docks",
+      "district": "canalside",
+      "polygon": [
+        [
+          40,
+          -8
+        ],
+        [
+          44,
+          -8
+        ],
+        [
+          44,
+          -2
+        ],
+        [
+          40,
+          -2
+        ]
+      ],
+      "surface": "boardwalk"
+    },
+    {
+      "id": "docks-sump",
+      "name": "Sump Docks",
+      "kind": "docks",
+      "district": "the-sump",
+      "polygon": [
+        [
+          -6,
+          38
+        ],
+        [
+          22,
+          38
+        ],
+        [
+          22,
+          41
+        ],
+        [
+          -6,
+          41
+        ]
+      ],
+      "surface": "boardwalk"
+    },
+    {
+      "id": "yard-sparring",
+      "name": "Sparring Yard",
+      "kind": "yard",
+      "district": "gate-quarters",
+      "polygon": [
+        [
+          30,
+          -50
+        ],
+        [
+          39,
+          -50
+        ],
+        [
+          39,
+          -44
+        ],
+        [
+          30,
+          -44
+        ]
+      ],
+      "surface": "packed-dirt"
+    },
+    {
+      "id": "yard-archery",
+      "name": "Archery Yard",
+      "kind": "yard",
+      "district": "gate-quarters",
+      "polygon": [
+        [
+          46,
+          -55
+        ],
+        [
+          53,
+          -55
+        ],
+        [
+          53,
+          -45
+        ],
+        [
+          46,
+          -45
+        ]
+      ],
+      "surface": "packed-dirt"
+    },
+    {
+      "id": "yard-anvil",
+      "name": "Anvil Row Smithing Yard",
+      "kind": "yard",
+      "district": "anvil-row",
+      "polygon": [
+        [
+          -33,
+          10
+        ],
+        [
+          -27,
+          10
+        ],
+        [
+          -27,
+          15
+        ],
+        [
+          -33,
+          15
+        ]
+      ],
+      "surface": "packed-dirt"
+    },
+    {
+      "id": "yard-dye",
+      "name": "Dye Vat Yard",
+      "kind": "yard",
+      "district": "anvil-row",
+      "polygon": [
+        [
+          -43,
+          10
+        ],
+        [
+          -37,
+          10
+        ],
+        [
+          -37,
+          15
+        ],
+        [
+          -43,
+          15
+        ]
+      ],
+      "surface": "packed-dirt"
+    },
+    {
+      "id": "garden-terraced",
+      "name": "Terraced Botanical Gardens",
+      "kind": "garden",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          20,
+          -56
+        ],
+        [
+          30,
+          -56
+        ],
+        [
+          30,
+          -43
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      "surface": "garden-lawn"
+    },
+    {
+      "id": "garden-bed-upper",
+      "name": "Upper Terrace Bed",
+      "kind": "garden",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          21,
+          -49
+        ],
+        [
+          29,
+          -49
+        ],
+        [
+          29,
+          -47
+        ],
+        [
+          21,
+          -47
+        ]
+      ],
+      "surface": "flower-bed"
+    },
+    {
+      "id": "garden-bed-middle",
+      "name": "Middle Terrace Bed",
+      "kind": "garden",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          21,
+          -46
+        ],
+        [
+          29,
+          -46
+        ],
+        [
+          29,
+          -44
+        ],
+        [
+          21,
+          -44
+        ]
+      ],
+      "surface": "flower-bed"
+    },
+    {
+      "id": "garden-bed-lower",
+      "name": "Overlook Bed",
+      "kind": "garden",
+      "district": "civic-heights",
+      "polygon": [
+        [
+          20,
+          -35
+        ],
+        [
+          28,
+          -35
+        ],
+        [
+          28,
+          -33
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      "surface": "flower-bed"
+    },
+    {
+      "id": "courtyard-tea",
+      "name": "Tea House Courtyard",
+      "kind": "courtyard",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          14,
+          8
+        ],
+        [
+          18,
+          8
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          14,
+          15
+        ]
+      ],
+      "surface": "garden-lawn"
+    },
+    {
+      "id": "courtyard-hearth-west",
+      "name": "Lamplighter's Court",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "polygon": [
+        [
+          -59,
+          -38
+        ],
+        [
+          -55,
+          -38
+        ],
+        [
+          -55,
+          -32
+        ],
+        [
+          -59,
+          -32
+        ]
+      ],
+      "surface": "garden-lawn"
+    },
+    {
+      "id": "courtyard-hearth-mid",
+      "name": "Well Court",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "polygon": [
+        [
+          -43,
+          -36
+        ],
+        [
+          -37,
+          -36
+        ],
+        [
+          -37,
+          -32
+        ],
+        [
+          -43,
+          -32
+        ]
+      ],
+      "surface": "garden-lawn"
+    },
+    {
+      "id": "courtyard-hearth-east",
+      "name": "Wisteria Court",
+      "kind": "courtyard",
+      "district": "hearthstone-row",
+      "polygon": [
+        [
+          -35,
+          -36
+        ],
+        [
+          -28,
+          -36
+        ],
+        [
+          -28,
+          -32
+        ],
+        [
+          -35,
+          -32
+        ]
+      ],
+      "surface": "garden-lawn"
+    },
+    {
+      "id": "stall-row-market",
+      "name": "Market Stall Street",
+      "kind": "stall-row",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          -5,
+          -22
+        ],
+        [
+          0,
+          -22
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          -5,
+          -8
+        ]
+      ],
+      "surface": "herringbone-brick"
+    },
+    {
+      "id": "stall-row-east",
+      "name": "East Stall Street",
+      "kind": "stall-row",
+      "district": "lantern-market",
+      "polygon": [
+        [
+          4,
+          -22
+        ],
+        [
+          12,
+          -22
+        ],
+        [
+          12,
+          -7
+        ],
+        [
+          4,
+          -7
+        ]
+      ],
+      "surface": "herringbone-brick"
+    }
+  ],
   "buildings": [
     {
       "id": "ridge-cottage",
@@ -2662,7 +2664,6 @@
       "floors": 2,
       "roofColor": "#3f5f7a",
       "enterable": true,
-      "residentNpc": "npc-greta",
       "polygon": [
         [
           -54,
@@ -2692,7 +2693,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-greta"
     },
     {
       "id": "finn-cottage",
@@ -2702,7 +2704,6 @@
       "floors": 1,
       "roofColor": "#8a6a3c",
       "enterable": true,
-      "residentNpc": "npc-finn",
       "polygon": [
         [
           -46,
@@ -2732,7 +2733,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-finn"
     },
     {
       "id": "marcus-mason-house",
@@ -2742,7 +2744,6 @@
       "floors": 2,
       "roofColor": "#6b6f78",
       "enterable": true,
-      "residentNpc": "npc-marcus",
       "polygon": [
         [
           -38,
@@ -2772,7 +2773,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-marcus"
     },
     {
       "id": "rosehip-house",
@@ -2821,7 +2823,6 @@
       "floors": 3,
       "roofColor": "#4a7d6a",
       "enterable": true,
-      "residentNpc": "npc-vesper",
       "polygon": [
         [
           -23,
@@ -2855,7 +2856,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-vesper"
     },
     {
       "id": "guild-hall",
@@ -2865,7 +2867,6 @@
       "floors": 3,
       "roofColor": "#3d6f8f",
       "enterable": true,
-      "residentNpc": "guide-thorne",
       "polygon": [
         [
           -10,
@@ -2900,7 +2901,8 @@
           "lock": "open",
           "interiorId": "interior:guild"
         }
-      ]
+      ],
+      "residentNpc": "guide-thorne"
     },
     {
       "id": "magistrate-court",
@@ -3023,7 +3025,6 @@
       "floors": 2,
       "roofColor": "#5c8f3e",
       "enterable": true,
-      "residentNpc": "npc-elara",
       "polygon": [
         [
           6,
@@ -3049,7 +3050,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-elara"
     },
     {
       "id": "steamcopper-bathhouse",
@@ -3059,7 +3061,6 @@
       "floors": 2,
       "roofColor": "#4b8c8c",
       "enterable": true,
-      "residentNpc": "npc-halden",
       "polygon": [
         [
           -26,
@@ -3089,7 +3090,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-halden"
     },
     {
       "id": "helena-lamplighter-loft",
@@ -3099,7 +3101,6 @@
       "floors": 2,
       "roofColor": "#9a5a2e",
       "enterable": true,
-      "residentNpc": "npc-helena",
       "polygon": [
         [
           -58,
@@ -3133,7 +3134,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-helena"
     },
     {
       "id": "ivy-row-house",
@@ -3292,7 +3294,6 @@
       "floors": 2,
       "roofColor": "#5a5f6a",
       "enterable": true,
-      "residentNpc": "npc-captain-aldric",
       "polygon": [
         [
           30,
@@ -3326,7 +3327,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-captain-aldric"
     },
     {
       "id": "garrison-gatehouse-west",
@@ -3441,7 +3443,6 @@
       "floors": 2,
       "roofColor": "#4a4f58",
       "enterable": true,
-      "residentNpc": "smith-bramwell",
       "polygon": [
         [
           -52,
@@ -3472,7 +3473,8 @@
           "lock": "open",
           "interiorId": "interior:blacksmith"
         }
-      ]
+      ],
+      "residentNpc": "smith-bramwell"
     },
     {
       "id": "artisans-workshop",
@@ -3482,7 +3484,6 @@
       "floors": 2,
       "roofColor": "#8a5a32",
       "enterable": true,
-      "residentNpc": "artisan-clara",
       "polygon": [
         [
           -35,
@@ -3517,7 +3518,8 @@
           "lock": "open",
           "interiorId": "interior:artisan"
         }
-      ]
+      ],
+      "residentNpc": "artisan-clara"
     },
     {
       "id": "bertram-water-mill",
@@ -3527,7 +3529,6 @@
       "floors": 2,
       "roofColor": "#9a6a3a",
       "enterable": false,
-      "residentNpc": "npc-bertram",
       "polygon": [
         [
           -52,
@@ -3553,7 +3554,8 @@
           "facing": "south",
           "lock": "private-residence"
         }
-      ]
+      ],
+      "residentNpc": "npc-bertram"
     },
     {
       "id": "mill-granary",
@@ -3606,7 +3608,6 @@
       "floors": 2,
       "roofColor": "#8a3a6a",
       "enterable": true,
-      "residentNpc": "npc-ottoline",
       "polygon": [
         [
           -43,
@@ -3640,7 +3641,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-ottoline"
     },
     {
       "id": "brassfeather-clockworks",
@@ -3650,7 +3652,6 @@
       "floors": 2,
       "roofColor": "#b5893a",
       "enterable": true,
-      "residentNpc": "npc-ilsa",
       "polygon": [
         [
           -33,
@@ -3680,7 +3681,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-ilsa"
     },
     {
       "id": "gilded-scale",
@@ -3690,7 +3692,6 @@
       "floors": 3,
       "roofColor": "#a83c3c",
       "enterable": true,
-      "residentNpc": "merchant-valeria",
       "polygon": [
         [
           -19,
@@ -3721,7 +3722,8 @@
           "lock": "open",
           "interiorId": "interior:merchant"
         }
-      ]
+      ],
+      "residentNpc": "merchant-valeria"
     },
     {
       "id": "sera-bakery",
@@ -3731,7 +3733,6 @@
       "floors": 2,
       "roofColor": "#c98a4a",
       "enterable": true,
-      "residentNpc": "npc-sera",
       "polygon": [
         [
           -24,
@@ -3765,7 +3766,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-sera"
     },
     {
       "id": "posy-florist",
@@ -3775,7 +3777,6 @@
       "floors": 1,
       "roofColor": "#d47a9a",
       "enterable": true,
-      "residentNpc": "npc-posy",
       "polygon": [
         [
           -22,
@@ -3805,7 +3806,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-posy"
     },
     {
       "id": "wren-tea-house",
@@ -3815,7 +3817,6 @@
       "floors": 2,
       "roofColor": "#3f7a5a",
       "enterable": true,
-      "residentNpc": "npc-wren",
       "polygon": [
         [
           5,
@@ -3841,7 +3842,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-wren"
     },
     {
       "id": "clockhand-flats",
@@ -3968,7 +3970,6 @@
       "floors": 3,
       "roofColor": "#9a3f2a",
       "enterable": true,
-      "residentNpc": "barkeep-barnaby",
       "polygon": [
         [
           26,
@@ -3999,7 +4000,8 @@
           "lock": "open",
           "interiorId": "interior:tavern"
         }
-      ]
+      ],
+      "residentNpc": "barkeep-barnaby"
     },
     {
       "id": "harrow-fishmonger",
@@ -4009,7 +4011,6 @@
       "floors": 1,
       "roofColor": "#4a6a8a",
       "enterable": true,
-      "residentNpc": "npc-gill",
       "polygon": [
         [
           28,
@@ -4035,7 +4036,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-gill"
     },
     {
       "id": "canal-boathouse",
@@ -4372,7 +4374,6 @@
       "floors": 2,
       "roofColor": "#7a6a4a",
       "enterable": true,
-      "residentNpc": "npc-pip",
       "polygon": [
         [
           -33,
@@ -4406,7 +4407,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-pip"
     },
     {
       "id": "kettle-house",
@@ -4419,11 +4421,11 @@
       "polygon": [
         [
           -22,
-          15
+          16
         ],
         [
           -13,
-          15
+          16
         ],
         [
           -13,
@@ -4486,7 +4488,6 @@
       "floors": 2,
       "roofColor": "#3a5a4a",
       "enterable": true,
-      "residentNpc": "npc-silas",
       "polygon": [
         [
           8,
@@ -4512,7 +4513,8 @@
           "facing": "south",
           "lock": "open"
         }
-      ]
+      ],
+      "residentNpc": "npc-silas"
     },
     {
       "id": "tinpipe-house",

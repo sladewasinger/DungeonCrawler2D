@@ -60,8 +60,9 @@ describe("Native TownMap & Catalog Building Ops", () => {
     expect(store.getSnapshot().townMap.buildings.find((b) => b.id === placedRes.placed.id)?.assetId).toBe(altAsset);
 
     const painted = paintTownMapBrush(store.getSnapshot().townMap, {
+      tool: "brush",
       tiles: [[0, 0]],
-      terrain: { mode: "brush", brushSize: 3, surface: "flower-bed", elevation: 2, streetKind: "lane", streetWidth: 3 },
+      terrain: { brushSize: 3, surface: "flower-bed", elevation: 2, eyedropElevation: false, shapeMode: "region", streetKind: "lane", streetWidth: 3 },
       raster: store.getRaster(),
     });
     const decoded = decodeTownMapToRaster(painted.doc, store.getSnapshot().catalog);

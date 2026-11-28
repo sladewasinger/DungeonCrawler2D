@@ -83,6 +83,14 @@ int fetchNeighborKind(ivec2 cell, ivec2 d, int cs, int selfKind, int edgeFringe)
   return edgeFringe > 0 ? fringeCodeToKind(edgeFringe, selfKind) : selfKind;
 }
 
+int fetchDiagKind(ivec2 cell, ivec2 d, int cs, int selfKind) {
+  ivec2 nb = cell + d;
+  if (nb.x >= 0 && nb.x < cs && nb.y >= 0 && nb.y < cs) {
+    return int(floor(texelFetch(uChunkMap, nb, 0).r * 255.0 + 0.5));
+  }
+  return selfKind;
+}
+
 ivec2 tilePhaseOffset(ivec2 cell) {
   uint h = uint(cell.x) * 374761393u + uint(cell.y) * 668265263u;
   h = (h ^ (h >> 13)) * 1274126177u;
@@ -97,13 +105,27 @@ vec3 sampleTile(int kind, int variant, ivec2 cell, ivec2 px, int inner, int stri
   return texelFetch(uAtlas, atlasPx, 0).rgb;
 }
 
-vec3 paintRoundedCornerAndEdge(vec3 rgb, int selfK, int nK, int sK, int wK, int eK, int variant, ivec2 cell, ivec2 px, int inner, int stride) {
+vec3 blendEdgeBand(vec3 rgb, float dist, vec3 dark, vec3 rim) {
+  if (dist < 2.0) return dark;
+  if (dist < 3.0) return mix(rgb, rim, 0.85);
+  return rgb;
+}
+
+vec3 paintRoundedCornerAndEdge(
+  vec3 rgb, int selfK, int nK, int sK, int wK, int eK,
+  int nwK, int neK, int swK, int seK,
+  int variant, ivec2 cell, ivec2 px, int inner, int stride
+) {
   if (selfK <= 1) return rgb;
   int tSelf = tileTier(selfK);
   bool eN = nK > 1 && tSelf > tileTier(nK);
   bool eS = sK > 1 && tSelf > tileTier(sK);
   bool eW = wK > 1 && tSelf > tileTier(wK);
   bool eE = eK > 1 && tSelf > tileTier(eK);
+  bool dNW = tileTier(nwK) == tSelf;
+  bool dNE = tileTier(neK) == tSelf;
+  bool dSW = tileTier(swK) == tSelf;
+  bool dSE = tileTier(seK) == tSelf;
   float R = 9.0;
   float sz = float(inner);
   vec2 p = vec2(px) + 0.5;
@@ -111,17 +133,25 @@ vec3 paintRoundedCornerAndEdge(vec3 rgb, int selfK, int nK, int sK, int wK, int 
   vec3 rim = borderRimCol(selfK);
 
   bool oNW = eN && eW; bool oNE = eN && eE; bool oSW = eS && eW; bool oSE = eS && eE;
-  if (eN && (!oNW || p.x >= R) && (!oNE || p.x <= sz - R)) {
-    if (p.y < 1.6) rgb = mix(rgb, dark, 0.85); else if (p.y < 3.0) rgb = mix(rgb, rim, 0.72);
+  if (eN) {
+    if ((!oNW && !dNW || p.x >= R) && (!oNE && !dNE || p.x <= sz - R)) rgb = blendEdgeBand(rgb, p.y, dark, rim);
+    if (!oNW && dNW && p.x < R && p.y < 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(R, -R)) - R, dark, rim);
+    if (!oNE && dNE && p.x > sz - R && p.y < 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(sz - R, -R)) - R, dark, rim);
   }
-  if (eS && (!oSW || p.x >= R) && (!oSE || p.x <= sz - R)) {
-    if (p.y > sz - 1.6) rgb = mix(rgb, dark, 0.85); else if (p.y > sz - 3.0) rgb = mix(rgb, rim, 0.72);
+  if (eS) {
+    if ((!oSW && !dSW || p.x >= R) && (!oSE && !dSE || p.x <= sz - R)) rgb = blendEdgeBand(rgb, sz - p.y, dark, rim);
+    if (!oSW && dSW && p.x < R && p.y > sz - 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(R, sz + R)) - R, dark, rim);
+    if (!oSE && dSE && p.x > sz - R && p.y > sz - 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(sz - R, sz + R)) - R, dark, rim);
   }
-  if (eW && (!oNW || p.y >= R) && (!oSW || p.y <= sz - R)) {
-    if (p.x < 1.6) rgb = mix(rgb, dark, 0.85); else if (p.x < 3.0) rgb = mix(rgb, rim, 0.72);
+  if (eW) {
+    if ((!oNW && !dNW || p.y >= R) && (!oSW && !dSW || p.y <= sz - R)) rgb = blendEdgeBand(rgb, p.x, dark, rim);
+    if (!oNW && dNW && p.y < R && p.x < 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(-R, R)) - R, dark, rim);
+    if (!oSW && dSW && p.y > sz - R && p.x < 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(-R, sz - R)) - R, dark, rim);
   }
-  if (eE && (!oNE || p.y >= R) && (!oSE || p.y <= sz - R)) {
-    if (p.x > sz - 1.6) rgb = mix(rgb, dark, 0.85); else if (p.x > sz - 3.0) rgb = mix(rgb, rim, 0.72);
+  if (eE) {
+    if ((!oNE && !dNE || p.y >= R) && (!oSE && !dSE || p.y <= sz - R)) rgb = blendEdgeBand(rgb, sz - p.x, dark, rim);
+    if (!oNE && dNE && p.y < R && p.x > sz - 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(sz + R, R)) - R, dark, rim);
+    if (!oSE && dSE && p.y > sz - R && p.x > sz - 4.0) rgb = blendEdgeBand(rgb, length(p - vec2(sz + R, sz - R)) - R, dark, rim);
   }
 
   vec2 cPts[4] = vec2[4](vec2(R, R), vec2(sz - R, R), vec2(R, sz - R), vec2(sz - R, sz - R));
@@ -132,24 +162,24 @@ vec3 paintRoundedCornerAndEdge(vec3 rgb, int selfK, int nK, int sK, int wK, int 
     if (!oMask[i] || !qCond[i]) continue;
     float d = length(p - cPts[i]);
     if (d > R) rgb = sampleTile(uKinds[i], variant, cell, px, inner, stride);
-    if (d >= R - 1.5 && d <= R + 0.6) rgb = mix(rgb, dark, 0.85);
-    else if (d >= R - 2.9 && d < R - 1.5) rgb = mix(rgb, rim, 0.72);
+    else if (d > R - 2.0) rgb = dark;
+    else if (d > R - 3.0) rgb = mix(rgb, rim, 0.85);
   }
 
   bool iNW = tileTier(nK) > tSelf && tileTier(wK) > tSelf && tileTier(nK) == tileTier(wK);
   bool iNE = tileTier(nK) > tSelf && tileTier(eK) > tSelf && tileTier(nK) == tileTier(eK);
   bool iSW = tileTier(sK) > tSelf && tileTier(wK) > tSelf && tileTier(sK) == tileTier(wK);
   bool iSE = tileTier(sK) > tSelf && tileTier(eK) > tSelf && tileTier(sK) == tileTier(eK);
-  vec2 vPts[4] = vec2[4](vec2(0.0, 0.0), vec2(sz, 0.0), vec2(0.0, sz), vec2(sz, sz));
   bool iMask[4] = bool[4](iNW, iNE, iSW, iSE);
   int oKinds[4] = int[4](nK, nK, sK, sK);
   for (int i = 0; i < 4; i++) {
-    if (!iMask[i]) continue;
-    float d = length(p - vPts[i]);
+    if (!iMask[i] || !qCond[i]) continue;
+    float d = length(p - cPts[i]);
     int ok = oKinds[i];
-    if (d < R) rgb = sampleTile(ok, variant, cell, px, inner, stride);
-    if (d >= R - 0.6 && d <= R + 1.5) rgb = mix(rgb, borderDarkCol(ok), 0.85);
-    else if (d >= R - 2.2 && d < R - 0.6) rgb = mix(rgb, borderRimCol(ok), 0.72);
+    if (d > R) {
+      rgb = sampleTile(ok, variant, cell, px, inner, stride);
+      rgb = blendEdgeBand(rgb, d - R, borderDarkCol(ok), borderRimCol(ok));
+    }
   }
   return rgb;
 }
@@ -224,7 +254,11 @@ void main(void) {
   int wK = fetchNeighborKind(cell, ivec2(-1, 0), cs, packed.r, (packed.b >> 4) & 15);
   int sK = fetchNeighborKind(cell, ivec2(0, 1), cs, packed.r, packed.a & 15);
   int eK = fetchNeighborKind(cell, ivec2(1, 0), cs, packed.r, (packed.a >> 4) & 15);
-  rgb = paintRoundedCornerAndEdge(rgb, packed.r, nK, sK, wK, eK, variant, cell, px, inner, stride);
+  int nwK = fetchDiagKind(cell, ivec2(-1, -1), cs, packed.r);
+  int neK = fetchDiagKind(cell, ivec2(1, -1), cs, packed.r);
+  int swK = fetchDiagKind(cell, ivec2(-1, 1), cs, packed.r);
+  int seK = fetchDiagKind(cell, ivec2(1, 1), cs, packed.r);
+  rgb = paintRoundedCornerAndEdge(rgb, packed.r, nK, sK, wK, eK, nwK, neK, swK, seK, variant, cell, px, inner, stride);
   int aoMask = (packed.g >> 2) & 15;
   finalColor = vec4(applyGroundAo(rgb, px, aoMask, inner), 1.0);
 }

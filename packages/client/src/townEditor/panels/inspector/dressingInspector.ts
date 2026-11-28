@@ -1,6 +1,6 @@
 /** Right-hand Inspector for curated props, foliage, street lamps, and bunting spans. */
 import type { DressingAnimKind, KitPlacement } from "@dc2d/content";
-import { el, makeButton, makeCheckbox, makeField, makeInput, makeSelect } from "./domHelpers.js";
+import { el, makeButton, makeCheckbox, makeField, makeInput, makeSelect } from "../domHelpers.js";
 
 const ANIM_MODES: readonly { readonly value: string; readonly label: string }[] = [
   { value: "", label: "none" }, { value: "sway", label: "sway" }, { value: "bob", label: "bob" },

@@ -1,9 +1,9 @@
 /** Right-hand Inspector shell dispatching to Quick-Jump list, Building, Dressing, or Geometry sub-inspectors. */
 import type { BuildingRecipe, TownRaster } from "@dc2d/content";
-import { allCuratedPlacements } from "../model/dressingOps.js";
-import type { EditorSnapshot, ManifestDimLookup, SelectionRef } from "../model/editorTypes.js";
+import { allCuratedPlacements } from "../../model/dressingOps.js";
+import type { EditorSnapshot, ManifestDimLookup, SelectionRef } from "../../model/editorTypes.js";
+import { el, makeButton } from "../domHelpers.js";
 import { renderBuildingInspector, type BuildingInspectorCallbacks } from "./buildingInspector.js";
-import { el, makeButton } from "./domHelpers.js";
 import { renderDressingInspector, type DressingInspectorCallbacks } from "./dressingInspector.js";
 import { renderGeometryInspector, type GeometryInspectorCallbacks } from "./geometryInspector.js";
 
@@ -12,6 +12,7 @@ export interface InspectorCallbacks {
   readonly dressing: DressingInspectorCallbacks;
   readonly geometry: GeometryInspectorCallbacks;
   readonly onSelectEntity: (sel: SelectionRef, focusPt: readonly [number, number]) => void;
+  readonly onOpenNpcRoutes?: () => void;
 }
 
 const QUICK_ANCHORS = ["spawn", "clockFountain", "civicStatue", "gateMill", "gateGarrison", "gateBridge"];

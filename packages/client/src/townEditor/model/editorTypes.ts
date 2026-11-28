@@ -18,25 +18,30 @@ export const NEWBURY_TOWN_TARGET: TownTargetConfig = {
 
 export const TOWN_TARGETS: readonly TownTargetConfig[] = [NEWBURY_TOWN_TARGET];
 
-export type EditorToolId = "select" | "terrain" | "building" | "dressing" | "geometry";
+export type EditorToolId = "select" | "brush" | "eyedropper" | "raise" | "lower" | "stairs" | "shape";
+export type LeftDrawerId = "materials" | "assets" | null;
+export type TerrainShapeMode = "region" | "street" | "water" | "wall";
 
 export interface OverlayFlags {
-  readonly footprints: boolean;
-  readonly overhangs: boolean;
-  readonly doors: boolean;
+  readonly buildings: boolean;
+  readonly props: boolean;
+  readonly npcRoutes: boolean;
+  readonly anchors: boolean;
+  readonly cameraViews: boolean;
+  readonly bounds: boolean;
   readonly terrainGrid: boolean;
-  readonly worldPoints: boolean;
 }
 
 export const DEFAULT_OVERLAY_FLAGS: OverlayFlags = {
-  footprints: true,
-  overhangs: true,
-  doors: true,
-  terrainGrid: true,
-  worldPoints: true,
+  buildings: true,
+  props: true,
+  npcRoutes: false,
+  anchors: false,
+  cameraViews: false,
+  bounds: false,
+  terrainGrid: false,
 };
 
-export type TerrainBrushMode = "brush" | "region" | "street" | "water" | "wall";
 export type BuildingSnapMode = "int" | "ortho" | "chamfer45";
 export type DressingSnapMode = 0.5 | 0.25 | 0;
 
@@ -64,10 +69,11 @@ export interface EditorSnapshot {
 }
 
 export interface TerrainToolOptions {
-  readonly mode: TerrainBrushMode;
   readonly brushSize: 1 | 3 | 5;
-  readonly surface: TownSurface;
+  readonly surface: TownSurface | "keep";
   readonly elevation: number | "keep";
+  readonly eyedropElevation: boolean;
+  readonly shapeMode: TerrainShapeMode;
   readonly streetKind: StreetKind;
   readonly streetWidth: number;
 }
@@ -82,7 +88,26 @@ export interface BuildingToolOptions {
 export interface DressingToolOptions {
   readonly snap: DressingSnapMode;
   readonly defaultLayer: "ysort" | "canopy";
-  readonly activeKitPath: string | null;
+}
+
+export type AssetDragPayload =
+  | { readonly kind: "prop"; readonly kitPath: string; readonly label: string; readonly thumbUrl: string }
+  | { readonly kind: "building"; readonly assetId: string; readonly label: string; readonly thumbUrl: string };
+
+export interface AssetDropPreview {
+  readonly x: number;
+  readonly y: number;
+  readonly elev: number;
+  readonly kind: "prop" | "building";
+}
+
+export interface WaypointToolOptions {
+  readonly npcId: string;
+  readonly route: "day" | "night";
+  readonly isolateSelected: boolean;
+  readonly addStopMode?: boolean | undefined;
+  readonly ghostPlaying?: boolean | undefined;
+  readonly ghostSpeed?: 1 | 2.5 | undefined;
 }
 
 export interface ManifestDimLookup {

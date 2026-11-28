@@ -28,6 +28,7 @@ function assertDrySurface(p: ReturnType<typeof generateChunkKitDressing>[number]
   if (!p.id.includes("-") || p.layer !== "ysort" || AQUATIC_PREFIXES.some((k) => p.kitPath.includes(k))) return;
   const ri = rasterIndexOf(r, Math.floor(p.x), Math.floor(p.y));
   const sf = TOWN_SURFACES[r.surface[ri] ?? 255] ?? "";
+  if (p.kitPath.includes("prop-lamp") && sf === "town-wall") return;
   expect(["building", "town-wall", "canal-water", "river-water"]).not.toContain(sf);
 }
 

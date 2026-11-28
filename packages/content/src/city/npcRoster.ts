@@ -1,9 +1,9 @@
 /** Roster of 22 named animated 3D Havenhold citizens, shopkeepers, and gate guards with multi-stop job schedules. */
-import type { InteriorId, NpcKind, ZoneKind } from "@dc2d/contracts";
+import { W_SAW, W_SIN, W_SQR, W_TRI, type InteriorId, type NpcKind, type VoiceWaveform, type ZoneKind } from "@dc2d/contracts";
 import { applyNpcWaypointOverrides } from "./dressing/curatedDressing.js";
 import { EXTRA_TOWN_NPCS } from "./extraTownNpcs.js";
 
-export type VoiceWaveform = "sine" | "triangle" | "square" | "sawtooth";
+export type { VoiceWaveform };
 
 export interface CityVoiceProfile {
   readonly waveform: VoiceWaveform;
@@ -41,28 +41,12 @@ export interface CityNpcDef {
   readonly tipsyNightLines?: readonly string[] | undefined;
 }
 
-const Z_OV = "overworld" as const;
-const Z_TAV: InteriorId = "interior:tavern";
-const Z_BLK: InteriorId = "interior:blacksmith";
-const Z_MER: InteriorId = "interior:merchant";
-const Z_ART: InteriorId = "interior:artisan";
-const Z_GLD: InteriorId = "interior:guild";
-const W_TRI: VoiceWaveform = "triangle";
-const W_SIN: VoiceWaveform = "sine";
-const W_SAW: VoiceWaveform = "sawtooth";
-const W_SQR: VoiceWaveform = "square";
-const ROLE_TOWN: NpcKind = "townsfolk";
-const ROLE_GUARD: NpcKind = "guard";
-const GIFT_MEAT = "cooked-meat";
-const GIFT_RESIN = "amber-resin";
-const GIFT_TEA = "herb-tea";
-const GIFT_BERRY = "berry";
-const GIFT_INGOT = "iron-ingot";
-const GIFT_SUN = "sunstone";
-const GIFT_SALVE = "healing-salve";
-const GIFT_BANDAGE = "bandage";
-const GIFT_TORCH = "torch";
-const GIFT_ARROW = "arrow";
+const ROLE_GUARD = "guard"; const ROLE_TOWN = "townsfolk"; const Z_OV = "overworld" as const;
+const GIFT_MEAT = "cooked-meat"; const GIFT_RESIN = "amber-resin"; const GIFT_TEA = "herb-tea";
+const GIFT_BERRY = "berry"; const GIFT_INGOT = "iron-ingot"; const GIFT_SUN = "sunstone";
+const GIFT_SALVE = "healing-salve"; const GIFT_BANDAGE = "bandage"; const GIFT_TORCH = "torch";
+const GIFT_ARROW = "arrow"; const Z_TAV: InteriorId = "interior:tavern"; const Z_BLK: InteriorId = "interior:blacksmith";
+const Z_MER: InteriorId = "interior:merchant"; const Z_ART: InteriorId = "interior:artisan"; const Z_GLD: InteriorId = "interior:guild";
 
 const wp = (zoneId: "overworld" | InteriorId, x: number, y: number): CityNpcWaypoint => ({ zoneId, x, y });
 
@@ -103,14 +87,14 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   {
     id: "artisan-clara", name: "Clara", title: "Master Artisan", role: "artisan", homeZone: Z_ART,
     dayRoute: [wp(Z_ART, 6.8, 4.6), wp(Z_ART, 4.8, 5.6), wp(Z_ART, 9.0, 5.4)],
-    nightRoute: [wp(Z_OV, -35.5, -4.5), wp(Z_OV, -26.5, -11.5), wp(Z_OV, -16.5, -3.5)],
+    nightRoute: [wp(Z_OV, -21.5, -9.5), wp(Z_OV, -24.5, -6.5), wp(Z_OV, -34.5, -7.5), wp(Z_OV, -24.5, -6.5)],
     appearance: { body: "female", skin: "fair", eyeColor: "hazel", hairStyle: "short", hairColor: "teal" },
     voice: { waveform: W_SIN, baseHz: 345, cadenceMs: 46 }, favoriteGifts: ["wood", GIFT_RESIN],
     ambientLines: ["Measure twice, bevel once.", "Every plank in Newbury fits true."],
   },
   {
     id: "guard-n", name: "Watchman Kael", title: "Garrison Gate", role: ROLE_GUARD, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 43.5, -58.5), wp(Z_OV, 43.5, -51.5), wp(Z_OV, 37.5, -47.5)],
+    dayRoute: [wp(Z_OV, 43.5, -58.5), wp(Z_OV, 43.5, -51.5), wp(Z_OV, 43.5, -43.5), wp(Z_OV, 43.5, -51.5)],
     nightRoute: [wp(Z_OV, 43.5, -58.5), wp(Z_OV, 43.5, -53.5)],
     appearance: { body: "male", skin: "warm", eyeColor: "brown", hairStyle: "short", hairColor: "black" },
     voice: { waveform: W_SQR, baseHz: 145, cadenceMs: 55 }, favoriteGifts: [GIFT_MEAT, GIFT_BANDAGE],
@@ -118,39 +102,39 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "guard-s", name: "Watchwoman Mira", title: "Bridge Gate", role: ROLE_GUARD, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -11.5, 50.5), wp(Z_OV, -12.5, 38.5), wp(Z_OV, -12.5, 25.5)],
-    nightRoute: [wp(Z_OV, -11.5, 50.5), wp(Z_OV, -13.5, 45.5)],
+    dayRoute: [wp(Z_OV, -11.5, 50.5), wp(Z_OV, -11.5, 43.5), wp(Z_OV, -10.5, 32.5), wp(Z_OV, -11.5, 43.5)],
+    nightRoute: [wp(Z_OV, -11.5, 50.5), wp(Z_OV, -11.5, 44.5)],
     appearance: { body: "female", skin: "bronze", eyeColor: "brown", hairStyle: "ponytail", hairColor: "black" },
     voice: { waveform: W_TRI, baseHz: 265, cadenceMs: 50 }, favoriteGifts: [GIFT_TEA, GIFT_SALVE],
     ambientLines: ["South timber trail is quiet so far.", "Bridge Gate stays open for travelers."],
   },
   {
     id: "guard-e", name: "Captain Garrick", title: "Garrison Watch", role: ROLE_GUARD, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 43.5, -53.5), wp(Z_OV, 37.5, -47.5), wp(Z_OV, 22.5, -43.5), wp(Z_OV, 35.5, -47.5)],
-    nightRoute: [wp(Z_OV, 43.5, -53.5), wp(Z_OV, 35.5, -47.5)],
+    dayRoute: [wp(Z_OV, 43.5, -35.5), wp(Z_OV, 44.0, -22.5), wp(Z_OV, 42.0, -12.0), wp(Z_OV, 34.5, -6.0), wp(Z_OV, 42.0, -12.0), wp(Z_OV, 44.0, -22.5)],
+    nightRoute: [wp(Z_OV, 43.5, -35.5), wp(Z_OV, 44.0, -22.5)],
     appearance: { body: "male", skin: "tan", eyeColor: "amber", hairStyle: "spiky", hairColor: "brown" },
     voice: { waveform: W_SAW, baseHz: 138, cadenceMs: 58 }, favoriteGifts: [GIFT_INGOT, "ironbark-tonic"],
     ambientLines: ["Raiders roam east of the river.", "Keep your shield ready outside the walls."],
   },
   {
     id: "guard-w", name: "Sentinel Orin", title: "Mill Gate", role: ROLE_GUARD, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -55.5, -7.5), wp(Z_OV, -48.5, -6.5), wp(Z_OV, -35.5, -4.5)],
-    nightRoute: [wp(Z_OV, -55.5, -7.5), wp(Z_OV, -51.5, -6.5)],
+    dayRoute: [wp(Z_OV, -55.5, -7.5), wp(Z_OV, -49.5, -7.5), wp(Z_OV, -41.5, -7.0), wp(Z_OV, -49.5, -7.5)],
+    nightRoute: [wp(Z_OV, -55.5, -7.5), wp(Z_OV, -51.5, -7.5)],
     appearance: { body: "male", skin: "deep", eyeColor: "brown", hairStyle: "bald", hairColor: "black" },
     voice: { waveform: W_SQR, baseHz: 155, cadenceMs: 56 }, favoriteGifts: [GIFT_MEAT, GIFT_TORCH],
     ambientLines: ["Have you seen Corporal Doran?", "Fog clings thick to the Mill Gate bridge."],
   },
   {
     id: "npc-captain-aldric", name: "Commander Aldric", title: "Garrison Commander", role: ROLE_GUARD, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 33.5, -48.5), wp(Z_OV, 37.5, -47.5), wp(Z_OV, 43.5, -48.5), wp(Z_OV, 36.5, -45.5)],
-    nightRoute: [wp(Z_OV, 33.5, -49.5)],
+    dayRoute: [wp(Z_OV, 35.5, -48.0), wp(Z_OV, 37.5, -45.5), wp(Z_OV, 43.5, -45.5), wp(Z_OV, 41.5, -35.5), wp(Z_OV, 35.5, -35.5), wp(Z_OV, 35.5, -43.5)],
+    nightRoute: [wp(Z_OV, 35.5, -48.0)],
     appearance: { body: "male", skin: "fair", eyeColor: "blue", hairStyle: "short", hairColor: "silver" },
     voice: { waveform: W_SAW, baseHz: 142, cadenceMs: 54 }, favoriteGifts: [GIFT_SUN, GIFT_MEAT],
     ambientLines: ["Step up for a sparring bout!", "Discipline keeps Newbury standing."],
   },
   {
     id: "npc-lyric", name: "Lyric", title: "Saloon Bard", role: ROLE_TOWN, homeZone: Z_TAV,
-    dayRoute: [wp(Z_OV, -4.5, -5.5), wp(Z_OV, 0.5, -1.5), wp(Z_OV, 31.5, -8.5), wp(Z_OV, -7.5, -1.5)],
+    dayRoute: [wp(Z_OV, 23.5, -6.5), wp(Z_OV, 15.5, -4.5), wp(Z_OV, 4.5, -1.5), wp(Z_OV, -2.5, -3.5), wp(Z_OV, 4.5, -1.5), wp(Z_OV, 15.5, -4.5)],
     nightRoute: [wp(Z_TAV, 3.6, 5.5), wp(Z_TAV, 5.2, 6.4)],
     appearance: { body: "female", skin: "fair", eyeColor: "violet", hairStyle: "long", hairColor: "blonde" },
     voice: { waveform: W_SIN, baseHz: 365, cadenceMs: 42 }, favoriteGifts: ["herb", GIFT_RESIN],
@@ -158,7 +142,7 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-finn", name: "Old Finn", title: "Retired Delver", role: ROLE_TOWN, homeZone: Z_TAV,
-    dayRoute: [wp(Z_OV, -7.5, 2.5), wp(Z_OV, -4.5, -5.5), wp(Z_OV, -4.5, -6.5), wp(Z_OV, 0.5, -1.5)],
+    dayRoute: [wp(Z_OV, -7.5, 2.5), wp(Z_OV, -1.5, 2.5), wp(Z_OV, 4.5, -0.5), wp(Z_OV, -1.5, -4.5), wp(Z_OV, -7.5, -2.5)],
     nightRoute: [wp(Z_TAV, 4.5, 8.5), wp(Z_TAV, 6.2, 8.2)],
     appearance: { body: "male", skin: "tan", eyeColor: "hazel", hairStyle: "long", hairColor: "white" },
     voice: { waveform: W_TRI, baseHz: 162, cadenceMs: 68 }, favoriteGifts: [GIFT_BERRY, "swiftness-draught"],
@@ -168,15 +152,15 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-elara", name: "Elara", title: "Botanical Herbalist", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 9.5, -36.5), wp(Z_OV, 22.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, 9.5, -36.5)],
-    nightRoute: [wp(Z_OV, 9.5, -36.5)],
+    dayRoute: [wp(Z_OV, 20.0, -38.5), wp(Z_OV, 19.5, -34.5), wp(Z_OV, 8.5, -34.0), wp(Z_OV, 19.5, -34.5), wp(Z_OV, 26.5, -35.5)],
+    nightRoute: [wp(Z_OV, 20.0, -38.5)],
     appearance: { body: "female", skin: "warm", eyeColor: "green", hairStyle: "long", hairColor: "auburn" },
     voice: { waveform: W_SIN, baseHz: 335, cadenceMs: 48 }, favoriteGifts: ["herb", "bog-spore"],
     ambientLines: ["Wildflowers thrive in the terraced loam.", "Fresh herbs cure half the frontier's woes."],
   },
   {
     id: "npc-marcus", name: "Marcus", title: "Mason Overseer", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -35.5, -48.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, -20.5, -43.5)],
+    dayRoute: [wp(Z_OV, -35.0, -33.5), wp(Z_OV, -22.5, -34.0), wp(Z_OV, -9.5, -34.0), wp(Z_OV, -2.0, -36.5), wp(Z_OV, 5.5, -34.0), wp(Z_OV, -9.5, -34.0), wp(Z_OV, -22.5, -34.0)],
     nightRoute: [wp(Z_TAV, 11.5, 6.5)],
     appearance: { body: "male", skin: "bronze", eyeColor: "brown", hairStyle: "short", hairColor: "brown" },
     voice: { waveform: W_TRI, baseHz: 168, cadenceMs: 54 }, favoriteGifts: ["stone", "copper-ingot"],
@@ -185,15 +169,15 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-pip", name: "Pip", title: "Errand Runner", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -2.5, 0.5), wp(Z_OV, 31.5, -8.5), wp(Z_OV, -12.5, 25.5), wp(Z_OV, -35.5, -4.5)],
-    nightRoute: [wp(Z_OV, -4.5, 1.5), wp(Z_OV, 0.5, -1.5), wp(Z_OV, -7.5, -1.5)],
+    dayRoute: [wp(Z_OV, -26.0, 35.5), wp(Z_OV, -10.5, 34.5), wp(Z_OV, -2.5, 0.5), wp(Z_OV, -22.5, -6.5), wp(Z_OV, -34.0, -32.0), wp(Z_OV, -2.0, -32.5), wp(Z_OV, 25.5, -34.5), wp(Z_OV, 43.0, -35.5), wp(Z_OV, 22.5, -5.5), wp(Z_OV, 14.5, 19.5), wp(Z_OV, -18.5, 16.5)],
+    nightRoute: [wp(Z_OV, -26.0, 35.5), wp(Z_OV, -19.5, 17.5), wp(Z_OV, -10.5, 22.5)],
     appearance: { body: "male", skin: "fair", eyeColor: "blue", hairStyle: "spiky", hairColor: "blonde" },
     voice: { waveform: W_SIN, baseHz: 410, cadenceMs: 36 }, favoriteGifts: [GIFT_BERRY, GIFT_ARROW],
     ambientLines: ["Parcel coming through!", "Saw a hooded figure dart toward the north garden!"],
   },
   {
     id: "npc-sera", name: "Sera", title: "Market Baker", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -16.5, -3.5), wp(Z_OV, -7.5, -1.5), wp(Z_OV, -4.5, -6.5), wp(Z_OV, -14.5, -2.5)],
+    dayRoute: [wp(Z_OV, -19.0, 15.5), wp(Z_OV, -13.5, 14.5), wp(Z_OV, -9.5, 5.5), wp(Z_OV, -8.5, -1.5), wp(Z_OV, -11.5, 6.5), wp(Z_OV, -14.5, 14.5)],
     nightRoute: [wp(Z_TAV, 4.5, 7.2)],
     appearance: { body: "female", skin: "warm", eyeColor: "amber", hairStyle: "ponytail", hairColor: "brown" },
     voice: { waveform: W_TRI, baseHz: 295, cadenceMs: 46 }, favoriteGifts: ["raw-meat", GIFT_BERRY],
@@ -202,30 +186,30 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   {
     id: "npc-vesper", name: "Vesper", title: "Cloakroom Scholar", role: ROLE_TOWN, homeZone: Z_GLD,
     dayRoute: [wp(Z_GLD, 5.0, 8.5), wp(Z_GLD, 9.0, 7.5), wp(Z_GLD, 12.5, 8.5)],
-    nightRoute: [wp(Z_OV, -2.5, -36.5), wp(Z_OV, 9.5, -36.5)],
+    nightRoute: [wp(Z_OV, -2.0, -36.5), wp(Z_OV, 7.5, -34.5), wp(Z_OV, 20.0, -38.5), wp(Z_OV, 7.5, -34.5)],
     appearance: { body: "female", skin: "fair", eyeColor: "violet", hairStyle: "long", hairColor: "midnight" },
     voice: { waveform: W_SIN, baseHz: 285, cadenceMs: 52 }, favoriteGifts: ["shadow-shard", GIFT_TEA],
     ambientLines: ["Twelve lost tomes lie scattered in Newbury.", "Old ink never truly fades."],
   },
   {
     id: "npc-rowan", name: "Rowan", title: "Archery Trainer", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 47.5, -50.5), wp(Z_OV, 47.5, -52.5), wp(Z_OV, 46.5, -47.5)],
-    nightRoute: [wp(Z_OV, 47.5, -52.5)],
+    dayRoute: [wp(Z_OV, 47.5, -51.5), wp(Z_OV, 47.5, -48.5), wp(Z_OV, 47.5, -46.0)],
+    nightRoute: [wp(Z_OV, 47.5, -49.5)],
     appearance: { body: "female", skin: "tan", eyeColor: "green", hairStyle: "ponytail", hairColor: "red" },
     voice: { waveform: W_TRI, baseHz: 220, cadenceMs: 49 }, favoriteGifts: [GIFT_ARROW, "flint"],
     ambientLines: ["Draw steady, loose on the exhale!", "Test your aim on the three straw targets east of the line!"],
   },
   {
     id: "npc-greta", name: "Greta", title: "Estate Broker", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -51.5, -47.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -51.5, -43.5)],
-    nightRoute: [wp(Z_OV, -51.5, -47.5)],
+    dayRoute: [wp(Z_OV, -50.0, -37.5), wp(Z_OV, -43.5, -35.5), wp(Z_OV, -36.5, -37.0), wp(Z_OV, -35.0, -33.0), wp(Z_OV, -43.5, -35.5)],
+    nightRoute: [wp(Z_OV, -50.0, -37.5)],
     appearance: { body: "female", skin: "warm", eyeColor: "blue", hairStyle: "short", hairColor: "silver" },
     voice: { waveform: W_SIN, baseHz: 305, cadenceMs: 48 }, favoriteGifts: [GIFT_SUN, GIFT_RESIN],
     ambientLines: ["Finest timber cottage on Hearthstone Row!", "Deeds stamped right here, 150 Gold flat."],
   },
   {
     id: "npc-tomas", name: "Tomas", title: "Caravan Teamster", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, 25.5, -6.5), wp(Z_OV, 31.5, -8.5), wp(Z_OV, 36.5, -8.5), wp(Z_OV, 12.5, 26.5)],
+    dayRoute: [wp(Z_OV, 23.5, -5.5), wp(Z_OV, 33.5, -6.0), wp(Z_OV, 24.5, -2.5), wp(Z_OV, 7.5, 0.5), wp(Z_OV, 16.5, -4.0)],
     nightRoute: [wp(Z_TAV, 11.5, 6.2)],
     appearance: { body: "male", skin: "tan", eyeColor: "brown", hairStyle: "short", hairColor: "brown" },
     voice: { waveform: W_SAW, baseHz: 150, cadenceMs: 60 }, favoriteGifts: [GIFT_MEAT, "wood"],
@@ -233,15 +217,15 @@ export const CITY_NPC_ROSTER: readonly CityNpcDef[] = applyNpcWaypointOverrides<
   },
   {
     id: "npc-helena", name: "Helena", title: "Lantern Lighter", role: ROLE_TOWN, homeZone: Z_OV,
-    dayRoute: [wp(Z_OV, -51.5, -43.5), wp(Z_OV, -42.5, -43.5), wp(Z_OV, -2.5, -36.5), wp(Z_OV, -20.5, -43.5)],
-    nightRoute: [wp(Z_OV, -16.5, -3.5), wp(Z_OV, -4.5, -5.5), wp(Z_OV, 0.5, -1.5), wp(Z_OV, 31.5, -8.5)],
+    dayRoute: [wp(Z_OV, -35.0, -35.5), wp(Z_OV, -12.5, -34.5), wp(Z_OV, 6.5, -32.5), wp(Z_OV, 26.5, -33.5)],
+    nightRoute: [wp(Z_OV, -49.5, -7.5), wp(Z_OV, -25.5, -7.5), wp(Z_OV, -4.5, -0.5), wp(Z_OV, 23.5, -5.5), wp(Z_OV, 42.0, -14.5)],
     appearance: { body: "female", skin: "bronze", eyeColor: "amber", hairStyle: "short", hairColor: "black" },
     voice: { waveform: W_TRI, baseHz: 278, cadenceMs: 47 }, favoriteGifts: [GIFT_TORCH, GIFT_RESIN],
     ambientLines: ["Every streetlamp burns clean pitch.", "Dusk creeps in faster every week."],
   },
   {
     id: "npc-doran", name: "Corporal Doran", title: "Gate Watch", role: ROLE_GUARD, homeZone: Z_TAV,
-    dayRoute: [wp(Z_OV, -48.5, -6.5), wp(Z_OV, -35.5, -4.5), wp(Z_OV, -31.5, 10.5)],
+    dayRoute: [wp(Z_OV, -49.5, -5.5), wp(Z_OV, -43.5, 2.0), wp(Z_OV, -44.5, 13.5), wp(Z_OV, -43.5, 2.0)],
     nightRoute: [wp(Z_TAV, 4.5, 8.8)],
     appearance: { body: "male", skin: "warm", eyeColor: "hazel", hairStyle: "spiky", hairColor: "auburn" },
     voice: { waveform: W_SQR, baseHz: 165, cadenceMs: 54 }, favoriteGifts: [GIFT_BANDAGE, GIFT_MEAT],

@@ -178,12 +178,12 @@ function drawSingleBuildingOverlay(opts: {
   const { g, layout, raster, props, flags, editVertices, dirtyIds, lookup } = state;
   const liftPx = buildingLiftPx(b, raster);
   const isSel = b.id === selectedId;
-  if (flags.footprints || isSel) {
+  if (flags.bounds || isSel) {
     drawFootprintEdges({ g, poly: b.polygon, liftPx, selected: isSel, dirty: dirtyIds.has(b.id) });
     drawCollisionEnvelope(g, b.polygon, liftPx);
+    drawOverhangRect({ g, b, assetId: state.assetIds?.get(b.id), liftPx, lookup, props, allBuildings: layout.buildings });
+    drawDoorBadges({ g, b, raster, hiddenKeys });
   }
-  if (flags.overhangs) drawOverhangRect({ g, b, assetId: state.assetIds?.get(b.id), liftPx, lookup, props, allBuildings: layout.buildings });
-  if (flags.doors) drawDoorBadges({ g, b, raster, hiddenKeys });
   if (isSel) drawSelectionHandles({ g, b, liftPx, editVertices, selectedVertexIdx });
 }
 

@@ -7,9 +7,12 @@ import {
   TownEditorStore, withDressingEdit, withLayoutEdit, withPointOverridesEdit, withTownMapEdit,
 } from "./model/editorStore.js";
 import type { SelectionRef } from "./model/editorTypes.js";
-import { deleteShape, moveAnchor, patchShape, setNpcWaypointOverride, setReadableOverride, setSecretOverride } from "./model/geometryOps.js";
+import {
+  addNpcWaypoint, deleteNpcWaypoint, deleteShape, moveAnchor, moveNpcWaypoint, patchShape,
+  resetNpcRoute, resolveEffectiveNpcRoute, setReadableOverride, setSecretOverride,
+} from "./model/geometryOps.js";
 import { setPlacedBuildingAsset, setPlacedBuildingFlipX } from "./model/townMapOps.js";
-import type { InspectorCallbacks } from "./panels/inspectorPanel.js";
+import type { InspectorCallbacks } from "./panels/inspector/inspectorPanel.js";
 import {
   importBuildingBlend, rebakeBuildings, saveBuildingCatalog, saveTownMap, scanBuildingBlends,
 } from "./townEditorApi.js";
@@ -104,46 +107,103 @@ export async function promptImportBlendFile(): Promise<{
   return { assetId, catalog: res.catalog };
 }
 
+function parseNpcWaypointKey(key: string): { readonly npcId: string; readonly route: "day" | "night"; readonly index: number } | null {
+  const parts = key.split(":");
+  if (parts.length !== 3) return null;
+  const route = parts[1] === "night" ? "night" : "day";
+  const index = Number(parts[2]);
+  return Number.isInteger(index) ? { npcId: parts[0]!, route, index } : null;
+}
+
 function applyPointOverride(
   store: TownEditorStore,
   opts: { readonly kind: "readable" | "secret" | "npcWaypoint"; readonly key: string; readonly pt: readonly [number, number] },
 ): void {
   const s = store.getSnapshot();
-  const next = opts.kind === "readable" ? setReadableOverride(s.pointOverrides, opts.key, opts.pt)
-    : (opts.kind === "secret" ? setSecretOverride(s.pointOverrides, opts.key, opts.pt)
-      : setNpcWaypointOverride(s.pointOverrides, opts.key, opts.pt));
+  if (opts.kind === "npcWaypoint") {
+    const parsed = parseNpcWaypointKey(opts.key);
+    if (!parsed) return;
+    store.applyEdit(withPointOverridesEdit(s, moveNpcWaypoint(s.pointOverrides, { ...parsed, pt: opts.pt })));
+    return;
+  }
+  const next = opts.kind === "readable"
+    ? setReadableOverride(s.pointOverrides, opts.key, opts.pt)
+    : setSecretOverride(s.pointOverrides, opts.key, opts.pt);
   store.applyEdit(withPointOverridesEdit(s, next));
+}
+
+interface CallbackCtx {
+  readonly store: TownEditorStore;
+  readonly refresh: () => void;
+  readonly clearSelection: () => void;
+  readonly onSelectRef?: ((sel: SelectionRef) => void) | undefined;
+  readonly onToggleGhost?: ((npcId: string, route: "day" | "night") => void) | undefined;
+  readonly isGhostPlaying?: (() => boolean) | undefined;
+  readonly onRebake: (assetId: string, bakeOpts: { readonly forceProcedural: boolean; readonly saveBlend: boolean }) => void;
+}
+
+function buildBuildingCallbacks(c: CallbackCtx): InspectorCallbacks["building"] {
+  const { store, refresh, clearSelection, onRebake } = c;
+  return {
+    onPatch: (id, patch) => { store.applyEdit(withLayoutEdit(store.getSnapshot(), patchBuilding(store.getSnapshot().layout, id, patch), id)); refresh(); },
+    onPatchStyle: (id, style) => { store.applyEdit(withLayoutEdit(store.getSnapshot(), patchBuildingStyle(store.getSnapshot().layout, id, style), id)); refresh(); },
+    onChangeAsset: (id, assetId) => { const s = store.getSnapshot(); store.applyEdit(withTownMapEdit(s, setPlacedBuildingAsset(s.townMap, { id, assetId, catalog: s.catalog }))); refresh(); },
+    onToggleFlipX: (id, flipX) => { const s = store.getSnapshot(); store.applyEdit(withTownMapEdit(s, setPlacedBuildingFlipX(s.townMap, { id, flipX }))); refresh(); },
+    onRebake,
+    onDelete: (id) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, { ...s.layout, buildings: s.layout.buildings.filter((b) => b.id !== id) })); clearSelection(); refresh(); },
+  };
+}
+
+function buildGeometryCallbacks(c: CallbackCtx): InspectorCallbacks["geometry"] {
+  const { store, refresh, onSelectRef, onToggleGhost, isGhostPlaying } = c;
+  return {
+    onPatchShape: (kind, id, patch) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, patchShape(s.layout, { kind, id, patch }))); refresh(); },
+    onDeleteShape: (kind, id) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, deleteShape(s.layout, kind, id))); refresh(); },
+    onMoveAnchor: (key, pt) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, moveAnchor(s.layout, key, pt))); refresh(); },
+    onMovePointOverride: (kind, key, pt) => applyPointOverride(store, { kind, key, pt }),
+    onSelectWaypoint: (sel) => onSelectRef?.(sel),
+    onToggleGhost,
+    isGhostPlaying,
+    onInsertNpcWaypoint: (npcId, route, afterIndex) => {
+      const s = store.getSnapshot();
+      const base = resolveEffectiveNpcRoute(npcId, route, s.pointOverrides)[afterIndex] ?? [0, 0];
+      const res = addNpcWaypoint(s.pointOverrides, { npcId, route, pt: [base[0] + 2, base[1]], afterIndex });
+      onSelectRef?.({ kind: "npcWaypoint", npcId, route, index: res.index });
+      store.applyEdit(withPointOverridesEdit(s, res.overrides));
+    },
+    onDeleteNpcWaypoint: (npcId, route, index) => {
+      const s = store.getSnapshot();
+      const res = deleteNpcWaypoint(s.pointOverrides, { npcId, route, index });
+      onSelectRef?.({ kind: "npcWaypoint", npcId, route, index: res.nextIndex });
+      store.applyEdit(withPointOverridesEdit(s, res.overrides));
+    },
+    onResetNpcRoute: (npcId, route) => {
+      const s = store.getSnapshot();
+      onSelectRef?.({ kind: "npcWaypoint", npcId, route, index: 0 });
+      store.applyEdit(withPointOverridesEdit(s, resetNpcRoute(s.pointOverrides, { npcId, route })));
+    },
+  };
 }
 
 export function buildInspectorCallbacks(opts: {
   readonly store: TownEditorStore;
   readonly getViewport: () => TownViewport;
   readonly clearSelection: () => void;
+  readonly onSelectRef?: (sel: SelectionRef) => void;
+  readonly onToggleGhost?: (npcId: string, route: "day" | "night") => void;
+  readonly isGhostPlaying?: () => boolean;
   readonly onSelectEntity: InspectorCallbacks["onSelectEntity"];
   readonly onRebake: (assetId: string, bakeOpts: { readonly forceProcedural: boolean; readonly saveBlend: boolean }) => void;
 }): InspectorCallbacks {
-  const { store, getViewport, clearSelection, onSelectEntity, onRebake } = opts;
-  const refresh = () => getViewport().invalidateAllTownChunks();
+  const ctx: CallbackCtx = { ...opts, refresh: () => opts.getViewport().invalidateAllTownChunks() };
   return {
-    onSelectEntity,
-    building: {
-      onPatch: (id, patch) => { store.applyEdit(withLayoutEdit(store.getSnapshot(), patchBuilding(store.getSnapshot().layout, id, patch), id)); refresh(); },
-      onPatchStyle: (id, style) => { store.applyEdit(withLayoutEdit(store.getSnapshot(), patchBuildingStyle(store.getSnapshot().layout, id, style), id)); refresh(); },
-      onChangeAsset: (id, assetId) => { const s = store.getSnapshot(); store.applyEdit(withTownMapEdit(s, setPlacedBuildingAsset(s.townMap, { id, assetId, catalog: s.catalog }))); refresh(); },
-      onToggleFlipX: (id, flipX) => { const s = store.getSnapshot(); store.applyEdit(withTownMapEdit(s, setPlacedBuildingFlipX(s.townMap, { id, flipX }))); refresh(); },
-      onRebake,
-      onDelete: (id) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, { ...s.layout, buildings: s.layout.buildings.filter((b) => b.id !== id) })); clearSelection(); refresh(); },
-    },
+    onSelectEntity: opts.onSelectEntity,
+    building: buildBuildingCallbacks(ctx),
     dressing: {
-      onPatch: (id, patch) => { const s = store.getSnapshot(); store.applyEdit(withDressingEdit(s, patchCuratedProp(s.dressing, id, patch))); refresh(); },
-      onDelete: (id) => { const s = store.getSnapshot(); store.applyEdit(withDressingEdit(s, deleteCuratedProp(s.dressing, id))); clearSelection(); refresh(); },
+      onPatch: (id, patch) => { const s = ctx.store.getSnapshot(); ctx.store.applyEdit(withDressingEdit(s, patchCuratedProp(s.dressing, id, patch))); ctx.refresh(); },
+      onDelete: (id) => { const s = ctx.store.getSnapshot(); ctx.store.applyEdit(withDressingEdit(s, deleteCuratedProp(s.dressing, id))); ctx.clearSelection(); ctx.refresh(); },
     },
-    geometry: {
-      onPatchShape: (kind, id, patch) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, patchShape(s.layout, { kind, id, patch }))); refresh(); },
-      onDeleteShape: (kind, id) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, deleteShape(s.layout, kind, id))); clearSelection(); refresh(); },
-      onMoveAnchor: (key, pt) => { const s = store.getSnapshot(); store.applyEdit(withLayoutEdit(s, moveAnchor(s.layout, key, pt))); refresh(); },
-      onMovePointOverride: (kind, key, pt) => applyPointOverride(store, { kind, key, pt }),
-    },
+    geometry: buildGeometryCallbacks(ctx),
   };
 }
 export type { SelectionRef };

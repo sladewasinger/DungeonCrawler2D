@@ -1,14 +1,14 @@
 /** Composes all Gate G2 Kit Contact Sheets with 1x + zoom, labels, forest ref, and palette strip [REQ-P14-09]. */
 import fs from "node:fs";
 import path from "node:path";
-import { bakeKitsAndBuildings } from "./bakeCityAssets.mjs";
-import { decodePng, encodePng } from "./pngCodec.mjs";
+import { bakeKitsAndBuildings } from "../bakeCityAssets.mjs";
+import { decodePng, encodePng } from "../pngCodec.mjs";
 import {
   blitNearest, blitScaledNearest, createCanvasRgb, drawSheetHeader, drawText, fillRect, trimSpriteAlpha,
 } from "./sheetCompositor.mjs";
 import { G2_GRID_SHEETS, loadForestRef, loadPlayerRef } from "./sheetRefs.mjs";
 
-const STUDIO_DIR = path.resolve(import.meta.dirname, "..");
+const STUDIO_DIR = path.resolve(import.meta.dirname, "../..");
 const ROOT_DIR = path.resolve(STUDIO_DIR, "../..");
 const KIT_CACHE = path.join(STUDIO_DIR, ".city-cache");
 const G2_OUT = path.join(ROOT_DIR, "artifacts/town-gates/G2");

@@ -54,7 +54,12 @@ function patchRoute<W extends WaypointLike>(opts: {
   readonly kind: "day" | "night";
   readonly route: readonly W[];
   readonly map: Readonly<Record<string, readonly [number, number]>>;
+  readonly routes?: Readonly<Record<string, readonly (readonly [number, number])[]>> | undefined;
 }): readonly W[] {
+  const fullRoute = opts.routes?.[`${opts.npcId}:${opts.kind}`];
+  if (fullRoute && fullRoute.length > 0 && opts.route.some((wp) => wp.zoneId === "overworld")) {
+    return fullRoute.map(([x, y]) => ({ zoneId: "overworld", x, y }) as W);
+  }
   return opts.route.map((wp, idx) => {
     if (wp.zoneId !== "overworld") return wp;
     const pt = opts.map[`${opts.npcId}:${opts.kind}:${idx}`];
@@ -65,11 +70,15 @@ function patchRoute<W extends WaypointLike>(opts: {
 export function applyNpcWaypointOverrides<
   W extends WaypointLike,
   N extends { readonly id: string; readonly dayRoute: readonly W[]; readonly nightRoute: readonly W[] },
->(roster: readonly N[], map: Readonly<Record<string, readonly [number, number]>> = TOWN_POINT_OVERRIDES.npcWaypoints): readonly N[] {
-  if (Object.keys(map).length === 0) return roster;
+>(
+  roster: readonly N[],
+  map: Readonly<Record<string, readonly [number, number]>> = TOWN_POINT_OVERRIDES.npcWaypoints,
+  routes: Readonly<Record<string, readonly (readonly [number, number])[]>> | undefined = TOWN_POINT_OVERRIDES.npcRoutes,
+): readonly N[] {
+  if (Object.keys(map).length === 0 && (!routes || Object.keys(routes).length === 0)) return roster;
   return roster.map((npc) => ({
     ...npc,
-    dayRoute: patchRoute({ npcId: npc.id, kind: "day", route: npc.dayRoute, map }),
-    nightRoute: patchRoute({ npcId: npc.id, kind: "night", route: npc.nightRoute, map }),
+    dayRoute: patchRoute({ npcId: npc.id, kind: "day", route: npc.dayRoute, map, routes }),
+    nightRoute: patchRoute({ npcId: npc.id, kind: "night", route: npc.nightRoute, map, routes }),
   }));
 }

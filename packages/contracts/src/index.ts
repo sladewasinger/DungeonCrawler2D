@@ -58,3 +58,5 @@ export type {
 } from "./world.js";
 export { COLLAPSE_PHASES, MASTERY_KINDS } from "./progression.js";
 export type { BossPhaseAttackSpec, BossSpec, CollapsePhase, MasteryDef, MasteryKind, PerkDef, PerkModifierSpec } from "./progression.js";
+export { W_SAW, W_SIN, W_SQR, W_TRI } from "./audio.js";
+export type { VoiceWaveform } from "./audio.js";

@@ -68,9 +68,7 @@ export type VoiceLayer = ToneVoiceLayer | SweepVoiceLayer | BurstVoiceLayer | Vo
 export type CreatureVocalSpec = readonly VoiceLayer[];
 export type CreatureVoiceSet = Record<CreatureVocalKind, CreatureVocalSpec>;
 
-export const W_SAW: OscillatorType = "sawtooth";
-export const W_TRI: OscillatorType = "triangle";
-export const W_SIN: OscillatorType = "sine";
+export { W_SAW, W_SIN, W_TRI } from "@dc2d/contracts";
 export const F_BP: BiquadFilterType = "bandpass";
 export const F_LP: BiquadFilterType = "lowpass";
 export const F_HP: BiquadFilterType = "highpass";

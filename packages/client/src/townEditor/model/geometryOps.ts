@@ -1,5 +1,8 @@
 /** Pure polyline/polygon editing and anchor/readable/secret/NPC point override helpers. */
-import type { LayoutPoint, LayoutWater, TownLayoutSource, TownPointOverridesFile } from "@dc2d/content";
+import {
+  CITY_NPC_ROSTER, applyNpcWaypointOverrides,
+  type LayoutPoint, type LayoutWater, type TownLayoutSource, type TownPointOverridesFile,
+} from "@dc2d/content";
 
 export type ShapeKind = "street" | "water" | "wall" | "region" | "zone";
 
@@ -107,4 +110,72 @@ export function setNpcWaypointOverride(
 ): TownPointOverridesFile {
   const snapped: LayoutPoint = [Math.round(pt[0] * 2) / 2, Math.round(pt[1] * 2) / 2];
   return { ...overrides, npcWaypoints: { ...overrides.npcWaypoints, [key]: snapped } };
+}
+
+function snapHalf(pt: LayoutPoint): LayoutPoint {
+  return [Math.round(pt[0] * 2) / 2, Math.round(pt[1] * 2) / 2];
+}
+
+export function resolveEffectiveNpcRoute(
+  npcId: string,
+  route: "day" | "night",
+  overrides: TownPointOverridesFile,
+): readonly LayoutPoint[] {
+  const npc = applyNpcWaypointOverrides(CITY_NPC_ROSTER, overrides.npcWaypoints, overrides.npcRoutes).find((n) => n.id === npcId);
+  if (!npc) return [];
+  const list = route === "day" ? npc.dayRoute : npc.nightRoute;
+  return list.filter((w) => w.zoneId === "overworld").map((w) => [w.x, w.y] as const);
+}
+
+export function moveNpcWaypoint(
+  overrides: TownPointOverridesFile,
+  opts: { readonly npcId: string; readonly route: "day" | "night"; readonly index: number; readonly pt: LayoutPoint },
+): TownPointOverridesFile {
+  const pts = [...resolveEffectiveNpcRoute(opts.npcId, opts.route, overrides)];
+  if (opts.index < 0 || opts.index >= pts.length) {
+    return setNpcWaypointOverride(overrides, `${opts.npcId}:${opts.route}:${opts.index}`, opts.pt);
+  }
+  pts[opts.index] = snapHalf(opts.pt);
+  const key = `${opts.npcId}:${opts.route}`;
+  return { ...overrides, npcRoutes: { ...(overrides.npcRoutes ?? {}), [key]: pts } };
+}
+
+export function addNpcWaypoint(
+  overrides: TownPointOverridesFile,
+  opts: { readonly npcId: string; readonly route: "day" | "night"; readonly pt: LayoutPoint; readonly afterIndex?: number | undefined },
+): { readonly overrides: TownPointOverridesFile; readonly index: number } {
+  const pts = [...resolveEffectiveNpcRoute(opts.npcId, opts.route, overrides)];
+  const nextPt = snapHalf(opts.pt);
+  const insertAt = opts.afterIndex !== undefined && opts.afterIndex >= 0 && opts.afterIndex < pts.length
+    ? opts.afterIndex + 1
+    : pts.length;
+  pts.splice(insertAt, 0, nextPt);
+  const key = `${opts.npcId}:${opts.route}`;
+  return { overrides: { ...overrides, npcRoutes: { ...(overrides.npcRoutes ?? {}), [key]: pts } }, index: insertAt };
+}
+
+export function deleteNpcWaypoint(
+  overrides: TownPointOverridesFile,
+  opts: { readonly npcId: string; readonly route: "day" | "night"; readonly index: number },
+): { readonly overrides: TownPointOverridesFile; readonly nextIndex: number } {
+  const pts = [...resolveEffectiveNpcRoute(opts.npcId, opts.route, overrides)];
+  if (pts.length <= 1 || opts.index < 0 || opts.index >= pts.length) return { overrides, nextIndex: Math.max(0, Math.min(pts.length - 1, opts.index)) };
+  pts.splice(opts.index, 1);
+  const key = `${opts.npcId}:${opts.route}`;
+  return {
+    overrides: { ...overrides, npcRoutes: { ...(overrides.npcRoutes ?? {}), [key]: pts } },
+    nextIndex: Math.max(0, Math.min(pts.length - 1, opts.index)),
+  };
+}
+
+export function resetNpcRoute(
+  overrides: TownPointOverridesFile,
+  opts: { readonly npcId: string; readonly route: "day" | "night" },
+): TownPointOverridesFile {
+  const prefix = `${opts.npcId}:${opts.route}:`;
+  const nextWps: Record<string, readonly [number, number]> = {};
+  for (const [k, v] of Object.entries(overrides.npcWaypoints)) if (!k.startsWith(prefix)) nextWps[k] = v;
+  const nextRoutes: Record<string, readonly (readonly [number, number])[]> = { ...(overrides.npcRoutes ?? {}) };
+  delete nextRoutes[`${opts.npcId}:${opts.route}`];
+  return { ...overrides, npcWaypoints: nextWps, npcRoutes: nextRoutes };
 }

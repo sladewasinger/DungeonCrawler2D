@@ -14,10 +14,10 @@ const SCHEDULE_HOURS: Readonly<Record<LightScheduleId, WindowSpan>> = {
   "sump-allnight": { startHour: 16.5, endHour: 5.5 },
 };
 
-/** Converts engine dayPhase (`0 = sunrise ~06:00`, `0.25 = noon`, `0.5 = sunset ~18:00`, `0.75 = midnight`) to 0..24 hour. */
+/** Converts engine dayPhase (`0 = midnight 00:00`, `0.25 = 06:00`, `0.5 = 12:00 noon`, `0.75 = 18:00 dusk`) to 0..24 hour. */
 export function dayPhaseToHour(dayPhase: number): number {
   const wrapped = ((dayPhase % 1) + 1) % 1;
-  return (wrapped * 24 + 6) % 24;
+  return (wrapped * 24) % 24;
 }
 
 function inSpan(hour: number, span: WindowSpan): boolean {

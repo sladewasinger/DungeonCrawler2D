@@ -227,7 +227,7 @@ export function bakeElevatedChunkRows(
   let maxElev = 3;
   for (let i = 0; i < chunk.elevation.length; i++) {
     const e = chunk.elevation[i] ?? 0;
-    if (e > maxElev) maxElev = Math.min(5, e);
+    if (e > maxElev) maxElev = Math.min(9, e);
   }
   const strips: ElevatedRowStrip[] = [];
   for (let ly = 0; ly < CHUNK_SIZE; ly++) {
