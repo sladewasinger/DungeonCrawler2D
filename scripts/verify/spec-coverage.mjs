@@ -6,6 +6,8 @@ import { loadVerificationIndex } from "./reportReader.mjs";
 import { findPhaseSpecFiles, parsePhaseSpec } from "./specParser.mjs";
 
 const ROOT = process.cwd();
+const BROWSER_LAYERS = new Set(["e2e-desktop", "e2e-mobile", "visual"]);
+const CHECK_SPECS_FLAG = "--check-specs";
 
 function validateAllSpecsSyntax(specs) {
   const seenIds = new Set();
@@ -21,7 +23,8 @@ function validateAllSpecsSyntax(specs) {
 }
 
 function checkLayerCoverage(opts) {
-  const { req, layer, index, errors } = opts;
+  const { req, layer, index, errors, skipBrowserLayers } = opts;
+  if (skipBrowserLayers && BROWSER_LAYERS.has(layer)) return;
   if (layer === "static" && index.contentOk) return;
   const statuses = index.map.get(`${req.id}::${layer}`) ?? [];
   if (statuses.length === 0) {
@@ -41,11 +44,12 @@ function checkReqTargets(req, errors) {
   }
 }
 
-function checkSpecCoverage(spec, index) {
+function checkSpecCoverage(opts) {
+  const { spec, index, skipBrowserLayers } = opts;
   const errors = [];
   for (const req of spec.requirements) {
     checkReqTargets(req, errors);
-    for (const layer of req.layers) checkLayerCoverage({ req, layer, index, errors });
+    for (const layer of req.layers) checkLayerCoverage({ req, layer, index, errors, skipBrowserLayers });
   }
   return errors;
 }
@@ -59,35 +63,39 @@ function selectTargetSpecs(specs, arg) {
   return specs.filter((s) => s.phaseNum === num);
 }
 
-function verifyTargets(specs, arg) {
+function verifyTargets(opts) {
+  const { specs, arg, skipBrowserLayers } = opts;
   const targets = selectTargetSpecs(specs, arg);
   if (!targets || (arg !== "all-completed" && targets.length === 0)) {
-    console.error(`[verify:spec] Unknown target '${arg}'. Use --check-specs, all-completed, all, or phase-<N>.`);
+    console.error(`[verify:spec] Unknown target '${arg}'. Use ${CHECK_SPECS_FLAG}, all-completed, all, or phase-<N>.`);
     process.exit(1);
   }
   const index = loadVerificationIndex(ROOT);
-  const covErrors = targets.flatMap((s) => checkSpecCoverage(s, index));
+  const covErrors = targets.flatMap((spec) => checkSpecCoverage({ spec, index, skipBrowserLayers }));
   if (covErrors.length > 0) {
     for (const e of covErrors) console.error(`[verify:spec] GAP: ${e}`);
     process.exit(1);
   }
   const count = targets.reduce((n, s) => n + s.requirements.length, 0);
-  console.log(`[verify:spec] PASS '${arg}' (${count} REQs verified)`);
+  const scopeNote = skipBrowserLayers ? " (non-browser layers)" : "";
+  console.log(`[verify:spec] PASS '${arg}' (${count} REQs verified${scopeNote})`);
 }
 
 function main() {
-  const arg = process.argv[2] ?? "--check-specs";
+  const args = process.argv.slice(2);
+  const skipBrowserLayers = args.includes("--no-e2e");
+  const arg = args.find((a) => !a.startsWith("--") || a === CHECK_SPECS_FLAG) ?? CHECK_SPECS_FLAG;
   const specs = findPhaseSpecFiles(ROOT).map(parsePhaseSpec);
   const syntax = validateAllSpecsSyntax(specs);
   if (syntax.errors.length > 0) {
     for (const e of syntax.errors) console.error(`[verify:spec] SYNTAX ERROR: ${e}`);
     process.exit(1);
   }
-  if (arg === "--check-specs") {
+  if (arg === CHECK_SPECS_FLAG) {
     console.log(`[verify:spec] PASS syntax check (${syntax.totalReqs} REQs across ${specs.length} specs)`);
     return;
   }
-  verifyTargets(specs, arg);
+  verifyTargets({ specs, arg, skipBrowserLayers });
 }
 
 main();

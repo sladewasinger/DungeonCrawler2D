@@ -102,10 +102,11 @@ Runs against the frozen production bundle (`npm run preview-prod`) with `/?qaDia
 | `npm run ai:loop` | Fast (`<4s`) incremental ESLint, folder check, `verify:docs`, affected `tsc` & `vitest --related` -> `.verify-reports/ai-feedback.json` | Every edit iteration |
 | `npm run verify:content` | Layer 2 static catalog, live TS icons/held/props, and public asset audit | Every PR & pre-commit |
 | `npm run verify:docs` | Layer 2 Markdown link, path, colocated README, and script parity check | Every PR & pre-commit |
-| `npm run verify:e2e` | Layer 3 + 4 Playwright Desktop & Mobile suites against `preview-prod` | Phase sign-off & CI |
-| `npm run verify:spec -- phase-<N>` | Layer 1 REQ-ID traceability check against Vitest + Playwright JSON | Phase sign-off & CI |
-| `npm run verify:phase -- phase-<N>` / `npm run ai:gate` | Full 4-layer gate (`typecheck`, `lint`, `build`, `test`, `verify:content`, `verify:docs`, `verify:e2e`, `verify:spec`) + `.verify-reports/ai-feedback.json` | Mandatory exit gate |
+| `npm run verify:e2e` | Layer 3 + 4 Playwright Desktop & Mobile suites against `preview-prod` | Local pre-PR & phase sign-off |
+| `npm run verify:spec -- phase-<N>` | Layer 1 REQ-ID traceability check against Vitest + Playwright JSON (`--no-e2e` checks non-browser layers in PR CI) | Local pre-PR (`full`) & PR CI (`--no-e2e`) |
+| `npm run verify:phase -- phase-<N>` / `npm run ai:gate` | Full 4-layer gate (`typecheck`, `lint`, `build`, `test`, `verify:content`, `verify:docs`, `verify:e2e`, `verify:spec`) + `.verify-reports/ai-feedback.json` | Mandatory local exit gate |
 
 ### CI Enforcement & Phase Graduation
-- `.github/workflows/quality.yml` runs `npm audit --omit=dev --audit-level=moderate`, `typecheck`, `lint`, `vitest` (JSON), `verify:content`, `verify:docs`, `build`, `verify:e2e`, and `verify:spec -- all-completed`.
+- Real-browser WebGL E2E (`npm run verify:e2e` + full `npm run verify:spec -- all-completed`) runs locally on real GPU hardware as the mandatory pre-PR & phase sign-off gate; headless software rendering on low-powered CI runners is skipped during PR verification.
+- `.github/workflows/quality.yml` runs `npm audit --omit=dev --audit-level=moderate`, `typecheck`, `lint` (`eslint` + folder-size + `ruff`), `lint:deadcode`, `lint:duplication`, `vitest` (JSON), `verify:content`, `verify:docs`, `build`, and `verify:spec -- all-completed --no-e2e`.
 - **Phase Completion & Graduation Rule**: A phase spec's `> **Status**:` line may only change to `✅ Complete` in the same commit where `npm run verify:phase -- phase-<N>` exits `0`, colocated `README.md`s & `docs/ROADMAP.md` reflect shipped reality, and obsolete pre-implementation audit prose is pruned cleanly.
