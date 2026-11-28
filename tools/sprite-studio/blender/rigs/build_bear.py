@@ -5,13 +5,14 @@ import bmesh
 import bpy
 import os
 import sys
+from mathutils import Euler, Matrix, Vector
+
 _B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _p in (_B, os.path.join(_B, 'actions')):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from mathutils import Euler, Matrix, Vector
 
-from quadruped_actions import (
+from quadruped_actions import (  # noqa: E402
     ALL_QUADRUPED_BONES,
     bind_action_for_edit,
     build_corpse_action,
@@ -24,7 +25,7 @@ from quadruped_actions import (
     set_world_loc,
     set_world_rot,
 )
-from studio_core import make_toon_material, setup_pixel_studio
+from studio_core import make_toon_material, setup_pixel_studio  # noqa: E402
 
 
 def apply_smooth_mesh(obj):
@@ -360,7 +361,9 @@ def compute_combined_bounds(objects):
         eval_obj = obj.evaluated_get(depsgraph)
         for corner in eval_obj.bound_box:
             wc = eval_obj.matrix_world @ Vector(corner)
-            xs.append(wc.x); ys.append(wc.y); zs.append(wc.z)
+            xs.append(wc.x)
+            ys.append(wc.y)
+            zs.append(wc.z)
     return {
         "min": [round(min(xs), 4), round(min(ys), 4), round(min(zs), 4)],
         "max": [round(max(xs), 4), round(max(ys), 4), round(max(zs), 4)],

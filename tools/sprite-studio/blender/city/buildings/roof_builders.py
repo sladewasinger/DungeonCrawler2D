@@ -74,8 +74,8 @@ def _add_flat_deck_detail(b, dw, dd, deck_z, trim, rmat, seed_id, cx=0.0, cy=0.0
     joint_mat = "iron" if deck_mat == "stone_dk" else "stone_dk"
     if not clip_poly:
         b.box((dw, dd, 0.12), (cx, cy, deck_z), joint_mat, bevel=0.02)
-    min_x, max_x = cx - dw * 0.5, cx + dw * 0.5
-    min_y, max_y = cy - dd * 0.5, cy + dd * 0.5
+    min_x = cx - dw * 0.5
+    min_y = cy - dd * 0.5
     cols = max(5, int(round(dw / 0.32)))
     rows = max(4, int(round(dd / 0.32)))
     pw, pd = (dw * 0.96) / cols, (dd * 0.96) / rows

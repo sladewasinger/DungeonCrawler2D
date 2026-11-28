@@ -502,7 +502,7 @@ def build_body_skin_parts(tag, skin_mat, col, female=False):
     )
     parts.append(create_loft_mesh(f"{tag}_TorsoLoft", torso_sections, skin_mat, col, segs=24, flat_chest=not female))
 
-    sh, el, wr, hn = MALE_ARM_AXES["sh"], MALE_ARM_AXES["el"], MALE_ARM_AXES["wr"], MALE_ARM_AXES["hn"]
+    sh, el, wr = MALE_ARM_AXES["sh"], MALE_ARM_AXES["el"], MALE_ARM_AXES["wr"]
     hip, kn, an, toe = MALE_LEG_AXES["hip"], MALE_LEG_AXES["kn"], MALE_LEG_AXES["an"], MALE_LEG_AXES["toe"]
 
     for sign, side in ((1.0, "L"), (-1.0, "R")):
@@ -1096,6 +1096,6 @@ def build_player_scene(save_blend_path=None):
 
 
 if __name__ == "__main__":
-    out_blend = os.path.join(SCRIPT_DIR, "player.blend")
+    out_blend = os.path.join(BLENDER_DIR, "player.blend")
     res = build_player_scene(out_blend)
     print(f"Saved {out_blend}: {res}")

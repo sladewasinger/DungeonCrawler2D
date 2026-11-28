@@ -64,7 +64,7 @@ def render_turnaround(args, out_dir, cols):
     sample_ids = ["door-arched", "door-shop-glass", "door-double-civic", "wall-plaster-timber-straight"]
     xs = [-0.2, 0.85, 2.05, 3.25]
     shown = []
-    for sid, sx in zip(sample_ids, xs):
+    for sid, sx in zip(sample_ids, xs, strict=True):
         obj = bpy.data.objects.get(sid)
         if obj:
             obj.hide_render = False

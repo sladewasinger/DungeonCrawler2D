@@ -1,6 +1,5 @@
 """Generate kit_architecture.blend with 150+ Piltover & Sump architectural modules [REQ-P14-08]."""
 
-import math
 import os
 import sys
 import bpy
