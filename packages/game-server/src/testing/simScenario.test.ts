@@ -4,20 +4,21 @@ import { SimScenario } from "./simScenario.js";
 
 describe("SimScenario headless harness [sim]", () => {
   it("steps movement deterministically across identical seeds and input streams", () => {
-    const runPass = (): { readonly x: number; readonly y: number } => {
+    const runPass = (): { readonly startX: number; readonly x: number; readonly y: number } => {
       const sc = SimScenario.create({ seed: 4242 });
       try {
         const p = sc.joinPlayer({ name: "Runner" });
+        const startX = sc.getPlayer(p.id)!.x;
         sc.sendInput(p.id, { moveX: 1, moveY: 0, aimX: 1, aimY: 0 }).stepSeconds(0.5);
         const state = sc.getPlayer(p.id)!;
-        return { x: state.x, y: state.y };
+        return { startX, x: state.x, y: state.y };
       } finally {
         sc.dispose();
       }
     };
     const first = runPass();
     const second = runPass();
-    expect(first.x).toBeGreaterThan(0.5);
+    expect(first.x).toBeGreaterThan(first.startX + 0.5);
     expect(second).toEqual(first);
   });
 

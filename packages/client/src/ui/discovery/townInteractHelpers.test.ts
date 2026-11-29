@@ -1,8 +1,11 @@
 /** Regression tests ensuring town locked doors derive dynamically from the active town map (no ghost legacy doors). */
-import { HAVENHOLD_LAYOUT, getActiveTownLayout, rasterizeTownLayout, setActiveTownLayoutOverride } from "@dc2d/content";
+import {
+  HAVENHOLD_LAYOUT, STATIC_TOWN_READABLES, decodeTownMapToRaster, getActiveBuildingCatalog,
+  getActiveTownLayout, getActiveTownMap, rasterizeTownLayout, setActiveTownLayoutOverride, setActiveTownMapOverride,
+} from "@dc2d/content";
 import type { PlayerSnapshot } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
-import { findNearbyLockedDoor, findNearbyPettableCritter, findNearbyTownReadable } from "./townInteractHelpers.js";
+import { findNearbyLockedDoor, findNearbyTownReadable } from "./townInteractHelpers.js";
 
 function playerAt(x: number, y: number): PlayerSnapshot {
   return { id: "p1", x, y } as PlayerSnapshot;
@@ -58,16 +61,30 @@ describe("townInteractHelpers dynamic door lookup", () => {
   });
 
   it("gates overworld readables to active Newbury props and snaps coordinates to the backing prop", () => {
-    expect(findNearbyTownReadable("overworld", playerAt(25.0, -6.8))).toBeNull();
-    expect(findNearbyTownReadable("overworld", playerAt(-17.5, 15.2))).toBeNull();
-    expect(findNearbyTownReadable("overworld", playerAt(-2.0, -36.0))).toBeNull();
+    const baseMap = getActiveTownMap();
+    const baseRaster = decodeTownMapToRaster(baseMap, getActiveBuildingCatalog());
+    const sample = STATIC_TOWN_READABLES.find((r) => r.zoneId === "overworld")!;
+    expect(sample).toBeDefined();
 
-    const founder = findNearbyTownReadable("overworld", playerAt(-2.0, -33.5));
-    expect(founder?.id).toBe("plaque-founder");
-    expect(founder?.x).toBe(-2);
-    expect(founder?.y).toBe(-33.5);
-    expect(findNearbyTownReadable("overworld", playerAt(-2.0, -35.0))).toBeNull();
-    expect(findNearbyLockedDoor("overworld", playerAt(42.5, 45.5))).toBeNull();
-    expect(findNearbyPettableCritter("overworld", playerAt(-1.0, 2.0), 0)).toBeNull();
+    try {
+      setActiveTownMapOverride({ doc: { ...baseMap, props: [] }, raster: baseRaster });
+      expect(findNearbyTownReadable("overworld", playerAt(sample.x, sample.y))).toBeNull();
+
+      const shiftedX = sample.x + 0.25;
+      const shiftedY = sample.y + 0.15;
+      setActiveTownMapOverride({
+        doc: {
+          ...baseMap,
+          props: [{ id: "test-readable-prop", kitPath: "prop-sign", x: shiftedX, y: shiftedY, elevation: 0, layer: "ysort" }],
+        },
+        raster: baseRaster,
+      });
+      const hit = findNearbyTownReadable("overworld", playerAt(sample.x, sample.y));
+      expect(hit?.id).toBe(sample.id);
+      expect(hit?.x).toBe(shiftedX);
+      expect(hit?.y).toBe(shiftedY);
+    } finally {
+      setActiveTownMapOverride(null);
+    }
   });
 });

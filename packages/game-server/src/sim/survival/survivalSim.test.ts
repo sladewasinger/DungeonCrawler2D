@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { cityAnchor } from "@dc2d/content";
 import { PropKind, SURVIVAL_BUFF_TUNING, TOTAL_INVENTORY_SLOTS, canPlaceStructure, worldToChunkCoord, type StructureKind } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "../worldSim.js";
@@ -79,11 +80,14 @@ function findClearSpotAround(sim: WorldSim, playerId: string, kind: StructureKin
 function verifyRestedBuffNearCampfire(): void {
   const sim = new WorldSim(1337);
   const id = sim.addPlayer("Camper");
-  sim.queueInput(id, { seq: 1, moveX: 1, moveY: 0.75 });
-  for (let i = 0; i < 8; i++) sim.step();
+  const [hx, hy] = cityAnchor("hearth");
+  const pl = sim.getPlayer(id)!;
+  pl.x = hx;
+  pl.y = hy + 1;
+  pl.elevation = sim.cache.tileAt(Math.floor(pl.x), Math.floor(pl.y)).elevation;
   const chargeTicks = Math.ceil(SURVIVAL_BUFF_TUNING.restedChargeSec * 20) + 10;
   for (let i = 0; i < chargeTicks; i++) {
-    sim.queueInput(id, { seq: i + 2, moveX: 0, moveY: 0 });
+    sim.queueInput(id, { seq: i + 1, moveX: 0, moveY: 0 });
     sim.step();
   }
   expect(sim.snapshots().find((p) => p.id === id)?.restedTimer).toBeGreaterThan(100);
@@ -151,9 +155,12 @@ describe("Phase 8 gathering, camp building, survival buffs, and persistence", ()
       let seq = buildAndTestBedRespawn(sim, id);
 
       const plBack = sim.getPlayer(id)!;
-      plBack.x = 2.2; plBack.y = 0.5; plBack.elevation = sim.cache.tileAt(2, 0).elevation;
-      sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 0.5, aimX: 0, aimY: 1 });
-      for (let i = 0; i < 6; i++) sim.step();
+      const [hx, hy] = cityAnchor("hearth");
+      plBack.x = hx;
+      plBack.y = hy + 1;
+      plBack.elevation = sim.cache.tileAt(Math.floor(plBack.x), Math.floor(plBack.y)).elevation;
+      sim.queueInput(id, { seq: seq++, moveX: 0, moveY: 0, aimX: 0, aimY: 1 });
+      sim.step();
       expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(true);
       const meatSlot = findSlot(sim, id, "cooked-meat");
       sim.selectHotbar(id, meatSlot);

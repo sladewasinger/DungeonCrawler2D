@@ -1,4 +1,4 @@
-import { getItemDef } from "@dc2d/content";
+import { cityAnchor, getItemDef } from "@dc2d/content";
 import { computeArmorDefense } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "./worldSim.js";
@@ -113,14 +113,20 @@ describe("WorldSim", () => {
       { slot: 12, itemId: "stone", count: 6 },
       { slot: 14, itemId: "raw-meat", count: 3 },
     ]);
-    sim.queueInput(id, { seq: 1, moveX: 1, moveY: 1 });
-    for (let i = 0; i < 4; i++) sim.step();
+    const [hx, hy] = cityAnchor("hearth");
+    const pl = must(sim.getPlayer(id));
+    pl.x = hx;
+    pl.y = hy + 1;
+    pl.elevation = sim.cache.tileAt(Math.floor(pl.x), Math.floor(pl.y)).elevation;
+    sim.step();
     expect(must(sim.inventorySnapshot(id)).nearCampfire).toBe(true);
     expect(sim.craftRecipe(id, "craft-axe")).toBe(true);
     expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(true);
 
-    sim.queueInput(id, { seq: 2, moveX: -1, moveY: 0 });
-    for (let i = 0; i < 65; i++) sim.step();
+    pl.x = hx - 20;
+    pl.y = hy;
+    pl.elevation = sim.cache.tileAt(Math.floor(pl.x), Math.floor(pl.y)).elevation;
+    sim.step();
     expect(must(sim.inventorySnapshot(id)).nearCampfire).toBe(false);
     expect(sim.craftRecipe(id, "craft-cooked-meat")).toBe(false);
   });

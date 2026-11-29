@@ -1,4 +1,4 @@
-import { SANCTUARY_CENTER } from "@dc2d/engine";
+import { SANCTUARY_CENTER, getHavenholdSpawn } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "./worldSim.js";
 
@@ -160,7 +160,7 @@ describe("combatSim", () => {
     const revived = must(sim.snapshots().find((p) => p.id === b));
     expect(revived.respawnTimer).toBe(0);
     expect(revived.hp).toBe(revived.maxHp);
-    expect(revived.x).toBeCloseTo(SANCTUARY_CENTER.x, 2);
+    expect(revived.x).toBeCloseTo(getHavenholdSpawn().x, 2);
   });
 
   it("clamps bow-draw movement below walk speed and prevents sprinting even at full move magnitude", () => {

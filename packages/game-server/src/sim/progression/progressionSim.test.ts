@@ -1,4 +1,5 @@
 /** Integration tests for Crawler XP, Perk Drafts, 4 Masteries, DCC Collapse Storm, and Hardcore mode. */
+import { getHavenholdSpawn } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
 import { WorldSim } from "../worldSim.js";
 
@@ -51,9 +52,10 @@ describe("Crawler Progression, DCC Countdown & Hardcore", () => {
     for (let i = 0; i < 20; i++) sim.step(0.05);
     expect(player.combat.hp).toBeLessThan(hpBefore);
 
-    // Move inside Sanctuary (0.5, 0.5) before collapse -> survives collapse
-    player.x = 0.5;
-    player.y = 0.5;
+    // Move inside Sanctuary spawn before collapse -> survives collapse
+    const spawn = getHavenholdSpawn();
+    player.x = spawn.x;
+    player.y = spawn.y;
     player.combat.hp = 100;
     sim.handleFloorSlash(pId, ["collapse"]);
     for (let i = 0; i < 12; i++) sim.step(0.05);
@@ -67,7 +69,7 @@ describe("Crawler Progression, DCC Countdown & Hardcore", () => {
     expect(player.progression.level).toBe(2);
     expect(player.progression.chosenPerks).toContain(perk);
     sim.respawnPlayer(pId);
-    expect(player.x).toBe(0.5);
+    expect(player.x).toBeCloseTo(spawn.x, 2);
   });
 
   it("[REQ-P10-08] resets progression & inventory in Hardcore Mode upon fatal death", () => {
