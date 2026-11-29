@@ -5,7 +5,7 @@ import { basename, extname, resolve } from "node:path";
 import { listTownAudioTracks, resolveTownAudioConfig } from "../content/src/maps/townAudio.js";
 import type { TownMapDocument } from "../content/src/maps/townMapTypes.js";
 
-export const MUSIC_LIBRARY_REL = "assets/music";
+const MUSIC_LIBRARY_REL = "assets/music";
 const MAP_REL = "packages/content/src/maps/newbury.dcmap.json";
 const AUDIO_FILE = /\.(?:mp3|ogg|wav|m4a|flac)$/i;
 const MIME: Readonly<Record<string, string>> = {
@@ -19,7 +19,7 @@ export function listMusicLibrary(repositoryRoot: string): readonly string[] {
 }
 
 /** Tracks the saved town map (or the shipped defaults) actually plays. */
-export function listShippedMusic(repositoryRoot: string): readonly string[] {
+function listShippedMusic(repositoryRoot: string): readonly string[] {
   const doc = JSON.parse(readFileSync(resolve(repositoryRoot, MAP_REL), "utf8")) as TownMapDocument;
   return listTownAudioTracks(resolveTownAudioConfig(doc));
 }
