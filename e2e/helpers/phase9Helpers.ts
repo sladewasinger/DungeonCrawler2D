@@ -125,10 +125,16 @@ export async function teleportToPatrolNpc(page: Page, npcId: string): Promise<vo
 }
 
 async function openNpcChoiceModal(page: Page, opts: {
-  readonly project: string; readonly choiceText: string; readonly modalSelector: string;
+  readonly project: string; readonly choiceText: string; readonly modalSelector: string; readonly npcId?: string | undefined;
 }): Promise<void> {
   await triggerPromptInteract(page, opts.project);
-  await expect(page.locator(SEL_DLG_BOX)).toBeVisible({ timeout: 5_000 });
+  const dlg = page.locator(SEL_DLG_BOX);
+  if (!(await dlg.waitFor({ state: "visible", timeout: 600 }).then(() => true).catch(() => false)) && opts.npcId) {
+    await page.keyboard.press("Escape");
+    await teleportToPatrolNpc(page, opts.npcId);
+    await triggerPromptInteract(page, opts.project);
+  }
+  await expect(dlg).toBeVisible({ timeout: 5_000 });
   await skipDialogueTypewriter(page);
   await clickDialogueChoiceUntil(page, `.ow-dlg-choices button:has-text('${opts.choiceText}')`, async () => {
     await expect(page.locator(opts.modalSelector)).toBeVisible({ timeout: 300 });
@@ -191,13 +197,13 @@ export async function openHubStationAt(page: Page, opts: {
     await enterHeroInterior(page, { ...opts, modal: opts.modalSelector }, opts.project);
     if (opts.npcId) await teleportToPatrolNpc(page, opts.npcId);
     else await teleportPlayer(page, opts.npcPos);
-    await openNpcChoiceModal(page, { project: opts.project, choiceText: opts.choiceText, modalSelector: opts.modalSelector });
+    await openNpcChoiceModal(page, { project: opts.project, choiceText: opts.choiceText, modalSelector: opts.modalSelector, npcId: opts.npcId });
     return;
   }
   if (opts.choiceText) {
     if (opts.npcId) await teleportToPatrolNpc(page, opts.npcId);
     else await teleportPlayer(page, { x: opts.x, y: opts.y });
-    await openNpcChoiceModal(page, { project: opts.project, choiceText: opts.choiceText, modalSelector: opts.modalSelector });
+    await openNpcChoiceModal(page, { project: opts.project, choiceText: opts.choiceText, modalSelector: opts.modalSelector, npcId: opts.npcId });
     return;
   }
   await teleportPlayer(page, { x: opts.x, y: opts.y });

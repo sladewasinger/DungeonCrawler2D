@@ -81,6 +81,7 @@ export class HubModalController {
   private active: HubStationKind | null = null;
   private stationAnchor: { readonly x: number; readonly y: number } | null = null;
   private stationZoneId: string | null = null;
+  private focusedStationNpcId: string | null = null;
   private lastZoneId: string | null = null;
 
   constructor(host: HTMLElement, private readonly cb: HubUiCallbacks) {
@@ -119,7 +120,13 @@ export class HubModalController {
     const anchor = this.dialogue.currentAnchorPos();
     this.cb.onDialogueAction?.(npcId, action, payload);
     const station = DIALOGUE_STATION_MAP[action];
-    if (station) { this.dialogue.close(); this.openStation(station, anchor, this.lastZoneId); return; }
+    if (station) {
+      this.dialogue.close();
+      this.openStation(station, anchor, this.lastZoneId);
+      this.focusedStationNpcId = npcId;
+      this.cb.onFocusChange?.(null, npcId);
+      return;
+    }
     if (action === "openArtisanCraft") { this.dialogue.close(); this.cb.onOpenCrafting?.(); return; }
     if (action === "startArcheryChallenge") { this.dialogue.close(); this.cb.onMinigameAction({ game: "archery", op: "start" }); return; }
     if (action === "startSparringDuel") { this.dialogue.close(); this.cb.onMinigameAction({ game: "sparring", op: "start" }); }
@@ -139,15 +146,19 @@ export class HubModalController {
   openDialogue(opts: Parameters<DialogueModal["openNpc"]>[0]): void {
     this.active = null;
     this.stationAnchor = null;
+    this.focusedStationNpcId = null;
     this.cb.onBeforeOpen?.();
     this.dialogue.openNpc(opts);
   }
 
   close(): void {
+    const hadStationFocus = this.focusedStationNpcId !== null;
     this.active = null;
     this.stationAnchor = null;
     this.stationZoneId = null;
+    this.focusedStationNpcId = null;
     this.dialogue.close();
+    if (hadStationFocus) this.cb.onFocusChange?.(null, null);
   }
 
   showNotice(text: string): void {
