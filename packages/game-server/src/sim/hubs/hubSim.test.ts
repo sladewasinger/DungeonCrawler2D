@@ -8,6 +8,7 @@ import { WorldSim } from "../worldSim.js";
 
 const SWORD_ID = "sword";
 const MERCHANT_ID = "npc-merchant" as const;
+const OFFER_ARROWS = "offer-arrows";
 
 function placeNearProp(sim: WorldSim, playerId: string, propKind: string): void {
   const p = sim.getPlayer(playerId);
@@ -77,9 +78,9 @@ describe("Phase 9 authoritative hubs, economy, stash & fog persistence", () => {
     const p = sim.getPlayer(id)!;
 
     placeNearProp(sim, id, MERCHANT_ID);
-    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: "offer-arrows", count: 1 })).toBe(false);
+    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: OFFER_ARROWS, count: 1 })).toBe(false);
     sim.handleAdminAction(id, { action: "giveGold", count: 500 });
-    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: "offer-arrows", count: 1 })).toBe(true);
+    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: OFFER_ARROWS, count: 1 })).toBe(true);
     expect(p.gold).toBe(476);
 
     sim.grantPlayerItems(id, [
@@ -113,5 +114,31 @@ describe("Phase 9 authoritative hubs, economy, stash & fog persistence", () => {
     const wolf = sim.combat.ecology.spawnEntity({ kind: "wolf", x: 140, y: 0.5, homeRadius: 8, poiId: null, packId: null, packSlot: 0 });
     sim.combat.ecology.damageEntity({ entity: wolf, damage: 999, dirX: 1, dirY: 0, goreStyle: "splatter", actorId: id, events: [] });
     expect(p.gold).toBeGreaterThan(0);
+  });
+
+  it("allows Merchant buy/sell when standing next to overworld merchant NPCs like Silas Vane", () => {
+    const sim = new WorldSim(1337);
+    const id = sim.addPlayer("SumpBuyer");
+    const p = sim.getPlayer(id)!;
+    sim.handleAdminAction(id, { action: "giveGold", count: 200 });
+    sim.grantPlayerItems(id, [{ slot: 12, itemId: SWORD_ID, count: 1 }]);
+
+    const silas = sim.city.npcs.snapshotsForZone("overworld", {}).find((n) => n.id === "npc-silas");
+    expect(silas, "Expected npc-silas in overworld").toBeDefined();
+
+    // Far from any merchant -> rejected
+    p.x = 0; p.y = 0;
+    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: OFFER_ARROWS, count: 1 })).toBe(false);
+
+    // Standing beside Silas Vane -> buy & sell succeed using Silas's affinity discount
+    p.x = silas!.x; p.y = silas!.y;
+    sim.city.mysteries.addAffinity(p.accountId, "npc-silas", 80);
+    const goldBeforeBuy = p.gold;
+    expect(sim.handleHubMessage(id, { t: "merchantBuy", offerId: OFFER_ARROWS, count: 1 })).toBe(true);
+    expect(p.gold).toBeGreaterThan(goldBeforeBuy - 24);
+    const goldBeforeSell = p.gold;
+    expect(sim.handleHubMessage(id, { t: "merchantSell", slotIndex: 12 })).toBe(true);
+    expect(p.gold).toBeGreaterThan(goldBeforeSell);
+    expect(p.inventory.slots[12]).toBeNull();
   });
 });

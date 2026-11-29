@@ -27,8 +27,11 @@ interface HubDispatchCtx {
   readonly hubs: WorldHubCoordinator; readonly worldSeed: number;
   readonly msg: ClientMessage; readonly player: SimPlayer; readonly cache: WorldChunkCache; readonly events: WorldEvent[];
   readonly getAffinity?: ((npcId: string) => number) | undefined;
+  readonly findNearbyNpc?: ((role?: string) => { readonly id: string; readonly role: string } | null) | undefined;
 }
 type HubHandler = (c: HubDispatchCtx) => boolean;
+
+const NPC_STATION_ROLES = new Set(["merchant", "blacksmith", "guide"]);
 
 function applyTradeResult(c: HubDispatchCtx, res: { readonly ok: boolean; readonly gold: number; readonly inventory: SimPlayer["inventory"]; readonly message: string }): boolean {
   emitNotice({ events: c.events, player: c.player, label: res.message });
@@ -39,16 +42,22 @@ function applyTradeResult(c: HubDispatchCtx, res: { readonly ok: boolean; readon
 
 function checkNearOrWarn(c: HubDispatchCtx, station: "merchant" | "blacksmith" | "bounty-board" | "guide" | "stash", msg: string): boolean {
   if (isNearHubStationKind(c.cache, c.player, [station])) return true;
+  if (NPC_STATION_ROLES.has(station) && c.findNearbyNpc?.(station)) return true;
   emitNotice({ events: c.events, player: c.player, label: msg });
   return false;
 }
 
+function affinityForNearbyRole(c: HubDispatchCtx, role: "merchant" | "blacksmith", fallbackNpcId: string): number | undefined {
+  const npcId = c.findNearbyNpc?.(role)?.id ?? fallbackNpcId;
+  return c.getAffinity?.(npcId);
+}
+
 const HUB_HANDLERS: Partial<Record<ClientMessage["t"], HubHandler>> = {
-  interactNpc: (c) => { if (!findNearestHubStation(c.cache, c.player)) emitNotice({ events: c.events, player: c.player, label: "Move closer to interact" }); else c.player.hubRev += 1; return false; },
-  merchantBuy: (c) => c.msg.t === "merchantBuy" && checkNearOrWarn(c, "merchant", "Move closer to Merchant") && applyTradeResult(c, executeMerchantBuy({ gold: c.player.gold, inventory: c.player.inventory, offerId: c.msg.offerId, count: c.msg.count, worldSeed: c.worldSeed, affinity: c.getAffinity?.("merchant-valeria") })),
+  interactNpc: (c) => { if (!findNearestHubStation(c.cache, c.player) && !c.findNearbyNpc?.()) emitNotice({ events: c.events, player: c.player, label: "Move closer to interact" }); else c.player.hubRev += 1; return false; },
+  merchantBuy: (c) => c.msg.t === "merchantBuy" && checkNearOrWarn(c, "merchant", "Move closer to Merchant") && applyTradeResult(c, executeMerchantBuy({ gold: c.player.gold, inventory: c.player.inventory, offerId: c.msg.offerId, count: c.msg.count, worldSeed: c.worldSeed, affinity: affinityForNearbyRole(c, "merchant", "merchant-valeria") })),
   merchantSell: (c) => c.msg.t === "merchantSell" && checkNearOrWarn(c, "merchant", "Move closer to Merchant") && applyTradeResult(c, executeMerchantSell({ gold: c.player.gold, inventory: c.player.inventory, slotIndex: c.msg.slotIndex })),
-  blacksmithReforge: (c) => c.msg.t === "blacksmithReforge" && checkNearOrWarn(c, "blacksmith", "Move closer to Blacksmith") && applyTradeResult(c, executeBlacksmithReforge({ gold: c.player.gold, inventory: c.player.inventory, slotIndex: c.msg.slotIndex, rollSeed: c.worldSeed + c.player.gold + c.player.hubRev * 31, affinity: c.getAffinity?.("smith-bramwell") })),
-  blacksmithUpgrade: (c) => c.msg.t === "blacksmithUpgrade" && checkNearOrWarn(c, "blacksmith", "Move closer to Blacksmith") && applyTradeResult(c, executeBlacksmithUpgrade({ gold: c.player.gold, inventory: c.player.inventory, slotIndex: c.msg.slotIndex, affinity: c.getAffinity?.("smith-bramwell") })),
+  blacksmithReforge: (c) => c.msg.t === "blacksmithReforge" && checkNearOrWarn(c, "blacksmith", "Move closer to Blacksmith") && applyTradeResult(c, executeBlacksmithReforge({ gold: c.player.gold, inventory: c.player.inventory, slotIndex: c.msg.slotIndex, rollSeed: c.worldSeed + c.player.gold + c.player.hubRev * 31, affinity: affinityForNearbyRole(c, "blacksmith", "smith-bramwell") })),
+  blacksmithUpgrade: (c) => c.msg.t === "blacksmithUpgrade" && checkNearOrWarn(c, "blacksmith", "Move closer to Blacksmith") && applyTradeResult(c, executeBlacksmithUpgrade({ gold: c.player.gold, inventory: c.player.inventory, slotIndex: c.msg.slotIndex, affinity: affinityForNearbyRole(c, "blacksmith", "smith-bramwell") })),
   stashTransfer: (c) => {
     if (c.msg.t !== "stashTransfer" || !isNearHubStationKind(c.cache, c.player, ["stash"])) return false;
     const ok = c.hubs.stash.transfer({ accountId: c.player.accountId, invSlots: c.player.inventory.slots, ...c.msg });
@@ -155,6 +164,7 @@ export class WorldHubCoordinator {
   handleMessage(opts: {
     readonly msg: ClientMessage; readonly player: SimPlayer; readonly cache: WorldChunkCache; readonly events: WorldEvent[];
     readonly getAffinity?: ((npcId: string) => number) | undefined;
+    readonly findNearbyNpc?: ((role?: string) => { readonly id: string; readonly role: string } | null) | undefined;
   }): boolean {
     const fn = HUB_HANDLERS[opts.msg.t];
     return fn ? fn({ ...opts, hubs: this, worldSeed: this.worldSeed }) : false;
