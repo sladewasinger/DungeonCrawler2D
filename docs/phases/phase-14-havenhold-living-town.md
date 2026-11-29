@@ -404,6 +404,7 @@ Each door: `{ doorId, buildingId, kind: "enterable" | "locked", lockReason?, sch
 - Spatial point emitters at sources (fountains, forge, water wheel, steam vents, busker-less music from tavern windows).
 - Bell tower chimes the hour. Shop door bell SFX on enter. Footsteps per surface: cobble, flagstone, plank, grass, gravel, iron grate, puddle.
 - Night variants of every bed; volume ducks during dialogue.
+- **Authored soundtrack (Town Editor)**: `TownMapDocument.audio` assigns music + ambient-sound playlists to Inside Town, Outside Town (exploration), and each building interior (via its door `interiorId`), plus Combat and Boss music overrides. Each playlist opens on its ★ primary track, then randomly queues the pool with seamless crossfades; files live in the repo `assets/music/` library (dev serves all of them; production builds ship only tracks the map references). Settings → Audio exposes separate `Music`, `Ambient` (wind/birds/crickets/district beds), and `SFX` sliders.
 
 ---
 

@@ -39,6 +39,7 @@ export class SettingsMenu {
   private readonly fsBtn: HTMLButtonElement | null;
   private readonly zoomValEl: HTMLSpanElement;
   private readonly musicRow: ReturnType<typeof makeSliderRow>;
+  private readonly ambientRow: ReturnType<typeof makeSliderRow>;
   private readonly sfxRow: ReturnType<typeof makeSliderRow>;
   private readonly qualityChoice: ReturnType<typeof makeChoiceRow<QualityPresetId>>;
   private readonly panels: Readonly<Record<SettingsViewId, HTMLElement>>;
@@ -56,7 +57,7 @@ export class SettingsMenu {
     this.qualityChoice = gfx.qualityChoice; this.fsBtn = gfx.fsBtn; this.zoomValEl = gfx.zoomVal;
     const game = buildGameplayPanel(hooks);
     const aud = this.buildAudioSection();
-    this.muteBtn = aud.muteBtn; this.musicRow = aud.musicRow; this.sfxRow = aud.sfxRow;
+    this.muteBtn = aud.muteBtn; this.musicRow = aud.musicRow; this.ambientRow = aud.ambientRow; this.sfxRow = aud.sfxRow;
 
     this.panels = {
       home: buildHomePausePanel(hooks),
@@ -160,9 +161,10 @@ export class SettingsMenu {
     });
     row.append(lbl, muteBtn);
     const musicRow = makeSliderRow("Music", prefs.music, (v) => this.updateAudio({ music: v }));
+    const ambientRow = makeSliderRow("Ambient", prefs.ambient, (v) => this.updateAudio({ ambient: v }));
     const sfxRow = makeSliderRow("SFX", prefs.sfx, (v) => this.updateAudio({ sfx: v }));
-    sec.append(row, musicRow.row, sfxRow.row);
-    return { sec, muteBtn, musicRow, sfxRow };
+    sec.append(row, musicRow.row, ambientRow.row, sfxRow.row);
+    return { sec, muteBtn, musicRow, ambientRow, sfxRow };
   }
 
   private updateAudio(patch: Partial<AudioPrefs>): void {
@@ -175,6 +177,7 @@ export class SettingsMenu {
     this.muteBtn.dataset.active = String(prefs.muted);
     this.muteBtn.textContent = prefs.muted ? "Muted" : "Mute All";
     this.musicRow.sync(prefs.music);
+    this.ambientRow.sync(prefs.ambient);
     this.sfxRow.sync(prefs.sfx);
   }
 

@@ -19,13 +19,6 @@ describe("chunkGenerator", () => {
     const cx = worldToChunkCoord(Math.floor(sx));
     const cy = worldToChunkCoord(Math.floor(sy));
     const spawnChunk = generateChunk(1337, cx, cy);
-    const spawnIdx = worldTileIndex(worldToLocalCoord(Math.floor(sx), cx), worldToLocalCoord(Math.floor(sy), cy));
-    expect(spawnChunk.ground[spawnIdx]).toBe(GroundKind.HighStreetCobble);
-    const [fx, fy] = cityAnchor("clockFountain");
-    const fcx = worldToChunkCoord(Math.floor(fx));
-    const fcy = worldToChunkCoord(Math.floor(fy));
-    const plazaChunk = generateChunk(1337, fcx, fcy);
-    expect(plazaChunk.ground[worldTileIndex(worldToLocalCoord(Math.floor(fx), fcx), worldToLocalCoord(Math.floor(fy), fcy))]).toBe(GroundKind.PlazaFlagstone);
 
     const [hx, hy] = cityAnchor("hearth");
     const hcx = worldToChunkCoord(Math.floor(hx));

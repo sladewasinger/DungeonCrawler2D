@@ -1,6 +1,6 @@
 /** Procedural surface footsteps, layered water splash/plunge, and heavy dirt landing SFX. */
 import { F_BP as FILTER_BP, F_LP as FILTER_LP, W_SIN as WAVE_SINE } from "@dc2d/contracts";
-import { GroundKind } from "@dc2d/engine";
+import { GroundKind, advanceGaitClock, createGaitClock, type PlayerSnapshot, type WorldChunkCache } from "@dc2d/engine";
 import { AUDIO_TUNING } from "./audioTuning.js";
 import { playSavedStudioPreset } from "./studioOverrides.js";
 import { playNoiseBurst, playSweptNoise, playTone } from "./synthSfx.js";
@@ -35,7 +35,7 @@ function synthWaterSplash(ctx: AudioContext, dst: AudioNode, opts: { readonly sp
   });
 }
 
-export function synthFootstep(opts: {
+function synthFootstep(opts: {
   readonly ctx: AudioContext; readonly dst: AudioNode; readonly ground: GroundKind;
   readonly sprinting?: boolean | undefined; readonly crouching?: boolean | undefined;
 }): void {
@@ -106,4 +106,26 @@ export function synthJumpOrLand(opts: {
   if (inWater) { synthWaterJumpLand(ctx, dst, landing); return; }
   if (landing) { synthLandCrunch(ctx, dst); return; }
   playTone({ ctx, dst, wave: WAVE_SINE, f0: 210, f1: 370, duration: 0.09, gain: 0.1 });
+}
+
+function isWaterGround(ground: GroundKind): boolean {
+  return ground === GroundKind.ShallowWater || ground === GroundKind.DeepWater;
+}
+
+/** Local-player gait clock driving terrain footsteps plus jump/landing cues from snapshots. */
+export class FootstepTracker {
+  private readonly gaitClock = createGaitClock();
+  private prevAirborne = false;
+
+  step(opts: { readonly ctx: AudioContext; readonly dst: AudioNode; readonly local: PlayerSnapshot; readonly cache: WorldChunkCache }): void {
+    const { ctx, dst, local } = opts;
+    const ground = local.inWater ? GroundKind.ShallowWater : opts.cache.tileAt(Math.floor(local.x), Math.floor(local.y)).ground;
+    const airborne = (local.jumpZ ?? 0) > 0.03;
+    if (airborne !== this.prevAirborne) {
+      synthJumpOrLand({ ctx, dst, landing: !airborne, inWater: isWaterGround(ground) });
+      this.prevAirborne = airborne;
+    }
+    const gait = advanceGaitClock(this.gaitClock, { x: local.x, y: local.y, moving: local.moving, sprinting: Boolean(local.sprinting), airborne });
+    if (gait.stepTriggered) synthFootstep({ ctx, dst, ground, sprinting: Boolean(local.sprinting), crouching: Boolean(local.crouching) });
+  }
 }

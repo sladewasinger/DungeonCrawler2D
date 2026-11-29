@@ -6,8 +6,8 @@ import { REGISTERED_HELD_GEAR_IDS } from "../../packages/client/src/render/chara
 import { REGISTERED_PROP_RENDER_KINDS } from "../../packages/client/src/render/world/chunkProps.js";
 import { REGISTERED_ITEM_ICON_IDS } from "../../packages/client/src/ui/icons/itemIcons.js";
 import {
-  ALL_LOOT_TABLE_ITEM_IDS, ITEM_CATALOG, PROP_SPECS, RECIPE_CATALOG,
-  STARTER_ARMOR, STARTER_LOADOUT, getItemDef, type ItemDef,
+  ALL_LOOT_TABLE_ITEM_IDS, ITEM_CATALOG, NEWBURY_MAP, PROP_SPECS, RECIPE_CATALOG,
+  STARTER_ARMOR, STARTER_LOADOUT, getItemDef, listTownAudioTracks, resolveTownAudioConfig, type ItemDef,
 } from "@dc2d/content";
 import { PROP_KIND_VALUES } from "@dc2d/contracts";
 import { HARVEST_NODE_SPECS } from "@dc2d/engine";
@@ -149,5 +149,11 @@ describe("content integrity invariants [static]", () => {
 
   it("enforces zero orphan or missing files under packages/client/public/assets", () => {
     assertAssetsMatchManifests();
+  });
+
+  it("finds every town audio track the map plays in the repo music library (assets/music/)", () => {
+    for (const file of listTownAudioTracks(resolveTownAudioConfig(NEWBURY_MAP))) {
+      expect(existsSync(resolve(ROOT, "assets/music", file)), `Missing town audio track assets/music/${file}`).toBe(true);
+    }
   });
 });

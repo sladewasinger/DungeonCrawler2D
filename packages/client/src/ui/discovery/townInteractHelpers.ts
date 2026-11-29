@@ -116,7 +116,7 @@ export interface CritterMatch {
 
 const PETTABLE_SPECIES = new Set(["cat", "duck", "pigeon", "chicken"]);
 
-export function findNearbyPettableCritter(zoneId: string, local: PlayerSnapshot, timeSec = 0): CritterMatch | null {
+function findNearbyPettableCritter(zoneId: string, local: PlayerSnapshot, timeSec = 0): CritterMatch | null {
   if (zoneId !== "overworld") return null;
   for (let i = 0; i < GOLDEN_AMBIENT_CRITTERS.length; i++) {
     const c = GOLDEN_AMBIENT_CRITTERS[i]!;

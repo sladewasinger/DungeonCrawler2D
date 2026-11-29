@@ -3,6 +3,7 @@ import type { GroundDecalSpec, KitPlacement, TownPointOverridesFile } from "../c
 import type {
   BuildingUse, LayoutDoor, LayoutPoint, TownDistrictId, TownSurface, ZoneKind,
 } from "../city/layout/layoutTypes.js";
+import type { TownAudioConfig } from "./townAudioTypes.js";
 
 export const TOWN_MAP_FORMAT = "dc2d-town-map" as const;
 
@@ -70,4 +71,6 @@ export interface TownMapDocument {
   readonly decals: readonly GroundDecalSpec[];
   readonly anchors: Readonly<Record<string, LayoutPoint>>;
   readonly pointOverrides?: TownPointOverridesFile | undefined;
+  /** Authored music & ambient sound playlists (falls back to `DEFAULT_TOWN_AUDIO` when absent). */
+  readonly audio?: TownAudioConfig | undefined;
 }
