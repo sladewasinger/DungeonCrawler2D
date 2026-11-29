@@ -9,7 +9,7 @@ Tier-4 mobile-first PixiJS v8 WebGL2 client built over `@dc2d/contracts`, `@dc2d
 | [`src/input/`](./src/input/README.md) | Desktop keyboard/mouse, floating mobile joystick, 2-row touch combat cluster, and auto-aim |
 | [`src/net/`](./src/net/README.md) | WebSocket reconnect client, offline preview fallback, movement/swing prediction, and `PendingGate` |
 | [`src/ui/`](./src/ui/README.md) | HUD shell, toolbar, Settings, ItemCard, Proximity Chat, Discovery banners, Overworld Map, Title Screen |
-| [`src/audio/`](./src/audio/README.md) | Mobile-unlocked Hybrid Web Audio mixer, spatial campfire/river/footsteps, and vocal-tract growl synth |
+| [`src/audio/`](./src/audio/README.md) | Mobile-unlocked Hybrid Web Audio mixer, spatial campfire/river/footsteps, vocal-tract growl synth, and authored music playlists (repo `assets/music/` library via `viteMusicLibrary.ts`: all tracks in dev, only map-referenced tracks in builds) |
 | [`src/soundStudio/`](./src/soundStudio/README.md) | Localhost multi-track DAW synthesizer, oscilloscope/FFT visualizer, and `.WAV` exporter (`/sound-studio.html`) |
 | [`src/townEditor/`](./src/townEditor/README.md) | Standalone 1:1 WebGL2 Newbury `.dcmap.json` & Blender `.blend` catalog editor (`/town-editor.html`; dev routes in `viteTownEditorMiddleware.ts` / `viteTownMapEndpoints.ts`) |
 | [`src/sandbox/`](./src/sandbox/README.md) | Localhost `96×32` visual asset gallery & interactive biome diorama (`/?sandbox=1`) |

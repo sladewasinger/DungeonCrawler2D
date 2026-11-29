@@ -8,8 +8,9 @@ import { buildHavenholdRecipes } from "../content/src/city/buildings/havenholdRe
 import type { TownLayoutSource } from "../content/src/city/layout/layoutTypes.js";
 import {
   handleImportBuildingBlend, handleSaveBuildingCatalog, handleSaveTownMap, handleScanBuildingBlends,
-  readAuthorizedBody, readBuildingCatalogFile, sendBadRequest, sendJson,
+  isLoopbackAddress, readAuthorizedBody, readBuildingCatalogFile, sendBadRequest, sendJson,
 } from "./viteTownMapEndpoints.js";
+import { listMusicLibrary } from "./viteMusicLibrary.js";
 
 const execFileAsync = promisify(execFile);
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
@@ -130,10 +131,17 @@ function handleBakeBuildings(req: IncomingMessage, res: ServerResponse, reposito
   });
 }
 
+function handleListAudioTracks(req: IncomingMessage, res: ServerResponse, repositoryRoot: string): void {
+  if (req.method !== "GET") { sendJson(res, 405, { ok: false, error: "Method not allowed" }); return; }
+  if (!isLoopbackAddress(req.socket.remoteAddress)) { sendJson(res, 403, { ok: false, error: "Forbidden" }); return; }
+  sendJson(res, 200, { ok: true, files: listMusicLibrary(repositoryRoot) });
+}
+
 export function registerTownEditorMiddleware(
   server: { middlewares: { use: (path: string, fn: (req: IncomingMessage, res: ServerResponse) => void) => void } },
   repositoryRoot: string,
 ): void {
+  server.middlewares.use("/__dev/list-audio-tracks", (req, res) => handleListAudioTracks(req, res, repositoryRoot));
   server.middlewares.use("/__dev/save-town-layout", (req, res) => handleSaveLayout(req, res, repositoryRoot));
   server.middlewares.use("/__dev/save-town-dressing", (req, res) => handleSaveDressing(req, res, repositoryRoot));
   server.middlewares.use("/__dev/bake-buildings", (req, res) => handleBakeBuildings(req, res, repositoryRoot));

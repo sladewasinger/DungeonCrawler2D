@@ -1,11 +1,13 @@
 /** Mobile-unlocked Hybrid Web Audio Engine with sample-first overrides, panning, and footsteps. */
-import { GroundKind, advanceGaitClock, createGaitClock, type CreatureVocalKind, type PlayerSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
+import { GroundKind, type CreatureVocalKind, type PlayerSnapshot, type WorldChunkCache, type WorldEvent } from "@dc2d/engine";
 import { AmbienceBed } from "./ambienceBed.js";
 import { loadAudioPrefs, saveAudioPrefs, type AudioPrefs } from "./audioPrefs.js";
 import { isWildlifeVoiceKind, synthCreatureVocal, type CreatureVoiceKind } from "./creatures/synthCreatureSfx.js";
 import { synthAnimalCue, type CritterAudioSpecies } from "./creatures/synthAnimalSfx.js";
+import { MusicDirector } from "./music/musicDirector.js";
+import type { MusicCombatCues } from "./music/musicMood.js";
 import { computeSpatialMix, createSpatialBus } from "./spatialMix.js";
-import { synthFootstep, synthJumpOrLand } from "./synthMovementSfx.js";
+import { FootstepTracker, synthJumpOrLand } from "./synthMovementSfx.js";
 import { synthCombatCue, synthImpact, synthSwing, synthUi, type CombatCueKind } from "./synthSfx.js";
 import {
   dispatchInteractionSfx, synthItemUseCue, type ConsumableCueKind, type InteractionCueKind,
@@ -19,6 +21,9 @@ const UI_DISCOVERY_EVENTS = new Set<WorldEvent["kind"]>(["poiDiscover", "shrineA
 const UNLOCK_EVENTS = ["pointerdown", "mousedown", "keydown", "touchstart", "click"] as const;
 const MAX_CONCURRENT_VOICES = 24;
 const VOICE_WINDOW_MS = 450;
+/** Music bus multiplier while an NPC dialogue is open. */
+const MUSIC_DIALOGUE_DUCK = 0.5;
+const BUS_TARGET_EPSILON = 0.002;
 
 function resolveHarvestFamily(ev: WorldEvent): HarvestSfxFamily {
   if (ev.comboStep === 3) return "forage";
@@ -29,22 +34,21 @@ function resolveHarvestFamily(ev: WorldEvent): HarvestSfxFamily {
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private compressor: DynamicsCompressorNode | null = null;
   private musicGain: GainNode | null = null;
+  private ambientGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private readonly bed = new AmbienceBed();
+  private readonly music = new MusicDirector();
+  private busTargets = new WeakMap<GainNode, number>();
   private prefs: AudioPrefs = loadAudioPrefs();
   private tension = 0;
-  private readonly gaitClock = createGaitClock();
-  private prevAirborne = false;
+  private readonly footsteps = new FootstepTracker();
   private activeVoices = 0;
   private unlockListenersAttached = true;
   private prevDayPhase = -1;
   private dialogueDucked = false;
 
-  setDialogueDucked(ducked: boolean): void {
-    this.dialogueDucked = ducked;
-  }
+  setDialogueDucked(ducked: boolean): void { this.dialogueDucked = ducked; }
 
   private readonly handleUnlock = (): void => { this.ensureUnlocked(); };
 
@@ -111,26 +115,44 @@ export class AudioEngine {
     readonly dayPhase: number;
     readonly campfireDist: number;
     readonly waterDist: number;
+    readonly combat?: MusicCombatCues | undefined;
   }): void {
     if (this.shouldSuspendAudio()) return;
     this.tension = Math.max(0, this.tension - input.dt * 0.25);
-    if (!this.ctx || !this.musicGain || !this.sfxGain) return;
+    const buses = this.liveBuses();
+    if (!buses) return;
     this.bed.update({
-      ctx: this.ctx, musicDst: this.musicGain, sfxDst: this.sfxGain, dt: input.dt,
+      ctx: buses.ctx, ambientDst: buses.ambient, sfxDst: buses.sfx, dt: input.dt,
       dayPhase: input.dayPhase, campfireDist: input.campfireDist, waterDist: input.waterDist, tension: this.tension,
     });
-    if (input.local) {
-      if (input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1) {
-        this.stepTownAmbience(input.local.x, input.local.y, input.dayPhase);
-      }
-      this.stepLocalMovementAudio(input.local, input.cache);
-    }
+    this.music.update({ ctx: buses.ctx, musicDst: buses.music, ambienceDst: buses.ambient, dt: input.dt, local: input.local, cache: input.cache, combat: input.combat });
+    this.setBusTarget(buses.music, this.prefs.music * (this.dialogueDucked ? MUSIC_DIALOGUE_DUCK : 1));
+    const townFloor = input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1;
+    if (input.local) this.stepLocalAudio({ local: input.local, cache: input.cache, dayPhase: input.dayPhase, townFloor });
+  }
+
+  private liveBuses(): { readonly ctx: AudioContext; readonly music: GainNode; readonly ambient: GainNode; readonly sfx: GainNode } | null {
+    const { ctx, musicGain: music, ambientGain: ambient, sfxGain: sfx } = this;
+    return ctx && music && ambient && sfx ? { ctx, music, ambient, sfx } : null;
+  }
+
+  private stepLocalAudio(opts: { readonly local: PlayerSnapshot; readonly cache: WorldChunkCache; readonly dayPhase: number; readonly townFloor: boolean }): void {
+    if (!this.ctx || !this.sfxGain || !this.ambientGain) return;
+    if (opts.townFloor) this.stepTownAmbience(opts.local.x, opts.local.y, opts.dayPhase);
+    else this.setBusTarget(this.ambientGain, this.prefs.ambient);
+    this.footsteps.step({ ctx: this.ctx, dst: this.sfxGain, local: opts.local, cache: opts.cache });
+  }
+
+  private setBusTarget(bus: GainNode, target: number): void {
+    if (!this.ctx || Math.abs((this.busTargets.get(bus) ?? -1) - target) < BUS_TARGET_EPSILON) return;
+    this.busTargets.set(bus, target);
+    bus.gain.setTargetAtTime(target, this.ctx.currentTime, 0.25);
   }
 
   private stepTownAmbience(x: number, y: number, dayPhase: number): void {
-    if (!this.ctx || !this.musicGain || !this.sfxGain) return;
+    if (!this.ctx || !this.ambientGain || !this.sfxGain) return;
     const p = resolveTownSoundscapeProfile({ x, y, dayPhase, dialogueOpen: this.dialogueDucked });
-    this.musicGain.gain.setTargetAtTime(this.prefs.music * p.bedGain, this.ctx.currentTime, 0.25);
+    this.setBusTarget(this.ambientGain, this.prefs.ambient * p.bedGain);
     if (this.prevDayPhase >= 0 && detectHourlyBellChime(this.prevDayPhase, dayPhase) !== null) synthUi(this.ctx, this.sfxGain, "discover");
     this.prevDayPhase = dayPhase;
   }
@@ -209,30 +231,6 @@ export class AudioEngine {
     synthCombatCue(this.ctx, opts.dst, opts.kind as CombatCueKind);
   }
 
-  private isWaterGround(ground: GroundKind): boolean {
-    return ground === GroundKind.ShallowWater || ground === GroundKind.DeepWater;
-  }
-
-  private resolveGroundForStep(local: PlayerSnapshot, cache: WorldChunkCache): GroundKind {
-    if (local.inWater) return GroundKind.ShallowWater;
-    return cache.tileAt(Math.floor(local.x), Math.floor(local.y)).ground;
-  }
-
-  private syncAirborneAudio(opts: { readonly ground: GroundKind; readonly airborne: boolean }): void {
-    if (!this.ctx || !this.sfxGain || opts.airborne === this.prevAirborne) return;
-    synthJumpOrLand({ ctx: this.ctx, dst: this.sfxGain, landing: !opts.airborne, inWater: this.isWaterGround(opts.ground) });
-    this.prevAirborne = opts.airborne;
-  }
-
-  private stepLocalMovementAudio(local: PlayerSnapshot, cache: WorldChunkCache): void {
-    if (!this.ctx || !this.sfxGain) return;
-    const ground = this.resolveGroundForStep(local, cache);
-    const airborne = (local.jumpZ ?? 0) > 0.03;
-    this.syncAirborneAudio({ ground, airborne });
-    const gait = advanceGaitClock(this.gaitClock, { x: local.x, y: local.y, moving: local.moving, sprinting: Boolean(local.sprinting), airborne });
-    if (gait.stepTriggered) synthFootstep({ ctx: this.ctx, dst: this.sfxGain, ground, sprinting: Boolean(local.sprinting), crouching: Boolean(local.crouching) });
-  }
-
   private detachUnlockListeners(): void {
     if (!this.unlockListenersAttached) return;
     this.unlockListenersAttached = false;
@@ -246,12 +244,13 @@ export class AudioEngine {
       this.ctx = new AudioCtor();
       this.masterGain = this.ctx.createGain();
       this.musicGain = this.ctx.createGain();
+      this.ambientGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
-      this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.value = -6; this.compressor.knee.value = 12;
-      this.compressor.ratio.value = 12; this.compressor.attack.value = 0.003; this.compressor.release.value = 0.15;
-      this.musicGain.connect(this.masterGain); this.sfxGain.connect(this.masterGain);
-      this.masterGain.connect(this.compressor); this.compressor.connect(this.ctx.destination);
+      const compressor = this.ctx.createDynamicsCompressor();
+      compressor.threshold.value = -6; compressor.knee.value = 12;
+      compressor.ratio.value = 12; compressor.attack.value = 0.003; compressor.release.value = 0.15;
+      this.musicGain.connect(this.masterGain); this.ambientGain.connect(this.masterGain); this.sfxGain.connect(this.masterGain);
+      this.masterGain.connect(compressor); compressor.connect(this.ctx.destination);
       this.syncGains();
     }
     if (this.ctx.state === "running") { this.detachUnlockListeners(); return; }
@@ -266,15 +265,20 @@ export class AudioEngine {
 
   private syncPlaybackState(): void {
     if (!this.ctx) return;
-    if (this.shouldSuspendAudio()) { if (this.ctx.state === "running") void this.ctx.suspend().catch(() => {}); return; }
+    const suspend = this.shouldSuspendAudio();
+    this.music.setSuspended(suspend);
+    if (suspend) { if (this.ctx.state === "running") void this.ctx.suspend().catch(() => {}); return; }
     if (this.ctx.state === "suspended" && !this.unlockListenersAttached) void this.ctx.resume().catch(() => {});
   }
 
   private syncGains(): void {
-    if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
-    const now = this.ctx.currentTime;
+    const b = this.liveBuses();
+    if (!b || !this.masterGain) return;
+    const now = b.ctx.currentTime;
+    this.busTargets = new WeakMap();
     this.masterGain.gain.setTargetAtTime(this.prefs.muted ? 0 : 1, now, 0.03);
-    this.musicGain.gain.setTargetAtTime(this.prefs.music, now, 0.03);
-    this.sfxGain.gain.setTargetAtTime(this.prefs.sfx, now, 0.03);
+    b.music.gain.setTargetAtTime(this.prefs.music, now, 0.03);
+    b.ambient.gain.setTargetAtTime(this.prefs.ambient, now, 0.03);
+    b.sfx.gain.setTargetAtTime(this.prefs.sfx, now, 0.03);
   }
 }

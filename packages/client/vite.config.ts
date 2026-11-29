@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { registerTownEditorMiddleware } from "./viteTownEditorMiddleware.js";
+import { musicLibraryPlugin } from "./viteMusicLibrary.js";
 import { isLoopbackAddress } from "./viteTownMapEndpoints.js";
 
 const clientRoot = dirname(fileURLToPath(import.meta.url));
@@ -88,6 +89,7 @@ function buildPluginList() {
         registerTownEditorMiddleware(server, repositoryRoot);
       },
     },
+    musicLibraryPlugin(repositoryRoot),
   ];
 }
 

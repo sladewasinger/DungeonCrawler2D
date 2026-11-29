@@ -77,6 +77,17 @@ export async function scanBuildingBlends(): Promise<ScanBlendsResponse> {
   return (await res.json()) as ScanBlendsResponse;
 }
 
+/** Lists every audio file in the repo `assets/music/` library (empty when the dev endpoint is unavailable). */
+export async function listAudioTracks(): Promise<readonly string[]> {
+  try {
+    const res = await fetch("/__dev/list-audio-tracks", { cache: "no-store" });
+    const body = (await res.json()) as { readonly ok?: boolean; readonly files?: readonly string[] };
+    return body.ok && Array.isArray(body.files) ? body.files : [];
+  } catch {
+    return [];
+  }
+}
+
 export function importBuildingBlend(opts: {
   readonly assetId: string;
   readonly blendBase64: string;

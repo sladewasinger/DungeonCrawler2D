@@ -18,7 +18,7 @@ import { ValidationBar } from "./panels/validationBar.js";
 import { buildInspectorCallbacks } from "./townEditorActions.js";
 import { TownEditorController, type ControllerState } from "./townEditorController.js";
 import {
-  applyAssetDropOnCanvas, computeAssetDropPreview, runImportBlendAction, runImportDcMapAction,
+  applyAssetDropOnCanvas, computeAssetDropPreview, installUnsavedChangesGuard, loadAudioTrackLibrary, runImportBlendAction, runImportDcMapAction,
   runRebakeIdsAction, runReloadSpritesAction, runSaveMapAction, runSyncBlendsAction, type EditorIoContext,
 } from "./townEditorIoHandlers.js";
 import { describeHoverTarget, unliftWorldY } from "./townEditorSelection.js";
@@ -93,6 +93,8 @@ class TownEditorApp {
     });
     this.store.subscribe(() => this.syncAllUi());
     this.syncAllUi();
+    installUnsavedChangesGuard(this.store);
+    loadAudioTrackLibrary(() => this.inspector.refresh());
     this.viewport.startLoop(() => ({
       snapshot: this.store.getSnapshot(), raster: this.store.getRaster(), flags: this.overlays,
       selection: this.uiState.selection, tool: this.uiState.tool, terrainOpts: this.uiState.terrain,

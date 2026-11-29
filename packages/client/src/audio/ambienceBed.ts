@@ -4,7 +4,7 @@ import { getSharedNoiseBuffer, playNoiseBurst, playTone } from "./synthSfx.js";
 
 export interface AmbienceStepInput {
   readonly ctx: AudioContext;
-  readonly musicDst: AudioNode;
+  readonly ambientDst: AudioNode;
   readonly sfxDst: AudioNode;
   readonly dt: number;
   readonly dayPhase: number;
@@ -60,7 +60,7 @@ export class AmbienceBed {
   private lastWaterGain = -1;
 
   update(input: AmbienceStepInput): void {
-    this.ensureBeds(input.ctx, input.sfxDst, input.musicDst);
+    this.ensureBeds(input.ctx, input.sfxDst, input.ambientDst);
     const now = input.ctx.currentTime;
     const isNight = input.dayPhase < 0.23 || input.dayPhase > 0.77;
     this.paramAccum += input.dt;
@@ -82,9 +82,9 @@ export class AmbienceBed {
     this.windBed.filter.frequency.setTargetAtTime(isNight ? w.nightFreqHz : w.dayFreqHz, now, 0.25);
   }
 
-  private ensureBeds(ctx: AudioContext, sfxDst: AudioNode, musicDst: AudioNode): void {
+  private ensureBeds(ctx: AudioContext, sfxDst: AudioNode, ambientDst: AudioNode): void {
     const { wind, campfire, river } = AUDIO_TUNING;
-    if (!this.windBed) this.windBed = createLoopBed({ ctx, dst: musicDst, type: "lowpass", freq: wind.dayFreqHz });
+    if (!this.windBed) this.windBed = createLoopBed({ ctx, dst: ambientDst, type: "lowpass", freq: wind.dayFreqHz });
     if (!this.fireBed) this.fireBed = createLoopBed({ ctx, dst: sfxDst, type: "lowpass", freq: campfire.rumbleFreqHz }).gain;
     if (!this.waterBed) this.waterBed = createLoopBed({ ctx, dst: sfxDst, type: "bandpass", freq: river.freqHz, q: 0.65 }).gain;
   }
@@ -115,12 +115,12 @@ export class AmbienceBed {
       ? bio.nightIntervalMinSec + Math.random() * bio.nightIntervalRangeSec
       : bio.dayIntervalMinSec + Math.random() * bio.dayIntervalRangeSec;
     if (isNight) {
-      playTone({ ctx: input.ctx, dst: input.musicDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain });
-      playTone({ ctx: input.ctx, dst: input.musicDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain * 0.9, delay: 0.065 });
-      playTone({ ctx: input.ctx, dst: input.musicDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain * 0.8, delay: 0.13 });
+      playTone({ ctx: input.ctx, dst: input.ambientDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain });
+      playTone({ ctx: input.ctx, dst: input.ambientDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain * 0.9, delay: 0.065 });
+      playTone({ ctx: input.ctx, dst: input.ambientDst, wave: "sine", f0: 4150, f1: 4100, duration: 0.032, gain: bio.cricketGain * 0.8, delay: 0.13 });
       return;
     }
-    playSongbirdPhrase(input.ctx, input.musicDst);
+    playSongbirdPhrase(input.ctx, input.ambientDst);
   }
 
   private stepCampfireEmber(input: AmbienceStepInput): void {
@@ -147,6 +147,6 @@ export class AmbienceBed {
     this.tensionTimer -= input.dt;
     if (this.tensionTimer > 0) return;
     this.tensionTimer = 0.56 - input.tension * 0.16;
-    playTone({ ctx: input.ctx, dst: input.musicDst, wave: "triangle", f0: 84, f1: 58, duration: 0.14, gain: AUDIO_TUNING.combat.tensionGain * input.tension });
+    playTone({ ctx: input.ctx, dst: input.ambientDst, wave: "triangle", f0: 84, f1: 58, duration: 0.14, gain: AUDIO_TUNING.combat.tensionGain * input.tension });
   }
 }

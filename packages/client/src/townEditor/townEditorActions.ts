@@ -11,6 +11,7 @@ import {
   addNpcWaypoint, deleteNpcWaypoint, deleteShape, moveAnchor, moveNpcWaypoint, patchShape,
   resetNpcRoute, resolveEffectiveNpcRoute, setReadableOverride, setSecretOverride,
 } from "./model/geometryOps.js";
+import { withTownAudioEdit } from "./model/townAudioOps.js";
 import { setPlacedBuildingAsset, setPlacedBuildingFlipX } from "./model/townMapOps.js";
 import type { InspectorCallbacks } from "./panels/inspector/inspectorPanel.js";
 import {
@@ -204,6 +205,7 @@ export function buildInspectorCallbacks(opts: {
       onDelete: (id) => { const s = ctx.store.getSnapshot(); ctx.store.applyEdit(withDressingEdit(s, deleteCuratedProp(s.dressing, id))); ctx.clearSelection(); ctx.refresh(); },
     },
     geometry: buildGeometryCallbacks(ctx),
+    audio: { onChange: (next) => ctx.store.applyEdit(withTownAudioEdit(ctx.store.getSnapshot(), next)) },
   };
 }
 export type { SelectionRef };

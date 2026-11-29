@@ -98,7 +98,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
   const { ctx, view, events, dists } = opts; const local = view.players.find((p) => p.id === view.localPlayerId);
   const lx = local?.x ?? 0; const ly = local?.y ?? 0;
   ctx.audio.handleWorldEvents(events, { x: lx, y: ly }); ctx.audio.setDialogueDucked(ctx.hubs.dialogue.isOpen());
-  ctx.audio.stepFrame({ local, cache: view.cache, dt: opts.dt, dayPhase: view.dayPhase, ...dists });
+  ctx.audio.stepFrame({ local, cache: view.cache, dt: opts.dt, dayPhase: view.dayPhase, ...dists, combat: { entities: view.entities, bossActive: Boolean(view.bossHud) } });
   stepItemUseHoldFrame({ dt: opts.dt, useHold: ctx.useHold, client: ctx.client, hud: ctx.hud, scene: ctx.scene, audio: ctx.audio, modalOpen: isAnyUiModalOpen(ctx), local });
   ctx.hud.sync({ inventory: view.inventory, name: view.localName, appearance: view.localAppearance, localPlayer: local, cache: view.cache, players: view.players, entities: view.entities, chests: view.chests, discovery: view.discovery, fog: view.fog, fogVersion: view.fogVersion, gold: view.gold, progression: view.selfProgression, floorState: view.floorState, bossHud: view.bossHud });
   syncHubOverlayFrame({ hubs: ctx.hubs, view, events });

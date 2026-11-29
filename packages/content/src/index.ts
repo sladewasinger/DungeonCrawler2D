@@ -72,6 +72,8 @@ export * from "./maps/townMapTypes.js";
 export * from "./maps/townMapCodec.js";
 export * from "./maps/townMapCompat.js";
 export * from "./maps/townMap.js";
+export * from "./maps/townAudioTypes.js";
+export * from "./maps/townAudio.js";
 export { rasterIndexOf, rasterizeTownLayout, surfaceIndex } from "./city/layout/layoutRaster.js";
 export { distToPolyline, pointInPolygon, segmentLength, turnAngleDeg } from "./city/layout/layoutGeometry.js";
 export * from "./progression/perks.js";

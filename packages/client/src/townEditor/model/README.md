@@ -10,3 +10,4 @@ Pure, framework-free state management, native `TownMapDocument` operations, and 
 - `dressingOps.ts`: Curated prop placement, coordinate snapping, and JSON serialization.
 - `geometryOps.ts`: Polyline/polygon vertex editing and anchor/readable/secret/NPC waypoint override updates.
 - `layoutValidation.ts`: Live validation of building polygon overlaps, blocked doors, hidden doors under north roof overhangs, and BFS reachability from `spawn`.
+- `townAudioOps.ts`: `TownMapDocument.audio` edits — scene/mood/building playlist targets (`readTargetPlaylist` / `writeTargetPlaylist`) and primary/add/remove/volume playlist ops that tidy emptied playlists.

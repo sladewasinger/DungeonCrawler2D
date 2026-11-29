@@ -11,10 +11,24 @@ import { placeCatalogBuilding } from "./model/townMapOps.js";
 import {
   promptImportBlendFile, promptImportTownMapFile, saveEditorStateToRepo, syncModifiedBlends,
 } from "./townEditorActions.js";
-import { rebakeBuildings } from "./townEditorApi.js";
+import { listAudioTracks, rebakeBuildings } from "./townEditorApi.js";
 import { dropCuratedPropAt } from "./townEditorDrag.js";
 import { rasterElevationAt, unliftWorldY } from "./townEditorSelection.js";
+import { setAudioTrackLibrary } from "./panels/inspector/townAudioInspector.js";
 import type { TownViewport } from "./viewport/townViewport.js";
+
+/** Browser "leave page?" prompt (also covers Vite full reloads) while map or catalog edits are unsaved. */
+export function installUnsavedChangesGuard(store: TownEditorStore): void {
+  window.addEventListener("beforeunload", (e) => {
+    if (!store.isTownMapDirty() && !store.isCatalogDirty()) return;
+    e.preventDefault();
+  });
+}
+
+/** Scans the repo `assets/music/` library via the dev endpoint so newly dropped audio files appear in playlist pickers. */
+export function loadAudioTrackLibrary(onLoaded: () => void): void {
+  void listAudioTracks().then((files) => { setAudioTrackLibrary(files); onLoaded(); });
+}
 
 export interface EditorIoContext {
   readonly store: TownEditorStore;
