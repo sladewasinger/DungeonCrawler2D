@@ -24,6 +24,8 @@ import {
   persistPlayerSnapshotRecord, resolveSessionAuth, type SessionAuthResult, type SimPlayer,
 } from "./survival/worldPersistenceSync.js";
 import { executeFullWorldReset } from "./survival/worldResetHelper.js";
+import { AccountRestrictionManager } from "./admin/accountRestrictions.js";
+import type { AdminMaintenanceHost } from "./admin/adminMaintenance.js";
 import { OVERWORLD_ZONE_ID, ZoneManager } from "./zones/zoneManager.js";
 
 export type { SimPlayer } from "./survival/worldPersistenceSync.js";
@@ -32,12 +34,7 @@ const INITIAL_DAY_PHASE = 0.62;
 const MAX_QUEUED_COMMANDS = 4096;
 export { TICK_RATE };
 
-type PlayerInputCmd = {
-  readonly seq: number; readonly moveX: number; readonly moveY: number; readonly aimX?: number | undefined; readonly aimY?: number | undefined;
-  readonly jump?: boolean | undefined; readonly attack?: boolean | undefined; readonly attackHold?: boolean | undefined; readonly bowDraw?: boolean | undefined; readonly bowRelease?: boolean | undefined;
-  readonly block?: boolean | undefined; readonly dodge?: boolean | undefined; readonly dodgeDirX?: number | undefined; readonly dodgeDirY?: number | undefined;
-  readonly crouch?: boolean | undefined; readonly throwPebble?: boolean | undefined; readonly interact?: boolean | undefined;
-};
+type PlayerInputCmd = { readonly seq: number; readonly moveX: number; readonly moveY: number; readonly aimX?: number | undefined; readonly aimY?: number | undefined; readonly jump?: boolean | undefined; readonly attack?: boolean | undefined; readonly attackHold?: boolean | undefined; readonly bowDraw?: boolean | undefined; readonly bowRelease?: boolean | undefined; readonly block?: boolean | undefined; readonly dodge?: boolean | undefined; readonly dodgeDirX?: number | undefined; readonly dodgeDirY?: number | undefined; readonly crouch?: boolean | undefined; readonly throwPebble?: boolean | undefined; readonly interact?: boolean | undefined };
 
 export class WorldSim {
   readonly zones: ZoneManager;
@@ -48,7 +45,8 @@ export class WorldSim {
   private readonly playersById = new Map<string, SimPlayer>();
   private readonly activeByAccountId = new Map<string, string>();
   private readonly commandQueue: (() => void)[] = [];
-  private readonly persistence: SqliteWorldStore;
+  readonly persistence: SqliteWorldStore;
+  readonly restrictions: AccountRestrictionManager;
   private readonly savedProfiles: Map<string, PersistedPlayerRecord>;
   private lastSavedDeltaRev = 0;
   private nextPlayerNum = 1;
@@ -80,6 +78,7 @@ export class WorldSim {
     this.city = new CityCoordinator(this.zones, worldSeed);
     this.floor = new FloorCoordinator({ worldSeed, floorDurationSec: options?.floorDurationSec, hardcore: options?.hardcore });
     this.persistence = new SqliteWorldStore(options?.persistencePath);
+    this.restrictions = new AccountRestrictionManager(this.persistence);
     this.savedProfiles = loadWorldPersistence({ store: this.persistence, worldSeed, onHydrate: (file) => this.hydrateWorldFile(file) });
     attachHubCombatHooks({ combat: this.combat, hubs: this.hubs, playerForId: (id) => this.playersById.get(id) });
     this.city.attachCombatHooks({
@@ -208,6 +207,9 @@ export class WorldSim {
   private buildSaveSnapshot() { return buildFullWorldSaveSnapshot({ worldSeed: this.worldSeed, dayPhase: this.dayPhase, dayPaused: this.dayPaused, worldClockSec: this.worldClockSec, floorNumber: this.floor.clock.floorNumber, collapseRemainingSec: this.floor.clock.remainingSec, stairwellUnlocked: this.floor.clock.stairwellUnlocked, sim: this, savedProfiles: this.savedProfiles, activePlayers: this.playersById.values(), beds: this.combat.structures.exportState().beds }); }
   savePersistenceNow(): void { this.persistence.saveNow(this.buildSaveSnapshot()); }
   debugSpawnNearPlayer(playerId: string, kind: Parameters<CombatWorld["debugSpawnNearPlayer"]>[1], count = 1): void { const p = this.playersById.get(playerId); if (p) this.zoneFor(playerId).combat.debugSpawnNearPlayer(p, kind, count); }
+  adminMaintenanceHost(kickByAccountId?: (accountId: string, code?: number, reason?: string) => boolean): AdminMaintenanceHost {
+    return { sim: this, savedProfiles: this.savedProfiles, store: this.persistence, activePlayers: () => this.playersById.values(), playerByAccountId: (acct) => { const pid = this.activeByAccountId.get(acct); return pid ? this.playersById.get(pid) : undefined; }, zoneIdFor: (id) => this.zones.zoneIdForPlayer(id), persistPlayer: (p) => this.persistPlayer(p), kickByAccountId };
+  }
   handleAdminAction(playerId: string, req: Parameters<CombatWorld["handleAdminAction"]>[1]): void {
     const p = this.playersById.get(playerId);
     if (!p) return;
@@ -226,7 +228,7 @@ export class WorldSim {
     for (const e of res.ev) this.zoneFor(playerId).combat.pushEvent(e); if (res.mut) this.persistPlayer(res.p); return res.mut;
   }
   handleChestAction(playerId: string, req: Parameters<CombatWorld["handleChestRequest"]>[1]): void { const p = this.playersById.get(playerId); if (p) { this.zoneFor(playerId).combat.handleChestRequest(p, req); this.persistPlayer(p); } }
-  handleHubMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; const zc = p ? this.zoneFor(playerId).cache : null; return p && zc ? this.dispatchZoneMsg(playerId, { mut: this.hubs.handleMessage({ msg, player: p, cache: zc, events: ev, getAffinity: (id) => this.city.mysteries.getAffinity(p.accountId, id), findNearbyNpc: (role) => this.city.npcs.findNearbyNpc({ zoneId: zc.zoneId, x: p.x, y: p.y, role, maxDist: 4.5 }) }), ev, p }) : false; }
+  handleHubMessage(playerId: string, msg: ClientMessage): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; const zc = p ? this.zoneFor(playerId).cache : null; return p && zc ? this.dispatchZoneMsg(playerId, { mut: this.hubs.handleMessage({ msg, player: p, cache: zc, events: ev, getAffinity: (id) => this.city.mysteries.getAffinity(p.accountId, id), findNearbyNpc: (role) => this.city.npcs.findNearbyNpc({ zoneId: zc.zoneId, x: p.x, y: p.y, role, maxDist: 4.5, requireInShop: role === "merchant" || role === "blacksmith" }) }), ev, p }) : false; }
   handleCityMessage(playerId: string, msg: ClientMessage, isAdmin?: boolean): boolean { const p = this.playersById.get(playerId); const ev: WorldEvent[] = []; return p ? this.dispatchZoneMsg(playerId, { mut: this.city.handleMessage({ msg, player: p, events: ev, isAdmin }), ev, p }) : false; }
   drainFogDeltas(playerId: string): FogChunkDelta[] { const p = this.playersById.get(playerId); return p ? p.pendingFogDeltas.splice(0) : []; }
   fullFogDeltas(playerId: string): FogChunkDelta[] { const p = this.playersById.get(playerId); if (!p) return []; p.pendingFogDeltas.splice(0); return exportAllFogDeltas(p.fog); }

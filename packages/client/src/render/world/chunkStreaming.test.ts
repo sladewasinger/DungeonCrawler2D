@@ -156,4 +156,35 @@ describe("Cliff strip optimization & ChunkRenderer streaming budget", () => {
     expect(shouldRunLightingComposite(true, 0.5)).toBe(true);
     expect(shouldRunLightingComposite(false, 0)).toBe(true);
   });
+
+  it("unmounts all Floor 1 town chunks and re-mounts Floor 2 chunks when floorNumber changes", () => {
+    withMockCanvas(() => {
+      const cache = new WorldChunkCache(1337, { zoneId: "overworld", floorNumber: 1 });
+      const props = new Proxy({}, { get: (_t, prop) => (prop === "cityByKind" ? {} : undefined) }) as PropTextureSet;
+      const renderer = new ChunkRenderer(makeLayers(), { terrain: makeFakeAtlas(), props });
+      const mounted = (renderer as unknown as { mounted: Map<string, { floor: number }> }).mounted;
+      vi.spyOn(renderer as unknown as { mountChunk: (...args: unknown[]) => void }, "mountChunk").mockImplementation(
+        (c: unknown, loc: unknown) => {
+          const item = loc as { key: string; cx: number; cy: number };
+          mounted.set(item.key, {
+            floor: (c as WorldChunkCache).getFloorNumber(),
+            key: item.key, cx: item.cx, cy: item.cy, revision: 0,
+            ground: { mesh: { visible: true }, dispose: () => {} },
+            grassSprites: [], ysortSprites: [], canopySprites: [], animatedProps: [],
+            propSprites: new Map(), casters: [], lights: [],
+          } as unknown as { floor: number });
+        },
+      );
+
+      renderer.syncVisibleChunks(cache, { x: 0, y: 0, radius: 1 });
+      expect(mounted.get(chunkKey(0, 0))?.floor).toBe(1);
+      expect(mounted.get(chunkKey(-1, -1))?.floor).toBe(1);
+
+      cache.setFloorNumber(2);
+      renderer.syncVisibleChunks(cache, { x: 0, y: 0, radius: 1 });
+      expect(mounted.size).toBe(9);
+      expect(mounted.get(chunkKey(0, 0))?.floor).toBe(2);
+      expect(mounted.get(chunkKey(-1, -1))?.floor).toBe(2);
+    });
+  });
 });

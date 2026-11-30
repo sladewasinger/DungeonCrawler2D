@@ -5,6 +5,7 @@ import {
 } from "@dc2d/engine";
 import { WebSocket } from "ws";
 import { TICK_RATE, type WorldSim } from "../sim/worldSim.js";
+import { restrictionClosePayload } from "../sim/admin/accountRestrictions.js";
 import { executeAdminSlashCommand } from "../sim/admin/adminSlashCommands.js";
 import { attemptAdminAuth, type AdminAuthConfig } from "./adminAuth.js";
 import { buildHubMessageHandlers, buildHubSnapshotExtras } from "./hubSessionSync.js";
@@ -211,12 +212,29 @@ function evictExistingSocket(clients: Map<WebSocket, ClientSession>, playerId: s
   }
 }
 
+function authenticateHelloOrReject(opts: {
+  readonly msg: Extract<ClientMessage, { t: "hello" }>;
+  readonly ws: WebSocket;
+  readonly sim: WorldSim;
+  readonly cleanup: () => void;
+}) {
+  const preRestricted = opts.msg.accountId ? opts.sim.restrictions.getActive(opts.msg.accountId) : null;
+  const auth = preRestricted ? null : opts.sim.authenticateSession({ accountId: opts.msg.accountId, resumeToken: opts.msg.resumeToken });
+  const restricted = preRestricted ?? (auth ? opts.sim.restrictions.getActive(auth.accountId) : null);
+  if (!restricted) return auth;
+  const close = restrictionClosePayload(restricted);
+  opts.ws.close?.(close.code, close.reason);
+  opts.cleanup();
+  return null;
+}
+
 export function completeHelloHandshake(opts: {
   readonly msg: Extract<ClientMessage, { t: "hello" }>;
   readonly ws: WebSocket; readonly sim: WorldSim; readonly clients: Map<WebSocket, ClientSession>;
   readonly authConfig: AdminAuthConfig; readonly clientIp: string | undefined; readonly cleanup: () => void;
-}): ClientSession {
-  const auth = opts.sim.authenticateSession({ accountId: opts.msg.accountId, resumeToken: opts.msg.resumeToken });
+}): ClientSession | null {
+  const auth = authenticateHelloOrReject(opts);
+  if (!auth) return null;
   const playerId = opts.sim.addPlayer(opts.msg.name, opts.msg.appearance ?? DEFAULT_APPEARANCE, {
     accountId: auth.accountId, tokenHash: auth.tokenHash, onEvict: (oldPid) => evictExistingSocket(opts.clients, oldPid),
   });

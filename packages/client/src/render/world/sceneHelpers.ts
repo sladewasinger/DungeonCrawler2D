@@ -1,7 +1,7 @@
 /** Pure spatial audio probe helpers and event-to-gore builders for WorldScene. */
 import {
   ELEVATION_LIFT_TILES, GroundKind, TILE_PX, WorldChunkCache,
-  type PlayerSnapshot, type PointLightSpec, type WorldEntitySnapshot, type WorldEvent,
+  type CityNpcSnapshot, type PlayerSnapshot, type PointLightSpec, type WorldEntitySnapshot, type WorldEvent,
 } from "@dc2d/engine";
 import { resolveFacingDir } from "../character/characterTypes.js";
 
@@ -254,4 +254,8 @@ export function estimateManagedTextureStats(
     estimatedTextureBytes += Math.max(0, (tex.pixelWidth ?? 0) * (tex.pixelHeight ?? 0) * 4);
   }
   return { activeTextureCount, estimatedTextureBytes };
+}
+
+export function visibleCityNpcsForFrame(opts: { readonly cache: WorldChunkCache; readonly cityNpcs?: readonly CityNpcSnapshot[] | undefined }): readonly CityNpcSnapshot[] {
+  return opts.cache.zoneId === "overworld" && opts.cache.getFloorNumber() !== 1 ? [] : (opts.cityNpcs ?? []);
 }

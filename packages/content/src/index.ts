@@ -46,6 +46,7 @@ export type { QualityPresetId, QualityPresetSpec } from "./world/palettes.js";
 export { ACTIVE_OUTLINE_STYLE, TARGET_OUTLINE_WORLD_PX, outlineTexelsForScale } from "./world/outlineConfig.js";
 export type { OutlineStyleSpec } from "./world/outlineConfig.js";
 export * from "./city/npcRoster.js";
+export * from "./city/shopRules.js";
 export * from "./city/dialogueTrees.js";
 export * from "./city/cityMysteries.js";
 export * from "./city/citySecrets.js";

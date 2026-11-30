@@ -17,7 +17,7 @@ Production splits static asset delivery from the stateful 20 Hz multiplayer simu
 - [`packages/game-server/Dockerfile`](../packages/game-server/Dockerfile): Multi-stage `node:22-alpine` build bundling `@dc2d/game-server` into `/app/main.cjs` and running as non-root `node` via `su-exec` so `SIGTERM`/`SIGINT` reach Node directly.
 - [`.dockerignore`](../.dockerignore): Keeps remote Fly Docker build uploads minimal by excluding client assets, tests, `infra/`, and `node_modules`.
 - [`packages/game-server/src/main.ts`](../packages/game-server/src/main.ts): Handles `SIGINT` / `SIGTERM` to flush world persistence (`server.close()` -> `sim.savePersistenceNow()`) before Fly stops a machine on redeploy.
-- [`.github/workflows/deploy-production.yml`](../.github/workflows/deploy-production.yml): Automatically switches between Fly.io and the legacy AWS EC2 SSM server path based on whether `FLY_API_TOKEN` is present.
+- [`.github/workflows/deploy-production.yml`](../.github/workflows/deploy-production.yml): Builds and verifies the workspace, deploys `@dc2d/game-server` to Fly.io (`flyctl deploy --remote-only`), and publishes the static client to AWS S3 + CloudFront.
 - [`tools/smoke-production.mjs`](../tools/smoke-production.mjs): Verifies both the CloudFront HTML page and the configured WebSocket (`GAME_WS_URL`) endpoint after deploy.
 
 ---
@@ -131,13 +131,9 @@ Run from the repository root (`C:\repos\DungeonCrawler2D`):
    - **Name:** `FLY_API_TOKEN`
    - **Value:** Paste the **entire** output from `fly tokens create deploy`, **including the `FlyV1 ` prefix**.
 
-3. **How CI resolves the endpoint automatically:**
-   - The `Resolve deploy target` step in [`.github/workflows/deploy-production.yml`](../.github/workflows/deploy-production.yml) checks `secrets.FLY_API_TOKEN != ''` via step `env:` (GitHub Actions disallows `secrets.*` directly inside `if:` expressions).
-   - When `FLY_API_TOKEN` is set:
-     - `VITE_GAME_WS_URL` (client build) and `GAME_WS_URL` (smoke test) automatically default to `wss://ws.dungeoncrawl2d.austinwasinger.com/ws`.
-     - CI deploys `@dc2d/game-server` with `flyctl deploy --remote-only` and skips the legacy EC2 SSM server steps.
-     - Optional: set **Repository variable** `VITE_GAME_WS_URL` in GitHub Actions to override the WebSocket URL without editing YAML.
-   - When `FLY_API_TOKEN` is empty/unset: CI falls back to the legacy AWS EC2 bundle + SSM restart flow.
+3. **How CI resolves the endpoint:**
+   - The `Resolve WebSocket URL` step in [`.github/workflows/deploy-production.yml`](../.github/workflows/deploy-production.yml) defaults `VITE_GAME_WS_URL` (client build) and `GAME_WS_URL` (smoke test) to `wss://ws.dungeoncrawl2d.austinwasinger.com/ws`.
+   - Optional: set **Repository variable** `VITE_GAME_WS_URL` in GitHub Actions to override the WebSocket URL without editing YAML.
 
 ---
 
@@ -163,7 +159,3 @@ fly tokens list                                    # Inspect active deploy token
 $env:GAME_WS_URL = "wss://ws.dungeoncrawl2d.austinwasinger.com/ws"
 node tools/smoke-production.mjs https://dungeoncrawl2d.austinwasinger.com
 ```
-
-### Retiring the legacy AWS EC2 instance (optional)
-
-Once Fly.io has run cleanly and any desired state from `/var/lib/dungeoncrawler2d/players.json` is migrated, the EC2 instance / EIP / Backup resources in [`infra/main.tf`](../infra/main.tf) can be removed while keeping S3, CloudFront, ACM, and the GitHub OIDC role for the static frontend.

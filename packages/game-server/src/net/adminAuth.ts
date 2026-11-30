@@ -46,6 +46,10 @@ function isIpLocked(ip: string | undefined, nowMs: number): boolean {
   return true;
 }
 
+export function isAdminIpLocked(ip: string | undefined): boolean {
+  return isIpLocked(ip, Date.now());
+}
+
 function evictOverflowLockouts(): void {
   while (ipFailureState.size >= 2048) {
     const oldest = ipFailureState.keys().next().value;

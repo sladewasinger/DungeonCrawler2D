@@ -187,14 +187,14 @@ export class TitleScreen {
     const buildSha = typeof __BUILD_SHA__ !== "undefined" ? __BUILD_SHA__ : "dev";
     const ver = domNode("span");
     ver.textContent = `v${appVer} (${buildSha})`;
-    foot.append(ver, makeResetWorldButton(() => this.opts.onResetLocalWorld?.()));
+    foot.append(ver);
     if (isLocalhostOrigin()) {
       const links = domNode(TAG_DIV, "ow-title-links");
       links.append(
         makeFooterLink("Asset Sandbox", "/?sandbox=1", "_self"),
         makeFooterLink("Sound Studio", "/sound-studio.html", "_blank"),
       );
-      foot.append(links);
+      foot.append(makeResetWorldButton(() => this.opts.onResetLocalWorld?.()), links);
     }
     return foot;
   }

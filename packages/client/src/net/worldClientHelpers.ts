@@ -7,6 +7,9 @@ import {
   type WorldChunkCache, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { normalizeDirection } from "./worldPrediction.js";
+import type { ClientRestrictionState } from "./socket/clientRestriction.js";
+
+export type { ClientRestrictionState };
 
 const ACTION_FLAG_KEYS = [
   "jump", "attack", "attackHold", "bowDraw", "bowRelease", "block", "dodge", "crouch", "throwPebble", "interact",
@@ -52,6 +55,7 @@ export interface WorldViewState {
   readonly bossHud?: BossHudSnapshot | undefined;
   readonly selfAdmin?: boolean | undefined; readonly pingMs?: number | null | undefined;
   readonly onlinePlayers: number;
+  readonly restriction?: ClientRestrictionState | null | undefined;
 }
 
 export interface InputSendState {

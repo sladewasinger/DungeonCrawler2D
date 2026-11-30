@@ -6,7 +6,7 @@ import {
   type WorldChestSnapshot, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot,
 } from "@dc2d/engine";
 import { Application, Container } from "pixi.js";
-import { normalizeViewportZoomToPref, resolveScreenZoomSpec, scalePrefZoomToViewport, stepViewportZoom } from "../../ui/settings/cameraZoom.js";
+import { normalizeViewportZoomToPref, resolveScreenZoomSpec, sanitizeCameraZoom, scalePrefZoomToViewport, stepViewportZoom } from "../../ui/settings/cameraZoom.js";
 import { defaultQualityPreset } from "../../ui/settings/settingsPrefs.js";
 import { CombatVfxLayer } from "../combat/combatVfx.js";
 import type { CritterAudioSpecies } from "../../audio/creatures/synthAnimalSfx.js";
@@ -41,7 +41,7 @@ import {
 } from "./sceneCamera.js";
 import {
   applyWorldEventsBatch, bindSceneContextAndViewport, buildSceneFxSinks, collectActorParticleEmitters,
-  collectWaterActors, estimateManagedTextureStats, nearestCampfireDist, nearestWaterDist, type SceneAudioDistances,
+  collectWaterActors, estimateManagedTextureStats, nearestCampfireDist, nearestWaterDist, visibleCityNpcsForFrame, type SceneAudioDistances,
 } from "./sceneHelpers.js";
 export type { SceneAudioDistances } from "./sceneHelpers.js";
 export interface SceneFrameInput {
@@ -90,7 +90,7 @@ export class WorldScene {
   private camX = 0.5; private camY = 0.5;
   private cameraInitialized = false; private lastCameraZoneId: string | null = null;
   private shakeMag = 0; private shakeTime = 0;
-  private zoom: number = 4.0; private dialogueFocus: { readonly x: number; readonly y: number } | null = null;
+  private zoomPref: number = 4.0; private dialogueFocus: { readonly x: number; readonly y: number } | null = null;
   private dialogueZoomMult = 1;
   private canvasRect = { left: 0, top: 0, width: 1, height: 1 };
   private readonly unbindViewportSync: () => void;
@@ -143,7 +143,7 @@ export class WorldScene {
     this.gore.setQualityBudget({ maxDecals: preset.maxGoreDecals, maxGoreParticles: preset.maxGoreParticles });
   }
   qualityPreset(): QualityPresetId { return this.qualityId; }
-  currentZoom(): number { return this.zoom; }
+  currentZoom(): number { return scalePrefZoomToViewport(this.zoomPref, resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height)); }
   getDiagnosticState() {
     const tex = estimateManagedTextureStats("managedTextures" in this.app.renderer.texture ? this.app.renderer.texture : {});
     return { canvasWidth: this.app.screen.width, canvasHeight: this.app.screen.height, chunkCount: this.chunks.mountedCount(), shaderErrors: this.shaderErrors, webglContextLost: this.webglContextLost, ...tex };
@@ -152,7 +152,6 @@ export class WorldScene {
   hasActivePrompt(): boolean { return this.pickups.hasActivePrompt(); }
   activeInteractPrompt() { return this.pickups.activeInteractPrompt(); }
   hitsActivePromptTarget(world: { readonly x: number; readonly y: number }): boolean { return this.pickups.hitsActivePromptTarget(world); }
-  isHoveringInteractable(): boolean { return this.pickups.isHoveringInteractable(); }
   triggerCritterReaction(opts: { readonly species: CritterAudioSpecies; readonly x: number; readonly y: number; readonly elevation: number }): void { this.critterFx.spawnReaction(opts); }
   triggerDoorKnockFx(opts: { readonly x: number; readonly y: number; readonly elevation: number }): void { this.interactionFx.spawnDoorKnock(opts.x, opts.y, opts.elevation); }
   triggerDoorTransitionFx(opts: { readonly x: number; readonly y: number; readonly elevation: number }): void { this.interactionFx.spawnDoorPuff(opts.x, opts.y, opts.elevation); }
@@ -162,12 +161,12 @@ export class WorldScene {
   triggerUseCompleteFx(opts: { readonly x: number; readonly y: number; readonly elevation: number; readonly accent?: number }): void { this.interactionFx.spawnUseComplete(opts); }
   setLocalItemUseAnim(playerId: string, anim: { readonly kind: "bandage" | "eat" | "drink"; readonly progress: number } | null): void { this.chunks.findPlayerView(playerId)?.setItemUsePose(anim); }
   zoomBaseline(): number { return resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height).baseline; }
-  normalizedZoomPref(): number { return normalizeViewportZoomToPref(this.zoom, resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height)); }
-  setZoom(zoom: number): void { if (!this.dialogueFocus) this.zoom = scalePrefZoomToViewport(zoom, resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height)); }
-  adjustZoom(factor: number): void { if (!this.dialogueFocus) this.zoom = stepViewportZoom(this.zoom, factor, resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height)); }
+  normalizedZoomPref(): number { return this.zoomPref; }
+  setZoom(zoom: number): void { if (!this.dialogueFocus) this.zoomPref = sanitizeCameraZoom(zoom); }
+  adjustZoom(factor: number): void { if (this.dialogueFocus) return; const spec = resolveScreenZoomSpec(this.app.screen.width, this.app.screen.height); this.zoomPref = normalizeViewportZoomToPref(stepViewportZoom(this.currentZoom(), factor, spec), spec); }
   setDialogueFocus(target: { readonly x: number; readonly y: number } | null): void { this.dialogueFocus = target; }
-  screenToWorldTile(clientX: number, clientY: number) { return projectScreenToWorldTile({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { x: clientX, y: clientY }); }
-  worldTileToScreen(wx: number, wy: number, elev = 0) { return projectWorldTileToScreen({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult }, { wx, wy, elevPx: elev * ELEVATION_LIFT_PX }); }
+  screenToWorldTile(clientX: number, clientY: number) { return projectScreenToWorldTile({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.currentZoom() * this.dialogueZoomMult }, { x: clientX, y: clientY }); }
+  worldTileToScreen(wx: number, wy: number, elev = 0) { return projectWorldTileToScreen({ screenW: this.app.screen.width, screenH: this.app.screen.height, rect: this.canvasRect, camX: this.camX, camY: this.camY, zoom: this.currentZoom() * this.dialogueZoomMult }, { wx, wy, elevPx: elev * ELEVATION_LIFT_PX }); }
   dispose(): void { this.unbindViewportSync(); }
   warmTownAndGpu(cache: WorldChunkCache, onProgress?: (ratio: number) => void): Promise<boolean> { return warmTownChunksAndGpu({ app: this.app, chunks: this.chunks, cache, onProgress }); }
   uploadCharacterTextures(): Promise<void> { return uploadCharacterTexturesGpu(this.app); }
@@ -177,12 +176,12 @@ export class WorldScene {
     const local = input.players.find((p) => p.id === input.localPlayerId) ?? input.players[0];
     this.syncEvents(input, local);
     const simDt = this.vfx.consumeHitstop(input.dt) ? input.dt * CAMERA_TUNING.hitstopTimeScale : input.dt;
-    const targetDlgMult = this.dialogueFocus ? Math.max(1.85, 7.6 / Math.max(2, this.zoom)) : 1;
+    const targetDlgMult = this.dialogueFocus ? Math.max(1.85, 7.6 / Math.max(2, this.currentZoom())) : 1;
     this.dialogueZoomMult += (targetDlgMult - this.dialogueZoomMult) * Math.min(1, input.dt * 7.5);
     this.followTarget(local, input.dt, input.cache.zoneId);
     this.syncCameraContainers();
     this.chunks.syncVisibleChunks(input.cache, { x: this.camX, y: this.camY, radius: preset.chunkRadius });
-    const z = this.zoom * this.dialogueZoomMult;
+    const z = this.currentZoom() * this.dialogueZoomMult;
     const halfX = (this.app.screen.width * 0.5) / (z * TILE_PX); const halfY = (this.app.screen.height * 0.5) / (z * TILE_PX);
     const viewBounds = { minX: this.camX - halfX, maxX: this.camX + halfX, minY: this.camY - halfY, maxY: this.camY + halfY };
     const { lights, campfires, casters } = this.chunks.syncPlayersAndAtmosphere({
@@ -190,7 +189,7 @@ export class WorldScene {
       viewBounds, timeSec: input.timeSec, dayPhase: input.dayPhase, dt: input.dt,
       camPx: { x: this.camX * TILE_PX, y: this.camY * TILE_PX },
     });
-    this.cityNpcs.sync({ ysortLayer: this.ysortLayer, cache: input.cache, npcs: input.cityNpcs ?? [], timeSec: input.timeSec, viewBounds });
+    this.cityNpcs.sync({ ysortLayer: this.ysortLayer, cache: input.cache, npcs: visibleCityNpcsForFrame(input), timeSec: input.timeSec, viewBounds });
     this.ambientLife.sync({ ysortLayer: this.ysortLayer, cache: input.cache, localPlayer: local, timeSec: input.timeSec, inTown: input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1 });
     this.renderEffectsAndLighting({ input, local, simDt, lights, campfires, casters, preset });
     this.zoneCurtain.step({ zoneKey: input.cache.zoneId ?? "overworld", w: this.app.screen.width, h: this.app.screen.height, dt: input.dt });
@@ -204,9 +203,9 @@ export class WorldScene {
     readonly casters: ReturnType<ChunkRenderer["syncPlayersAndAtmosphere"]>["casters"]; readonly preset: (typeof QUALITY_PRESETS)[QualityPresetId];
   }): void {
     const { input, local, simDt, lights, campfires, casters, preset } = opts;
-    const z = this.zoom * this.dialogueZoomMult;
+    const z = this.currentZoom() * this.dialogueZoomMult;
     const cursorWorld = input.cursorClient ? this.screenToWorldTile(input.cursorClient.x, input.cursorClient.y) : undefined;
-    this.pickups.sync({ chests: input.chests ?? [], groundLoot: input.groundLoot ?? [], local, cache: input.cache, cityNpcs: input.cityNpcs, cityProgress: input.cityProgress, projectWorld: (wx, wy, elev) => this.worldTileToScreen(wx, wy, elev), cursorWorld, suppressPrompt: input.ghostEnabled === false, timeSec: input.timeSec });
+    this.pickups.sync({ chests: input.chests ?? [], groundLoot: input.groundLoot ?? [], local, cache: input.cache, cityNpcs: visibleCityNpcsForFrame(input), cityProgress: input.cityProgress, projectWorld: (wx, wy, elev) => this.worldTileToScreen(wx, wy, elev), cursorWorld, suppressPrompt: input.ghostEnabled === false, timeSec: input.timeSec });
     this.hubNpcs.sync(input.cache, local);
     this.placementGhost.sync({ heldItem: local?.heldItem, player: local, cache: input.cache, cursorWorld, visible: input.ghostEnabled !== false });
     const dayNight = sampleDayNight(input.dayPhase);
@@ -255,5 +254,5 @@ export class WorldScene {
     const next = stepCameraFollow({ local, dt, camX: this.camX, camY: this.camY, shakeMag: this.shakeMag, shakeTime: this.shakeTime, followLerpRate: CAMERA_TUNING.followLerpRate, dialogueFocus: this.dialogueFocus });
     this.camX = next.camX; this.camY = next.camY; this.shakeMag = next.shakeMag; this.shakeTime = next.shakeTime;
   }
-  private syncCameraContainers(): void { syncWorldCameraContainers({ app: this.app, filterHosts: this.filterHosts, cameras: this.cameras, camX: this.camX, camY: this.camY, zoom: this.zoom * this.dialogueZoomMult, shakeMag: this.shakeMag, shakeTime: this.shakeTime }); }
+  private syncCameraContainers(): void { syncWorldCameraContainers({ app: this.app, filterHosts: this.filterHosts, cameras: this.cameras, camX: this.camX, camY: this.camY, zoom: this.currentZoom() * this.dialogueZoomMult, shakeMag: this.shakeMag, shakeTime: this.shakeTime }); }
 }

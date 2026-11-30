@@ -176,7 +176,7 @@ function drawHavenholdOverlays(opts: {
   readonly ctx: CanvasRenderingContext2D; readonly cache: WorldChunkCache;
   readonly localX: number; readonly localY: number; readonly zoom: number; readonly mapPx: number;
 }): void {
-  if ((opts.cache.zoneId ?? "overworld") !== "overworld") return;
+  if ((opts.cache.zoneId ?? "overworld") !== "overworld" || opts.cache.getFloorNumber() !== 1) return;
   const center = opts.mapPx * 0.5;
   for (const gate of CITY_GATES) {
     const px = center + (gate.x - opts.localX) * opts.zoom;
@@ -202,12 +202,17 @@ export function drawMapPins(opts: {
   drawRevealedBeacons({ ...opts, beacons: opts.discovery?.revealedBeacons ?? [] });
 }
 
-function formatCompassBiomeHint(worldSeed: number, x: number, y: number): string {
-  if (isInHavenholdCity(x, y)) return `Newbury · ${Math.round(Math.hypot(x, y))}m`;
-  const biome = sampleMacroBiome(worldSeed, x, y);
+function formatCompassBiomeHint(opts: {
+  readonly worldSeed: number;
+  readonly floorNumber: number;
+  readonly x: number;
+  readonly y: number;
+}): string {
+  if (opts.floorNumber === 1 && isInHavenholdCity(opts.x, opts.y)) return `Newbury · ${Math.round(Math.hypot(opts.x, opts.y))}m`;
+  const biome = sampleMacroBiome(opts.worldSeed, opts.x, opts.y);
   const entry = getBiomeEntry(biome);
-  const tier = computeDangerTier(biome, x, y);
-  const dist = Math.round(Math.hypot(x, y));
+  const tier = computeDangerTier(biome, opts.x, opts.y);
+  const dist = Math.round(Math.hypot(opts.x, opts.y));
   return `${entry.displayName} · T${ROMAN[tier] ?? tier} · ${dist}m`;
 }
 
@@ -226,16 +231,17 @@ export function formatLocationCompassHint(cache: WorldChunkCache, x: number, y: 
     }
     return "Interior";
   }
-  return formatCompassBiomeHint(cache.worldSeed, x, y);
+  return formatCompassBiomeHint({ worldSeed: cache.worldSeed, floorNumber: cache.getFloorNumber(), x, y });
 }
 
 export function formatMapFooterSummary(opts: {
   readonly worldSeed: number;
+  readonly floorNumber?: number | undefined;
   readonly x: number;
   readonly y: number;
   readonly discovery?: DiscoveryStateSnapshot | undefined;
 }): string {
   const uniqueKinds = new Set<PoiKind>((opts.discovery?.discoveredPoiKinds ?? []) as PoiKind[]);
-  const hint = formatCompassBiomeHint(opts.worldSeed, opts.x, opts.y);
+  const hint = formatCompassBiomeHint({ worldSeed: opts.worldSeed, floorNumber: opts.floorNumber ?? 1, x: opts.x, y: opts.y });
   return `${uniqueKinds.size}/${TOTAL_POI_TYPES} Landmarks · ${hint}`;
 }

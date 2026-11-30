@@ -64,6 +64,10 @@ function createWsProxy(port: string) {
       ws: true,
       changeOrigin: true,
     },
+    "/api/admin": {
+      target: `http://127.0.0.1:${port}`,
+      changeOrigin: true,
+    },
   };
 }
 
@@ -96,6 +100,7 @@ function buildPluginList() {
 function resolveRollupInputs(command: string) {
   return {
     main: resolve(clientRoot, "index.html"),
+    admin: resolve(clientRoot, "admin.html"),
     ...(command === "serve" || process.env.VITE_INCLUDE_DEV_TOOLS === "1"
       ? {
         soundStudio: resolve(clientRoot, "sound-studio.html"),

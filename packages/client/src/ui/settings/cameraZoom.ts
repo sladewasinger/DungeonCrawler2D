@@ -64,11 +64,11 @@ export function resolveScreenZoomSpec(screenW: number, screenH: number): Viewpor
 }
 
 export function scalePrefZoomToViewport(prefZoom: number, spec: ViewportZoomSpec): number {
-  return clampViewportZoom((sanitizeCameraZoom(prefZoom) / BASE_CAMERA_ZOOM) * spec.desktopBase, spec);
+  return clampViewportZoom((sanitizeCameraZoom(prefZoom) / BASE_CAMERA_ZOOM) * spec.baseline, spec);
 }
 
 export function normalizeViewportZoomToPref(internalZoom: number, spec: ViewportZoomSpec): number {
-  return (internalZoom / Math.max(1, spec.desktopBase)) * BASE_CAMERA_ZOOM;
+  return (internalZoom / Math.max(0.25, spec.baseline)) * BASE_CAMERA_ZOOM;
 }
 
 export function toRelativeZoom(internalZoom: number, baseline = BASE_CAMERA_ZOOM): number {

@@ -4,6 +4,7 @@ import { ClientMessageSchema, PROTOCOL_VERSION, type ClientMessage } from "@dc2d
 import { WebSocket, WebSocketServer } from "ws";
 import { TICK_RATE, WorldSim } from "../sim/worldSim.js";
 import { resolveAdminAuthConfig, type AdminAuthConfig } from "./adminAuth.js";
+import { handleAdminHttpRequest } from "./adminHttp.js";
 import {
   HANDSHAKE_TIMEOUT_MS, IpConnectionLimiter, MAX_WS_PAYLOAD_BYTES,
   PacketRateLimiter, extractClientIp, isAllowedOriginVerify, isAllowedWsOrigin, parseWorldSeed,
@@ -80,6 +81,34 @@ function createBoundWss(httpServer: ReturnType<typeof createServer>, limiter: Ip
   });
 }
 
+function kickAccountSocket(opts: {
+  readonly clients: Map<WebSocket, ClientSession>;
+  readonly accountId: string;
+  readonly code?: number | undefined;
+  readonly reason?: string | undefined;
+}): boolean {
+  for (const [ws, session] of opts.clients) {
+    if (session.accountId !== opts.accountId) continue;
+    ws.close?.(opts.code ?? 4008, opts.reason ?? "Kicked by admin");
+    return true;
+  }
+  return false;
+}
+
+function createGameHttpServer(opts: {
+  readonly sim: WorldSim;
+  readonly authConfig: AdminAuthConfig;
+  readonly clients: Map<WebSocket, ClientSession>;
+}): ReturnType<typeof createServer> {
+  const kickByAccountId = (accountId: string, code?: number, reason?: string): boolean =>
+    kickAccountSocket({ clients: opts.clients, accountId, code, reason });
+  return createServer((req, res) => {
+    if (!handleAdminHttpRequest({ req, res, sim: opts.sim, authConfig: opts.authConfig, kickByAccountId })) {
+      handleHealthRequest(req, res);
+    }
+  });
+}
+
 export async function startGameServer(
   options: {
     readonly port?: number; readonly worldSeed?: number; readonly savePath?: string | undefined;
@@ -89,10 +118,10 @@ export async function startGameServer(
   const { port, host, worldSeed, savePath, floorDurationSec, hardcore } = resolveServerConfig(options);
   const authConfig = options.adminAuth ?? resolveAdminAuthConfig();
   const sim = new WorldSim(worldSeed, { persistencePath: savePath, floorDurationSec, hardcore });
-  const httpServer = createServer(handleHealthRequest);
+  const clients = new Map<WebSocket, ClientSession>();
+  const httpServer = createGameHttpServer({ sim, authConfig, clients });
   const limiter = new IpConnectionLimiter();
   const wss = createBoundWss(httpServer, limiter);
-  const clients = new Map<WebSocket, ClientSession>();
   wss.on("connection", (ws, req) => {
     const ip = extractClientIp(req);
     if (!limiter.tryAcquire(ip)) { ws.close(1013, "Server busy"); return; }

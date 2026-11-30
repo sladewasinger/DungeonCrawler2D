@@ -63,3 +63,6 @@ export { COLLAPSE_PHASES, MASTERY_KINDS } from "./progression.js";
 export type { BossPhaseAttackSpec, BossSpec, CollapsePhase, MasteryDef, MasteryKind, PerkDef, PerkModifierSpec } from "./progression.js";
 export { F_BP, F_HP, F_LP, W_SAW, W_SIN, W_SQR, W_TRI } from "./audio.js";
 export type { AudioFilterKind, VoiceWaveform } from "./audio.js";
+export type {
+  AdminMaintenanceAction, AdminPlayerSummary, AdminRestrictionSummary, AdminStatusSnapshot,
+} from "./admin.js";

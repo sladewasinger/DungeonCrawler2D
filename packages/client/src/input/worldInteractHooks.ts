@@ -214,7 +214,7 @@ export function mountSettingsForUi(opts: {
 }): SettingsMenu {
   const { host, scene, client, audio, toolbar, hud, onReturnToTitle, onResetExtra, onCrouchMode, onOpenChange } = opts;
   const settings = new SettingsMenu(host, {
-    audio, isLocalDebug: isLocalDebugOrigin(), initialQuality: scene.qualityPreset(), initialZoom: scene.currentZoom(),
+    audio, isLocalDebug: isLocalDebugOrigin(), initialQuality: scene.qualityPreset(), initialZoom: scene.normalizedZoomPref(),
     onSetQuality: (q) => scene.setQualityPreset(q), onSetGoreLevel: (lvl) => scene.setGoreLevel(lvl),
     onZoom: (f) => { scene.adjustZoom(f); return scene.normalizedZoomPref(); },
     onToggleCharacter: () => { hud.toggleCharacter(); audio.playUi("open"); }, onRespawn: () => { client.respawn(); audio.playUi("open"); },
@@ -248,7 +248,6 @@ export function createClientInputHooks(opts: {
     onToggleMap: () => { modals.toggle("minimap"); audio.playUi("open"); }, onToggleCodex: () => { modals.toggle("codex"); audio.playUi("open"); },
     onToggleDiscoveryIndex: () => { modals.toggle("discoveryIndex"); audio.playUi("open"); },
     onInteract: () => onInteractWorld(),
-    onTryHoverInteract: () => { if (modals.isAnyOpen() || !scene.isHoveringInteractable()) return false; onInteractWorld(); return true; },
     onDismantle: () => handleWorldDismantle({ client, audio }),
     onRotateGhost: () => { scene.cyclePlacementRotation(); audio.playUi("click"); }, onPlaceGhost: () => handlePlaceGhost({ scene, client, discovery, audio }),
     onOpenChat: () => modals.open("chat"), onWorldTap: (cx, cy) => tryTapWorldInteract({ clientX: cx, clientY: cy, scene, client, hud, discovery, audio, onInteractWorld }),

@@ -10,7 +10,7 @@ import {
 const OVERWORLD_ZONE_ID = "overworld";
 import { findCitySecretNear } from "../../net/offline/offlineCity.js";
 import {
-  findNearestDismantleableProp, pickTownFlavorCandidate, sealedVaultHint, type TownLockedDoorMatch,
+  findNearestDismantleableProp, npcInteractRadiusTiles, pickTownFlavorCandidate, sealedVaultHint, type TownLockedDoorMatch,
 } from "./townInteractHelpers.js";
 export { findNearestDismantleableProp, sealedVaultHint };
 import type { TownReadableDef } from "@dc2d/content";
@@ -91,7 +91,6 @@ function chestLabel(chest: WorldChestSnapshot): string {
   return `[E] Open ${name}`;
 }
 
-const CITY_NPC_INTERACT_RADIUS = 1.25;
 const DOOR_INTERACT_RADIUS = 1.15;
 const FORAGE_INTERACT_RADIUS = 1.15;
 const PROP_INTERACT_RADIUS = 1.35;
@@ -133,6 +132,7 @@ function buildSecretWorldPos(cache: WorldChunkCache, sid: string, local: PlayerS
 }
 
 function findSecretPrompt(cache: WorldChunkCache, local: PlayerSnapshot, progress?: CityProgressSnapshot | undefined): WorldPromptResult | null {
+  if (cache.zoneId === OVERWORLD_ZONE_ID && cache.getFloorNumber() !== 1) return null;
   const sid = findCitySecretNear(cache.zoneId, local.x, local.y);
   if (!sid || progress?.discoveredSecrets.includes(sid)) return null;
   if (cache.zoneId === OVERWORLD_ZONE_ID && !isOverworldSecretBackedByProp(sid)) return null;
@@ -140,6 +140,7 @@ function findSecretPrompt(cache: WorldChunkCache, local: PlayerSnapshot, progres
 }
 
 function findOverworldDoorPrompt(cache: WorldChunkCache, local: PlayerSnapshot): ScoredPrompt | null {
+  if (cache.getFloorNumber() !== 1) return null;
   let best: ScoredPrompt | null = null;
   for (const d of getActiveCityHeroDoors()) {
     const dist = Math.hypot(d.doorX - local.x, d.doorY - local.y);
@@ -163,7 +164,7 @@ function findDoorPrompt(cache: WorldChunkCache, local: PlayerSnapshot): ScoredPr
 function buildNpcCandidate(n: CityNpcSnapshot, opts: { readonly cache: WorldChunkCache; readonly local: PlayerSnapshot; readonly touch?: boolean | undefined }): ScoredPrompt | null {
   if (n.zoneId !== opts.cache.zoneId) return null;
   const dist = Math.hypot(n.x - opts.local.x, n.y - opts.local.y);
-  if (dist >= CITY_NPC_INTERACT_RADIUS) return null;
+  if (dist >= npcInteractRadiusTiles(n.id, n.zoneId)) return null;
   const elevation = opts.cache.tileAt(Math.floor(n.x), Math.floor(n.y)).elevation;
   return {
     prompt: { label: opts.touch ? "TALK" : `Press [E] to talk with ${n.name}`, locked: false, kind: "city-npc", cityNpc: n, worldPos: { x: n.x, y: n.y, elevation } },

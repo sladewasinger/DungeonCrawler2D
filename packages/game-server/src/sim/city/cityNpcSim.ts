@@ -1,8 +1,25 @@
 /** Living animated 3D City NPC simulation with A* street pathing, job dwell schedules & avoidance [REQ-P14-24][REQ-P14-27]. */
+import { isNpcInOwnShop } from "@dc2d/content";
 import {
   createSimulatedCityNpcMap, faceNpcToward, stepSimulatedCityNpcs, toCityNpcSnapshot,
   type CityNpcSnapshot, type SimulatedCityNpc,
 } from "@dc2d/engine";
+
+interface NearbyNpcQuery {
+  readonly zoneId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly role?: string | undefined;
+  readonly maxDist?: number | undefined;
+  readonly requireInShop?: boolean | undefined;
+}
+
+function matchesNearbyNpc(npc: SimulatedCityNpc, opts: NearbyNpcQuery): boolean {
+  if (npc.zoneId !== opts.zoneId) return false;
+  if (opts.role && npc.def.role !== opts.role) return false;
+  if (opts.requireInShop && !isNpcInOwnShop(npc.def, npc.zoneId)) return false;
+  return Math.hypot(npc.x - opts.x, npc.y - opts.y) <= (opts.maxDist ?? 4.0);
+}
 
 export class CityNpcSim {
   private readonly npcs: Map<string, SimulatedCityNpc>;
@@ -53,20 +70,14 @@ export class CityNpcSim {
     return out;
   }
 
-  findNearbyNpc(opts: {
-    readonly zoneId: string;
-    readonly x: number;
-    readonly y: number;
-    readonly role?: string | undefined;
-    readonly maxDist?: number | undefined;
-  }): CityNpcSnapshot | null {
-    const maxDist = opts.maxDist ?? 4.0;
+  isNpcInOwnShop(npcId: string): boolean {
+    const npc = this.npcs.get(npcId);
+    return npc ? isNpcInOwnShop(npc.def, npc.zoneId) : false;
+  }
+
+  findNearbyNpc(opts: NearbyNpcQuery): CityNpcSnapshot | null {
     for (const npc of this.npcs.values()) {
-      if (npc.zoneId !== opts.zoneId) continue;
-      if (opts.role && npc.def.role !== opts.role) continue;
-      if (Math.hypot(npc.x - opts.x, npc.y - opts.y) <= maxDist) {
-        return toCityNpcSnapshot(npc, 0);
-      }
+      if (matchesNearbyNpc(npc, opts)) return toCityNpcSnapshot(npc, 0);
     }
     return null;
   }

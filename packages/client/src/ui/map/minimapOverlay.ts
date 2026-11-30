@@ -114,7 +114,7 @@ export class MinimapOverlay {
     const tx0 = Math.floor(local.x); const ty0 = Math.floor(local.y);
     if (!wasHidden && this.skipFrame(opts, { tx0, ty0, nowMs })) return;
     this.lastDrawMs = nowMs;
-    const summary = formatMapFooterSummary({ worldSeed: opts.cache.worldSeed, x: local.x, y: local.y, discovery: opts.discovery });
+    const summary = formatMapFooterSummary({ worldSeed: opts.cache.worldSeed, floorNumber: opts.cache.getFloorNumber(), x: local.x, y: local.y, discovery: opts.discovery });
     this.coordsEl.textContent = `${summary} · (${tx0}, ${ty0})`;
     this.refreshTerrainLayer(opts.cache, tx0, ty0);
     const ctx = this.canvas.getContext("2d");

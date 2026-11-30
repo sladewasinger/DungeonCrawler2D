@@ -15,7 +15,6 @@ export interface InputCallbacks {
   readonly onToggleCodex?: () => void;
   readonly onToggleDiscoveryIndex?: () => void;
   readonly onInteract?: () => void;
-  readonly onTryHoverInteract?: () => boolean;
   readonly onDismantle?: () => void;
   readonly onRotateGhost?: () => void;
   readonly onPlaceGhost?: () => boolean;

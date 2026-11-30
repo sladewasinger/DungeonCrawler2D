@@ -207,7 +207,6 @@ export class InputController {
   }
 
   private tryBeginPrimaryAction(): boolean {
-    if (this.callbacks.onTryHoverInteract?.()) return true;
     return this.hasPlaceable && Boolean(this.callbacks.onPlaceGhost?.());
   }
 

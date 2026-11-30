@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS players (
   json TEXT NOT NULL,
   updated_at_ms INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS account_restrictions (
+  account_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  expires_at_ms INTEGER,
+  created_at_ms INTEGER NOT NULL
+);
 `;
 
 /** Ensures SQLite WAL pragmas, tables, and schema_migrations row are initialized. */

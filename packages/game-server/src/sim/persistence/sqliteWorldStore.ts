@@ -5,6 +5,11 @@ import { DatabaseSync } from "node:sqlite";
 import type { PersistedPlayerRecord, PersistedWorldFile } from "../survival/persistenceStore.js";
 import { sanitizeLoadedWorld } from "../survival/persistenceStore.js";
 import { applySqliteMigrations } from "./sqliteSchema.js";
+import {
+  deleteRestrictionFromDb, loadRestrictionsFromDb, upsertRestrictionInDb, type AccountRestriction,
+} from "./restrictionStoreHelper.js";
+
+export type { AccountRestriction };
 
 function resolvePaths(rawPath?: string | undefined): { readonly dbPath: string; readonly legacyJsonPath: string } | null {
   if (!rawPath || rawPath === "none") return null;
@@ -187,6 +192,38 @@ export class SqliteWorldStore {
       db.exec("DELETE FROM world_meta; DELETE FROM depleted_props; DELETE FROM structures; DELETE FROM bed_bindings; DELETE FROM chests; DELETE FROM lit_braziers; DELETE FROM players;");
     });
     this.dirty = false;
+  }
+
+  deletePlayerProfile(accountId: string): void {
+    const db = this.ensureDb();
+    if (!db) return;
+    runTx(db, () => {
+      db.prepare("DELETE FROM players WHERE account_id = ?").run(accountId);
+      db.prepare("DELETE FROM bed_bindings WHERE account_id = ?").run(accountId);
+    });
+  }
+
+  deleteAllPlayers(): void {
+    const db = this.ensureDb();
+    if (!db) return;
+    runTx(db, () => {
+      db.exec("DELETE FROM players; DELETE FROM bed_bindings;");
+    });
+  }
+
+  loadAccountRestrictions(): AccountRestriction[] {
+    const db = this.ensureDb();
+    return db ? loadRestrictionsFromDb(db) : [];
+  }
+
+  saveAccountRestriction(entry: AccountRestriction): void {
+    const db = this.ensureDb();
+    if (db) upsertRestrictionInDb(db, entry);
+  }
+
+  deleteAccountRestriction(accountId: string): void {
+    const db = this.ensureDb();
+    if (db) deleteRestrictionFromDb(db, accountId);
   }
 
   maybeFlush(nowMs: number, buildSnapshot: () => PersistedWorldFile): void {

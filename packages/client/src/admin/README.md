@@ -15,3 +15,9 @@ Chrome DevTools console utilities exposed on `window.admin`:
 - `admin.clearWebs()` — Clears nearby cobwebs and releases any silk cocoon.
 - `admin.time(phaseOrPreset, paused?)` — Jumps and optionally pauses the world Day/Night clock (`dawn`, `day`, `golden`, `dusk`, `night`, or `0..1`).
 - `admin.state()` — Returns a compact summary of the local player's vitals/debuffs, `isAdmin` status, and active entity/web counts.
+
+## Standalone Admin Maintenance Page (`/admin.html`)
+
+Built into production (`packages/client/admin.html` + `src/admin/adminPage/`):
+- **Token-gated login**: Prompts for `ADMIN_TOKEN` (stored in `sessionStorage` only after `GET /api/admin/status` succeeds; auto-clears on `401`/`429`).
+- **Maintenance controls**: Floor switching/reset to Floor 1, SQLite flush, structure/depleted cleanup, day/night controls, per-player spawn teleport/kick (5-minute temp ban)/ban/unban/reset (with banned accounts always listed for unbanning), and two-click confirmed full world/player resets.

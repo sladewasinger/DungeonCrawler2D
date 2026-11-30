@@ -1,9 +1,11 @@
 /** Walk-away auto-close & giftable-slot filter unit tests [REQ-P14-31][REQ-P14-32]. */
-import { getCityNpcDef } from "@dc2d/content";
+import { getCityNpcDef, isNpcInOwnShop, isShopDialogueAction } from "@dc2d/content";
 import { describe, expect, it, vi } from "vitest";
 import { buildDialogueChoiceEntries, DialogueChoiceController } from "./dialogueChoiceList.js";
 import { isDialogueOutOfRange, pickGiftableSlot } from "./dialogueModal.js";
 import { splitDialogueIntoChunks } from "./dialogueTextChunks.js";
+
+const Z_TAVERN = "interior:tavern";
 
 describe("DialogueModal playability [REQ-P14-31][REQ-P14-32]", () => {
   it("detects walk-away distance and zone transitions cleanly", () => {
@@ -16,7 +18,7 @@ describe("DialogueModal playability [REQ-P14-31][REQ-P14-32]", () => {
     })).toBe(true);
 
     expect(isDialogueOutOfRange({
-      zoneId: "interior:tavern", anchorZoneId: "overworld", playerPos: { x: 6.5, y: 10.5 }, targetPos: { x: 6.5, y: 10.5 },
+      zoneId: Z_TAVERN, anchorZoneId: "overworld", playerPos: { x: 6.5, y: 10.5 }, targetPos: { x: 6.5, y: 10.5 },
     })).toBe(true);
   });
 
@@ -103,5 +105,24 @@ describe("DialogueModal playability [REQ-P14-31][REQ-P14-32]", () => {
     } finally {
       globalThis.document = origDoc;
     }
+  });
+
+  it("allows shopkeeper sales only when inside their own shop", () => {
+    const bramwell = getCityNpcDef("smith-bramwell")!;
+    const barnaby = getCityNpcDef("barkeep-barnaby")!;
+    const sera = getCityNpcDef("npc-sera")!;
+    expect(isShopDialogueAction("openBlacksmith")).toBe(true);
+    expect(isShopDialogueAction("townService")).toBe(true);
+    expect(isShopDialogueAction("close")).toBe(false);
+
+    expect(isNpcInOwnShop(bramwell, "interior:blacksmith")).toBe(true);
+    expect(isNpcInOwnShop(bramwell, "overworld")).toBe(false);
+    expect(isNpcInOwnShop(bramwell, Z_TAVERN)).toBe(false);
+
+    expect(isNpcInOwnShop(barnaby, Z_TAVERN)).toBe(true);
+    expect(isNpcInOwnShop(barnaby, "overworld")).toBe(false);
+
+    expect(isNpcInOwnShop(sera, "overworld")).toBe(true);
+    expect(isNpcInOwnShop(sera, Z_TAVERN)).toBe(false);
   });
 });

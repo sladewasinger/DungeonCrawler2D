@@ -17,6 +17,7 @@ import { CityMysteryTracker, type AccountMysteryState } from "./mysteryTracker.j
 import { buyFromStreetVendor } from "./vendors/streetVendors.js";
 
 const NOTICE = "hubNotice" as const;
+const BARKEEP_ID = "barkeep-barnaby" as const;
 
 export interface PersistedCityProgress extends AccountMysteryState, AccountHousingState {
   readonly jobs?: PersistedTownJobRecord | undefined;
@@ -98,7 +99,13 @@ export class CityCoordinator {
       events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: res.message });
       return res.ok;
     }
-    if (action === "townService" && payload) return this.applyTownService({ serviceId: payload, player, events });
+    if (action === "townService" && payload) {
+      if (!this.npcs.isNpcInOwnShop(npcId)) {
+        events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Shop is closed away from their post" });
+        return false;
+      }
+      return this.applyTownService({ serviceId: payload, player, events });
+    }
     if (action === "buyVendor" && payload) {
       const res = buyFromStreetVendor({ vendorId: payload, dayPhase: 0.5, player });
       events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: res.message });
@@ -148,9 +155,13 @@ export class CityCoordinator {
 
   private buyTavernItem(opts: { readonly player: SimPlayer; readonly offerId: string; readonly count: number; readonly events: WorldEvent[] }): boolean {
     const { player, offerId, count, events } = opts;
+    if (!this.npcs.isNpcInOwnShop(BARKEEP_ID)) {
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Barnaby only serves inside The Rusty Flagon" });
+      return false;
+    }
     const offer = findTavernOffer(offerId);
     if (!offer) return false;
-    const aff = this.mysteries.getAffinity(player.accountId, "barkeep-barnaby");
+    const aff = this.mysteries.getAffinity(player.accountId, BARKEEP_ID);
     const cost = applyAffinityDiscount(offer.goldCost, aff) * Math.max(1, count);
     if (player.gold < cost) {
       events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Not enough Gold" });
@@ -197,6 +208,10 @@ export class CityCoordinator {
   }
 
   private restAtTavern(player: SimPlayer, events: WorldEvent[]): boolean {
+    if (!this.npcs.isNpcInOwnShop(BARKEEP_ID)) {
+      events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Barnaby only serves inside The Rusty Flagon" });
+      return false;
+    }
     if (player.gold < TAVERN_REST_COST) {
       events.push({ kind: NOTICE, x: player.x, y: player.y, actorId: player.id, label: "Need 5 Gold for Hearth Rest" });
       return false;
