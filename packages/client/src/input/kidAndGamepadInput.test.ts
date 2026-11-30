@@ -101,4 +101,46 @@ describe("Milestone 2 Kid Mode, Cursor, Lantern Socket & Facing Prompts", () => 
       globalThis.document = origDoc;
     }
   });
+
+  it("clears stuck touch pointerId on visibilitychange hidden so mobile resume movement keeps working", () => {
+    const winListeners = new Map<string, ((ev: unknown) => void)[]>();
+    const docListeners = new Map<string, ((ev: unknown) => void)[]>();
+    const fakeDoc = {
+      hidden: false,
+      documentElement: { dataset: {} as Record<string, string> },
+      addEventListener: (k: string, cb: (ev: unknown) => void) => { docListeners.set(k, [...(docListeners.get(k) ?? []), cb]); },
+      createElement: () => ({ className: "", style: {}, dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, append() {}, appendChild() {}, addEventListener() {} }),
+    };
+    const fakeWin = {
+      addEventListener: (k: string, cb: (ev: unknown) => void) => { winListeners.set(k, [...(winListeners.get(k) ?? []), cb]); },
+      removeEventListener() {},
+      matchMedia: () => ({ matches: true }),
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+      clearTimeout: globalThis.clearTimeout.bind(globalThis),
+    };
+    const origWin = globalThis.window;
+    const origDoc = globalThis.document;
+    globalThis.window = fakeWin as unknown as Window & typeof globalThis;
+    globalThis.document = fakeDoc as unknown as Document;
+    try {
+      const hostListeners = new Map<string, (ev: unknown) => void>();
+      const host = { append() {}, addEventListener: (k: string, cb: (ev: unknown) => void) => hostListeners.set(k, cb) } as unknown as HTMLElement;
+      const ctrl = new InputController(host, {
+        onToggleTorch: () => {}, onZoom: () => {}, onSelectHotbar: () => {},
+        onToggleInventory: () => {}, onToggleCharacter: () => {}, onClosePanels: () => {},
+      });
+      const touchDown = hostListeners.get("pointerdown")!;
+      const touchMove = hostListeners.get("pointermove")!;
+      touchDown({ pointerType: "touch", pointerId: 7, clientX: 100, clientY: 100, target: { closest: () => null } });
+      fakeDoc.hidden = true;
+      for (const cb of docListeners.get("visibilitychange") ?? []) cb({});
+      fakeDoc.hidden = false;
+      touchDown({ pointerType: "touch", pointerId: 8, clientX: 100, clientY: 100, target: { closest: () => null } });
+      touchMove({ pointerType: "touch", pointerId: 8, clientX: 146, clientY: 100, target: { closest: () => null } });
+      expect(ctrl.movement().x).toBeGreaterThan(0.8);
+    } finally {
+      globalThis.window = origWin;
+      globalThis.document = origDoc;
+    }
+  });
 });
