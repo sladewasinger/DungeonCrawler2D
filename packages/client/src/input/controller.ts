@@ -139,6 +139,8 @@ export class InputController {
     });
     window.addEventListener("keyup", (e) => this.handleKeyUp(e.code));
     window.addEventListener("blur", () => this.resetHeldInputs());
+    window.addEventListener("pagehide", () => this.resetHeldInputs());
+    if (typeof document !== "undefined") document.addEventListener?.("visibilitychange", () => { if (document.hidden) this.resetHeldInputs(); });
   }
 
   private handleKeyUp(code: string): void {
@@ -195,8 +197,8 @@ export class InputController {
     host.addEventListener("contextmenu", (e) => { if (this.enabled && !isUiTarget(e.target)) e.preventDefault(); });
     host.addEventListener("pointerdown", (e) => { if (!this.enabled) return; this.startTouch(e); this.onMouseDown(e); });
     host.addEventListener("pointermove", (e) => { this.moveTouch(e); this.trackMouseAim(e); });
-    host.addEventListener("pointerup", (e) => { this.endTouch(e, true, callbacks); this.onMouseUp(e); });
-    host.addEventListener("pointercancel", (e) => { this.endTouch(e, false, callbacks); this.onMouseUp(e); });
+    window.addEventListener("pointerup", (e) => { this.endTouch(e, true, callbacks); this.onMouseUp(e); });
+    window.addEventListener("pointercancel", (e) => { this.endTouch(e, false, callbacks); this.onMouseUp(e); });
   }
 
   private handleWindowPointerDown(e: PointerEvent): void {

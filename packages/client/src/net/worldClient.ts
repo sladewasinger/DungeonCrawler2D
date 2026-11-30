@@ -107,14 +107,15 @@ export class WorldClient {
   private dropSocket(reason: string): void { clearAllManagedTimers(this.timers); closeSocketSafely(this.ws, reason); this.ws = null; }
   reconnectNow(): void {
     if (this.mode === "idle" && !this.shouldReconnect) { this.connect(); return; }
-    this.resetConnFlags(false); this.dropSocket("reconnect now"); this.mode = "connecting"; this.openSocket(this.wsUrl);
+    this.resetConnFlags(false); this.dropSocket("reconnect now"); this.resetStreamState(false);
+    this.mode = "connecting"; this.openSocket(this.wsUrl);
   }
   disconnect(): void {
     this.resetConnFlags(true); this.dropSocket("client disconnect"); this.localPlayerId = "local"; this.remotePlayers = [];
     this.remoteSmoother.setTargets([], "local"); this.resetStreamState(true); this.mode = "idle";
   }
   private handleResume(): void {
-    if (this.manualDisconnect || !this.shouldReconnect) return;
+    if (this.manualDisconnect || !this.shouldReconnect || this.ws?.readyState === WebSocket.CONNECTING) return;
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) { this.reconnectNow(); return; }
     scheduleClientResumeProbe({
       timers: this.timers, probeMs: RESUME_PROBE_MS, sendPing: (t0) => this.send({ t: "ping", t0 }),
@@ -161,6 +162,7 @@ export class WorldClient {
   }
   private applyWelcome(msg: Extract<ServerMessage, { t: "welcome" }>): void {
     clearAllManagedTimers(this.timers); this.mode = "server"; this.reconnectAttempt = 0; this.pingTimerSec = 0;
+    this.seq = 0; this.actionSeq = 0; this.sendState = INITIAL_INPUT_SEND_STATE;
     const w = applyWelcomeState({ msg, localPlayer: this.localPlayer, saveToken: writeStoredAuthToken, existingCache: this.cache });
     this.localPlayerId = w.playerId; this.localPlayer = w.localPlayer; this.gates = w.gates; this.cache = w.cache;
     this.dayPhase = w.dayPhase; this.dayPaused = w.dayPaused; resetClientHubState(this.hub, msg.worldSeed); this.send({ t: "ping", t0: performance.now() });
