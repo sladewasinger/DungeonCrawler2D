@@ -1,4 +1,5 @@
 /** Client boot entry: mounts PixiJS v8 shader scene, Web Audio engine, networking, input, and HUD. */
+import "pixi.js/unsafe-eval";
 import { getItemDef, isShieldItem } from "@dc2d/content";
 import type { PlayerSnapshot } from "@dc2d/engine";
 import { installAdminConsole } from "./admin/adminConsole.js";

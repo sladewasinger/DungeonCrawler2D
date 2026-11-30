@@ -88,7 +88,7 @@ resource "aws_cloudfront_response_headers_policy" "frontend_security" {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "media-src 'self' blob:",
-        "connect-src 'self' wss://ws.${var.domain_name}",
+        "connect-src 'self' data: blob: https://ws.${var.domain_name} wss://ws.${var.domain_name}",
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",
