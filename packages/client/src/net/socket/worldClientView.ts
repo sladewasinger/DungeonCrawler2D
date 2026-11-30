@@ -10,7 +10,8 @@ import type { ClientHubState } from "../hubClientBridge.js";
 const MODE_SERVER = "server";
 import type { LocalSwingTracker } from "../localSwingTracker.js";
 import type { RemotePlayerSmoother } from "../remoteInterp.js";
-import { nextReconnectDelayMs, resetDisconnectedPlayer, type ConnectionMode, type InputSendState, type StepInputFrame, type WorldViewState } from "../worldClientHelpers.js";
+import { nextReconnectDelayMs, resetDisconnectedPlayer, type ClientRestrictionState, type ConnectionMode, type InputSendState, type StepInputFrame, type WorldViewState } from "../worldClientHelpers.js";
+import type { SocketCloseInfo } from "./clientRestriction.js";
 import { applyChestTakeAll, applyChestTransfer } from "../clientInventory.js";
 import {
   applyServerSnapshotMessage, attachWorldWebSocket, buildPlayersForSnapshot, createIdleGates, mutateChestEntry,
@@ -28,6 +29,7 @@ export function buildClientViewSnapshot(opts: {
   readonly events: readonly WorldEvent[]; readonly chatMessages: readonly ChatEntry[];
   readonly discovery: DiscoveryStateSnapshot | undefined; readonly hub: ClientHubState;
   readonly selfAdmin: boolean; readonly pingMs: number | null; readonly onlinePlayers: number;
+  readonly restriction?: ClientRestrictionState | null | undefined;
 }): WorldViewState {
   const players = buildPlayersForSnapshot({
     isServer: opts.mode === MODE_SERVER, remotePlayers: opts.remotePlayers, localPlayer: opts.localPlayer,
@@ -46,6 +48,7 @@ export function buildClientViewSnapshot(opts: {
     zoneId: opts.hub.zoneId, cityNpcs: opts.hub.cityNpcs, cityProgress: opts.hub.cityProgress,
     floorState: opts.hub.floor.floorState, selfProgression: opts.hub.floor.progression, bossHud: opts.hub.floor.bossHud,
     selfAdmin: opts.selfAdmin, pingMs: opts.pingMs, onlinePlayers: opts.onlinePlayers,
+    ...(opts.restriction ? { restriction: opts.restriction } : {}),
   };
 }
 
@@ -114,7 +117,7 @@ export function openManagedClientSocket(opts: {
   readonly isCurrent: (ws: WebSocket) => boolean;
   readonly getHelloCtx: () => { readonly player: PlayerSnapshot; readonly auth: { readonly accountId: string; readonly resumeToken: string } | null };
   readonly onMessage: (raw: string) => void;
-  readonly onDrop: () => void;
+  readonly onDrop: (info?: SocketCloseInfo) => void;
   readonly onHandshakeTimeout: (ws: WebSocket) => void;
   readonly timers: Record<TimerSlotKey, number | null>;
   readonly timeoutMs: number;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASE_CAMERA_ZOOM, clampViewportZoom, formatRelativeZoom, resolveViewportZoomSpec,
-  sanitizeCameraZoom, stepViewportZoom, toRelativeZoom,
+  BASE_CAMERA_ZOOM, clampViewportZoom, formatRelativeZoom, normalizeViewportZoomToPref,
+  resolveViewportZoomSpec, sanitizeCameraZoom, scalePrefZoomToViewport, stepViewportZoom, toRelativeZoom,
 } from "./cameraZoom.js";
 
 describe("cameraZoom", () => {
@@ -32,5 +32,24 @@ describe("cameraZoom", () => {
     expect(clampViewportZoom(0.1, mob)).toBeCloseTo(mob.minZoom, 2);
     expect(sanitizeCameraZoom(undefined)).toBe(BASE_CAMERA_ZOOM);
     expect(sanitizeCameraZoom(Number.NaN)).toBe(BASE_CAMERA_ZOOM);
+  });
+
+  it("keeps zoom percentage invariant across window resizes for any chosen zoom preference", () => {
+    const sizes = [
+      { width: 800, height: 600, coarsePointer: false },
+      { width: 1280, height: 720, coarsePointer: false },
+      { width: 1920, height: 1080, coarsePointer: false },
+      { width: 2560, height: 1440, coarsePointer: false },
+      { width: 3840, height: 2160, coarsePointer: false },
+    ] as const;
+
+    for (const [pref, expectedPct] of [[3.0, "75%"], [4.0, "100%"], [5.0, "125%"]] as const) {
+      for (const size of sizes) {
+        const spec = resolveViewportZoomSpec(size);
+        const internal = scalePrefZoomToViewport(pref, spec);
+        expect(formatRelativeZoom(internal, spec.baseline)).toBe(expectedPct);
+        expect(normalizeViewportZoomToPref(internal, spec)).toBeCloseTo(pref, 4);
+      }
+    }
   });
 });

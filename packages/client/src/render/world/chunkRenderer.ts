@@ -59,8 +59,10 @@ export class ChunkRenderer {
     for (const entry of Array.from(this.mounted.values())) this.unmountChunk(entry);
   }
 
+  private zoneCacheKey(cache: WorldChunkCache): string { return `${cache.worldSeed}:${cache.zoneId ?? "overworld"}:${cache.getFloorNumber()}`; }
+
   warmChunk(cache: WorldChunkCache, cx: number, cy: number): boolean {
-    const zKey = `${cache.worldSeed}:${cache.zoneId ?? "overworld"}`;
+    const zKey = this.zoneCacheKey(cache);
     if (zKey !== this.activeZoneKey) { this.activeZoneKey = zKey; this.clearAllChunks(); }
     const key = chunkKey(cx, cy);
     const prev = this.mounted.get(key);
@@ -77,7 +79,7 @@ export class ChunkRenderer {
     cache: WorldChunkCache,
     focus: { readonly x: number; readonly y: number; readonly radius: number; readonly immediate?: boolean | undefined },
   ): void {
-    const zKey = `${cache.worldSeed}:${cache.zoneId ?? "overworld"}`;
+    const zKey = this.zoneCacheKey(cache);
     if (zKey !== this.activeZoneKey) { this.activeZoneKey = zKey; this.clearAllChunks(); }
     const centerCx = worldToChunkCoord(Math.floor(focus.x));
     const centerCy = worldToChunkCoord(Math.floor(focus.y));

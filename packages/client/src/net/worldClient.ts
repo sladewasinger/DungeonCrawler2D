@@ -1,28 +1,16 @@
 /** Authoritative multiplayer WebSocket client with auto-reconnect, lifecycle probes, and input throttling. */
 import { AI_TUNING, WorldChunkCache, wrapDayPhase, type ArmorSlotKey, type CharacterAppearance, type ChatEntry, type ClientMessage, type DiscoveryStateSnapshot, type DropItemRequest, type EntityKind, type GroundLootSnapshot, type InventorySnapshot, type PlayerSnapshot, type ProjectileSnapshot, type ServerMessage, type WorldChestSnapshot, type WorldEntitySnapshot, type WorldEvent, type WorldWebSnapshot } from "@dc2d/engine";
 import { loadCharacterPrefs, readStoredAuthToken, writeStoredAuthToken } from "./characterPrefs.js";
-import {
-  applyCraftRecipe, applyEquipArmor, applyMoveSlot, applySelectHotbar, applyUnequipArmor,
-  createStarterInventorySnapshot, findNearestChest, heldItemForInventory,
-} from "./clientInventory.js";
+import { applyCraftRecipe, applyEquipArmor, applyMoveSlot, applySelectHotbar, applyUnequipArmor, createStarterInventorySnapshot, findNearestChest, heldItemForInventory } from "./clientInventory.js";
 import { LocalSwingTracker } from "./localSwingTracker.js";
-import {
-  createClientHubState, createHubActionClient, resetClientHubState, tryOfflineAdminMutation,
-  type ClientHubState, type HubActionClient,
-} from "./hubClientBridge.js";
+import { createClientHubState, createHubActionClient, resetClientHubState, tryOfflineAdminMutation, type ClientHubState, type HubActionClient } from "./hubClientBridge.js";
 import { OfflineWorldController, type OfflineStateSlice } from "./offline/offlineWorldController.js";
 import { RemotePlayerSmoother } from "./remoteInterp.js";
-import { INITIAL_INPUT_SEND_STATE, bindPageLifecycle, closeSocketSafely, prepareAdminDispatch, smoothPingRtt, type AdminSendRequest, type ConnectionMode, type InputSendState, type StepInputFrame, type WorldViewState } from "./worldClientHelpers.js";
+import { INITIAL_INPUT_SEND_STATE, bindPageLifecycle, closeSocketSafely, prepareAdminDispatch, smoothPingRtt, type AdminSendRequest, type ClientRestrictionState, type ConnectionMode, type InputSendState, type StepInputFrame, type WorldViewState } from "./worldClientHelpers.js";
+import { parseRestrictionCloseEvent, type SocketCloseInfo } from "./socket/clientRestriction.js";
 import { createIdleGates, parseServerMessage, type StepLoopMutable } from "./socket/worldClientSocket.js";
-import {
-  dispatchCharacterAppearance, dispatchChatAction, dispatchChestTakeAllAction,
-  dispatchChestTransferAction, dispatchDropAction, dispatchUseItemAction,
-} from "./socket/worldClientOps.js";
-import {
-  applyClientStructureAction, applyWelcomeState, buildClientViewSnapshot, buildDisconnectedStreamReset, clearAllManagedTimers,
-  clearManagedTimer, dispatchSnapshotToTarget, openManagedClientSocket, runStepWorldClientFrame,
-  scheduleClientReconnect, scheduleClientResumeProbe, type TimerSlotKey,
-} from "./socket/worldClientView.js";
+import { dispatchCharacterAppearance, dispatchChatAction, dispatchChestTakeAllAction, dispatchChestTransferAction, dispatchDropAction, dispatchUseItemAction } from "./socket/worldClientOps.js";
+import { applyClientStructureAction, applyWelcomeState, buildClientViewSnapshot, buildDisconnectedStreamReset, clearAllManagedTimers, clearManagedTimer, dispatchSnapshotToTarget, openManagedClientSocket, runStepWorldClientFrame, scheduleClientReconnect, scheduleClientResumeProbe, type TimerSlotKey } from "./socket/worldClientView.js";
 import { createDefaultPlayer, defaultWsUrl } from "./worldPrediction.js";
 
 export type { ConnectionMode, StepInputFrame, WorldViewState } from "./worldClientHelpers.js";
@@ -65,6 +53,7 @@ export class WorldClient {
   private shouldReconnect = false;
   private manualDisconnect = false;
   private reconnectAttempt = 0;
+  private restriction: ClientRestrictionState | null = null;
   private lastServerMsgAtMs = 0;
   private readonly timers: Record<TimerSlotKey, number | null> = { connect: null, reconnect: null, probe: null };
   private sendState: InputSendState = INITIAL_INPUT_SEND_STATE;
@@ -107,20 +96,21 @@ export class WorldClient {
     if (this.mode === "server") { this.pendingServerReset = false; this.send({ t: "admin", action: "resetWorld", seq: this.nextSeq() }); return; }
     this.pendingServerReset = true;
   }
+  private resetConnFlags(manual: boolean): void {
+    this.restriction = null; this.manualDisconnect = manual; this.shouldReconnect = !manual; this.reconnectAttempt = 0;
+  }
   connect(): void {
     if (this.ws || this.mode === "connecting") return;
-    this.shouldReconnect = true; this.manualDisconnect = false; clearManagedTimer(this.timers, "reconnect");
+    this.restriction = null; this.shouldReconnect = true; this.manualDisconnect = false; clearManagedTimer(this.timers, "reconnect");
     this.mode = this.reconnectAttempt > 0 ? "reconnecting" : "connecting"; this.openSocket(this.wsUrl);
   }
   private dropSocket(reason: string): void { clearAllManagedTimers(this.timers); closeSocketSafely(this.ws, reason); this.ws = null; }
   reconnectNow(): void {
     if (this.mode === "idle" && !this.shouldReconnect) { this.connect(); return; }
-    this.manualDisconnect = false; this.shouldReconnect = true; this.reconnectAttempt = 0;
-    this.dropSocket("reconnect now"); this.mode = "connecting"; this.openSocket(this.wsUrl);
+    this.resetConnFlags(false); this.dropSocket("reconnect now"); this.mode = "connecting"; this.openSocket(this.wsUrl);
   }
   disconnect(): void {
-    this.manualDisconnect = true; this.shouldReconnect = false; this.reconnectAttempt = 0;
-    this.dropSocket("client disconnect"); this.localPlayerId = "local"; this.remotePlayers = [];
+    this.resetConnFlags(true); this.dropSocket("client disconnect"); this.localPlayerId = "local"; this.remotePlayers = [];
     this.remoteSmoother.setTargets([], "local"); this.resetStreamState(true); this.mode = "idle";
   }
   private handleResume(): void {
@@ -134,7 +124,7 @@ export class WorldClient {
   private openSocket(url: string): void {
     const ws = openManagedClientSocket({
       url, isCurrent: (s) => this.ws === s, getHelloCtx: () => ({ player: this.localPlayer, auth: readStoredAuthToken() }),
-      onMessage: (raw) => this.handleMessage(raw), onDrop: () => this.handleSocketDrop(),
+      onMessage: (raw) => this.handleMessage(raw), onDrop: (info) => this.handleSocketDrop(info),
       onHandshakeTimeout: (s) => { if (this.ws === s && this.mode !== "server") this.handleSocketDrop(); },
       timers: this.timers, timeoutMs: HANDSHAKE_TIMEOUT_MS,
     });
@@ -146,7 +136,9 @@ export class WorldClient {
     this.selfAdmin = r.selfAdmin; this.onlinePlayers = r.onlinePlayers; this.pingMs = r.pingMs; this.pingTimerSec = r.pingTimerSec;
     this.sendState = r.sendState; this.localPlayer = r.localPlayer;
   }
-  private handleSocketDrop(): void {
+  private handleSocketDrop(info?: SocketCloseInfo): void {
+    const restricted = parseRestrictionCloseEvent(info);
+    if (restricted) { this.disconnect(); this.restriction = restricted; return; }
     this.dropSocket("drop"); this.resetStreamState(false);
     const retry = !this.manualDisconnect && this.shouldReconnect;
     this.mode = retry ? "reconnecting" : "idle";
@@ -244,7 +236,7 @@ export class WorldClient {
   }
   snapshot(): WorldViewState {
     const events = this.queuedEvents; this.queuedEvents = []; const chatMessages = this.queuedChat; this.queuedChat = [];
-    return buildClientViewSnapshot({ mode: this.mode, reconnectAttempt: this.reconnectAttempt, dayPhase: this.dayPhase, dayPaused: this.dayPaused, cache: this.cache, remotePlayers: this.remotePlayers, localPlayer: this.localPlayer, localPlayerId: this.localPlayerId, inventory: this.inventory, swing: this.swing, smoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, chests: this.chests, groundLoot: this.groundLoot, webs: this.webs, events, chatMessages, discovery: this.discovery, hub: this.hub, selfAdmin: this.selfAdmin, pingMs: this.pingMs, onlinePlayers: this.onlinePlayers });
+    return buildClientViewSnapshot({ mode: this.mode, reconnectAttempt: this.reconnectAttempt, dayPhase: this.dayPhase, dayPaused: this.dayPaused, cache: this.cache, remotePlayers: this.remotePlayers, localPlayer: this.localPlayer, localPlayerId: this.localPlayerId, inventory: this.inventory, swing: this.swing, smoother: this.remoteSmoother, projectiles: this.projectiles, entities: this.entities, chests: this.chests, groundLoot: this.groundLoot, webs: this.webs, events, chatMessages, discovery: this.discovery, hub: this.hub, selfAdmin: this.selfAdmin, pingMs: this.pingMs, onlinePlayers: this.onlinePlayers, restriction: this.restriction });
   }
   private nextSeq(): number { return this.mode === "server" ? ++this.actionSeq : 0; }
   private armInvSeq(): number { const seq = this.nextSeq(); if (seq > 0) this.gates.inv = { pendingSeq: seq, atMs: performance.now() }; return seq; }

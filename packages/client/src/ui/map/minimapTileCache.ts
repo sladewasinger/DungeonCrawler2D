@@ -72,7 +72,7 @@ export class MinimapTileCache {
   acquireChunk(cache: WorldChunkCache, cx: number, cy: number): HTMLCanvasElement {
     const rev = cache.chunkRevision(cx, cy);
     const zone = cache.zoneId ?? "overworld";
-    const key = `${cache.worldSeed}:${zone}:${cx}:${cy}:${rev}`;
+    const key = `${cache.worldSeed}:${zone}:${cache.getFloorNumber()}:${cx}:${cy}:${rev}`;
     const existing = this.chunks.get(key);
     if (existing) {
       this.chunks.delete(key);

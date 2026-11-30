@@ -2,7 +2,7 @@
 
 Declarative Pass 2 catalogs for the fortified Havenhold Sanctuary City:
 
-- `npcRoster.ts` & `extraTownNpcs.ts`: `30` named 3D animated NPCs (`CITY_NPC_ROSTER`) with day/night schedules, `PlayerSprite` appearances, Animalese voice profiles, and favorite gifts.
+- `npcRoster.ts`, `extraTownNpcs.ts`, & `shopRules.ts`: `30` named 3D animated NPCs (`CITY_NPC_ROSTER`) with day/night schedules, `PlayerSprite` appearances, Animalese voice profiles, favorite gifts, and shared shopkeeper duty-zone rules (`isShopDialogueAction`, `isNpcInOwnShop`, `isInteriorShopOwnerInShop`).
 - `dialogueTrees.ts` & [`dialogue/README.md`](dialogue/README.md): Per-NPC branching dialogue trees, first-person topics, anti-self-gossip pools, affinity tier lines, and UI service handoffs.
 - `interactions/townReadables.ts` — see [`interactions/README.md`](interactions/README.md): `42` Havenhold world readables & daily rotating notice board posts.
 - `cityMysteries.ts`: `5` multi-stage Havenhold City Mysteries (`CITY_MYSTERIES`) with Gold, item, and affinity rewards.

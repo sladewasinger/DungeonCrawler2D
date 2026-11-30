@@ -33,14 +33,14 @@ export function buildHubSnapshotExtras(sim: WorldSim, session: ClientSession) {
     : sim.fullFogDeltas(session.playerId);
   session.hasInitialFogSent = true;
   const zoneId = toPublicZoneId(sim.zones.zoneIdForPlayer(session.playerId));
-  const cityNpcs = sim.city.npcsForPlayer(session.playerId, session.accountId);
   const floorState = sim.floor.clock;
+  const cityNpcs = zoneId === "overworld" && floorState.floorNumber !== 1 ? [] : sim.city.npcsForPlayer(session.playerId, session.accountId);
   const bossHud = sim.bossHudFor(session.playerId);
   return {
     zoneId,
     floorState,
     ...(bossHud ? { bossHud } : {}),
-    ...(cityNpcs.length > 0 ? { cityNpcs } : {}),
+    ...(cityNpcs.length > 0 || floorState.floorNumber !== 1 ? { cityNpcs } : {}),
     ...(selfFogDelta.length > 0 ? { selfFogDelta } : {}),
     ...resolveSessionHubState(sim, session),
     ...resolveSessionProgressionState(sim, session),

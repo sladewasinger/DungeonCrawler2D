@@ -5,6 +5,7 @@ import { createDefaultPlayer } from "../net/worldPrediction.js";
 import { playerLanternSocketWorldPos } from "../render/world/sceneHelpers.js";
 import { resolveWorldInteractPrompt } from "../ui/discovery/poiPromptHelper.js";
 import { resolveGameCursorMode } from "../ui/dom/gameCursor.js";
+import { InputController } from "./controller.js";
 import { KidAndGamepadTracker, resolveKidConeAutoAim } from "./kidAndGamepadInput.js";
 
 describe("Milestone 2 Kid Mode, Cursor, Lantern Socket & Facing Prompts", () => {
@@ -60,5 +61,44 @@ describe("Milestone 2 Kid Mode, Cursor, Lantern Socket & Facing Prompts", () => 
     expect(hit?.cityNpc?.id).toBe("npc-front");
     expect(hit?.worldPos?.x).toBeCloseTo(2.0, 2);
     expect(hit?.label).toContain("Press [E] to talk with FrontNpc");
+  });
+
+  it("never triggers world interaction on PC left-click, only [E] or touch tap", () => {
+    const listeners = new Map<string, ((ev: unknown) => void)[]>();
+    const fakeDoc = {
+      documentElement: { dataset: {} as Record<string, string> },
+      createElement: () => ({ className: "", style: {}, dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, append() {}, appendChild() {}, addEventListener() {} }),
+    };
+    const fakeWin = {
+      addEventListener: (k: string, cb: (ev: unknown) => void) => { listeners.set(k, [...(listeners.get(k) ?? []), cb]); },
+      removeEventListener() {},
+      matchMedia: () => ({ matches: false }),
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+      clearTimeout: globalThis.clearTimeout.bind(globalThis),
+    };
+    const origWin = globalThis.window;
+    const origDoc = globalThis.document;
+    globalThis.window = fakeWin as unknown as Window & typeof globalThis;
+    globalThis.document = fakeDoc as unknown as Document;
+    try {
+      const hostListeners = new Map<string, (ev: unknown) => void>();
+      const host = {
+        append() {},
+        addEventListener: (k: string, cb: (ev: unknown) => void) => hostListeners.set(k, cb),
+      } as unknown as HTMLElement;
+      let interactCount = 0;
+      new InputController(host, {
+        onToggleTorch: () => {}, onZoom: () => {}, onSelectHotbar: () => {},
+        onToggleInventory: () => {}, onToggleCharacter: () => {}, onClosePanels: () => {},
+        onInteract: () => { interactCount += 1; },
+      });
+      hostListeners.get("pointerdown")?.({ pointerType: "mouse", button: 0, clientX: 50, clientY: 50, target: { closest: () => null } });
+      expect(interactCount).toBe(0);
+      for (const cb of listeners.get("keyup") ?? []) cb({ code: "KeyE" });
+      expect(interactCount).toBe(1);
+    } finally {
+      globalThis.window = origWin;
+      globalThis.document = origDoc;
+    }
   });
 });

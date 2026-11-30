@@ -11,4 +11,5 @@ Zero-dependency leaf package holding pure cross-package domain IDs, const-tuple 
 - [items.ts](./src/items.ts) — Shared rarity, armor slot, structure kind, recipe, item category, weapon archetype, cosmetic slot, and harvest spec contracts.
 - [combat.ts](./src/combat.ts) — Shared gore, weapon archetype, entity/wildlife/AI state, damage element/kind, and composable `EffectGraph` rule types.
 - [propSpecTypes.ts](./src/propSpecTypes.ts) — Declarative `PropSpec` capability interface implemented exhaustively in `@dc2d/content`.
+- [admin.ts](./src/admin.ts) — Admin Maintenance HTTP status & action contracts (`AdminPlayerSummary`, `AdminStatusSnapshot`, `AdminMaintenanceAction`, `AdminRestrictionSummary`).
 - [index.ts](./src/index.ts) — Barrel exports for downstream workspace packages.

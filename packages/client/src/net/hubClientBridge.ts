@@ -117,6 +117,7 @@ function syncGoldFromSnapshot(
 function syncCityHubFields(hub: ClientHubState, msg: Extract<ServerMessage, { t: "snapshot" }>): void {
   if (msg.zoneId) hub.zoneId = msg.zoneId;
   if (msg.cityNpcs) hub.cityNpcs = msg.cityNpcs.map((n) => ({ ...n }));
+  else if (msg.floorState && msg.floorState.floorNumber !== 1 && hub.zoneId === OVERWORLD_ZONE_ID) hub.cityNpcs = [];
   if (msg.selfCityProgress) hub.cityProgress = { ...msg.selfCityProgress };
 }
 

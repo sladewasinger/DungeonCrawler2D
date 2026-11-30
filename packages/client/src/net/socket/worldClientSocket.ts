@@ -14,6 +14,7 @@ import { applyServerHubSnapshot, type ClientHubState } from "../hubClientBridge.
 import type { LocalSwingTracker } from "../localSwingTracker.js";
 import type { RemotePlayerSmoother } from "../remoteInterp.js";
 import { applyLocalAtmosphere, buildInputMessage, mergeStreamEvents, shouldSendInputFrame, type InputSendState, type StepInputFrame } from "../worldClientHelpers.js";
+import type { SocketCloseInfo } from "./clientRestriction.js";
 import { normalizeDirection, predictLocalPlayerMove, reconcilePredictedPlayer } from "../worldPrediction.js";
 
 export interface ClientGates {
@@ -129,7 +130,7 @@ function syncSnapshotZoneCache(t: ServerSnapshotTarget, msg: Extract<ServerMessa
     return;
   }
   if (!zoneChanged) return;
-  t.cache = new WorldChunkCache(t.cache.worldSeed, { zoneId: nextZone, interiorFurniture: furn });
+  t.cache = new WorldChunkCache(t.cache.worldSeed, { zoneId: nextZone, interiorFurniture: furn, floorNumber: t.cache.getFloorNumber() });
 }
 
 export function buildPlayersForSnapshot(opts: {
@@ -246,13 +247,13 @@ export function parseServerMessage(raw: string): ServerMessage | null {
 
 export function attachWorldWebSocket(opts: {
   readonly url: string; readonly isCurrent: (ws: WebSocket) => boolean;
-  readonly onOpen: () => void; readonly onMessage: (raw: string) => void; readonly onDrop: () => void;
+  readonly onOpen: () => void; readonly onMessage: (raw: string) => void; readonly onDrop: (info?: SocketCloseInfo) => void;
 }): WebSocket | null {
   try {
     const ws = new WebSocket(opts.url);
     ws.addEventListener("open", () => { if (opts.isCurrent(ws)) opts.onOpen(); });
     ws.addEventListener("message", (ev) => { if (opts.isCurrent(ws)) opts.onMessage(String(ev.data)); });
-    ws.addEventListener("close", () => { if (opts.isCurrent(ws)) opts.onDrop(); });
+    ws.addEventListener("close", (ev) => { if (opts.isCurrent(ws)) opts.onDrop({ code: ev.code, reason: ev.reason }); });
     ws.addEventListener("error", () => { if (opts.isCurrent(ws)) opts.onDrop(); });
     return ws;
   } catch { opts.onDrop(); return null; }

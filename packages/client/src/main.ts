@@ -1,11 +1,11 @@
 /** Client boot entry: mounts PixiJS v8 shader scene, Web Audio engine, networking, input, and HUD. */
-import { getItemDef, isBowItem, isShieldItem } from "@dc2d/content";
-import { ELEVATION_LIFT_TILES, type PlayerSnapshot, type WorldEntitySnapshot } from "@dc2d/engine";
+import { getItemDef, isShieldItem } from "@dc2d/content";
+import type { PlayerSnapshot } from "@dc2d/engine";
 import { installAdminConsole } from "./admin/adminConsole.js";
 import { AudioEngine } from "./audio/audioEngine.js";
-import { EntityVelocityTracker, isTouchViewport, resolveMobileBowAutoAim, resolveMobileMeleeAutoAim } from "./input/autoAim.js";
-import { InputController, type CombatInputsFrame } from "./input/controller.js";
-import { resolveKidConeAutoAim } from "./input/kidAndGamepadInput.js";
+import { EntityVelocityTracker, isTouchViewport } from "./input/autoAim.js";
+import { InputController } from "./input/controller.js";
+import { resolveAimForTick } from "./input/playerAimResolver.js";
 import { buildClientHudActions, createClientInputHooks, createOverworldModalRouter, handleWorldInteract, mountSettingsForUi, stepItemUseHoldFrame } from "./input/worldInteractHooks.js";
 import { ItemUseHoldController } from "./ui/hud/itemUseHold.js";
 import { GameCursorController } from "./ui/dom/gameCursor.js";
@@ -38,57 +38,6 @@ interface AppCtx {
   readonly velTracker: EntityVelocityTracker; readonly titleScreen: TitleScreen;
 }
 
-function resolveMouseAim(ctx: AppCtx & { readonly nowMs: number }): { readonly x: number; readonly y: number } | undefined {
-  const mouse = ctx.input.mouseAim(ctx.nowMs);
-  if (!mouse) return undefined;
-  const me = ctx.client.localPose();
-  const target = ctx.scene.screenToWorldTile(mouse.x, mouse.y);
-  const dx = target.x - me.x;
-  const dy = target.y - (me.y - me.elevation * ELEVATION_LIFT_TILES - 0.52);
-  const mag = Math.hypot(dx, dy);
-  return mag > 0.05 ? { x: dx / mag, y: dy / mag } : undefined;
-}
-
-const hasPlayerCombatPose = (local?: PlayerSnapshot): boolean =>
-  Boolean(local && ((local.swingProgress ?? 0) > 0 || (local.heavyCharge ?? 0) > 0 || (local.bowCharge ?? 0) > 0.001));
-const wantsCombatAim = (combat: CombatInputsFrame, local?: PlayerSnapshot): boolean =>
-  combat.attack || combat.attackHold || combat.bowDraw || combat.bowRelease || hasPlayerCombatPose(local);
-function resolveTouchMeleeSnap(opts: {
-  readonly combat: CombatInputsFrame; readonly move: { readonly x: number; readonly y: number };
-  readonly local?: PlayerSnapshot | undefined; readonly entities: readonly WorldEntitySnapshot[];
-}): { readonly x: number; readonly y: number } | undefined {
-  if (!opts.local || !opts.combat.attack || isBowItem(opts.local.heldItem) || !isTouchViewport()) return undefined;
-  const facing = Math.hypot(opts.move.x, opts.move.y) > 0.05 ? opts.move : { x: opts.local.facingX, y: opts.local.facingY };
-  return resolveMobileMeleeAutoAim({ local: opts.local, entities: opts.entities, facing });
-}
-function resolveDesktopOrKidAim(opts: {
-  readonly ctx: AppCtx & { readonly nowMs: number }; readonly combat: CombatInputsFrame;
-  readonly move: { readonly x: number; readonly y: number }; readonly local?: PlayerSnapshot | undefined;
-  readonly entities: readonly WorldEntitySnapshot[];
-}): { readonly x: number; readonly y: number } | undefined {
-  if (opts.ctx.input.isKidModeActive() && opts.local) {
-    const facing = Math.hypot(opts.move.x, opts.move.y) > 0.05 ? opts.move : { x: opts.local.facingX, y: opts.local.facingY };
-    return resolveKidConeAutoAim({ local: opts.local, entities: opts.entities, facing, isBowHeld: isBowItem(opts.local.heldItem) });
-  }
-  const stationary = Math.hypot(opts.move.x, opts.move.y) <= 0.05;
-  return stationary || wantsCombatAim(opts.combat, opts.local) ? resolveMouseAim(opts.ctx) : undefined;
-}
-
-function resolveAimForTick(opts: {
-  readonly ctx: AppCtx & { readonly nowMs: number }; readonly combat: CombatInputsFrame;
-  readonly move: { readonly x: number; readonly y: number }; readonly local?: PlayerSnapshot | undefined;
-  readonly entities: readonly WorldEntitySnapshot[];
-}): { readonly x: number; readonly y: number } | undefined {
-  const padAim = opts.ctx.input.gamepadAim();
-  if (padAim) return padAim;
-  const autoOn = opts.ctx.settings.currentPrefs().autoAim;
-  if (opts.combat.mobileAim) {
-    return autoOn && opts.local ? resolveMobileBowAutoAim({ aim: opts.combat.mobileAim, local: opts.local, entities: opts.entities, tracker: opts.ctx.velTracker }) : opts.combat.mobileAim;
-  }
-  if (isTouchViewport()) return autoOn ? resolveTouchMeleeSnap(opts) : undefined;
-  return resolveDesktopOrKidAim(opts);
-}
-
 const mergeFrameChat = (pre: WorldViewState, view: WorldViewState) => [...(pre.chatMessages ?? []), ...(view.chatMessages ?? [])];
 
 const isAnyUiModalOpen = (ctx: AppCtx): boolean =>
@@ -111,7 +60,7 @@ function syncUiAndAudio(opts: { readonly ctx: AppCtx; readonly view: WorldViewSt
     onlinePlayers: view.onlinePlayers, zoom: ctx.scene.currentZoom(), zoomBaseline: ctx.scene.zoomBaseline(), zoomLocked: ctx.scene.isZoomLocked(),
   });
   ctx.settings.syncExternalState(ctx.scene.qualityPreset(), ctx.scene.currentZoom(), ctx.scene.zoomBaseline());
-  ctx.cursor.sync({ host: ctx.host, heldItem: local?.heldItem, hoverInteractable: ctx.scene.isHoveringInteractable(), modalOpen: isAnyUiModalOpen(ctx), touch: isTouchViewport() });
+  ctx.cursor.sync({ host: ctx.host, heldItem: local?.heldItem, hoverInteractable: false, modalOpen: isAnyUiModalOpen(ctx), touch: isTouchViewport() });
 }
 function syncPlayableBuildState(ctx: AppCtx, pre: WorldViewState): PlayerSnapshot | undefined {
   const preLocal = pre.players.find((p) => p.id === pre.localPlayerId);
@@ -127,7 +76,7 @@ function stepConnectedTick(ctx: AppCtx & { readonly nowMs: number; readonly dt: 
   ctx.velTracker.update(pre.entities, ctx.nowMs);
   const preLocal = syncPlayableBuildState(ctx, pre);
   const move = ctx.input.movement(); const combat = ctx.input.consumeCombat();
-  const aim = resolveAimForTick({ ctx, combat, move, local: preLocal, entities: pre.entities });
+  const aim = resolveAimForTick({ input: ctx.input, nowMs: ctx.nowMs, autoAimEnabled: ctx.settings.currentPrefs().autoAim, velTracker: ctx.velTracker, localPose: () => ctx.client.localPose(), screenToWorldTile: (sx, sy) => ctx.scene.screenToWorldTile(sx, sy), combat, move, local: preLocal, entities: pre.entities });
   ctx.client.stepInput({ move, dt: ctx.dt, aim, jump: ctx.input.consumeJump(), attack: combat.attack, attackHold: combat.attackHold, bowDraw: combat.bowDraw, bowRelease: combat.bowRelease, block: combat.block, dodge: combat.dodge, dodgeDir: combat.dodgeDir, crouch: combat.crouch, throwPebble: combat.throwPebble, interact: combat.interact });
   const view = ctx.client.snapshot(); const frameEvents = [...pre.events, ...view.events];
   const dists = ctx.scene.renderFrame({
@@ -143,13 +92,18 @@ function stepConnectedTick(ctx: AppCtx & { readonly nowMs: number; readonly dt: 
 function renderTick(ctx: AppCtx & { readonly nowMs: number; readonly dt: number }): void {
   ctx.toolbar.tickFps(ctx.nowMs);
   const pre = ctx.client.snapshot();
+  if (pre.restriction) {
+    ctx.connOverlay.sync({ visible: true, mode: pre.mode, restriction: pre.restriction, nowMs: Date.now() });
+    ctx.input.setEnabled(false);
+    return;
+  }
   if (ctx.titleScreen.isOpen()) {
     ctx.connOverlay.sync({ visible: false, mode: pre.mode }); ctx.client.stepInput({ move: { x: 0, y: 0 }, dt: ctx.dt });
     const idle = ctx.client.snapshot();
     ctx.scene.renderFrame({ dt: ctx.dt, timeSec: ctx.nowMs / 1000, dayPhase: idle.dayPhase, cache: idle.cache, players: idle.players, localPlayerId: idle.localPlayerId }); return;
   }
   const connected = pre.mode === "server" || ctx.client.isOfflineOnly();
-  ctx.connOverlay.sync({ visible: !connected, mode: pre.mode, attempt: pre.reconnectAttempt });
+  ctx.connOverlay.sync({ visible: !connected, mode: pre.mode, attempt: pre.reconnectAttempt, restriction: null });
   ctx.input.setEnabled(connected);
   stepConnectedTick(ctx, pre);
 }
@@ -190,6 +144,14 @@ function mountHubsAndOverlay(opts: {
   });
 }
 
+function closeOverlaysOnSettings(opts: {
+  readonly useHold: ItemUseHoldController; readonly hud: HudRoot;
+  readonly hubs: HubModalController; readonly readableModal: ReadableModal; readonly chat: ChatOverlay;
+}): void {
+  opts.useHold.cancel(); opts.hud.closePanels(); opts.hubs.close();
+  opts.readableModal.close(); opts.chat.closeInput();
+}
+
 function mountUiControllers(opts: {
   readonly host: HTMLElement; readonly scene: WorldScene; readonly client: WorldClient;
   readonly audio: AudioEngine; readonly onReturnToTitle: () => void;
@@ -210,16 +172,11 @@ function mountUiControllers(opts: {
   const hubs = mountHubsAndOverlay({ host, scene, client, audio, onOpenCrafting: () => hud.toggleCrafting(), onBeforeOpen: () => { hud.closePanels(); chatRef?.closeInput(); settingsRef?.setOpen(false); } });
   hubsRef = hubs; const chat = new ChatOverlay(host, (text, shout) => client.sendChat(text, shout)); chatRef = chat;
   const discovery = new DiscoveryOverlay(host); const readableModal = new ReadableModal(host); const feedback = new CombatFeedbackOverlay(host);
-  const connOverlay = new ConnectionStatusOverlay(host, { onReconnectNow: () => client.reconnectNow(), onReturnToTitle: () => { modalsRef?.closeAll(); onReturnToTitle(); } });
+  const connOverlay = new ConnectionStatusOverlay(host, { onReconnectNow: () => client.reconnectNow(), onReturnToTitle: () => { modalsRef?.closeAll(); onReturnToTitle(); }, onReturnToMainSite: () => window.location.assign("/") });
   const onInteractWorld = (lootId?: string) => { if (!handleWorldInteract({ client, scene, hud, hubs, discovery, readableModal, audio, lootId })) inputRef?.queueInteract(); };
   const toolbar = mountAtmosphereToolbar({ host, scene, client, audio, getModals: () => modalsRef, onZoom: (f) => { scene.adjustZoom(f); settingsRef?.syncZoomPref(scene.normalizedZoomPref()); audio.playUi("click"); } });
   toolbar.attachProgressionBadge(hud.progressionBadgeEl());
-  const onOpenSettings = (open: boolean) => {
-    if (!open) return;
-    useHold.cancel(); hud.closePanels(); hubs.close(); readableModal.close();
-    chat.closeInput();
-  };
-  const settings = mountSettingsForUi({ host, scene, client, audio, toolbar, hud, onReturnToTitle, onResetExtra: () => hubs.discoveryStore.reset(), onCrouchMode: (m) => inputRef?.setCrouchMode(m), onOpenChange: onOpenSettings });
+  const settings = mountSettingsForUi({ host, scene, client, audio, toolbar, hud, onReturnToTitle, onResetExtra: () => hubs.discoveryStore.reset(), onCrouchMode: (m) => inputRef?.setCrouchMode(m), onOpenChange: (open) => { if (open) closeOverlaysOnSettings({ useHold, hud, hubs, readableModal, chat }); } });
   settingsRef = settings; modalsRef = createOverworldModalRouter({ hud, hubs, readableModal, chat, settings });
   inputRef = createClientInputHooks({ host, scene, client, hud, discovery, audio, settings, modals: modalsRef, onInteractWorld, onUseHoldStart, onUseHoldEnd: () => useHold.cancel() });
   inputRef.setCrouchMode(settings.currentPrefs().crouchMode);

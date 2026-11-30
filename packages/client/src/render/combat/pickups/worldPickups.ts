@@ -19,7 +19,10 @@ const PROMPT_CSS = `
   z-index: 41; padding: 5px 12px; border-radius: 999px;
   background: rgba(15, 23, 42, 0.94); color: #fde047;
   border: 2px solid rgba(250, 204, 21, 0.72); font-size: clamp(11px, 1.55dvh, 13px); font-weight: 800;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); pointer-events: none; cursor: default; touch-action: manipulation; white-space: nowrap;
+}
+:root[data-input-mode="touch"] .ow-chest-prompt {
+  pointer-events: auto; cursor: pointer;
 }
 .ow-chest-prompt.ow-world-anchored::after {
   content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
@@ -103,7 +106,6 @@ export class WorldPickupsRenderer {
   private readonly lootViews = new Map<string, LootView>();
   private readonly promptBtn: HTMLButtonElement;
   private nearLootId: string | undefined;
-  private hoveringPrompt = false;
   private activePrompt: WorldPromptResult | null = null;
   private hdWoodChests: { readonly closed: Texture; readonly open: Texture } | undefined;
 
@@ -116,13 +118,16 @@ export class WorldPickupsRenderer {
     this.promptBtn.className = "ow-chest-prompt";
     this.promptBtn.textContent = "[E] Open Chest";
     this.promptBtn.hidden = true;
-    this.promptBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-    this.promptBtn.addEventListener("click", (e) => { e.stopPropagation(); onInteract(this.nearLootId); });
+    this.promptBtn.addEventListener("pointerdown", (e) => { if (isTouchInputActive()) e.stopPropagation(); });
+    this.promptBtn.addEventListener("click", (e) => {
+      if (!isTouchInputActive()) return;
+      e.stopPropagation();
+      onInteract(this.nearLootId);
+    });
     host.append(this.promptBtn);
   }
 
   hasActivePrompt(): boolean { return !this.promptBtn.hidden; }
-  isHoveringInteractable(): boolean { return this.hoveringPrompt; }
   activeInteractPrompt(): WorldPromptResult | null { return this.activePrompt; }
   hitsActivePromptTarget(world: { readonly x: number; readonly y: number } | undefined): boolean {
     return Boolean(world && this.activePrompt && isWorldPointOnPromptTarget(world, this.activePrompt));
@@ -157,7 +162,6 @@ export class WorldPickupsRenderer {
       cityNpcs: opts.cityNpcs, cityProgress: opts.cityProgress, touch: isTouchInputActive(), timeSec: opts.timeSec,
     });
     this.activePrompt = prompt;
-    this.hoveringPrompt = Boolean(opts.cursorWorld && this.hitsActivePromptTarget(opts.cursorWorld));
     this.syncPromptOverlay(prompt, opts.projectWorld, opts.timeSec);
   }
 

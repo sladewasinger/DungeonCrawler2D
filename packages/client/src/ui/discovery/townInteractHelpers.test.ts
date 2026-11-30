@@ -4,8 +4,13 @@ import {
   getActiveTownLayout, getActiveTownMap, rasterizeTownLayout, setActiveTownLayoutOverride, setActiveTownMapOverride,
 } from "@dc2d/content";
 import type { PlayerSnapshot } from "@dc2d/engine";
+import { WorldChunkCache } from "@dc2d/engine";
 import { describe, expect, it } from "vitest";
-import { findNearbyLockedDoor, findNearbyTownReadable } from "./townInteractHelpers.js";
+import { findNearbyLockedDoor, findNearbyTownReadable, npcInteractRadiusTiles } from "./townInteractHelpers.js";
+import { resolveWorldInteractPrompt } from "./poiPromptHelper.js";
+
+const Z_TAVERN = "interior:tavern";
+const BARNABY_ID = "barkeep-barnaby";
 
 function playerAt(x: number, y: number): PlayerSnapshot {
   return { id: "p1", x, y } as PlayerSnapshot;
@@ -86,5 +91,30 @@ describe("townInteractHelpers dynamic door lookup", () => {
     } finally {
       setActiveTownMapOverride(null);
     }
+  });
+
+  it("gives interior shopkeepers larger reach across counters inside their shop only", () => {
+    expect(npcInteractRadiusTiles(BARNABY_ID, Z_TAVERN)).toBe(3.0);
+    expect(npcInteractRadiusTiles(BARNABY_ID, "overworld")).toBe(1.25);
+    expect(npcInteractRadiusTiles("npc-pip", Z_TAVERN)).toBe(1.25);
+
+    const tavernCache = new WorldChunkCache(1337, { zoneId: Z_TAVERN });
+    const standingAcrossBar = { id: "p1", x: 7.5, y: 6.1, elevation: 0, facingX: 0, facingY: -1 } as PlayerSnapshot;
+    const hit = resolveWorldInteractPrompt({
+      nearestChest: undefined,
+      nearestLoot: undefined,
+      local: standingAcrossBar,
+      cache: tavernCache,
+      cityNpcs: [
+        {
+          id: BARNABY_ID, name: "Barnaby", title: "Saloonkeeper", role: "barkeep",
+          x: 7.5, y: 3.85, facingX: 0, facingY: 1, moving: false, zoneId: Z_TAVERN,
+          appearance: { body: "male", skin: "warm", eyeColor: "brown", hairStyle: "bald", hairColor: "brown" },
+          voiceId: BARNABY_ID,
+        },
+      ],
+    });
+    expect(hit?.cityNpc?.id).toBe(BARNABY_ID);
+    expect(hit?.label).toContain("Barnaby");
   });
 });

@@ -71,7 +71,7 @@ function findByClass(root: MockNode, cls: string): MockNode[] {
   return out;
 }
 
-function setupDomEnv() {
+function setupDomEnv(hostname = "example.com") {
   const prevDoc = globalThis.document;
   const prevWin = (globalThis as { window?: unknown }).window;
   const prevImageData = (globalThis as { ImageData?: unknown }).ImageData;
@@ -93,11 +93,13 @@ function setupDomEnv() {
       : makeMockNode(tag)),
   } as unknown as Document;
   const win = {
-    location: { hostname: "example.com" },
+    location: { hostname },
     innerWidth: 390,
     innerHeight: 844,
     setInterval: () => 1,
     clearInterval: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {},
     addEventListener: () => {},
     removeEventListener: () => {},
   } as unknown as Window;
@@ -161,8 +163,33 @@ describe("TitleScreen two-screen mobile layout & popup hair color picker", () =>
 
       findByClass(host, "ow-title-enter")[0]!.click();
       expect(onEnterWorld).toHaveBeenCalledTimes(1);
+      expect(findByClass(host, "ow-reset-world-btn")).toHaveLength(0);
       screen.dismiss();
       expect(screen.isOpen()).toBe(false);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("shows Reset Local World button only on localhost origins and triggers after confirm", () => {
+    const cleanup = setupDomEnv("localhost");
+    invalidateCharacterCacheKey(characterCacheKey(DEFAULT_APPEARANCE, { head: null, chest: null, legs: null, feet: null, offhand: null }));
+    try {
+      const host = makeMockNode("div");
+      const onResetLocalWorld = vi.fn();
+      new TitleScreen(host as unknown as HTMLElement, {
+        initialName: "Austin",
+        initialAppearance: DEFAULT_APPEARANCE,
+        onPreviewChange: vi.fn(),
+        onEnterWorld: vi.fn(),
+        onResetLocalWorld,
+      });
+      const resetBtns = findByClass(host, "ow-reset-world-btn");
+      expect(resetBtns).toHaveLength(1);
+      resetBtns[0]!.click();
+      expect(onResetLocalWorld).not.toHaveBeenCalled();
+      resetBtns[0]!.click();
+      expect(onResetLocalWorld).toHaveBeenCalledTimes(1);
     } finally {
       cleanup();
     }

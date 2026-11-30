@@ -10,6 +10,9 @@ describe("formatLocationCompassHint [REQ-P14-46]", () => {
     expect(outdoor).not.toContain("Havenhold");
     expect(outdoor).not.toContain("Safe");
 
+    const floor2 = new WorldChunkCache(1337, { zoneId: "overworld", floorNumber: 2 });
+    expect(formatLocationCompassHint(floor2, 0.5, 0.5)).not.toContain("Newbury");
+
     const guild = new WorldChunkCache(1337, { zoneId: "interior:guild" });
     expect(formatLocationCompassHint(guild, 8, 8)).toBe("Guild Hall");
     expect(getInteriorSpec("interior:guild").title).toBe("Guild Hall");

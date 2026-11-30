@@ -1,5 +1,8 @@
 /** Letterboxed Cinematic Dialogue Modal with typewriter voice, progressive topics, gifting & [E]/[F] controls. */
-import { getAffinityTier, getCityNpcDef, getNpcDialogueSpec, type CityNpcDef, type DialogueChoiceDef, type DialogueServiceAction, type DialogueTopicSpec, type PortraitEmotion } from "@dc2d/content";
+import {
+  getAffinityTier, getCityNpcDef, getNpcDialogueSpec, isNpcInOwnShop, isShopDialogueAction,
+  type CityNpcDef, type DialogueChoiceDef, type DialogueServiceAction, type DialogueTopicSpec, type PortraitEmotion,
+} from "@dc2d/content";
 import type { CityNpcSnapshot, CityProgressSnapshot, InventorySnapshot } from "@dc2d/engine";
 import { domNode } from "../hud/slotRenderer.js";
 import { buildDialogueChoiceEntries, DialogueChoiceController } from "./dialogueChoiceList.js";
@@ -22,7 +25,6 @@ export interface DialogueSyncInput {
 }
 const CLOSE_KEYS = new Set(["Escape"]);
 const SKIP_KEYS = new Set(["f", "F", "Enter", " "]);
-const OFF_DUTY_ACTIONS = new Set<DialogueServiceAction>(["openMerchant", "openBlacksmith", "openArtisanCraft"]);
 
 export class DialogueModal {
   readonly barsEl: HTMLElement;
@@ -206,8 +208,8 @@ export class DialogueModal {
 
   private handleServiceChoice(npc: CityNpcDef, c: DialogueChoiceDef): void {
     if (c.action === "close") { this.close(); return; }
-    if (this.npcZoneId === "interior:tavern" && OFF_DUTY_ACTIONS.has(c.action)) {
-      this.playLine("Shop's shuttered till sunrise! Meet me by my stall tomorrow—tonight I'm enjoying a pint.", "happy"); return;
+    if (isShopDialogueAction(c.action) && !isNpcInOwnShop(npc, this.npcZoneId)) {
+      this.playLine("Shop's closed while I'm away from my post! Catch me at my shop.", "happy"); return;
     }
     this.actions.onChoiceAction(npc.id, c.action, c.payload);
   }
@@ -220,8 +222,9 @@ export class DialogueModal {
     const remaining = opts.topics.filter((t) => !this.askedTopicIds.has(t.id));
     const shownTopics = this.askedTopicIds.size === 0 ? remaining.slice(0, 1) : remaining;
     const gift = this.askedTopicIds.size === 0 ? null : pickGiftableSlot(inv, npc);
+    const availableChoices = opts.choices.filter((c) => !isShopDialogueAction(c.action) || isNpcInOwnShop(npc, this.npcZoneId));
     this.cachedMenuEntries = buildDialogueChoiceEntries({
-      npc, choices: opts.choices, topics: shownTopics, gift,
+      npc, choices: availableChoices, topics: shownTopics, gift,
       onChoice: (c) => this.handleServiceChoice(npc, c),
       onTopic: (t) => { this.askedTopicIds.add(t.id); this.lastProgressFp = ""; this.rebuildChoices(npc, opts, inv); this.playLine(t.line, t.emotion); },
       onGift: (slotIdx) => this.actions.onGiftNpc(npc.id, slotIdx),

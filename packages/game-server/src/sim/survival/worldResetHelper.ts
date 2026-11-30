@@ -26,7 +26,7 @@ export interface ResettableWorldHost {
   savePersistenceNow(): void;
 }
 
-function resetPlayerStateForFreshWorld(sim: ResettableWorldHost, player: SimPlayer): void {
+export function resetPlayerStateForFreshWorld(sim: ResettableWorldHost, player: SimPlayer): void {
   const spawn = getHavenholdSpawn();
   player.x = spawn.x;
   player.y = spawn.y;

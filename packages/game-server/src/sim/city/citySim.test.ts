@@ -152,4 +152,29 @@ describe("Havenhold City authoritative server simulation", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("blocks shopkeepers from selling items when away from their shop", () => {
+    const sim = new WorldSim(1337);
+    const p1 = sim.addPlayer("Patron", undefined, { accountId: "acct-offduty" });
+    const player = sim.getPlayer(p1)!;
+    player.gold = 500;
+    sim.grantPlayerItems(p1, [{ slot: 12, itemId: "wooden-sword", count: 1 }, { slot: 13, itemId: "copper-ingot", count: 4 }]);
+
+    // Advance to night so Sera and Bramwell relocate to The Rusty Flagon tavern
+    sim.setDayPhase(0.92, true);
+    for (let i = 0; i < 160; i++) sim.step(0.5);
+
+    const tavernDoor = CITY_HERO_DOORS.find((d) => d.interiorId === TAVERN_ID)!;
+    player.x = tavernDoor.doorX;
+    player.y = tavernDoor.doorY;
+    expect(sim.handleCityMessage(p1, { t: "enterDoor", interiorId: TAVERN_ID })).toBe(true);
+
+    // Move next to off-duty Bramwell & Sera inside tavern: neither should sell
+    const nightTavern = sim.city.npcs.snapshotsForZone(TAVERN_ID, {});
+    const bram = nightTavern.find((n) => n.id === SMITH_ID)!;
+    expect(bram).toBeDefined();
+    player.x = bram.x; player.y = bram.y;
+    expect(sim.handleHubMessage(p1, { t: "blacksmithReforge", slotIndex: 12 })).toBe(false);
+    expect(sim.handleCityMessage(p1, { t: "dialogueAction", npcId: "npc-sera", action: "townService", payload: "bakery" })).toBe(false);
+  });
 });

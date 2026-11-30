@@ -12,7 +12,7 @@ import { synthCombatCue, synthImpact, synthSwing, synthUi, type CombatCueKind } 
 import {
   dispatchInteractionSfx, synthItemUseCue, type ConsumableCueKind, type InteractionCueKind,
 } from "./synthInteractionSfx.js";
-import { detectHourlyBellChime, resolveTownSoundscapeProfile } from "./townSoundscape.js";
+import { resolveTownSoundscapeProfile } from "./townSoundscape.js";
 import { playAnimaleseChar } from "./voiceSynth.js";
 import { synthDismantleSfx, synthHarvestSfx, type HarvestSfxFamily } from "./weapons/synthWeaponSfx.js";
 import type { CityVoiceProfile } from "@dc2d/content";
@@ -45,7 +45,6 @@ export class AudioEngine {
   private readonly footsteps = new FootstepTracker();
   private activeVoices = 0;
   private unlockListenersAttached = true;
-  private prevDayPhase = -1;
   private dialogueDucked = false;
 
   setDialogueDucked(ducked: boolean): void { this.dialogueDucked = ducked; }
@@ -150,11 +149,9 @@ export class AudioEngine {
   }
 
   private stepTownAmbience(x: number, y: number, dayPhase: number): void {
-    if (!this.ctx || !this.ambientGain || !this.sfxGain) return;
+    if (!this.ctx || !this.ambientGain) return;
     const p = resolveTownSoundscapeProfile({ x, y, dayPhase, dialogueOpen: this.dialogueDucked });
     this.setBusTarget(this.ambientGain, this.prefs.ambient * p.bedGain);
-    if (this.prevDayPhase >= 0 && detectHourlyBellChime(this.prevDayPhase, dayPhase) !== null) synthUi(this.ctx, this.sfxGain, "discover");
-    this.prevDayPhase = dayPhase;
   }
 
   private playCreatureVoice(opts: { readonly kind: CreatureVoiceKind; readonly vocal: CreatureVocalKind; readonly dst: AudioNode; readonly gainScale?: number; readonly delaySec?: number }): void {

@@ -1,5 +1,10 @@
 /** Interactive Havenhold town readables, locked door knocks, and critter petting prompts [REQ-P14-16][REQ-P14-19][REQ-P14-20]. */
-import { STATIC_TOWN_READABLES, getActiveTownLayout, getActiveTownMap, type TownLayoutSource, type TownReadableDef } from "@dc2d/content";
+import { STATIC_TOWN_READABLES, getActiveTownLayout, getActiveTownMap, getCityNpcDef, isInteriorShopOwnerInShop, type TownLayoutSource, type TownReadableDef } from "@dc2d/content";
+
+export function npcInteractRadiusTiles(npcId: string, zoneId: string): number {
+  const def = getCityNpcDef(npcId);
+  return def && isInteriorShopOwnerInShop(def, zoneId) ? 3.0 : 1.25;
+}
 
 type TownMapFile = ReturnType<typeof getActiveTownMap>;
 import { PropKind, type ChunkProp, type PlayerSnapshot, type WorldChestSnapshot, type WorldChunkCache } from "@dc2d/engine";
