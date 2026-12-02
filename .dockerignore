@@ -7,6 +7,7 @@ coverage
 data
 docs
 infra
+!infra/home-server/nginx.conf
 tests
 tools
 scripts
