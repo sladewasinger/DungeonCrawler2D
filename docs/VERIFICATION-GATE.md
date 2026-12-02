@@ -71,11 +71,11 @@ Every phase specification in `docs/phases/phase-<N>-*.md` must include a `## 5. 
 2. **Recipe & Prop Registry Integrity**: Every `RECIPE_CATALOG` entry references valid items; every `PropKind` in `PROP_KIND_VALUES` has an exhaustive `PROP_SPECS` entry (`@dc2d/content`) AND a client chunk render mount (`REGISTERED_PROP_RENDER_KINDS`).
 3. **Headless Simulation & Property Fuzzing**: `SimScenario` (`packages/game-server/src/testing/simScenario.ts`) exercises multi-tick & persistence-reboot scenarios, paired with `fast-check` property suites (`tests/properties/*.test.ts`) for kinematics parity, inventory conservation, fuzz finiteness, and multi-seed worldgen reachability.
 4. **Documentation Freshness (`npm run verify:docs`)**: Checks Markdown link resolution, backticked file paths, colocated `README.md` indexing, script/doc parity, and manifest-referenced asset directories (`docs/archive/audit/` excluded for historical pre-remediation citations).
-5. **Repository Quality Gates**:
+5. **Repository Quality Gates** *(fix failures in strict order: `lint:deadcode` → `lint:duplication` → `lint`, so dead or duplicated code is removed before polishing ESLint rules)*:
    - `npm run typecheck` (strict topological TypeScript across all 5 packages + `tsconfig.qa.json`)
-   - `npm run lint` (`eslint` with type-aware AST rules + `scripts/check-folder-size.mjs` + `npm run lint:python` running `ruff check tools/` via [`lint-python.mjs`](../scripts/verify/lint-python.mjs))
-   - `npm run lint:deadcode` (`knip` zero-unused-files/exports/deps gate)
-   - `npm run lint:duplication` (`jscpd` copy-paste clone gate via [`.jscpd.json`](../.jscpd.json) + `scripts/verify/duplicate-check.mjs` duplicated symbol/constant gate)
+   - `npm run lint:deadcode` (`knip` zero-unused-files/exports/deps gate — **fix 1st**)
+   - `npm run lint:duplication` (`jscpd` copy-paste clone gate via [`.jscpd.json`](../.jscpd.json) + `scripts/verify/duplicate-check.mjs` duplicated symbol/constant gate — **fix 2nd**)
+   - `npm run lint` (`eslint` with type-aware AST rules + `scripts/check-folder-size.mjs` + `npm run lint:python` running `ruff check tools/` via [`lint-python.mjs`](../scripts/verify/lint-python.mjs) — **fix 3rd**)
    - `npm run build` (`@dc2d/game-server` + `@dc2d/client` production bundles)
 
 ### Layer 3 — Real-Browser Playwright E2E & Performance Gate (`e2e/`)
