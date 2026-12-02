@@ -64,5 +64,6 @@ export type { BossPhaseAttackSpec, BossSpec, CollapsePhase, MasteryDef, MasteryK
 export { F_BP, F_HP, F_LP, W_SAW, W_SIN, W_SQR, W_TRI } from "./audio.js";
 export type { AudioFilterKind, VoiceWaveform } from "./audio.js";
 export type {
-  AdminMaintenanceAction, AdminPlayerSummary, AdminRestrictionSummary, AdminStatusSnapshot,
+  AdminAuditEvent, AdminIpAccountRef, AdminIpSummary, AdminLogsResponse, AdminMaintenanceAction,
+  AdminPlayerSummary, AdminRestrictionSummary, AdminStatusSnapshot, AuditEventCategory, AuditEventSeverity,
 } from "./admin.js";

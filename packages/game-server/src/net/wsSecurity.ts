@@ -33,12 +33,30 @@ export function isAllowedWsOrigin(origin: string | undefined, env: NodeJS.Proces
   return env.NODE_ENV === "production" ? DEFAULT_PROD_ORIGINS.includes(origin) : isDevAllowedOrigin(origin);
 }
 
-export function extractClientIp(req: Pick<IncomingMessage, "headers" | "socket">, env: NodeJS.ProcessEnv = process.env): string {
-  if (env.TRUST_FLY_PROXY === "1") {
-    const flyIp = req.headers["fly-client-ip"];
-    if (typeof flyIp === "string" && flyIp.trim()) return flyIp.trim();
+function normalizeIpAddress(raw: string): string {
+  const trimmed = raw.trim();
+  return trimmed.startsWith("::ffff:") ? trimmed.slice(7) : trimmed;
+}
+
+function firstHeaderIp(val: string | readonly string[] | undefined): string | undefined {
+  const raw = Array.isArray(val) ? val[0] : val;
+  if (typeof raw !== "string") return undefined;
+  const first = raw.split(",")[0]?.trim();
+  return first ? normalizeIpAddress(first) : undefined;
+}
+
+function extractProxyIp(req: Pick<IncomingMessage, "headers">, env: NodeJS.ProcessEnv): string | undefined {
+  if (env.TRUST_CLOUDFLARE_PROXY === "1" || env.TRUST_PROXY === "1") {
+    return firstHeaderIp(req.headers["cf-connecting-ip"]) ?? firstHeaderIp(req.headers["x-forwarded-for"]);
   }
-  return req.socket?.remoteAddress ?? "unknown";
+  return env.TRUST_FLY_PROXY === "1" ? firstHeaderIp(req.headers["fly-client-ip"]) : undefined;
+}
+
+export function extractClientIp(req: Pick<IncomingMessage, "headers" | "socket">, env: NodeJS.ProcessEnv = process.env): string {
+  const proxyIp = extractProxyIp(req, env);
+  if (proxyIp) return proxyIp;
+  const remote = req.socket?.remoteAddress;
+  return remote ? normalizeIpAddress(remote) : "unknown";
 }
 
 export class IpConnectionLimiter {

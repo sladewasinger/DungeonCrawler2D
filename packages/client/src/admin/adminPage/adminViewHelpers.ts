@@ -58,9 +58,14 @@ export function buildStatusCards(status: AdminServerStatus): HTMLDivElement {
   const playerSummary = banned > 0
     ? `${status.counts.onlinePlayers} online / ${status.counts.savedProfiles} saved (${banned} banned)`
     : `${status.counts.onlinePlayers} online / ${status.counts.savedProfiles} saved`;
+  const uniqueIps = status.counts.uniqueIps ?? 0;
+  const alerts = status.counts.securityAlerts ?? 0;
+  const totalLogs = status.counts.totalAuditEvents ?? 0;
   grid.append(
     makeStatCard("Active Floor", `Floor ${status.floor.floorNumber} (${status.floor.phase})`),
     makeStatCard("Players", playerSummary),
+    makeStatCard("Unique IPs / Security", `${uniqueIps} IPs · ${alerts} alerts`),
+    makeStatCard("Audit Events", `${totalLogs} logged`),
     makeStatCard("World Seed & Tick", `Seed ${status.worldSeed} · Tick ${status.tick}`),
     makeStatCard("Day Clock", `Phase ${status.dayPhase.toFixed(2)} (${status.dayPaused ? "Paused" : "Running"})`),
     makeStatCard("World Objects", `${status.counts.structures} structs · ${status.counts.depleted} depleted · ${status.counts.chests} chests`),
@@ -154,6 +159,11 @@ function buildPlayerActions(p: AdminPlayerInfo, runAction: (payload: AdminAction
   return actions;
 }
 
+function formatPlayerSeen(tsMs: number | undefined): string {
+  if (!tsMs) return "—";
+  return new Date(tsMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
 function buildPlayerRow(p: AdminPlayerInfo, runAction: (payload: AdminActionPayload) => void): HTMLTableRowElement {
   const tr = document.createElement("tr");
   const statusPill = buildStatusPill(p);
@@ -161,6 +171,8 @@ function buildPlayerRow(p: AdminPlayerInfo, runAction: (payload: AdminActionPayl
   const cells = [
     el("td", "", p.name),
     (() => { const td = el("td"); td.append(statusPill); return td; })(),
+    el("td", "adm-mono", p.lastIp ?? "—"),
+    el("td", "adm-mono", formatPlayerSeen(p.lastSeenMs)),
     el("td", "adm-mono", p.accountId),
     el("td", "", p.zoneId),
     el("td", "adm-mono", `${p.x}, ${p.y}`),
@@ -183,7 +195,7 @@ export function buildPlayersTable(players: readonly AdminPlayerInfo[], runAction
   const table = el("table", "adm-table");
   const thead = document.createElement("thead");
   const hrow = document.createElement("tr");
-  for (const h of ["Name", "Status", "Account ID", "Zone", "Pos", "Level", "Gold", "Actions"]) hrow.append(el("th", "", h));
+  for (const h of ["Name", "Status", "Last IP", "Last Seen", "Account ID", "Zone", "Pos", "Level", "Gold", "Actions"]) hrow.append(el("th", "", h));
   thead.append(hrow);
   const tbody = document.createElement("tbody");
   for (const p of players) tbody.append(buildPlayerRow(p, runAction));

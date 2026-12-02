@@ -42,6 +42,10 @@ describe("wsSecurity & single-session resume auth", () => {
     expect(extractClientIp(fakeReq, { NODE_ENV: "production" })).toBe("127.0.0.1");
     expect(extractClientIp(fakeReq, { NODE_ENV: "production", TRUST_FLY_PROXY: "1" })).toBe("203.0.113.9");
 
+    const cfReq = { headers: { "cf-connecting-ip": "::ffff:198.51.100.42", "x-forwarded-for": "198.51.100.99" }, socket: { remoteAddress: "::ffff:172.18.0.4" } } as unknown as Parameters<typeof extractClientIp>[0];
+    expect(extractClientIp(cfReq, { NODE_ENV: "production" })).toBe("172.18.0.4");
+    expect(extractClientIp(cfReq, { NODE_ENV: "production", TRUST_CLOUDFLARE_PROXY: "1" })).toBe("198.51.100.42");
+
     const ips = new IpConnectionLimiter();
     for (let i = 0; i < 4; i++) expect(ips.tryAcquire("1.2.3.4")).toBe(true);
     expect(ips.tryAcquire("1.2.3.4")).toBe(false);

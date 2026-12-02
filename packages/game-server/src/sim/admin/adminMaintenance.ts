@@ -1,5 +1,7 @@
 /** Authoritative server maintenance actions and status snapshot builder for the token-gated Admin console. */
-import type { AdminMaintenanceAction, AdminPlayerSummary, AdminStatusSnapshot } from "@dc2d/contracts";
+import type {
+  AdminAuditEvent, AdminIpSummary, AdminMaintenanceAction, AdminPlayerSummary, AdminStatusSnapshot,
+} from "@dc2d/contracts";
 import { PROTOCOL_VERSION, getHavenholdSpawn } from "@dc2d/engine";
 import { createCombatState } from "../combatActions.js";
 import type { SqliteWorldStore } from "../persistence/sqliteWorldStore.js";
@@ -17,6 +19,13 @@ const OVERWORLD = "overworld";
 const SIMPLE_ACTIONS = new Set(["resetWorld", "clearStructures", "clearDepleted", "saveNow", "resetAllPlayers"]);
 const ACCOUNT_ACTIONS = new Set(["resetPlayer", "teleportPlayerSpawn", "kickPlayer", "banPlayer", "unbanPlayer"]);
 
+export interface AdminAuditProvider {
+  summary(): { readonly uniqueIps: number; readonly securityAlerts: number; readonly totalAuditEvents: number };
+  listIps(limit?: number): readonly AdminIpSummary[];
+  queryLogs(filter?: { readonly limit?: number }): { readonly total: number; readonly logs: readonly AdminAuditEvent[] };
+  accountIpLookup(): Map<string, { readonly ip: string; readonly lastSeenMs: number }>;
+}
+
 export interface AdminMaintenanceHost {
   readonly sim: WorldSim;
   readonly savedProfiles: Map<string, PersistedPlayerRecord>;
@@ -26,6 +35,7 @@ export interface AdminMaintenanceHost {
   readonly zoneIdFor: (playerId: string) => string;
   readonly persistPlayer: (player: SimPlayer) => void;
   readonly kickByAccountId?: ((accountId: string, code?: number, reason?: string) => boolean) | undefined;
+  readonly audit?: AdminAuditProvider | undefined;
 }
 
 const parseAccountId = (raw: unknown): string | null =>
@@ -60,49 +70,86 @@ export function parseAdminActionPayload(raw: unknown): AdminMaintenanceAction | 
   return typeof obj.action === "string" ? parseSpecialAction(obj.action, obj) : null;
 }
 
-function summarizeOnlinePlayer(host: AdminMaintenanceHost, p: SimPlayer): AdminPlayerSummary {
+function withIpMeta(
+  summary: AdminPlayerSummary,
+  ipMeta: { readonly ip: string; readonly lastSeenMs: number } | undefined,
+): AdminPlayerSummary {
+  if (!ipMeta) return summary;
+  return { ...summary, lastIp: ipMeta.ip, lastSeenMs: ipMeta.lastSeenMs };
+}
+
+function summarizeOnlinePlayer(host: AdminMaintenanceHost, p: SimPlayer, ipMeta?: { readonly ip: string; readonly lastSeenMs: number }): AdminPlayerSummary {
   const restriction = formatRestrictionSummary(host.sim.restrictions.getActive(p.accountId));
-  return {
+  return withIpMeta({
     accountId: p.accountId, name: p.name, online: true, playerId: p.id, zoneId: host.zoneIdFor(p.id),
     x: Number(p.x.toFixed(2)), y: Number(p.y.toFixed(2)),
     level: p.progression.level, gold: p.gold, hp: Math.round(p.combat.hp), maxHp: Math.round(p.combat.maxHp),
     ...(restriction ? { restriction } : {}),
-  };
+  }, ipMeta);
 }
 
-function summarizeOfflinePlayer(host: AdminMaintenanceHost, accountId: string, rec: PersistedPlayerRecord): AdminPlayerSummary {
-  const restriction = formatRestrictionSummary(host.sim.restrictions.getActive(accountId));
-  return {
-    accountId, name: rec.ownerKey, online: false, zoneId: OVERWORLD,
-    x: Number(rec.x.toFixed(2)), y: Number(rec.y.toFixed(2)),
-    level: rec.progression?.level ?? 1, gold: rec.gold ?? 0, hp: 100, maxHp: 100,
+function summarizeOfflinePlayer(opts: {
+  readonly host: AdminMaintenanceHost;
+  readonly accountId: string;
+  readonly rec: PersistedPlayerRecord;
+  readonly ipMeta?: { readonly ip: string; readonly lastSeenMs: number } | undefined;
+}): AdminPlayerSummary {
+  const restriction = formatRestrictionSummary(opts.host.sim.restrictions.getActive(opts.accountId));
+  return withIpMeta({
+    accountId: opts.accountId, name: opts.rec.ownerKey, online: false, zoneId: OVERWORLD,
+    x: Number(opts.rec.x.toFixed(2)), y: Number(opts.rec.y.toFixed(2)),
+    level: opts.rec.progression?.level ?? 1, gold: opts.rec.gold ?? 0, hp: 100, maxHp: 100,
     ...(restriction ? { restriction } : {}),
-  };
+  }, opts.ipMeta);
+}
+
+function appendOfflineAndRestricted(opts: {
+  readonly host: AdminMaintenanceHost;
+  readonly players: AdminPlayerSummary[];
+  readonly seenAccounts: Set<string>;
+  readonly ipByAcct: Map<string, { readonly ip: string; readonly lastSeenMs: number }> | undefined;
+}): number {
+  for (const [accountId, rec] of opts.host.savedProfiles) {
+    if (opts.seenAccounts.has(accountId)) continue;
+    opts.seenAccounts.add(accountId);
+    opts.players.push(summarizeOfflinePlayer({ host: opts.host, accountId, rec, ipMeta: opts.ipByAcct?.get(accountId) }));
+  }
+  const activeRestrictions = opts.host.sim.restrictions.listActive();
+  for (const r of activeRestrictions) {
+    if (!opts.seenAccounts.has(r.accountId)) opts.players.push(withIpMeta(summarizeRestrictionOnlyPlayer(r), opts.ipByAcct?.get(r.accountId)));
+  }
+  return activeRestrictions.filter((r) => r.kind === "ban").length;
+}
+
+function collectPlayerSummaries(host: AdminMaintenanceHost): { readonly players: AdminPlayerSummary[]; readonly onlineCount: number; readonly bannedPlayers: number } {
+  const seenAccounts = new Set<string>();
+  const players: AdminPlayerSummary[] = [];
+  const ipByAcct = host.audit?.accountIpLookup();
+  let onlineCount = 0;
+  for (const p of host.activePlayers()) { seenAccounts.add(p.accountId); onlineCount += 1; players.push(summarizeOnlinePlayer(host, p, ipByAcct?.get(p.accountId))); }
+  const bannedPlayers = appendOfflineAndRestricted({ host, players, seenAccounts, ipByAcct });
+  const rank = (p: AdminPlayerSummary) => (p.online ? 2 : p.restriction ? 1 : 0);
+  players.sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name));
+  return { players, onlineCount, bannedPlayers };
 }
 
 export function buildAdminStatusSnapshot(host: AdminMaintenanceHost): AdminStatusSnapshot {
-  const seenAccounts = new Set<string>();
-  const players: AdminPlayerSummary[] = [];
-  let onlineCount = 0;
-  for (const p of host.activePlayers()) { seenAccounts.add(p.accountId); onlineCount += 1; players.push(summarizeOnlinePlayer(host, p)); }
-  for (const [accountId, rec] of host.savedProfiles) {
-    if (!seenAccounts.has(accountId)) { seenAccounts.add(accountId); players.push(summarizeOfflinePlayer(host, accountId, rec)); }
-  }
-  const activeRestrictions = host.sim.restrictions.listActive();
-  for (const r of activeRestrictions) {
-    if (!seenAccounts.has(r.accountId)) players.push(summarizeRestrictionOnlyPlayer(r));
-  }
-  players.sort((a, b) => Number(b.online) - Number(a.online) || Number(Boolean(b.restriction)) - Number(Boolean(a.restriction)) || a.name.localeCompare(b.name));
+  const { players, onlineCount, bannedPlayers } = collectPlayerSummaries(host);
   const delta = host.sim.worldDeltaSnapshot();
   const combat = host.sim.combatSnapshots();
   const clk = host.sim.floor.clock;
-  const bannedPlayers = activeRestrictions.filter((r) => r.kind === "ban").length;
+  const auditSummary = host.audit?.summary();
   return {
     protocol: PROTOCOL_VERSION, worldSeed: host.sim.worldSeed, tick: host.sim.tick,
     worldClockSec: Math.round(host.sim.worldClockSec), dayPhase: host.sim.dayPhase, dayPaused: host.sim.dayPaused,
     floor: { floorNumber: clk.floorNumber, phase: clk.phase, remainingSec: Math.round(clk.remainingSec), stairwellUnlocked: clk.stairwellUnlocked, hardcore: clk.hardcore },
-    counts: { onlinePlayers: onlineCount, savedProfiles: host.savedProfiles.size, bannedPlayers, structures: delta.structures.length, depleted: delta.depleted.length, chests: combat.chests.length },
+    counts: {
+      onlinePlayers: onlineCount, savedProfiles: host.savedProfiles.size, bannedPlayers,
+      structures: delta.structures.length, depleted: delta.depleted.length, chests: combat.chests.length,
+      ...(auditSummary ? auditSummary : {}),
+    },
     players,
+    ...(host.audit ? { ips: host.audit.listIps(100), auditLogs: host.audit.queryLogs({ limit: 150 }).logs } : {}),
   };
 }
 

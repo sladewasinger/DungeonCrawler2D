@@ -43,6 +43,8 @@ services:
       PORT: "8080"
       GAME_HOST: "0.0.0.0"
       WORLD_SAVE_PATH: /data/world-save.json
+      TRUST_CLOUDFLARE_PROXY: "1"
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     volumes:
       - ./data:/data
     mem_limit: 1g
