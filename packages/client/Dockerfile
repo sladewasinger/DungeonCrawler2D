@@ -14,6 +14,7 @@ COPY packages/client/package.json packages/client/package.json
 RUN npm ci --workspace=@dc2d/client --workspace=@dc2d/engine --workspace=@dc2d/content --workspace=@dc2d/contracts --include-workspace-root
 
 COPY tsconfig.base.json ./
+COPY assets/music assets/music
 COPY packages/contracts packages/contracts
 COPY packages/content packages/content
 COPY packages/engine packages/engine
