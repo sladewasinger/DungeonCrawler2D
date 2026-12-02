@@ -27,10 +27,10 @@ jobs:
         include:
           - image: dungeoncrawler2d-server
             dockerfile: packages/game-server/Dockerfile
-            build_args: ""
+            needs_ws_url: false
           - image: dungeoncrawler2d-client
             dockerfile: packages/client/Dockerfile
-            build_args: VITE_GAME_WS_URL=${{ env.VITE_GAME_WS_URL }}
+            needs_ws_url: true
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -67,6 +67,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: ${{ matrix.build_args }}
+          build-args: ${{ matrix.needs_ws_url && format('VITE_GAME_WS_URL={0}', env.VITE_GAME_WS_URL) || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
