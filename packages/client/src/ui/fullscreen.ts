@@ -24,15 +24,26 @@ export function shouldShowFullscreenPrompt(): boolean {
   return isFullscreenSupported() && touchOrCoarse && !isFullscreenActive() && !isStandaloneDisplayMode();
 }
 
+const LOCKED_GAME_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ControlLeft", "ControlRight"];
+
+function syncKeyboardLock(active: boolean): void {
+  const kb = (navigator as Navigator & { readonly keyboard?: { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void } }).keyboard;
+  if (!kb) return;
+  if (active) { void kb.lock?.(LOCKED_GAME_KEYS).catch(() => undefined); return; }
+  try { kb.unlock?.(); } catch { /* ignore */ }
+}
+
 export async function toggleFullscreen(): Promise<void> {
   if (!isFullscreenSupported()) return;
   try {
     if (isFullscreenActive()) {
       manualExit = true;
+      syncKeyboardLock(false);
       await document.exitFullscreen();
     } else {
       manualExit = false;
       await document.documentElement.requestFullscreen();
+      syncKeyboardLock(true);
     }
   } catch {
     // Fullscreen can be declined or unsupported in nested mobile WebViews.
@@ -56,14 +67,18 @@ export function installMobileAutoFullscreen(target: HTMLElement = document.docum
 
 export function onFullscreenChange(listener: () => void): void {
   document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement) manualExit = true;
+    const active = Boolean(document.fullscreenElement);
+    if (!active) manualExit = true;
+    syncKeyboardLock(active);
     listener();
   });
 }
 
 export function onFullscreenStateChange(listener: () => void): () => void {
   const handleFs = (): void => {
-    if (!document.fullscreenElement) manualExit = true;
+    const active = Boolean(document.fullscreenElement);
+    if (!active) manualExit = true;
+    syncKeyboardLock(active);
     listener();
   };
   document.addEventListener("fullscreenchange", handleFs);

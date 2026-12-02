@@ -21,6 +21,8 @@ const UI_DISCOVERY_EVENTS = new Set<WorldEvent["kind"]>(["poiDiscover", "shrineA
 const UNLOCK_EVENTS = ["pointerdown", "mousedown", "keydown", "touchstart", "click"] as const;
 const MAX_CONCURRENT_VOICES = 24;
 const VOICE_WINDOW_MS = 450;
+/** Baseline music output gain multiplier (cuts raw music loudness in half relative to slider). */
+const MUSIC_OUTPUT_SCALE = 0.5;
 /** Music bus multiplier while an NPC dialogue is open. */
 const MUSIC_DIALOGUE_DUCK = 0.5;
 const BUS_TARGET_EPSILON = 0.002;
@@ -125,7 +127,7 @@ export class AudioEngine {
       dayPhase: input.dayPhase, campfireDist: input.campfireDist, waterDist: input.waterDist, tension: this.tension,
     });
     this.music.update({ ctx: buses.ctx, musicDst: buses.music, ambienceDst: buses.ambient, dt: input.dt, local: input.local, cache: input.cache, combat: input.combat });
-    this.setBusTarget(buses.music, this.prefs.music * (this.dialogueDucked ? MUSIC_DIALOGUE_DUCK : 1));
+    this.setBusTarget(buses.music, this.prefs.music * MUSIC_OUTPUT_SCALE * (this.dialogueDucked ? MUSIC_DIALOGUE_DUCK : 1));
     const townFloor = input.cache.zoneId === "overworld" && input.cache.getFloorNumber() === 1;
     if (input.local) this.stepLocalAudio({ local: input.local, cache: input.cache, dayPhase: input.dayPhase, townFloor });
   }
@@ -274,7 +276,7 @@ export class AudioEngine {
     const now = b.ctx.currentTime;
     this.busTargets = new WeakMap();
     this.masterGain.gain.setTargetAtTime(this.prefs.muted ? 0 : 1, now, 0.03);
-    b.music.gain.setTargetAtTime(this.prefs.music, now, 0.03);
+    b.music.gain.setTargetAtTime(this.prefs.music * MUSIC_OUTPUT_SCALE, now, 0.03);
     b.ambient.gain.setTargetAtTime(this.prefs.ambient, now, 0.03);
     b.sfx.gain.setTargetAtTime(this.prefs.sfx, now, 0.03);
   }

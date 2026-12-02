@@ -1,7 +1,7 @@
 /** SQLite WAL schema initialization & forward migrations for persistent overworld/dungeon state. */
 import type { DatabaseSync } from "node:sqlite";
 
-const CURRENT_SQLITE_SCHEMA_VERSION = 1;
+const CURRENT_SQLITE_SCHEMA_VERSION = 2;
 
 const SCHEMA_V1_DDL = `
 PRAGMA journal_mode = WAL;
@@ -74,6 +74,34 @@ CREATE TABLE IF NOT EXISTS account_restrictions (
   expires_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audit_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts_ms INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  event TEXT NOT NULL,
+  severity TEXT NOT NULL,
+  ip TEXT,
+  account_id TEXT,
+  player_name TEXT,
+  detail TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_events(ts_ms DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_ip ON audit_events(ip);
+CREATE INDEX IF NOT EXISTS idx_audit_cat ON audit_events(category);
+
+CREATE TABLE IF NOT EXISTS ip_history (
+  ip TEXT PRIMARY KEY,
+  first_seen_ms INTEGER NOT NULL,
+  last_seen_ms INTEGER NOT NULL,
+  total_connections INTEGER NOT NULL DEFAULT 0,
+  rejected_count INTEGER NOT NULL DEFAULT 0,
+  bot_flags INTEGER NOT NULL DEFAULT 0,
+  last_account_id TEXT,
+  last_player_name TEXT,
+  accounts_json TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX IF NOT EXISTS idx_ip_last_seen ON ip_history(last_seen_ms DESC);
 `;
 
 /** Ensures SQLite WAL pragmas, tables, and schema_migrations row are initialized. */

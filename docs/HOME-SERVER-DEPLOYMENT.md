@@ -51,7 +51,7 @@ Migrates **DungeonCrawler2D** off AWS (S3 + CloudFront) and Fly.io onto a harden
    sudo cp .env.example /opt/dc2d/.env
    sudo chmod 600 /opt/dc2d/.env
    ```
-4. Edit `/opt/dc2d/.env` and paste your `CLOUDFLARE_TUNNEL_TOKEN`.
+4. Edit `/opt/dc2d/.env` and paste your `CLOUDFLARE_TUNNEL_TOKEN` plus a strong random `ADMIN_TOKEN` (e.g. from `openssl rand -hex 32`) to unlock `https://dungeoncrawl2d.austinwasinger.com/admin.html`.
 5. If your GHCR packages are private, create a GitHub Classic PAT with `read:packages` scope and log in once on the server:
    ```bash
    echo "<GITHUB_PAT>" | sudo docker login ghcr.io -u austinwasinger --password-stdin

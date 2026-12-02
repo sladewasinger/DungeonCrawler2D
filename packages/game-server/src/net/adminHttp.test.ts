@@ -157,4 +157,58 @@ describe("adminHttp /api/admin maintenance API", () => {
     const pRejoin = await connectPlayer(srvB.port, "Rowdy");
     pRejoin.ws.close();
   });
+
+  it("logs unique IPs, HTTP 404 probes, bot packets, and player sessions across SQLite restarts", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dc2d-audit-"));
+    tempDirs.push(dir);
+    const dbPath = join(dir, "audit.db");
+    const srvA = await startGameServer({ port: 0, savePath: dbPath, adminAuth: { allowOpenDevAdmin: false, adminToken: SECRET } });
+    servers.push(srvA);
+
+    const probe = await fetch(`http://127.0.0.1:${srvA.port}/.env`);
+    expect(probe.status).toBe(404);
+
+    await new Promise<void>((resolve, reject) => {
+      const botWs = new WebSocket(`ws://127.0.0.1:${srvA.port}`);
+      botWs.on("error", reject);
+      botWs.on("open", () => { botWs.send("{bad-json"); botWs.send(JSON.stringify({ t: "ping", t0: 1 })); botWs.send(JSON.stringify({ t: "chat", text: "spam", seq: 1 })); });
+      botWs.on("close", (code) => { expect(code).toBe(4002); resolve(); });
+    });
+
+    const p1 = await connectPlayer(srvA.port, "LoggerHero");
+    p1.ws.send(JSON.stringify({ t: "chat", text: "Hello world", seq: 1 }));
+    await new Promise((r) => setTimeout(r, 80));
+    p1.ws.close();
+    await new Promise((r) => setTimeout(r, 60));
+
+    await srvA.close();
+    servers.pop();
+
+    const srvB = await startGameServer({ port: 0, savePath: dbPath, adminAuth: { allowOpenDevAdmin: false, adminToken: SECRET } });
+    servers.push(srvB);
+    const headers = { Authorization: `Bearer ${SECRET}` };
+    const statusJson = await (await fetch(`http://127.0.0.1:${srvB.port}/api/admin/status`, { headers })).json() as {
+      ok: boolean;
+      status: {
+        counts: { uniqueIps?: number; securityAlerts?: number; totalAuditEvents?: number };
+        ips?: { ip: string; botFlags: number; totalConnections: number }[];
+      };
+    };
+    expect(statusJson.ok).toBe(true);
+    expect((statusJson.status.counts.uniqueIps ?? 0)).toBeGreaterThanOrEqual(1);
+    expect((statusJson.status.counts.securityAlerts ?? 0)).toBeGreaterThanOrEqual(2);
+    expect((statusJson.status.ips?.[0]?.botFlags ?? 0)).toBeGreaterThanOrEqual(2);
+
+    const httpLogs = await (await fetch(`http://127.0.0.1:${srvB.port}/api/admin/logs?category=http`, { headers })).json() as {
+      ok: boolean; logs: { event: string; detail: string }[];
+    };
+    expect(httpLogs.ok).toBe(true);
+    expect(httpLogs.logs.some((l) => l.event === "bot_http_probe" && l.detail.includes("/.env"))).toBe(true);
+
+    const gameLogs = await (await fetch(`http://127.0.0.1:${srvB.port}/api/admin/logs?q=Hello%20world`, { headers })).json() as {
+      ok: boolean; logs: { event: string; playerName?: string }[];
+    };
+    expect(gameLogs.ok).toBe(true);
+    expect(gameLogs.logs.some((l) => l.event === "player_chat" && l.playerName === "LoggerHero")).toBe(true);
+  });
 });
