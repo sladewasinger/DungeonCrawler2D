@@ -23,6 +23,9 @@ does not appear.
   behavior or boundaries, update its nearest `README.md` in the same change.
 - **Durable pitfalls**: Record only cross-cutting, confirmed technical gotchas
   in `docs/LESSONS.md`.
+- **Branch & Merge Policy**: Always **Squash and Merge** feature branches into
+  `develop`, and always use **Create a merge commit** (never Squash and Merge)
+  when merging `develop` into `main` so `develop` and `main` histories stay linked.
 
 ## Validation workflow
 
