@@ -217,6 +217,13 @@ async function bootOverworldClient(): Promise<void> {
       return { appearance: ctx.client.snapshot().localAppearance, warmScene: (p) => ctx!.scene.warmTownAndGpu(ctx!.client.snapshot().cache, p), uploadCharacters: () => ctx!.scene.uploadCharacterTextures(), onBeforeReveal: () => renderTick({ ...ctx!, nowMs: performance.now(), dt: 0.016 }) };
     },
   });
-  if (ctx) startRenderLoop(ctx);
+  if (ctx) {
+    window.addEventListener("beforeunload", (e) => {
+      if (!ctx || ctx.titleScreen.isOpen()) return;
+      e.preventDefault();
+      e.returnValue = "";
+    });
+    startRenderLoop(ctx);
+  }
 }
 void bootOverworldClient();

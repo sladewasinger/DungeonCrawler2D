@@ -41,7 +41,18 @@ body { margin: 0; background: #0d1117; color: #e6edf3; min-height: 100vh; }
 .adm-pill-off { background: rgba(139, 148, 158, 0.2); color: #8b949e; }
 .adm-pill-ban { background: rgba(248, 81, 73, 0.22); color: #ffa198; }
 .adm-pill-kick { background: rgba(210, 153, 34, 0.22); color: #f0b429; }
+.adm-pill-alert { background: rgba(248, 81, 73, 0.22); color: #ffa198; }
+.adm-pill-warn { background: rgba(210, 153, 34, 0.22); color: #f0b429; }
+.adm-pill-info { background: rgba(56, 139, 253, 0.2); color: #79c0ff; }
 .adm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #8b949e; }
+.adm-mt { margin-top: 16px; }
+.adm-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.adm-search { flex: 1 1 220px; min-width: 180px; padding: 7px 10px; }
+.adm-chip-active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+.adm-link-btn { background: none; border: none; padding: 0; color: #58a6ff; font: inherit; cursor: pointer; text-decoration: underline; }
+.adm-link-btn:hover { color: #79c0ff; }
+.adm-wrap-cell { white-space: normal !important; max-width: 420px; word-break: break-word; }
+.adm-scroll { max-height: 440px; overflow-y: auto; }
 `;
 
 export function ensureAdminStyles(): void {

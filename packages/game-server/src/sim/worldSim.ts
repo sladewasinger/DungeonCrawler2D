@@ -25,7 +25,7 @@ import {
 } from "./survival/worldPersistenceSync.js";
 import { executeFullWorldReset } from "./survival/worldResetHelper.js";
 import { AccountRestrictionManager } from "./admin/accountRestrictions.js";
-import type { AdminMaintenanceHost } from "./admin/adminMaintenance.js";
+import type { AdminAuditProvider, AdminMaintenanceHost } from "./admin/adminMaintenance.js";
 import { OVERWORLD_ZONE_ID, ZoneManager } from "./zones/zoneManager.js";
 
 export type { SimPlayer } from "./survival/worldPersistenceSync.js";
@@ -207,8 +207,8 @@ export class WorldSim {
   private buildSaveSnapshot() { return buildFullWorldSaveSnapshot({ worldSeed: this.worldSeed, dayPhase: this.dayPhase, dayPaused: this.dayPaused, worldClockSec: this.worldClockSec, floorNumber: this.floor.clock.floorNumber, collapseRemainingSec: this.floor.clock.remainingSec, stairwellUnlocked: this.floor.clock.stairwellUnlocked, sim: this, savedProfiles: this.savedProfiles, activePlayers: this.playersById.values(), beds: this.combat.structures.exportState().beds }); }
   savePersistenceNow(): void { this.persistence.saveNow(this.buildSaveSnapshot()); }
   debugSpawnNearPlayer(playerId: string, kind: Parameters<CombatWorld["debugSpawnNearPlayer"]>[1], count = 1): void { const p = this.playersById.get(playerId); if (p) this.zoneFor(playerId).combat.debugSpawnNearPlayer(p, kind, count); }
-  adminMaintenanceHost(kickByAccountId?: (accountId: string, code?: number, reason?: string) => boolean): AdminMaintenanceHost {
-    return { sim: this, savedProfiles: this.savedProfiles, store: this.persistence, activePlayers: () => this.playersById.values(), playerByAccountId: (acct) => { const pid = this.activeByAccountId.get(acct); return pid ? this.playersById.get(pid) : undefined; }, zoneIdFor: (id) => this.zones.zoneIdForPlayer(id), persistPlayer: (p) => this.persistPlayer(p), kickByAccountId };
+  adminMaintenanceHost(kickByAccountId?: (accountId: string, code?: number, reason?: string) => boolean, audit?: AdminAuditProvider): AdminMaintenanceHost {
+    return { sim: this, savedProfiles: this.savedProfiles, store: this.persistence, activePlayers: () => this.playersById.values(), playerByAccountId: (acct) => { const pid = this.activeByAccountId.get(acct); return pid ? this.playersById.get(pid) : undefined; }, zoneIdFor: (id) => this.zones.zoneIdForPlayer(id), persistPlayer: (p) => this.persistPlayer(p), kickByAccountId, audit };
   }
   handleAdminAction(playerId: string, req: Parameters<CombatWorld["handleAdminAction"]>[1]): void {
     const p = this.playersById.get(playerId);

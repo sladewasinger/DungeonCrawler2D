@@ -8,8 +8,13 @@ import { applySqliteMigrations } from "./sqliteSchema.js";
 import {
   deleteRestrictionFromDb, loadRestrictionsFromDb, upsertRestrictionInDb, type AccountRestriction,
 } from "./restrictionStoreHelper.js";
+import {
+  countAuditSummaryFromDb, insertAuditEventInDb, listIpHistoryFromDb, pruneAuditEventsInDb,
+  queryAuditEventsFromDb, upsertIpHistoryInDb, type AuditEventWrite, type AuditQueryFilter, type IpHitUpdate,
+} from "./auditStoreHelper.js";
 
 export type { AccountRestriction };
+export type { AuditEventWrite, AuditQueryFilter, IpHitUpdate };
 
 function resolvePaths(rawPath?: string | undefined): { readonly dbPath: string; readonly legacyJsonPath: string } | null {
   if (!rawPath || rawPath === "none") return null;
@@ -224,6 +229,34 @@ export class SqliteWorldStore {
   deleteAccountRestriction(accountId: string): void {
     const db = this.ensureDb();
     if (db) deleteRestrictionFromDb(db, accountId);
+  }
+
+  recordAuditEvent(entry: AuditEventWrite): number | null {
+    const db = this.ensureDb();
+    if (!db) return null;
+    const id = insertAuditEventInDb(db, entry);
+    if (id % 250 === 0) pruneAuditEventsInDb(db);
+    return id;
+  }
+
+  recordIpHit(hit: IpHitUpdate): void {
+    const db = this.ensureDb();
+    if (db) upsertIpHistoryInDb(db, hit);
+  }
+
+  queryAuditEvents(filter: AuditQueryFilter) {
+    const db = this.ensureDb();
+    return db ? queryAuditEventsFromDb(db, filter) : { total: 0, logs: [] };
+  }
+
+  listIpHistory(limit = 100) {
+    const db = this.ensureDb();
+    return db ? listIpHistoryFromDb(db, limit) : [];
+  }
+
+  countAuditSummary() {
+    const db = this.ensureDb();
+    return db ? countAuditSummaryFromDb(db) : { uniqueIps: 0, securityAlerts: 0, totalAuditEvents: 0 };
   }
 
   maybeFlush(nowMs: number, buildSnapshot: () => PersistedWorldFile): void {

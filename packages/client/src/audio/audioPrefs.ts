@@ -10,7 +10,7 @@ export interface AudioPrefs {
 }
 
 const STORAGE_KEY = "dc2d_audio_prefs_v1";
-const DEFAULT_AUDIO_PREFS: AudioPrefs = { muted: false, music: 0.55, ambient: 0.6, sfx: 0.75 };
+const DEFAULT_AUDIO_PREFS: AudioPrefs = { muted: false, music: 0.25, ambient: 0.75, sfx: 1.0 };
 
 const AudioPrefsSchema = z.object({
   muted: z.boolean().optional(),
