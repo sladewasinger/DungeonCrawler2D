@@ -29,6 +29,10 @@ does not appear.
 - During iterative work, run `npm run lint:working-tree` and `npm run ai:loop`
   (fast `<4s` incremental ESLint + folder check + `verify:docs` + related Vitest tests + `.verify-reports/ai-feedback.json`).
   Reserve full `npm run lint`, `npm run verify:content`, and `npm run verify:phase` for pre-commit/phase sign-off gates.
+- **Required Lint & Cleanup Order**: When resolving quality gate failures, always fix them in this strict order:
+  1. `npm run lint:deadcode` (remove unused files, exports, and dependencies first so dead code is never refactored or linted)
+  2. `npm run lint:duplication` (deduplicate remaining live code into shared helpers)
+  3. `npm run lint` (fix ESLint, folder-size, and Python lint last on clean, live, deduplicated code)
 - Do not run the full `npm test` suite during implementation iterations. Run `npm test` at the
   final validation checkpoint immediately before committing, unless Austin asks
   for an earlier test run.
