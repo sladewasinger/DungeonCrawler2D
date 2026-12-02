@@ -8,9 +8,9 @@ The long-term signature architecture keeps a flexible, composable effects system
 
 ## Austin's F-Bomb Counter
 
-**98**
+**99**
 
-<!-- f-bomb-count: 98 -->
+<!-- f-bomb-count: 99 -->
 
 Estimated from the project conversation history and incremented whenever Austin
 uses “fuck” or a clear derivative.
