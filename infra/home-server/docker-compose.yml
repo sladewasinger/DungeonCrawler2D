@@ -1,0 +1,83 @@
+services:
+  client:
+    image: ghcr.io/${GHCR_OWNER}/dungeoncrawler2d-client:latest
+    container_name: dc2d-client
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=16m
+      - /var/cache/nginx:noexec,nosuid,size=32m
+      - /var/run:noexec,nosuid,size=8m
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - dc2d-net
+
+  game-server:
+    image: ghcr.io/${GHCR_OWNER}/dungeoncrawler2d-server:latest
+    container_name: dc2d-game-server
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    entrypoint: ["node", "/app/main.cjs"]
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=16m
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      GAME_HOST: "0.0.0.0"
+      WORLD_SAVE_PATH: /data/world-save.json
+    volumes:
+      - ./data:/data
+    mem_limit: 1g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - dc2d-net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: dc2d-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      client:
+        condition: service_healthy
+      game-server:
+        condition: service_healthy
+    networks:
+      - dc2d-net
+
+networks:
+  dc2d-net:
+    driver: bridge

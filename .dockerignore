@@ -10,8 +10,5 @@ infra
 tests
 tools
 scripts
-packages/client/public
-packages/client/src
-packages/client/index.html
 *.log
 *.md
