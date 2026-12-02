@@ -86,8 +86,8 @@ sudo chmod 600 /opt/dc2d/.env
 2. **Namecheap** ([namecheap.com](https://www.namecheap.com)): Switched `austinwasinger.com` **Nameservers** to **Custom DNS** with Cloudflare's two nameservers.
 3. **SSL/TLS → Overview**: Set to **Full (strict)**.
 4. **Zero Trust → Networks → Tunnels**: Created `dc2d-home` (`Cloudflared` Docker connector), copied the `eyJ...` token into `/opt/dc2d/.env` (`CLOUDFLARE_TUNNEL_TOKEN=...`), and routed:
-   - `dungeoncrawl2d.austinwasinger.com` → `HTTP` → `client:8080`
-   - `ws.dungeoncrawl2d.austinwasinger.com` → `HTTP` → `game-server:8080`
+   - `dungeoncrawl2d.austinwasinger.com` → `http://client:8080`
+   - `ws-dungeoncrawl2d.austinwasinger.com` → `http://game-server:8080`
 
 ---
 

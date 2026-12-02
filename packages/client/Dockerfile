@@ -1,7 +1,7 @@
 FROM node:24-alpine AS builder
 WORKDIR /app
 
-ARG VITE_GAME_WS_URL=wss://ws.dungeoncrawl2d.austinwasinger.com/ws
+ARG VITE_GAME_WS_URL=wss://ws-dungeoncrawl2d.austinwasinger.com/ws
 ENV VITE_GAME_WS_URL=${VITE_GAME_WS_URL}
 
 COPY package.json package-lock.json ./
