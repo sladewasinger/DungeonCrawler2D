@@ -15,7 +15,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  VITE_GAME_WS_URL: wss://ws.dungeoncrawl2d.austinwasinger.com/ws
+  VITE_GAME_WS_URL: wss://ws-dungeoncrawl2d.austinwasinger.com/ws
 
 jobs:
   build-and-push:

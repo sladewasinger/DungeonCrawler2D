@@ -33,9 +33,9 @@ Migrates **DungeonCrawler2D** off AWS (S3 + CloudFront) and Fly.io onto a harden
 ### 3. Cloudflare Zero Trust Tunnel
 1. In Cloudflare Dashboard → **Zero Trust** → **Networks** → **Tunnels** → **Create a tunnel** (`Cloudflared`), name it `dc2d-home`.
 2. Copy the **Tunnel Token** (looks like `eyJhIjoi...`).
-3. Under **Public Hostname** tab, add two routes:
-   - `dungeoncrawl2d.austinwasinger.com` → Type: `HTTP`, URL: `client:8080`
-   - `ws.dungeoncrawl2d.austinwasinger.com` → Type: `HTTP`, URL: `game-server:8080`
+3. Under **Routes → Published application**, add two routes:
+   - `dungeoncrawl2d.austinwasinger.com` → Service URL: `http://client:8080`
+   - `ws-dungeoncrawl2d.austinwasinger.com` → Service URL: `http://game-server:8080`
    *(Note: Cloudflare automatically removes/replaces any conflicting DNS records if you delete the old CloudFront/Fly CNAMEs first.)*
 4. Under **SSL/TLS** → **Overview**, set mode to **Full (strict)**.
 
